@@ -15,6 +15,8 @@ export interface SeasonEpisode {
   monster: string;
   /** Shown on a tile that has not aired yet. */
   teaser: string;
+  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot). Placeholders for unaired episodes. */
+  par: number;
   /** Estimated seconds of each playable phase, for chapter widths (R2.9 bot numbers until R3.9 measures real ones). */
   phaseSeconds: readonly number[];
 }
@@ -22,6 +24,7 @@ export interface SeasonEpisode {
 export const SEASON: readonly SeasonEpisode[] = [
   {
     id: 'pilot',
+    par: 190,
     number: 1,
     title: 'Pilot',
     synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Dex Marlow still has the morpher.',
@@ -31,6 +34,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'previously-on',
+    par: 250,
     number: 2,
     title: 'Previously On',
     synopsis: 'Sunny Vega still plays Yellow at birthday parties. This Saturday, the party bites back.',
@@ -40,6 +44,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'cliffhanger',
+    par: 320,
     number: 3,
     title: 'Cliffhanger',
     synopsis: 'Theo Park will fight for a cut of the revenue. Someone at Halcyon is caught on camera.',
@@ -49,6 +54,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'series-finale',
+    par: 450,
     number: 4,
     title: 'Series Finale',
     synopsis: 'All five, for the first time. The Rerun knows every move you made this season.',

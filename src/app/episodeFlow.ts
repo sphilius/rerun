@@ -2,7 +2,8 @@ import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
 import { EPISODE_VERSION, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
-import { SHOW, SPEAKERS, type EpisodeScript, type Scene } from '../story';
+import { halcyonSlot, type SlotResult } from '../rank/slot';
+import { SEASON, SHOW, SPEAKERS, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT } from './autodrive';
 import { playOpening } from './opening';
@@ -74,11 +75,13 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     screen = null;
     const code = encodeShareCode({ rules: rules.id, version: EPISODE_VERSION, seed, inputs }, episodeCodec);
     const score = rules.score(state);
+    const par = SEASON.find((e) => e.id === ep.id)?.par ?? 1;
+    const slot = halcyonSlot(state.report, par, state.outcome === 'won');
     saveQuietly((s) => {
       const done = setInProgress(s, null);
-      return state.outcome === 'won' ? recordRun(done, ep.id, score, code) : done;
+      return state.outcome === 'won' ? recordRun(done, ep.id, score, code, slot.slot) : done;
     });
-    return { state, after: await endCard(root, ep, script, state, score, code) };
+    return { state, after: await endCard(root, ep, script, state, score, code, slot) };
   } finally {
     screen?.dispose();
   }
@@ -169,7 +172,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session): P
  * autoplay on, a won episode counts down to the next one (or back to Halcyon
  * with the next episode's teaser until it airs); Esc cancels the countdown.
  */
-function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string): Promise<AfterEpisode> {
+function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string, slot: SlotResult): Promise<AfterEpisode> {
   const card = panel(root, 'rr-end');
   const won = state.outcome === 'won';
   const plan = autoplayPlan(ep.id, won, loadSave().settings.autoplay);
@@ -177,6 +180,15 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     text('rr-t-show', won ? `"${script.title}": that's a wrap` : 'The network cut the feed'),
     text('rr-e-score', won ? `Score ${score}` : 'No score this time: the retakes ran out.'),
   );
+  const slotBox = document.createElement('div');
+  slotBox.className = 'rr-e-slot';
+  slotBox.append(
+    text('rr-label', `${SHOW.service} gives you`),
+    text('rr-e-slotname', slot.slot),
+    text('rr-e-grades', `Popularity ${slot.popularity} · Performance ${slot.performance} (${slot.performancePoints}/100)`),
+    text('rr-e-note', slot.note),
+  );
+  card.appendChild(slotBox);
   const table = document.createElement('table');
   table.className = 'rr-e-table';
   for (const [k, v] of reportRows(state.report)) {
@@ -298,13 +310,17 @@ function ensureStyles(): void {
 .rr-s-box .rr-more { align-self: flex-end; font-size: 11px; opacity: 0.6; }
 .rr-s-skip { position: absolute; top: 18px; right: 22px; padding: 6px 12px; border-radius: 8px; border: 1px solid #ffffff55; background: #00000088; color: inherit; font: inherit; cursor: pointer; }
 .rr-e-share .rr-s-skip { position: static; }
-.rr-end { background: radial-gradient(circle at 50% 30%, #23233a, #07070c 75%); }
+.rr-end { background: radial-gradient(circle at 50% 30%, #23233a, #07070c 75%); overflow-y: auto; justify-content: safe center; gap: 10px; }
 .rr-e-score { font-size: clamp(22px, 2.6vw, 40px); font-weight: 800; }
 .rr-e-table { border-collapse: collapse; font-size: clamp(13px, 1.2vw, 16px); }
 .rr-e-table th { text-align: left; font-weight: 500; opacity: 0.75; padding: 3px 18px 3px 0; }
 .rr-e-table td { text-align: right; font-weight: 700; }
 .rr-e-share { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 90vw; }
 .rr-e-code { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; max-width: 60vw; background: #ffffff12; padding: 6px 10px; border-radius: 6px; user-select: text; }
+.rr-e-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 18px; border: 1px solid #ffd27a66; border-radius: 10px; background: #ffd27a10; }
+.rr-e-slotname { font-weight: 900; font-size: clamp(20px, 2.2vw, 32px); color: #ffd27a; }
+.rr-e-grades { font-size: 13px; opacity: 0.85; }
+.rr-e-note { font-size: 12px; opacity: 0.65; font-style: italic; }
 .rr-e-next { max-width: min(640px, 90vw); text-align: center; font-size: 14px; opacity: 0.8; }
 .rr-e-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .rr-e-buttons button { font: 700 15px system-ui, sans-serif; padding: 9px 18px; border-radius: 8px; cursor: pointer; }
