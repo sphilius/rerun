@@ -1,0 +1,114 @@
+// Browser check (R3.10): the built game in headless Chromium with no network,
+// at OpenGame's five window sizes. For each size: time to Halcyon's first
+// frame, nothing wider than the window, the Play button in sight. Then a bot
+// plays the Pilot from Halcyon to its end card. Fails on any console error or
+// any request that leaves the page's own files.
+//
+// Needs Playwright with Chromium (not a project dependency, so verify stays
+// light): `npx playwright install chromium` once, or a machine that has it.
+// Run after `npm run build`: `npm run check:browser [-- <folder for pictures>]`.
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+
+const DIST = 'dist';
+const SIZES = [
+  [1024, 640],
+  [1366, 768],
+  [1920, 1080],
+  [2560, 1440],
+  [3440, 1440],
+];
+const FIRST_FRAME_BUDGET_MS = 10_000;
+const out = process.argv[2];
+const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+function loadPlaywright() {
+  const req = createRequire(import.meta.url);
+  try {
+    return req('playwright');
+  } catch {
+    try {
+      const globalRoot = execSync('npm root -g', { encoding: 'utf8' }).trim();
+      return createRequire(join(globalRoot, 'noop.js'))('playwright');
+    } catch {
+      console.error('check-browser: Playwright is not installed. Run `npm i -g playwright && npx playwright install chromium`.');
+      process.exit(2);
+    }
+  }
+}
+
+if (!existsSync(join(DIST, 'index.html'))) {
+  console.error('check-browser: dist/ missing; run `npm run build` first');
+  process.exit(1);
+}
+if (out) mkdirSync(out, { recursive: true });
+
+const { chromium } = loadPlaywright();
+const browser = await chromium.launch();
+const failures = [];
+const outside = [];
+
+async function page(width, height) {
+  const p = await browser.newPage({ viewport: { width, height } });
+  const errors = [];
+  p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  p.on('pageerror', (e) => errors.push(String(e)));
+  // No network at all: only the build's own files answer, from disk.
+  await p.route('**/*', (r) => {
+    const u = new URL(r.request().url());
+    if (u.host !== 'rerun.local') {
+      outside.push(u.href);
+      return r.abort();
+    }
+    const f = join(DIST, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
+    if (!existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    return r.fulfill({ status: 200, body: readFileSync(f), contentType: TYPES[extname(f)] ?? 'application/octet-stream' });
+  });
+  return { p, errors };
+}
+
+for (const [w, h] of SIZES) {
+  const { p, errors } = await page(w, h);
+  const t0 = Date.now();
+  await p.goto('http://rerun.local/');
+  await p.waitForSelector('.hc-play', { timeout: 30_000 });
+  const ms = Date.now() - t0;
+  const layout = await p.evaluate(() => {
+    const play = document.querySelector('.hc-play').getBoundingClientRect();
+    return { wide: document.querySelector('.hc-home').scrollWidth > innerWidth + 1, playInSight: play.bottom <= innerHeight && play.right <= innerWidth && play.top >= 0 };
+  });
+  if (out) await p.screenshot({ path: join(out, `home-${w}x${h}.png`) });
+  const ok = ms <= FIRST_FRAME_BUDGET_MS && !layout.wide && layout.playInSight && errors.length === 0;
+  console.log(`${w}x${h}: Halcyon in ${ms} ms, ${layout.wide ? 'WIDER than the window' : 'fits'}, Play ${layout.playInSight ? 'in sight' : 'OUT OF SIGHT'}${errors.length ? `, errors: ${errors.join(' | ')}` : ''}`);
+  if (!ok) failures.push(`${w}x${h}`);
+  await p.close();
+}
+
+{
+  const [w, h] = [1920, 1080];
+  const { p, errors } = await page(w, h);
+  await p.goto('http://rerun.local/?bot=style');
+  await p.waitForSelector('.hc-play');
+  const t0 = Date.now();
+  await p.click('.hc-play');
+  const end = await p.waitForSelector('.rr-end', { timeout: 120_000 }).catch(() => null);
+  const score = end ? await p.evaluate(() => document.querySelector('.rr-e-score')?.textContent ?? '') : '';
+  const slot = end ? await p.evaluate(() => document.querySelector('.rr-e-slotname')?.textContent ?? '') : '';
+  if (out) await p.screenshot({ path: join(out, `pilot-end-${w}x${h}.png`) });
+  console.log(`Pilot with the style bot: ${end ? `end card in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${score}, ${slot}` : 'NO END CARD'}${errors.length ? `, errors: ${errors.join(' | ')}` : ''}`);
+  if (!end || errors.length) failures.push('pilot');
+  await p.close();
+}
+
+await browser.close();
+if (outside.length) {
+  console.error(`check-browser: FAIL, requests left the build: ${outside.slice(0, 5).join(', ')}`);
+  process.exit(1);
+}
+if (failures.length) {
+  console.error(`check-browser: FAIL at ${failures.join(', ')}`);
+  process.exit(1);
+}
+console.log('check-browser: all sizes and the Pilot pass, with no network');
