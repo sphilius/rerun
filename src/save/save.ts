@@ -10,12 +10,22 @@ export interface EpisodeRecord {
   bestScore: number;
   /** Share code of the best run, so it can be rewatched or sent to the Director's Room. */
   bestCode: string;
+  /** Halcyon's time slot for the best run (R3.8). */
+  slot?: string;
+}
+
+/** An episode left part way: its seed and inputs (as a share code) and the step of the running order it was on. */
+export interface InProgress {
+  episode: string;
+  code: string;
+  step: number;
 }
 
 export interface SaveData {
   v: typeof SAVE_VERSION;
   settings: { volume: number; skipIntro: boolean };
   episodes: Record<string, EpisodeRecord>;
+  inProgress?: InProgress | null;
 }
 
 export function emptySave(): SaveData {

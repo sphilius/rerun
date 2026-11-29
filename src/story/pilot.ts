@@ -84,6 +84,7 @@ export const PILOT: EpisodeScript = {
     {
       id: 'next-time',
       beat: 10,
+      chapter: 'Next time on',
       art: 'next-time',
       lines: [
         { who: 'announcer', text: 'Next time on Prism Squad!: "Previously On". Sunny Vega still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.' },
@@ -96,6 +97,7 @@ export const PILOT: EpisodeScript = {
     {
       phase: 0,
       beat: 3,
+      chapter: 'The Extras',
       intro: [
         { who: 'caption', text: 'Dex is alone, and the suit is tight in places it never used to be.' },
         { who: 'dex', text: 'Twenty years. Fine. Refract!' },
@@ -105,6 +107,7 @@ export const PILOT: EpisodeScript = {
     {
       phase: 1,
       beat: 4,
+      chapter: 'Laugh Track',
       intro: [{ who: 'caption', text: 'Laugh Track feeds on a dull scene. Keep the cameras busy.' }],
     },
     { scene: 'grow' },

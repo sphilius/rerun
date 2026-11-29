@@ -16,11 +16,13 @@ export interface Scene {
   /** The classic episode beat it plays (1 to 10, the owner's list of 29 Nov). */
   beat: number;
   art: string;
+  /** The chapter name on the scrubber, when the beat's name is not enough. */
+  chapter?: string;
   lines: readonly Line[];
 }
 
 /** One step of an episode's running order: a scene, or a playable phase by its index in the episode. */
-export type Step = { scene: string } | { phase: number; beat: number; intro: readonly Line[] };
+export type Step = { scene: string } | { phase: number; beat: number; chapter?: string; intro: readonly Line[] };
 
 export interface EpisodeScript {
   episode: string;

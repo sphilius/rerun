@@ -69,6 +69,7 @@ Plan: `second-game/r3-plan.md` in the project files; built on its suggested answ
 | Item | What | Status |
 | --- | --- | --- |
 | R3.1 | Season as data (`src/story/season.ts`): the four episodes with title, synopsis, monster, teaser and estimated phase seconds; an episode has aired when it has a script. Every playable step now names its beat, and `chapters()` turns a running order into chapter marks sized by estimated time. Tests | Done |
+| R3.2 | Halcyon home screen (`src/app/home.ts`, model in `src/app/view/home.ts`): the page now opens on Halcyon, the made-up service from the story (owner's answer 1). A banner for *Prism Squad!* with Play (or Resume, or Play again) and Episode info; the season row of four tiles, the Pilot playable and 2 to 4 "Coming next week" with their teasers (answer 2); a chapter scrubber on each aired tile, one mark per step of the running order, named by beat (scenes and phases may name their own chapter); a cast row; an episode panel with the chapters. Mouse, or arrow keys and Enter; Esc closes the panel. Plain DOM, so the first frame draws at once with no network; episodes load when chosen. The end card now goes back to Halcyon. Tests on the model | Done |
 <!-- r3-rows -->
 
 ## Open with the owner

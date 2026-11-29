@@ -1,0 +1,293 @@
+import { loadSave, type SaveData } from '../save/save';
+import { SHOW } from '../story';
+import { homeModel, type HomeModel, type Tile } from './view/home';
+
+/**
+ * Halcyon, the streaming service in the story: the network that cancelled the
+ * show now streams it. The home screen is plain DOM, so its first frame draws
+ * at once with no network; the episode code loads behind it.
+ */
+export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' };
+
+const ART: Record<string, string> = {
+  pilot: 'radial-gradient(circle at 70% 35%, #b45be0 0, #4a1f66 38%, #0d0a14 75%)',
+  'previously-on': 'repeating-linear-gradient(0deg, #ffffff10 0 2px, transparent 2px 4px), linear-gradient(150deg, #5d6b7a, #1a1f27 70%)',
+  cliffhanger: 'linear-gradient(170deg, #ff8a3d 0, #8a2b17 45%, #120806 80%)',
+  'series-finale': 'linear-gradient(115deg, #e6394688, #2f6fde88, #f4c43088, #2fa84f88, #ee6fb088), radial-gradient(circle at 50% 50%, #ffffff, #1b1b24 70%)',
+};
+
+export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promise<HomeChoice> {
+  ensureStyles();
+  const model = homeModel(save);
+  const el = div('hc-home');
+  root.appendChild(el);
+  return new Promise((resolve) => {
+    const choose = (c: HomeChoice) => {
+      window.removeEventListener('keydown', onKey);
+      el.remove();
+      resolve(c);
+    };
+    let detail: HTMLElement | null = null;
+    const openDetail = (t: Tile) => {
+      detail?.remove();
+      detail = detailPanel(t, model, choose, () => {
+        detail?.remove();
+        detail = null;
+        focusFirst(el);
+      });
+      el.appendChild(detail);
+      focusFirst(detail);
+    };
+    el.append(topBar(choose), banner(model, choose, openDetail));
+    if (model.continuing) el.appendChild(row('Continue watching', [tileEl(model.continuing, openDetail, true)]));
+    el.appendChild(row(`${SHOW.name} · Season 1`, model.tiles.map((t) => tileEl(t, openDetail))));
+    el.appendChild(castRow(model));
+    el.appendChild(text('hc-foot', `${SHOW.service} is a made-up service, and ${SHOW.name} an original show made for this game.`));
+    const onKey = (e: KeyboardEvent) => {
+      const scope = detail ?? el;
+      if (e.key === 'Escape' && detail) {
+        e.preventDefault();
+        detail.remove();
+        detail = null;
+        focusFirst(el);
+        return;
+      }
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        moveFocus(scope, e.key);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    focusFirst(el);
+  });
+}
+
+function topBar(choose: (c: HomeChoice) => void): HTMLElement {
+  const bar = div('hc-top');
+  const brand = text('hc-brand', SHOW.service.toUpperCase());
+  const nav = div('hc-nav');
+  nav.append(text('hc-nav-on', 'Home'), text('hc-nav-dim', 'Originals'), text('hc-nav-dim', 'Live now'));
+  const gear = btn('hc-gear', 'Settings', () => choose({ kind: 'settings' }));
+  gear.dataset.row = '0';
+  bar.append(brand, nav, gear);
+  return bar;
+}
+
+function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (t: Tile) => void): HTMLElement {
+  const b = div('hc-banner');
+  const { tile, verb } = model.feature;
+  b.style.setProperty('--art', ART[tile.ep.id] ?? '#222');
+  const info = div('hc-banner-info');
+  info.append(
+    text('hc-tag', `A ${SHOW.service} Original · Back by popular demand`),
+    text('hc-show', SHOW.name),
+    text('hc-meta', '2006 · Cancelled after one season · Now streaming again'),
+    text('hc-blurb', 'Twenty years ago it was cancelled mid-arc. Tonight its monsters walk out of the city’s screens, and the only people who know the moves are the original cast.'),
+  );
+  const buttons = div('hc-banner-buttons');
+  const play = btn('hc-play', `▶  ${verb}: Episode ${tile.ep.number}, "${tile.ep.title}"`, () => choose({ kind: 'play', id: tile.ep.id, resume: verb === 'Resume' }));
+  const more = btn('hc-more', 'Episode info', () => openDetail(tile));
+  play.dataset.row = '1';
+  more.dataset.row = '1';
+  buttons.append(play, more);
+  info.appendChild(buttons);
+  b.appendChild(info);
+  return b;
+}
+
+function row(title: string, items: HTMLElement[]): HTMLElement {
+  const r = div('hc-row');
+  const list = div('hc-tiles');
+  list.append(...items);
+  r.append(text('hc-row-title', title), list);
+  return r;
+}
+
+function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLElement {
+  const el = document.createElement('button');
+  el.className = `hc-tile${t.state === 'unaired' ? ' unaired' : ''}`;
+  el.dataset.row = String(continuing ? 2 : 3);
+  el.dataset.episode = t.ep.id;
+  const art = div('hc-art');
+  art.style.background = ART[t.ep.id] ?? '#222';
+  art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
+  if (t.state === 'unaired') art.appendChild(text('hc-badge', 'Coming next week'));
+  else if (t.slot) art.appendChild(text('hc-badge slot', t.slot));
+  el.appendChild(art);
+  if (t.chapters.length) el.appendChild(chapterBar(t));
+  el.append(
+    text('hc-tile-title', `${t.ep.number}. ${t.ep.title}`),
+    text('hc-tile-syn', t.state === 'unaired' ? t.ep.teaser : t.ep.synopsis),
+    text('hc-tile-meta', t.state === 'unaired' ? 'Not aired yet' : t.best !== null ? `Your best: ${t.best} ratings` : 'New episode'),
+  );
+  el.onclick = () => open(t);
+  return el;
+}
+
+/** The episode's chapters as marks on a scrubber, filled to where you left off. */
+function chapterBar(t: Tile): HTMLElement {
+  const bar = div('hc-chapters');
+  for (const c of t.chapters) {
+    const seg = div('hc-ch');
+    seg.style.flexGrow = String(c.width);
+    seg.title = c.label;
+    const fill = div('hc-ch-fill');
+    const p = t.progress ?? (t.state === 'watched' ? 1 : 0);
+    fill.style.width = `${Math.max(0, Math.min(1, (p - c.start) / c.width)) * 100}%`;
+    seg.appendChild(fill);
+    bar.appendChild(seg);
+  }
+  return bar;
+}
+
+function castRow(model: HomeModel): HTMLElement {
+  const items = model.cast.map((c) => {
+    const card = div(`hc-cast c-${c.colour.toLowerCase()}`);
+    card.append(text('hc-cast-col', c.colour), text('hc-cast-name', c.name), text('hc-cast-joins', `From episode ${c.joins}`));
+    return card;
+  });
+  return row('The original cast', items);
+}
+
+function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void, close: () => void): HTMLElement {
+  const shade = div('hc-detail');
+  const card = div('hc-detail-card');
+  const art = div('hc-art big');
+  art.style.background = ART[t.ep.id] ?? '#222';
+  art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
+  card.append(art, text('hc-show small', `Episode ${t.ep.number}: "${t.ep.title}"`), text('hc-blurb', t.state === 'unaired' ? t.ep.teaser : t.ep.synopsis));
+  if (t.state !== 'unaired') {
+    const list = div('hc-ch-list');
+    t.chapters.forEach((c, i) => list.appendChild(text('hc-ch-item', `${i + 1}. ${c.label}`)));
+    card.append(text('hc-row-title', 'Chapters'), list);
+    if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}`));
+  } else {
+    card.appendChild(text('hc-tile-meta', 'Not aired yet. Coming next week.'));
+  }
+  const buttons = div('hc-banner-buttons');
+  if (t.state !== 'unaired') {
+    if (t.progress !== null) buttons.appendChild(btn('hc-play', '▶  Resume', () => choose({ kind: 'play', id: t.ep.id, resume: true })));
+    buttons.appendChild(btn(t.progress !== null ? 'hc-more' : 'hc-play', t.progress !== null ? 'Start over' : '▶  Play', () => choose({ kind: 'play', id: t.ep.id, resume: false })));
+  }
+  buttons.appendChild(btn('hc-more', 'Close (Esc)', close));
+  for (const b of Array.from(buttons.children)) (b as HTMLElement).dataset.row = '9';
+  card.appendChild(buttons);
+  shade.appendChild(card);
+  shade.onclick = (e) => {
+    if (e.target === shade) close();
+  };
+  return shade;
+}
+
+/** Arrow keys move between focusable buttons: left and right within a row, up and down to the nearest one in the next row. */
+function moveFocus(scope: HTMLElement, key: string): void {
+  const items = Array.from(scope.querySelectorAll<HTMLElement>('button[data-row]'));
+  if (!items.length) return;
+  const cur = document.activeElement as HTMLElement | null;
+  if (!cur || !items.includes(cur)) return items[0]!.focus();
+  const r = cur.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const row = Number(cur.dataset.row);
+  let best: HTMLElement | null = null;
+  let bestD = Infinity;
+  for (const it of items) {
+    if (it === cur) continue;
+    const q = it.getBoundingClientRect();
+    const x = q.left + q.width / 2;
+    const y = q.top + q.height / 2;
+    const ir = Number(it.dataset.row);
+    const ok =
+      key === 'ArrowLeft' ? ir === row && x < cx : key === 'ArrowRight' ? ir === row && x > cx : key === 'ArrowUp' ? ir < row : ir > row;
+    if (!ok) continue;
+    const d = key === 'ArrowUp' || key === 'ArrowDown' ? Math.abs(ir - row) * 10000 + Math.abs(x - cx) : Math.abs(x - cx) + Math.abs(y - cy);
+    if (d < bestD) {
+      bestD = d;
+      best = it;
+    }
+  }
+  best?.focus();
+  best?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function focusFirst(scope: HTMLElement): void {
+  const first = scope.querySelector<HTMLElement>('.hc-play') ?? scope.querySelector<HTMLElement>('button[data-row]');
+  first?.focus();
+}
+
+function div(cls: string): HTMLElement {
+  const d = document.createElement('div');
+  d.className = cls;
+  return d;
+}
+
+function text(cls: string, t: string): HTMLElement {
+  const d = div(cls);
+  d.textContent = t;
+  return d;
+}
+
+function btn(cls: string, label: string, onClick: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.className = cls;
+  b.textContent = label;
+  b.onclick = onClick;
+  return b;
+}
+
+let styled = false;
+function ensureStyles(): void {
+  if (styled) return;
+  styled = true;
+  const s = document.createElement('style');
+  s.textContent = `
+.hc-home { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: #0b0a10; font-family: system-ui, sans-serif; color: #f1ede6; padding-bottom: 40px; }
+.hc-home button { font: inherit; color: inherit; cursor: pointer; }
+.hc-home button:focus-visible, .hc-home button:focus { outline: 3px solid #f1ede6; outline-offset: 2px; }
+.hc-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 28px; padding: 14px clamp(16px, 4vw, 56px); background: linear-gradient(#0b0a10, #0b0a10e0 70%, transparent); }
+.hc-brand { font-weight: 900; letter-spacing: 0.32em; font-size: clamp(18px, 1.8vw, 26px); color: #ffd27a; text-shadow: 0 0 18px #ffb34766; }
+.hc-nav { display: flex; gap: 18px; font-size: 14px; flex: 1; }
+.hc-nav-on { font-weight: 700; }
+.hc-nav-dim { opacity: 0.45; }
+.hc-gear { border: 1px solid #ffffff44; background: #ffffff10; border-radius: 8px; padding: 6px 12px; }
+.hc-banner { position: relative; min-height: clamp(300px, 52vh, 620px); display: flex; align-items: flex-end; padding: 0 clamp(16px, 4vw, 56px) 36px; background: linear-gradient(90deg, #0b0a10 0, #0b0a10cc 35%, transparent 70%), linear-gradient(0deg, #0b0a10 0, transparent 40%), var(--art); }
+.hc-banner-info { max-width: min(640px, 92vw); display: flex; flex-direction: column; gap: 10px; }
+.hc-tag { font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: #ffd27a; }
+.hc-show { font-weight: 900; font-size: clamp(36px, 5.4vw, 84px); line-height: 1; background: linear-gradient(90deg,#e63946,#2f6fde,#f4c430,#2fa84f,#ee6fb0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hc-show.small { font-size: clamp(22px, 2.4vw, 34px); }
+.hc-meta { font-size: 13px; opacity: 0.7; }
+.hc-blurb { font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45; opacity: 0.9; }
+.hc-banner-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.hc-play { border: 0; background: #f1ede6; color: #0b0a10 !important; font-weight: 800; padding: 10px 20px; border-radius: 8px; font-size: clamp(14px, 1.1vw, 17px); }
+.hc-more { border: 1px solid #ffffff55; background: #ffffff18; padding: 10px 18px; border-radius: 8px; }
+.hc-row { padding: 18px clamp(16px, 4vw, 56px) 0; }
+.hc-row-title { font-weight: 800; font-size: clamp(15px, 1.3vw, 20px); margin-bottom: 10px; }
+.hc-tiles { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 10px; }
+.hc-tile { flex: 0 0 clamp(220px, 21vw, 340px); text-align: left; border: 0; background: #16141d; border-radius: 10px; padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; transition: transform 0.15s; }
+.hc-tile:hover, .hc-tile:focus { transform: translateY(-3px); }
+.hc-tile.unaired { opacity: 0.6; }
+.hc-tile > div:not(.hc-art):not(.hc-chapters) { padding: 0 12px; }
+.hc-art { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 12px; box-sizing: border-box; }
+.hc-art.big { border-radius: 10px; width: 100%; }
+.hc-art-num { font-weight: 900; font-size: clamp(40px, 4vw, 64px); line-height: 0.9; opacity: 0.9; text-shadow: 0 2px 10px #000; }
+.hc-art-mon { font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; text-shadow: 0 1px 6px #000; }
+.hc-badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 800; background: #000000aa; border: 1px solid #ffffff55; border-radius: 4px; padding: 2px 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+.hc-badge.slot { background: #ffd27a; color: #0b0a10; border-color: #ffd27a; }
+.hc-chapters { display: flex; gap: 2px; height: 4px; margin: 0 !important; padding: 0 !important; }
+.hc-ch { background: #ffffff2a; position: relative; overflow: hidden; }
+.hc-ch-fill { position: absolute; inset: 0 auto 0 0; background: #e63946; }
+.hc-tile-title { font-weight: 800; font-size: clamp(14px, 1.1vw, 16px); }
+.hc-tile-syn { font-size: 13px; opacity: 0.8; line-height: 1.35; }
+.hc-tile-meta { font-size: 12px; opacity: 0.6; }
+.hc-cast { flex: 0 0 clamp(150px, 13vw, 200px); background: #16141d; border-radius: 10px; padding: 10px 12px; border-top: 4px solid var(--c); display: flex; flex-direction: column; gap: 3px; }
+.hc-cast.c-red { --c: #e63946; } .hc-cast.c-blue { --c: #2f6fde; } .hc-cast.c-yellow { --c: #f4c430; } .hc-cast.c-green { --c: #2fa84f; } .hc-cast.c-pink { --c: #ee6fb0; }
+.hc-cast-col { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--c); font-weight: 800; }
+.hc-cast-name { font-weight: 700; font-size: 14px; }
+.hc-cast-joins { font-size: 12px; opacity: 0.6; }
+.hc-foot { padding: 28px clamp(16px, 4vw, 56px) 0; font-size: 11px; opacity: 0.45; }
+.hc-detail { position: fixed; inset: 0; z-index: 10; background: #000000b0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.hc-detail-card { width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; background: #16141d; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px #000; }
+.hc-ch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; font-size: 13px; opacity: 0.85; }
+`;
+  document.head.appendChild(s);
+}

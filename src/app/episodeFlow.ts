@@ -178,7 +178,7 @@ function endCard(root: HTMLElement, script: EpisodeScript, state: EpisodeState, 
     share.appendChild(copy);
     card.appendChild(share);
   }
-  card.appendChild(text('rr-t-go', 'Press Enter or click to play again'));
+  card.appendChild(text('rr-t-go', 'Press Enter or click to go back to Halcyon'));
   return waitFor(card, ['Enter']).then(() => card.remove());
 }
 

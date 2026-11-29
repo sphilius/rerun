@@ -109,9 +109,11 @@ export function chapters(script: EpisodeScript, phaseSeconds: readonly number[])
   const total = secs.reduce((a, b) => a + b, 0) || 1;
   let at = 0;
   return script.order.map((st, i) => {
-    const beat = 'scene' in st ? (script.scenes.find((s) => s.id === st.scene)?.beat ?? 1) : st.beat;
+    const scene = 'scene' in st ? script.scenes.find((s) => s.id === st.scene) : undefined;
+    const beat = 'scene' in st ? (scene?.beat ?? 1) : st.beat;
+    const named = 'scene' in st ? scene?.chapter : st.chapter;
     const width = secs[i]! / total;
-    const ch = { step: i, beat, label: BEAT_NAMES[beat] ?? `Beat ${beat}`, width, start: at };
+    const ch = { step: i, beat, label: named ?? BEAT_NAMES[beat] ?? `Beat ${beat}`, width, start: at };
     at += width;
     return ch;
   });
