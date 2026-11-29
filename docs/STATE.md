@@ -101,7 +101,7 @@ Plan: `second-game/r4-plan.md` in the project files. Owner's card answer (29 Nov
 | R4.10 | Browser check through the season (`npm run check:browser`): after the five window sizes (Halcyon in 57 to 150 ms, fits, Play in sight, no network), the style bot plays all three aired episodes in a row from Halcyon, going on from each end card: Pilot 200 (Prime Time), Previously On 334 (Prime Time), Cliffhanger 380 (Late Night, one retake), then Halcyon shows "3 of 3 episodes watched, season score 914". No console errors, no requests outside the build. Seeing the tiles fixed their monster names (episode 2 is The Recap, episode 3 Static). Upload zip 0.17 MB, 15 files | Done |
 <!-- r4-rows -->
 
-**R4 result (2026-11-29):** verify green, 284 tests. Cut line A: three episodes play from Halcyon, start to end. The browser check passes at all five window sizes with no network, and the style bot plays the Pilot, Previously On and Cliffhanger in a row (season score 914). Upload zip 0.17 MB (`second-game/rerun-r4-upload.zip`). Playable build for the owner: a private artifact. Not merged or pushed until the owner says so.
+**R4 result (2026-11-29):** verify green, 284 tests. Cut line A: three episodes play from Halcyon, start to end. The browser check passes at all five window sizes with no network, and the style bot plays the Pilot, Previously On and Cliffhanger in a row (season score 914). Upload zip 0.17 MB (`second-game/rerun-r4-upload.zip`). Playable build for the owner: a private artifact. Merged into `main` and pushed on the owner's go-ahead (2026-11-29). Next: R5, the Garage.
 
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
