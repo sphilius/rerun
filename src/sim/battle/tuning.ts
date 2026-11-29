@@ -75,6 +75,15 @@ export const MIX = {
   finaleCost: 50,
 } as const;
 
+/**
+ * The ratings-feed dial (R4.4): the audience level of a fight, 0 to 3, set
+ * from last week's ratings. Each level adds this % to the monster's HP when
+ * the episode is built, and this much to the win bonus. Level 0 changes nothing.
+ */
+export const AUDIENCE_HP_PCT = 12;
+export const AUDIENCE_WIN_BONUS = 5;
+export const AUDIENCE_MAX = 3;
+
 /** The Recap (episode 2): every `every` rounds, at the end of the round, the suits come off; each mix first seen since the last recap pays `perNewMix`. */
 export const RECAP = {
   every: 3,

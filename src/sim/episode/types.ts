@@ -15,6 +15,10 @@ export interface EpisodeDef {
   phases: readonly PhaseDef[];
   /** Retries the player gets on each phase after losing it, before the episode is lost. */
   retries: number;
+  /** The episode reads the ratings-feed dial (R4.4, from episode 3): last week's ratings set its audience. */
+  dial?: boolean;
+  /** The audience level it was built for, 0 to 3; part of the rules id, so a share code replays the same monsters. */
+  audience?: number;
 }
 
 /** After a lost phase: play it again from its start, with a fresh roll of the dice. */

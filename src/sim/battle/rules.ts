@@ -192,7 +192,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   hero.acted = true;
 
   if (s.monster.hp <= 0) {
-    win(s, blow);
+    win(fight, s, blow);
     return s;
   }
   if (readyHeroes(s).length === 0) endRound(fight, s);
@@ -277,7 +277,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     s.monster.hp -= dmg;
     s.events.push({ e: 'burn', dmg });
     if (s.monster.hp <= 0) {
-      win(s, 'burn');
+      win(fight, s, 'burn');
       return;
     }
   }
@@ -316,11 +316,11 @@ function endRound(fight: FightDef, s: BattleState): void {
   }
 }
 
-function win(s: BattleState, blow: Blow): void {
+function win(fight: FightDef, s: BattleState, blow: Blow): void {
   s.outcome = 'won';
   if (blow === 'mix') addRatings(s, RATINGS.flairMix, 'flair');
   if (blow === 'finale') addRatings(s, RATINGS.flairFinale, 'flair');
-  winBonuses(s);
+  winBonuses(s, fight.audience);
   s.events.push({ e: 'won' });
 }
 

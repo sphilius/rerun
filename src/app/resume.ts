@@ -1,5 +1,5 @@
 import { runReplay } from '../sim/core';
-import { EPISODE_VERSION, episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { EPISODE_VERSION, audienceOfRulesId, episodeRules, withAudience, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import type { InProgress } from '../save/save';
 import { episodeCodec } from '../save/episodeCodec';
 import { decodeShareCode, encodeShareCode } from '../save/shareCode';
@@ -12,6 +12,15 @@ export interface EpisodeStart {
   step: number;
   state: EpisodeState;
   resumed: boolean;
+}
+
+/** The episode a saved run was built for: the same audience level its code names (R4.4). */
+export function episodeForSaved(base: EpisodeDef, ip: InProgress): EpisodeDef {
+  try {
+    return withAudience(base, audienceOfRulesId(decodeShareCode(ip.code, episodeCodec).rules));
+  } catch {
+    return base;
+  }
 }
 
 export function freshStart(ep: EpisodeDef, seed: number): EpisodeStart {

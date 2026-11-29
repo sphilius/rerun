@@ -33,7 +33,7 @@ export const isGiantInput = (input: EpisodeInput): input is GiantInput =>
 export function episodeRules(ep: EpisodeDef): Rules<EpisodeState, EpisodeInput> {
   if (ep.phases.length === 0) throw new Error(`episode ${ep.id} has no phases`);
   return {
-    id: `ep-${ep.id}`,
+    id: episodeRulesId(ep),
     version: EPISODE_VERSION,
     init: (seed) => initEpisode(ep, seed),
     step: (state, input) => stepEpisode(ep, state, input),
@@ -41,6 +41,9 @@ export function episodeRules(ep: EpisodeDef): Rules<EpisodeState, EpisodeInput> 
     score: (state) => (state.outcome === 'won' ? state.banked : 0),
   };
 }
+
+/** `ep-<id>`, with `-a<level>` for an episode built for an audience above 0. */
+export const episodeRulesId = (ep: EpisodeDef): string => `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}`;
 
 export function initEpisode(ep: EpisodeDef, seed: number): EpisodeState {
   let rng = seedRng(seed);

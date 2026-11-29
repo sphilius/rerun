@@ -1,6 +1,7 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { GIANT_RATINGS, GIANT_VERSION } from './tuning';
+import { AUDIENCE_WIN_BONUS } from '../battle/tuning';
 import type { GiantAction, GiantDef, GiantEvent, GiantInput, GiantRatingReason, GiantState } from './types';
 
 export const GIANT_ACTIONS: readonly GiantAction[] = ['punch', 'guard', 'charge', 'finisher'];
@@ -97,7 +98,7 @@ function stepGiant(def: GiantDef, prev: GiantState, input: GiantInput): GiantSta
   if (s.monster.hp <= 0) {
     if (finalBlow === 'finisher') rate(s, GIANT_RATINGS.flair, 'flair');
     if (s.building.hp > 0) rate(s, GIANT_RATINGS.standing, 'standing');
-    rate(s, GIANT_RATINGS.win, 'win');
+    rate(s, GIANT_RATINGS.win + AUDIENCE_WIN_BONUS * (def.audience ?? 0), 'win');
     s.outcome = 'won';
     s.events.push({ e: 'won' });
     return s;

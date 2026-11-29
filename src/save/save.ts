@@ -12,6 +12,8 @@ export interface EpisodeRecord {
   bestCode: string;
   /** Halcyon's time slot for the best run (R3.8). */
   slot?: string;
+  /** Ratings of the last won run, best or not: what sets next week's audience (R4.4). */
+  lastRatings?: number;
 }
 
 /** An episode left part way: its seed and inputs (as a share code) and the step of the running order it was on. */
@@ -74,6 +76,7 @@ export function parseSave(text: string | null): SaveData {
       if (isRecord(rec) && Number.isFinite(rec.bestScore) && typeof rec.bestCode === 'string') {
         save.episodes[id] = { bestScore: rec.bestScore as number, bestCode: rec.bestCode };
         if (typeof rec.slot === 'string') save.episodes[id]!.slot = rec.slot;
+        if (Number.isFinite(rec.lastRatings)) save.episodes[id]!.lastRatings = rec.lastRatings as number;
       }
     }
   }
@@ -88,7 +91,14 @@ export function parseSave(text: string | null): SaveData {
 export function recordRun(save: SaveData, episode: string, score: number, code: string, slot?: string): SaveData {
   const prev = save.episodes[episode];
   if (prev && prev.bestScore >= score) return save;
-  return { ...save, episodes: { ...save.episodes, [episode]: { bestScore: score, bestCode: code, ...(slot ? { slot } : {}) } } };
+  return { ...save, episodes: { ...save.episodes, [episode]: { ...prev, bestScore: score, bestCode: code, ...(slot ? { slot } : {}) } } };
+}
+
+/** Notes a won run's ratings for the dial, whether or not it is the best (R4.4). Needs the episode's record, so call it after recordRun. */
+export function noteRatings(save: SaveData, episode: string, ratings: number): SaveData {
+  const rec = save.episodes[episode];
+  if (!rec) return save;
+  return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, lastRatings: ratings } } };
 }
 
 /** Changes one setting. */

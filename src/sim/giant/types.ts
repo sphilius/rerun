@@ -18,6 +18,8 @@ export interface GiantDef {
   finisherBelowPct: number;
   finisherDmg: number;
   maxRounds: number;
+  /** The ratings-feed dial (R4.4), 0 to 3: adds to the win bonus. Absent is 0. */
+  audience?: number;
 }
 
 export type GiantAction = 'punch' | 'guard' | 'charge' | 'finisher';

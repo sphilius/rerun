@@ -1,5 +1,5 @@
 import { episodeCodec } from '../save/episodeCodec';
-import { loadSave, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
+import { loadSave, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
 import { EPISODE_VERSION, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
@@ -82,7 +82,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     const slot = halcyonSlot(state.report, par, state.outcome === 'won');
     saveQuietly((s) => {
       const done = setInProgress(s, null);
-      return state.outcome === 'won' ? recordRun(done, ep.id, score, code, slot.slot) : done;
+      return state.outcome === 'won' ? noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings) : done;
     });
     return { state, after: await endCard(root, ep, script, state, score, code, slot) };
   } finally {
