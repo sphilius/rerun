@@ -13,6 +13,7 @@ import { progressOf, type EpisodeStart } from './resume';
 import { autoplayPlan, type AfterEpisode } from './view/autoplay';
 import { reportRows } from './view/model';
 import { dialEffect } from './view/dial';
+import { isLastAired, seasonSummary } from './view/season';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -225,6 +226,17 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
   if (won && ep.dial) {
     const next = audienceLevel(state.report.ratings, SEASON.find((e) => e.id === ep.id)?.par ?? 1);
     card.appendChild(text('rr-e-next', `Tonight's ${state.report.ratings} ratings set next week's audience: ${AUDIENCE_NAMES[next]} (${next} of 3). ${dialEffect(next)}`));
+  }
+  const season = seasonSummary(loadSave());
+  if (won && isLastAired(ep.id)) {
+    const box = document.createElement('div');
+    box.className = 'rr-e-slot';
+    box.append(
+      text('rr-label', season.complete ? `${SHOW.name}, the season so far: every aired episode watched` : `${SHOW.name}, the season so far: ${season.watched} of ${season.aired} episodes`),
+      text('rr-e-slotname', `Season score ${season.score}`),
+      ...season.episodes.map((e) => text('rr-e-grades', `${e.number}. ${e.title}: ${e.best !== null ? `${e.best}${e.slot ? `, ${e.slot}` : ''}` : 'not watched yet'}`)),
+    );
+    card.appendChild(box);
   }
   if (plan.upcoming) {
     card.appendChild(text('rr-e-next', `Next on ${SHOW.service}: Episode ${plan.upcoming.number}, "${plan.upcoming.title}". Coming next week. ${plan.upcoming.teaser}`));
