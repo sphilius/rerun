@@ -50,6 +50,7 @@ Plan: `second-game/r2-plan.md` in the project files, approved by the owner as su
 | Item | What | Status |
 | --- | --- | --- |
 | R2.1 | Episode runner (`src/sim/episode`): an episode is its playable phases in order, each from its own seed drawn from the episode seed, so one seed and one input list replay the whole episode (rules id `ep-<id>`). Losing a phase offers only a retry of that phase with a fresh seed (the try-fail beat), two per phase for now, then the episode is lost and scores 0. Episode codec: battle bytes plus 240 for a retry, so one share code holds the whole episode | Done |
+| R2.2 | Story as data (`src/story`): the cast, show names and every line of the Pilot in one file (`src/story/pilot.ts`), placed on the owner's ten beats, with a running order of scenes and playable phases, Priya's run-in lines and a retake line. Tests: every phase played once in order, every scene used once, beats in order, no empty lines, and no line names the show it riffs on or a real streaming service. All text is a placeholder draft | Done |
 <!-- r2-rows -->
 
 ## Open with the owner

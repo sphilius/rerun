@@ -1,0 +1,35 @@
+/**
+ * The story as data. Every line the player reads lives in src/story, so the
+ * owner can rewrite the plot, the cast and the antagonist without touching
+ * code. Names are placeholders until the owner approves them.
+ */
+export type SpeakerId = 'caption' | 'dex' | 'priya' | 'sunny' | 'theo' | 'bea' | 'vance' | 'director' | 'monster' | 'announcer';
+
+export interface Line {
+  who: SpeakerId;
+  text: string;
+}
+
+/** A scene takes no input: the player reads it or skips it. `art` names a placeholder still the screen draws. */
+export interface Scene {
+  id: string;
+  /** The classic episode beat it plays (1 to 10, the owner's list of 29 Nov). */
+  beat: number;
+  art: string;
+  lines: readonly Line[];
+}
+
+/** One step of an episode's running order: a scene, or a playable phase by its index in the episode. */
+export type Step = { scene: string } | { phase: number; intro: readonly Line[] };
+
+export interface EpisodeScript {
+  episode: string;
+  number: number;
+  title: string;
+  scenes: readonly Scene[];
+  order: readonly Step[];
+  /** Lines said mid-fight when a hero runs in, by colour index. */
+  arrivals: Partial<Record<number, readonly Line[]>>;
+  /** Shown after a lost phase, before the retry. */
+  retake: readonly Line[];
+}
