@@ -81,6 +81,8 @@ Plan: `second-game/r3-plan.md` in the project files; built on its suggested answ
 | R3.11 | Upload package, `npm run package` (`scripts/package.mjs`), run after a build: `release/rerun-<commit>.zip` with index.html at its root, no dependencies (a plain zip writer on node:zlib, fixed timestamps so a build always zips the same), and its size against the 50 MB budget. The first one is 0.17 MB, 17 files; `unzip -t` passes and it unpacks identical to dist/. `release/` is ignored by git. The upload itself is the owner's (answer 8): the checklist is in the playtest guidebook | Done |
 <!-- r3-rows -->
 
+**R3 result (2026-11-29):** verify green, 205 tests. The browser check passes at all five window sizes with no network (Halcyon in under 0.1 s), and the style bot plays the Pilot from Halcyon to its end card. Upload zip 0.17 MB. Playable build for the owner: a private artifact. Waiting on the owner: their first playtest (timings copied from Settings) and the first private OpenGame upload. Not merged or pushed.
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.
