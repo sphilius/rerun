@@ -1,9 +1,12 @@
 import { loadSave } from '../save/save';
+import { SHOW } from '../story';
 import { showHome } from './home';
+import { ExitToHome, startSession } from './pause';
 
 /**
  * The whole app: Halcyon's home screen, then the chosen episode, then home
- * again. The home screen draws first with no network; episode code loads on demand.
+ * again. The home screen draws first with no network; episode code loads on
+ * demand. "Back to Halcyon" on the pause screen ends the episode's session.
  */
 export async function startApp(root: HTMLElement): Promise<never> {
   for (;;) {
@@ -15,6 +18,13 @@ export async function startApp(root: HTMLElement): Promise<never> {
     if (!ep || !script) continue;
     const saved = loadSave().inProgress;
     const start = (choice.resume && saved ? r.resumeFrom(ep, script, saved) : null) ?? r.freshStart(ep, f.freshSeed());
-    await f.playEpisode(root, ep, script, start);
+    const session = startSession(root, { show: SHOW.name });
+    try {
+      await f.playEpisode(root, ep, script, start, session);
+    } catch (err) {
+      if (!(err instanceof ExitToHome)) throw err;
+    } finally {
+      session.end();
+    }
   }
 }

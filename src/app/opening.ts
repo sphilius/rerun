@@ -1,4 +1,5 @@
 import { CAST, SHOW, type EpisodeScript } from '../story';
+import { ExitToHome, onAbort, type Session } from './pause';
 import { startTitleCard } from './titleCard';
 
 /** Seconds the opening titles run when not skipped. */
@@ -10,7 +11,7 @@ export const OPENING_SECONDS = 8.5;
  * episode card. "Skip intro" (the button, S or Enter) jumps to the episode.
  * Silent until the theme song arrives in R7.
  */
-export function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean): Promise<void> {
+export function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean, session?: Session): Promise<void> {
   if (skip) return Promise.resolve();
   ensureStyles();
   const stop = startTitleCard(root, false);
@@ -25,21 +26,29 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
   el.append(logo, roll, word, card, button);
   root.appendChild(el);
   const hex = ['#e63946', '#2f6fde', '#f4c430', '#2fa84f', '#ee6fb0'];
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const timers: number[] = [];
     const at = (s: number, f: () => void) => timers.push(window.setTimeout(f, s * 1000));
-    const done = () => {
+    const cleanup = () => {
       timers.forEach((t) => clearTimeout(t));
       window.removeEventListener('keydown', onKey);
       el.remove();
       stop();
+    };
+    const off = onAbort(session?.signal, () => {
+      cleanup();
+      reject(new ExitToHome());
+    });
+    const done = () => {
+      off();
+      cleanup();
       resolve();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 's' || e.key === 'S' || e.key === 'Enter' || e.key === 'Escape') {
+      if (e.key === 's' || e.key === 'S' || e.key === 'Enter') {
         e.preventDefault();
         done();
-      }
+      } else if (e.key === 'Escape') session?.pause();
     };
     window.addEventListener('keydown', onKey);
     button.onclick = done;

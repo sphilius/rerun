@@ -3,6 +3,7 @@ import { awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type
 import type { GiantDef, GiantState } from '../sim/giant';
 import { CAST, SHOW, SPEAKERS, type EpisodeScript, type Line } from '../story';
 import { describeEvent } from './battleText';
+import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
 import {
   HERO_KEYS,
@@ -50,6 +51,7 @@ export class PhaseScreen {
     root: HTMLElement,
     private readonly ep: EpisodeDef,
     private readonly script: EpisodeScript,
+    private readonly session?: Session,
   ) {
     this.el = div('rr-screen');
     root.appendChild(this.el);
@@ -95,15 +97,23 @@ export class PhaseScreen {
   choose(state: EpisodeState): Promise<EpisodeInput> {
     this.enter(state);
     const phase = phaseOf(this.ep, state);
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
+      const off = onAbort(this.session?.signal, () => {
+        this.setKeys(null);
+        this.menu.innerHTML = '';
+        clearTimeout(auto);
+        reject(new ExitToHome());
+      });
+      let auto = 0;
       const done = (input: EpisodeInput) => {
+        off();
         this.setKeys(null);
         this.menu.innerHTML = '';
         resolve(input);
       };
       if (awaitingNext(state) || awaitingRetry(this.ep, state)) {
         // A beat to see how the phase ended before the story moves on.
-        setTimeout(() => done(episodeInputs(this.ep, state)[0]!), 900 / this.stage.speed);
+        auto = window.setTimeout(() => done(episodeInputs(this.ep, state)[0]!), 900 / this.stage.speed);
         return;
       }
       if (phase.kind === 'giant') this.chooseGiant(phase.giant, state.giant!, state, done);
@@ -137,14 +147,22 @@ export class PhaseScreen {
 
   /** Shows story lines one at a time; Enter, Space or a click moves on. */
   say(lines: readonly Line[]): Promise<void> {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       let i = 0;
+      const clear = () => {
+        this.speech.classList.remove('on');
+        this.speech.innerHTML = '';
+        this.setKeys(null);
+        this.speech.onclick = null;
+      };
+      const off = onAbort(this.session?.signal, () => {
+        clear();
+        reject(new ExitToHome());
+      });
       const show = () => {
         if (i >= lines.length) {
-          this.speech.classList.remove('on');
-          this.speech.innerHTML = '';
-          this.setKeys(null);
-          this.speech.onclick = null;
+          off();
+          clear();
           resolve();
           return;
         }
@@ -164,7 +182,7 @@ export class PhaseScreen {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           advance();
-        }
+        } else if (e.key === 'Escape') this.session?.pause();
       });
       show();
     });
@@ -218,6 +236,8 @@ export class PhaseScreen {
       const c = HERO_KEYS.indexOf(k as (typeof HERO_KEYS)[number]);
       if (c >= 0) return pickHero(c);
       if (k === 'escape') {
+        // Esc backs out of a hero pick first, then pauses.
+        if (!picking) return this.session?.pause();
         picking = null;
         return draw();
       }
@@ -237,6 +257,7 @@ export class PhaseScreen {
     const options = giantActions(def, g);
     for (const o of options) this.menu.appendChild(button(o.key, o.label, o.detail, () => done(o.input!)));
     this.setKeys((e) => {
+      if (e.key === 'Escape') return this.session?.pause();
       const o = options.find((x) => x.key === e.key);
       if (o) done(o.input!);
     });

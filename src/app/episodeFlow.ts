@@ -5,6 +5,7 @@ import { EPISODE_VERSION, episodeRules, isNext, isRetry, type EpisodeDef, type E
 import { SHOW, SPEAKERS, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { playOpening } from './opening';
+import { onAbort, ExitToHome, type Session } from './pause';
 import { progressOf, type EpisodeStart } from './resume';
 import { reportRows } from './view/model';
 
@@ -20,8 +21,8 @@ export function freshSeed(): number {
   return (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0;
 }
 
-export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, start: EpisodeStart): Promise<EpisodeState> {
-  await playOpening(root, script, start.resumed || loadSave().settings.skipIntro);
+export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, start: EpisodeStart, session?: Session): Promise<EpisodeState> {
+  await playOpening(root, script, start.resumed || loadSave().settings.skipIntro, session);
   const rules = episodeRules(ep);
   const { seed } = start;
   let state = start.state;
@@ -41,10 +42,10 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       keep();
       if ('scene' in step) {
         const scene = script.scenes.find((s) => s.id === step.scene)!;
-        await playScene(root, scene);
+        await playScene(root, scene, session);
         continue;
       }
-      screen ??= new PhaseScreen(root, ep, script);
+      screen ??= new PhaseScreen(root, ep, script, session);
       screen.enter(state);
       // A resumed phase picks up where it was, without its intro again.
       if (!(start.resumed && at === start.step)) await screen.say(step.intro);
@@ -102,8 +103,8 @@ const ART: Record<string, [string, string]> = {
   'next-time': ['Next time on Prism Squad!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
-/** A scene: a placeholder still with its lines one at a time. Enter moves on; Esc or the Skip button skips the scene. */
-export function playScene(root: HTMLElement, scene: Scene): Promise<void> {
+/** A scene: a placeholder still with its lines one at a time. Enter moves on; S or the Skip button skips the scene; Esc pauses. */
+export function playScene(root: HTMLElement, scene: Scene, session?: Session): Promise<void> {
   const [place, bg] = ART[scene.art] ?? [scene.art, '#0b0b12'];
   const card = panel(root, 'rr-scene');
   card.style.background = bg;
@@ -112,13 +113,21 @@ export function playScene(root: HTMLElement, scene: Scene): Promise<void> {
   box.className = 'rr-s-box';
   const skip = document.createElement('button');
   skip.className = 'rr-s-skip';
-  skip.textContent = 'Skip scene (Esc)';
+  skip.textContent = 'Skip scene (S)';
   card.append(where, box, skip);
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let i = 0;
-    const finish = () => {
+    const cleanup = () => {
       window.removeEventListener('keydown', onKey);
       card.remove();
+    };
+    const off = onAbort(session?.signal, () => {
+      cleanup();
+      reject(new ExitToHome());
+    });
+    const finish = () => {
+      off();
+      cleanup();
       resolve();
     };
     const show = () => {
@@ -130,7 +139,8 @@ export function playScene(root: HTMLElement, scene: Scene): Promise<void> {
       box.appendChild(text('rr-more', 'Enter'));
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') finish();
+      if (e.key === 's' || e.key === 'S') finish();
+      else if (e.key === 'Escape') session?.pause();
       else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         i += 1;
@@ -177,7 +187,7 @@ function endCard(root: HTMLElement, script: EpisodeScript, state: EpisodeState, 
     card.appendChild(share);
   }
   card.appendChild(text('rr-t-go', 'Press Enter or click to go back to Halcyon'));
-  return waitFor(card, ['Enter']).then(() => card.remove());
+  return waitFor(card, ['Enter', 'Escape']).then(() => card.remove());
 }
 
 function panel(root: HTMLElement, cls: string): HTMLElement {
