@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:size": "node scripts/check-size.mjs",
-    "verify": "npm run typecheck && npm run test && npm run build && npm run check:size"
+    "verify": "npm run typecheck && npm run test && npm run check:assets && npm run build && npm run check:size",
+    "check:assets": "node scripts/check-assets.mjs",
+    "models-used": "node scripts/models-used.mjs"
   },
   "dependencies": {
     "three": "0.170.0"
