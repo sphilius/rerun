@@ -21,15 +21,22 @@ export interface InProgress {
   step: number;
 }
 
+export interface Settings {
+  volume: number;
+  skipIntro: boolean;
+  /** Count down to the next episode on the end card (R3.6). */
+  autoplay: boolean;
+}
+
 export interface SaveData {
   v: typeof SAVE_VERSION;
-  settings: { volume: number; skipIntro: boolean };
+  settings: Settings;
   episodes: Record<string, EpisodeRecord>;
   inProgress: InProgress | null;
 }
 
 export function emptySave(): SaveData {
-  return { v: SAVE_VERSION, settings: { volume: 0.8, skipIntro: false }, episodes: {}, inProgress: null };
+  return { v: SAVE_VERSION, settings: { volume: 0.8, skipIntro: false, autoplay: true }, episodes: {}, inProgress: null };
 }
 
 /** Parses stored text. Anything unreadable or from an unknown version falls back to an empty save. */
@@ -49,6 +56,7 @@ export function parseSave(text: string | null): SaveData {
     save.settings.volume = settings.volume;
   }
   if (typeof settings.skipIntro === 'boolean') save.settings.skipIntro = settings.skipIntro;
+  if (typeof settings.autoplay === 'boolean') save.settings.autoplay = settings.autoplay;
   if (isRecord(raw.episodes)) {
     for (const [id, rec] of Object.entries(raw.episodes)) {
       if (isRecord(rec) && Number.isFinite(rec.bestScore) && typeof rec.bestCode === 'string') {

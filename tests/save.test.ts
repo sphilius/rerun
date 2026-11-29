@@ -77,7 +77,7 @@ describe('save', () => {
       episodes: { ep1: { bestScore: 120, bestCode: 'ABCD' }, ep2: { bestScore: 'lots' } },
     });
     const save = parseSave(text);
-    expect(save.settings).toEqual({ volume: 0.3, skipIntro: false });
+    expect(save.settings).toEqual({ volume: 0.3, skipIntro: false, autoplay: true });
     expect(save.episodes).toEqual({ ep1: { bestScore: 120, bestCode: 'ABCD' } });
   });
 

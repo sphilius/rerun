@@ -2,6 +2,7 @@ import type { BattleState, FightDef } from '../sim/battle';
 import { awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import type { GiantDef, GiantState } from '../sim/giant';
 import { CAST, SHOW, SPEAKERS, type EpisodeScript, type Line } from '../story';
+import { AUTO_BOT, autoInput } from './autodrive';
 import { describeEvent } from './battleText';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
@@ -71,6 +72,7 @@ export class PhaseScreen {
     this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, bottom);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
+    if (AUTO_BOT) this.stage.speed = 8;
   }
 
   dispose(): void {
@@ -118,6 +120,7 @@ export class PhaseScreen {
       }
       if (phase.kind === 'giant') this.chooseGiant(phase.giant, state.giant!, state, done);
       else this.chooseBattle(phase.fight, state.battle!, state, done);
+      if (AUTO_BOT) auto = window.setTimeout(() => void autoInput(this.ep, state).then(done), 60);
     });
   }
 
@@ -178,6 +181,9 @@ export class PhaseScreen {
         show();
       };
       this.speech.onclick = advance;
+      if (AUTO_BOT) {
+        const tick = window.setInterval(() => (i >= lines.length ? clearInterval(tick) : advance()), 40);
+      }
       this.setKeys((e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();

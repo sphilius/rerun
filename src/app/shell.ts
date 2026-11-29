@@ -1,6 +1,7 @@
 import { loadSave } from '../save/save';
+import type { EpisodeDef } from '../sim/episode';
 import { SHOW } from '../story';
-import { showHome } from './home';
+import { showHome, type HomeChoice } from './home';
 import { ExitToHome, startSession } from './pause';
 
 /**
@@ -9,18 +10,23 @@ import { ExitToHome, startSession } from './pause';
  * demand. "Back to Halcyon" on the pause screen ends the episode's session.
  */
 export async function startApp(root: HTMLElement): Promise<never> {
+  let queued: HomeChoice | null = null;
   for (;;) {
-    const choice = await showHome(root);
+    const choice: HomeChoice = queued ?? (await showHome(root));
+    queued = null;
     if (choice.kind !== 'play') continue;
     const [f, e, s, r] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume')]);
-    const ep = e.EPISODES[choice.id];
+    const ep: EpisodeDef | undefined = e.EPISODES[choice.id];
     const script = s.SCRIPTS[choice.id];
     if (!ep || !script) continue;
     const saved = loadSave().inProgress;
     const start = (choice.resume && saved ? r.resumeFrom(ep, script, saved) : null) ?? r.freshStart(ep, f.freshSeed());
     const session = startSession(root, { show: SHOW.name });
     try {
-      await f.playEpisode(root, ep, script, start, session);
+      const { after } = await f.playEpisode(root, ep, script, start, session);
+      // Autoplay's next episode, or another go, skips the home screen.
+      if (after.kind === 'play') queued = { kind: 'play', id: after.id, resume: false };
+      else if (after.kind === 'again') queued = { kind: 'play', id: ep.id, resume: false };
     } catch (err) {
       if (!(err instanceof ExitToHome)) throw err;
     } finally {
