@@ -1,0 +1,86 @@
+import type { RngState } from '../rng';
+
+/** The five colours, in turn order. A colour's index is how inputs and share codes name a hero. */
+export const COLOURS = ['red', 'blue', 'yellow', 'green', 'pink'] as const;
+export type Colour = (typeof COLOURS)[number];
+
+/**
+ * One fight: who is in it and what they face. Episodes add one hero at a time, so
+ * the roster is set per fight. `audience` (the ratings-feed dial, R4) and `parts`
+ * (Prism Titan parts, R5) are carried now so later batches need no format change;
+ * nothing reads them in R1.
+ */
+export interface FightDef {
+  /** Lower-case id; the rules id becomes `battle-<id>`. */
+  id: string;
+  heroes: readonly Colour[];
+  monster: MonsterDef;
+  /** The feed is cut after this round and the fight is lost. */
+  maxRounds: number;
+  audience: number;
+  parts: readonly string[];
+}
+
+export interface MonsterDef {
+  id: string;
+  name: string;
+  hp: number;
+  /** Inclusive damage range of its attack. */
+  hit: readonly [number, number];
+}
+
+export interface HeroState {
+  colour: Colour;
+  hp: number;
+  maxHp: number;
+  morphed: boolean;
+  down: boolean;
+  /** Has taken their action this round. */
+  acted: boolean;
+}
+
+export interface MonsterState {
+  id: string;
+  hp: number;
+  maxHp: number;
+  /** Colour index of the hero drawing its next attack, or -1. */
+  distractedBy: number;
+}
+
+export type Outcome = 'ongoing' | 'won' | 'lost';
+
+/** What happened during the last input, for the screen and the log. Plain data, part of the hashed state. */
+export type BattleEvent =
+  | { e: 'strike'; hero: number; dmg: number }
+  | { e: 'morph'; hero: number }
+  | { e: 'play'; hero: number; meter: number }
+  | { e: 'distract'; hero: number }
+  | { e: 'heal'; hero: number; target: number; amount: number }
+  | { e: 'monster-hit'; target: number; dmg: number }
+  | { e: 'suit-break'; hero: number }
+  | { e: 'down'; hero: number }
+  | { e: 'round'; round: number; meter: number }
+  | { e: 'won' }
+  | { e: 'lost'; why: 'wiped' | 'feed-cut' };
+
+export interface BattleState {
+  fight: string;
+  round: number;
+  meter: number;
+  heroes: HeroState[];
+  monster: MonsterState;
+  outcome: Outcome;
+  events: BattleEvent[];
+  rng: RngState;
+}
+
+/**
+ * One hero's action. `target` and `partner` are colour indexes (0 red to 4 pink),
+ * so an input means the same thing in every fight.
+ */
+export type BattleInput =
+  | { act: 'strike' }
+  | { act: 'morph' }
+  | { act: 'play' }
+  | { act: 'distract' }
+  | { act: 'heal'; target: number };

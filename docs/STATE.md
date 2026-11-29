@@ -13,8 +13,21 @@ _Updated with every item._
 
 **R0 result (2026-11-29):** verify green, 28 tests. The built page draws its first frame in about 1.2 s in headless Chromium at 1024x640 and makes no network requests. Build is 0.44 MB. Not pushed.
 
-## Next: batch R1, battle (branch `r1-battle`, cut from `r0-setup`)
-Turn system, shared morph meter, colour mixing, ratings scoring, one placeholder monster, bot playtests. Replaces the stub ruleset and its golden test.
+## Batch R1: battle (branch `r1-battle`, cut from `main` at 52bba74, started 2026-11-29)
+
+Plan: `second-game/r1-plan.md` in the project files. Every number is a placeholder in `src/sim/battle/tuning.ts` until the bots tune it.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R1.1 | Battle core (`src/sim/battle`): fight definitions with a per-fight roster, colour-order turns, the shared morph meter, strike, morph, play to the cameras, distract and heal, the monster's attack, suit break, win, wipe and feed-cut losses, `legalInputs` shared by bots, screen and replays | Done |
+| R1.2 | Ratings and score, the Laugh Track gimmick | Next |
+| R1.3 | Colour mixing: ten mixes and the white finisher | |
+| R1.4 | Battle input codec and share-code round trip | |
+| R1.5 | Bots and `npm run bots` | |
+| R1.6 | Bot budgets as tests, and tuning | |
+| R1.7 | Debug battle screen behind `?debug=battle` | |
+| R1.8 | Retire the R0 stub and port its tests (owner sign-off) | |
+| R1.9 | Mid-fight arrival (below the cut line) | |
 
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
