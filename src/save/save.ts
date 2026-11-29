@@ -1,0 +1,87 @@
+/**
+ * The local save: settings plus each episode's best result. Kept in
+ * localStorage, which can be missing or throw (private windows, blocked
+ * storage), so every read and write is guarded and the game runs without it.
+ */
+export const SAVE_VERSION = 1;
+const KEY = 'rerun.save';
+
+export interface EpisodeRecord {
+  bestScore: number;
+  /** Share code of the best run, so it can be rewatched or sent to the Director's Room. */
+  bestCode: string;
+}
+
+export interface SaveData {
+  v: typeof SAVE_VERSION;
+  settings: { volume: number; skipIntro: boolean };
+  episodes: Record<string, EpisodeRecord>;
+}
+
+export function emptySave(): SaveData {
+  return { v: SAVE_VERSION, settings: { volume: 0.8, skipIntro: false }, episodes: {} };
+}
+
+/** Parses stored text. Anything unreadable or from an unknown version falls back to an empty save. */
+export function parseSave(text: string | null): SaveData {
+  if (!text) return emptySave();
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return emptySave();
+  }
+  if (!isRecord(raw) || raw.v !== SAVE_VERSION) return emptySave();
+  const save = emptySave();
+  const settings = isRecord(raw.settings) ? raw.settings : {};
+  if (typeof settings.volume === 'number' && settings.volume >= 0 && settings.volume <= 1) {
+    save.settings.volume = settings.volume;
+  }
+  if (typeof settings.skipIntro === 'boolean') save.settings.skipIntro = settings.skipIntro;
+  if (isRecord(raw.episodes)) {
+    for (const [id, rec] of Object.entries(raw.episodes)) {
+      if (isRecord(rec) && Number.isFinite(rec.bestScore) && typeof rec.bestCode === 'string') {
+        save.episodes[id] = { bestScore: rec.bestScore as number, bestCode: rec.bestCode };
+      }
+    }
+  }
+  return save;
+}
+
+/** Records a finished run; keeps the old record unless the new score beats it. */
+export function recordRun(save: SaveData, episode: string, score: number, code: string): SaveData {
+  const prev = save.episodes[episode];
+  if (prev && prev.bestScore >= score) return save;
+  return { ...save, episodes: { ...save.episodes, [episode]: { bestScore: score, bestCode: code } } };
+}
+
+export function loadSave(storage: Pick<Storage, 'getItem'> | undefined = safeStorage()): SaveData {
+  try {
+    return parseSave(storage?.getItem(KEY) ?? null);
+  } catch {
+    return emptySave();
+  }
+}
+
+/** Returns false when the save could not be written; the game carries on regardless. */
+export function writeSave(save: SaveData, storage: Pick<Storage, 'setItem'> | undefined = safeStorage()): boolean {
+  try {
+    if (!storage) return false;
+    storage.setItem(KEY, JSON.stringify(save));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function safeStorage(): Storage | undefined {
+  try {
+    return typeof localStorage === 'undefined' ? undefined : localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
