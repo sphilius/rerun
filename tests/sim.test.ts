@@ -4,15 +4,27 @@ import { describe, expect, it } from 'vitest';
 import { IllegalInput, runReplay, type Replay } from '../src/sim/core';
 import { canonicalJson, hashState } from '../src/sim/hash';
 import { nextInt, nextU32, seedRng } from '../src/sim/rng';
-import { stubRules, type StubInput } from '../src/sim/rules/stub';
+import { BATTLE_VERSION, FIGHTS, battleRules, legalInputs, type BattleInput } from '../src/sim/battle';
 
-const replay = (seed: number, inputs: StubInput[]): Replay<StubInput> => ({
-  rules: 'stub',
-  version: 1,
+/** The replay checks run on the real battle (the R0 stand-in ruleset is retired, R1.8). */
+const duo = battleRules(FIGHTS.duo!);
+const replay = (seed: number, inputs: BattleInput[]): Replay<BattleInput> => ({
+  rules: duo.id,
+  version: BATTLE_VERSION,
   seed,
   inputs,
 });
-const strikes = (n: number): StubInput[] => Array.from({ length: n }, () => ({ kind: 'strike' }));
+/** The first legal input at every step, for n steps or until the fight ends. Fixed by the rules alone. */
+const firstLegal = (seed: number, n = Infinity): BattleInput[] => {
+  let state = duo.init(seed);
+  const inputs: BattleInput[] = [];
+  while (inputs.length < n && !duo.isOver(state)) {
+    const input = legalInputs(state)[0]!;
+    inputs.push(input);
+    state = duo.step(state, input);
+  }
+  return inputs;
+};
 
 describe('rng', () => {
   it('is reproducible from a seed and never mutates its state', () => {
@@ -54,44 +66,46 @@ describe('hash', () => {
 
 describe('replays', () => {
   it('reach the same state, score and hash every time', () => {
-    const r = replay(1234, [...strikes(3), { kind: 'pose' }, ...strikes(1)]);
-    const first = runReplay(stubRules, r);
+    const r = replay(1234, firstLegal(1234));
+    const first = runReplay(duo, r);
     for (let i = 0; i < 20; i++) {
-      const again = runReplay(stubRules, r);
+      const again = runReplay(duo, r);
       expect(again.hash).toBe(first.hash);
       expect(again.score).toBe(first.score);
     }
   });
 
-  it('match a recorded golden result (update only when the stub rules change on purpose)', () => {
-    const result = runReplay(stubRules, replay(1234, strikes(5)));
+  it('match a recorded golden result (update only when the battle rules change on purpose)', () => {
+    const result = runReplay(duo, replay(1234, firstLegal(1234, 12)));
     expect({ hash: result.hash, score: result.score, applied: result.applied }).toMatchInlineSnapshot(`
       {
-        "applied": 5,
-        "hash": "e418e75b",
+        "applied": 12,
+        "hash": "a3ae0fd9",
         "score": 0,
       }
     `);
   });
 
   it('diverge when the seed changes', () => {
-    const a = runReplay(stubRules, replay(1, strikes(4)));
-    const b = runReplay(stubRules, replay(2, strikes(4)));
+    const a = runReplay(duo, replay(1, firstLegal(1, 4)));
+    const b = runReplay(duo, replay(2, firstLegal(1, 4)));
     expect(a.hash).not.toBe(b.hash);
   });
 
   it('refuse inputs after the fight ends, so padded replays cannot farm ratings', () => {
-    expect(() => runReplay(stubRules, replay(9, [...strikes(30), { kind: 'pose' }]))).toThrow(IllegalInput);
+    const done = firstLegal(9);
+    expect(duo.isOver(runReplay(duo, replay(9, done)).state)).toBe(true);
+    expect(() => runReplay(duo, replay(9, [...done, { hero: 0, act: 'play' }]))).toThrow(IllegalInput);
   });
 
   it('refuse replays for other rules or versions', () => {
-    expect(() => runReplay(stubRules, { ...replay(1, []), version: 2 })).toThrow(/version/);
-    expect(() => runReplay(stubRules, { ...replay(1, []), rules: 'other' })).toThrow(/stub/);
+    expect(() => runReplay(duo, { ...replay(1, []), version: BATTLE_VERSION + 1 })).toThrow(/version/);
+    expect(() => runReplay(duo, { ...replay(1, []), rules: 'other' })).toThrow(/battle-duo/);
   });
 
   it('refuse unknown inputs', () => {
-    const bad = replay(1, [{ kind: 'dance' } as unknown as StubInput]);
-    expect(() => runReplay(stubRules, bad)).toThrow(IllegalInput);
+    const bad = replay(1, [{ hero: 0, act: 'dance' } as unknown as BattleInput]);
+    expect(() => runReplay(duo, bad)).toThrow(IllegalInput);
   });
 });
 

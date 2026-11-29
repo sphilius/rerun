@@ -1,62 +1,65 @@
 import { describe, expect, it } from 'vitest';
 import { runReplay, type Replay } from '../src/sim/core';
-import { stubRules, type StubInput } from '../src/sim/rules/stub';
+import { BATTLE_VERSION, FIGHTS, battleRules, type BattleInput } from '../src/sim/battle';
+import { battleCodec } from '../src/save/battleCodec';
 import { emptySave, loadSave, parseSave, recordRun, writeSave } from '../src/save/save';
-import { BadShareCode, decodeShareCode, encodeShareCode, type InputCodec } from '../src/save/shareCode';
+import { BadShareCode, decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 
-const stubCodec: InputCodec<StubInput> = {
-  encode: (i) => (i.kind === 'strike' ? 0 : 1),
-  decode: (b) => {
-    if (b === 0) return { kind: 'strike' };
-    if (b === 1) return { kind: 'pose' };
-    throw new BadShareCode(`unknown input byte ${b}`);
-  },
-};
-
-const sample: Replay<StubInput> = {
-  rules: 'stub',
-  version: 1,
+/** The share-code checks run on the real battle and its codec (the R0 stand-in ruleset is retired, R1.8). */
+const duo = battleRules(FIGHTS.duo!);
+const sample: Replay<BattleInput> = {
+  rules: duo.id,
+  version: BATTLE_VERSION,
   seed: 0xdeadbeef,
-  inputs: [{ kind: 'strike' }, { kind: 'pose' }, { kind: 'strike' }, { kind: 'strike' }],
+  inputs: [
+    { hero: 0, act: 'morph' },
+    { hero: 1, act: 'play' },
+    { hero: 0, act: 'play' },
+    { hero: 1, act: 'play' },
+    { hero: 1, act: 'morph' },
+    { hero: 0, act: 'strike' },
+    { hero: 0, act: 'mix', partner: 1 },
+  ],
 };
 
 describe('share codes', () => {
   it('round-trip a replay exactly, and the decoded replay scores the same', () => {
-    const code = encodeShareCode(sample, stubCodec);
-    const back = decodeShareCode(code, stubCodec);
+    const code = encodeShareCode(sample, battleCodec);
+    const back = decodeShareCode(code, battleCodec);
     expect(back).toEqual(sample);
-    expect(runReplay(stubRules, back).hash).toBe(runReplay(stubRules, sample).hash);
+    expect(runReplay(duo, back).hash).toBe(runReplay(duo, sample).hash);
+    expect(runReplay(duo, back).applied).toBe(sample.inputs.length);
   });
 
   it('are short enough for a QR code at episode length', () => {
-    const long: Replay<StubInput> = { ...sample, inputs: Array.from({ length: 200 }, () => ({ kind: 'pose' })) };
-    const code = encodeShareCode(long, stubCodec);
+    const long: Replay<BattleInput> = { ...sample, inputs: Array.from({ length: 200 }, () => ({ hero: 1, act: 'play' })) };
+    const code = encodeShareCode(long, battleCodec);
     expect(code.replace(/-/g, '').length).toBeLessThan(400);
-    expect(decodeShareCode(code, stubCodec).inputs).toHaveLength(200);
+    expect(decodeShareCode(code, battleCodec).inputs).toHaveLength(200);
   });
 
   it('use only unambiguous characters in groups of four', () => {
-    const code = encodeShareCode(sample, stubCodec);
+    const code = encodeShareCode(sample, battleCodec);
     expect(code).toMatch(/^[0-9A-HJKMNP-TV-Z]{1,4}(-[0-9A-HJKMNP-TV-Z]{1,4})*$/);
   });
 
   it('forgive lower case, spaces and look-alike letters', () => {
-    const code = encodeShareCode(sample, stubCodec);
+    const code = encodeShareCode(sample, battleCodec);
     const sloppy = code.toLowerCase().replace(/-/g, ' ').replace(/0/g, 'o').replace(/1/g, 'l');
-    expect(decodeShareCode(sloppy, stubCodec)).toEqual(sample);
+    expect(decodeShareCode(sloppy, battleCodec)).toEqual(sample);
   });
 
   it('catch a single mistyped character', () => {
-    const code = encodeShareCode(sample, stubCodec);
+    const code = encodeShareCode(sample, battleCodec);
     const chars = code.split('');
     const idx = chars.findIndex((c) => c !== '-');
     chars[idx] = chars[idx] === 'A' ? 'B' : 'A';
-    expect(() => decodeShareCode(chars.join(''), stubCodec)).toThrow(BadShareCode);
+    expect(() => decodeShareCode(chars.join(''), battleCodec)).toThrow(BadShareCode);
   });
 
   it('reject junk', () => {
-    expect(() => decodeShareCode('HELLO', stubCodec)).toThrow(BadShareCode);
-    expect(() => decodeShareCode('!!!!-!!!!-!!!!', stubCodec)).toThrow(BadShareCode);
+    expect(() => decodeShareCode('HELLO', battleCodec)).toThrow(BadShareCode);
+    expect(() => decodeShareCode('!!!!-!!!!-!!!!', battleCodec)).toThrow(BadShareCode);
   });
 });
 
