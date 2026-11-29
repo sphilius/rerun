@@ -271,3 +271,18 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
       return null;
   }
 }
+
+/** The end card's report rows: popularity first, then how the mission went. */
+export function reportRows(report: import('../../sim/episode').ReportCard): [string, string][] {
+  return [
+    ['Ratings', String(report.ratings)],
+    ['Rounds played', String(report.rounds)],
+    ['Retakes', String(report.retries)],
+    ['Colour mixes found', report.mixesFound.length ? `${report.mixesFound.length} (${report.mixesFound.join(', ')})` : '0'],
+    ['Heroes downed', String(report.heroesDowned)],
+    ['Suits broken', String(report.suitBreaks)],
+    ['Damage taken', `${report.damageTaken} HP`],
+    ['City damage', String(report.cityDamage)],
+    ['Buildings saved', `${report.buildingsSaved} saved, ${report.buildingsLost} lost`],
+  ];
+}

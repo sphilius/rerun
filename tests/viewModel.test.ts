@@ -64,3 +64,14 @@ describe('battle screen model', () => {
     expect(giantCues(g.events)).toContainEqual({ kind: 'aim', target: g.aim });
   });
 });
+
+describe('end card', () => {
+  it('lists ratings first, then the mission numbers', async () => {
+    const { reportRows } = await import('../src/app/view/model');
+    const { emptyReport } = await import('../src/sim/episode');
+    const rows = reportRows({ ...emptyReport(), ratings: 120, mixesFound: ['violet'], buildingsSaved: 1 });
+    expect(rows[0]).toEqual(['Ratings', '120']);
+    expect(rows.find((r) => r[0] === 'Colour mixes found')![1]).toBe('1 (violet)');
+    expect(rows.find((r) => r[0] === 'Buildings saved')![1]).toBe('1 saved, 0 lost');
+  });
+});

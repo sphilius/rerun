@@ -102,7 +102,8 @@ export class PhaseScreen {
         resolve(input);
       };
       if (awaitingNext(state) || awaitingRetry(this.ep, state)) {
-        done(episodeInputs(this.ep, state)[0]!);
+        // A beat to see how the phase ended before the story moves on.
+        setTimeout(() => done(episodeInputs(this.ep, state)[0]!), 900 / this.stage.speed);
         return;
       }
       if (phase.kind === 'giant') this.chooseGiant(phase.giant, state.giant!, state, done);
