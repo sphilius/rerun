@@ -42,7 +42,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     mixesUsed: [],
     lastMix: '',
     lastMixRound: 0,
-    ...(fight.monster.gimmick === 'recap' ? { recapShown: 0 } : {}),
+    ...(fight.monster.gimmick === 'recap' ? { recapReel: [], recapPoses: 0 } : {}),
     heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map(newHero),
     monster: {
       id: fight.monster.id,
@@ -157,6 +157,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       const gain = hero.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed;
       s.meter = Math.min(TUNING.meterMax, s.meter + gain);
       s.events.push({ e: 'play', hero: me, meter: gain, pose: hero.morphed });
+      if (hero.morphed && s.recapPoses !== undefined) s.recapPoses += 1;
       rateAction(s, hero, hero.morphed ? RATINGS.pose : RATINGS.play);
       break;
     }
@@ -205,6 +206,7 @@ function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
   const first = !s.mixesUsed.includes(mix.id);
   const rerun = isRerun(s, mix.id);
   if (first) s.mixesUsed.push(mix.id);
+  if (s.recapReel && !s.recapReel.includes(mix.id)) s.recapReel.push(mix.id);
   s.lastMix = mix.id;
   s.lastMixRound = s.round;
   let dmg = 0;
@@ -389,6 +391,7 @@ function clone(s: BattleState): BattleState {
   return {
     ...s,
     mixesUsed: [...s.mixesUsed],
+    ...(s.recapReel ? { recapReel: [...s.recapReel] } : {}),
     heroes: s.heroes.map((h) => ({ ...h })),
     monster: { ...s.monster },
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],

@@ -149,3 +149,32 @@ describe('giant fight budgets (Pilot)', () => {
     expect(r.style!.winMinutes.median).toBeLessThanOrEqual(1);
   });
 });
+
+/** R4: every later giant fight meets the Pilot's giant budgets. */
+describe.each(Object.keys(GIANTS).filter((id) => id !== 'pilot'))('giant fight budgets: %s', (id) => {
+  const r = Object.fromEntries(GIANT_BOTS.map((b) => [b.name, giantPlaytest(GIANTS[id]!, b, 300)]));
+
+  it('style wins at least 90 % and safe play at least 80 %', () => {
+    expect(r.style!.winRate).toBeGreaterThanOrEqual(0.9);
+    expect(r.greedy!.winRate).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('random play wins at most 75 %, and scores far less', () => {
+    expect(r.random!.winRate).toBeLessThanOrEqual(0.75);
+    expect(r.random!.score.median * 2).toBeLessThanOrEqual(r.style!.score.median);
+  });
+
+  it('the building is a real choice: style saves it at least 90 %, play that ignores it loses it at least 20 %', () => {
+    expect(r.style!.standingRate).toBeGreaterThanOrEqual(0.9);
+    expect(r.greedy!.standingRate).toBeLessThanOrEqual(0.8);
+  });
+
+  it('style scores at least 2 times what safe play scores (medians)', () => {
+    expect(r.style!.score.median).toBeGreaterThanOrEqual(2 * r.greedy!.score.median);
+  });
+
+  it('a style win takes 45 to 60 seconds', () => {
+    expect(r.style!.winMinutes.median).toBeGreaterThanOrEqual(0.75);
+    expect(r.style!.winMinutes.median).toBeLessThanOrEqual(1);
+  });
+});

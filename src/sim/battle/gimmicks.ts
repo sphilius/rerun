@@ -1,6 +1,6 @@
 import { nextInt } from '../rng';
 import { addRatings } from './ratings';
-import { RECAP, STATIC } from './tuning';
+import { RECAP, STATIC, TUNING } from './tuning';
 import { COLOURS, type BattleState, type FightDef } from './types';
 
 /**
@@ -19,11 +19,12 @@ export function roundsToGimmick(fight: FightDef, round: number): number | null {
   return every - ((round - 1) % every);
 }
 
-/** "Previously on Prism Squad!": every suit comes off, and the recap pays for the new mixes it shows. */
+/** "Previously on Prism Squad!": every suit comes off, and the recap pays for each different mix it shows from the last stretch. */
 function recap(s: BattleState): void {
-  const shown = s.recapShown ?? 0;
-  const fresh = s.mixesUsed.length - shown;
-  s.recapShown = s.mixesUsed.length;
+  const fresh = s.recapReel?.length ?? 0;
+  const poses = s.recapPoses ?? 0;
+  s.recapReel = [];
+  s.recapPoses = 0;
   let unsuited = 0;
   for (const h of s.heroes) {
     if (h.morphed && !h.down) {
@@ -31,8 +32,16 @@ function recap(s: BattleState): void {
       unsuited += 1;
     }
   }
-  s.events.push({ e: 'recap', unsuited, newMixes: fresh });
-  addRatings(s, fresh * RECAP.perNewMix, 'recap');
+  s.meter = Math.min(TUNING.meterMax, s.meter + unsuited * RECAP.meterPerSuit);
+  const dull = fresh + poses < RECAP.dullBelow;
+  s.events.push({ e: 'recap', unsuited, mixes: fresh, poses, dull });
+  addRatings(s, fresh * RECAP.perMix + poses * RECAP.perPose, 'recap');
+  if (dull) {
+    // A dull recap: viewers change the channel.
+    const lost = Math.min(s.ratings, RECAP.dullCost);
+    s.ratings -= lost;
+    if (lost > 0) s.events.push({ e: 'ratings', points: -lost, why: 'recap' });
+  }
 }
 
 /** Static retunes the suits: a shuffle of the five colours, one to each hero present, in colour order. */

@@ -98,8 +98,8 @@ export type BattleEvent =
   | { e: 'meter'; amount: number }
   | { e: 'revive'; hero: number; hp: number }
   | { e: 'laugh'; heal: number }
-  /** "Previously on...": the suits came off; `ratings` paid for the new mixes the recap showed. */
-  | { e: 'recap'; unsuited: number; newMixes: number }
+  /** "Previously on...": the suits came off; `mixes` is how many different mixes the recap showed (and paid for). */
+  | { e: 'recap'; unsuited: number; mixes: number; poses: number; dull: boolean }
   /** Static retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
   | { e: 'retune'; heroes: number[]; suits: number[] }
   | { e: 'won' }
@@ -125,8 +125,10 @@ export interface BattleState {
   /** The mix used most recently and the round it was used, so the same mix two rounds running (a rerun) pays less. */
   lastMix: MixId | '';
   lastMixRound: number;
-  /** How many mixes the last recap had already shown (The Recap only; absent otherwise). */
-  recapShown?: number;
+  /** The different mixes used since the last recap, which the next recap shows (The Recap only; absent otherwise). */
+  recapReel?: MixId[];
+  /** Poses struck since the last recap, which it shows too (The Recap only). */
+  recapPoses?: number;
   heroes: HeroState[];
   monster: MonsterState;
   outcome: Outcome;

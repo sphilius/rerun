@@ -16,4 +16,14 @@ export const EPISODES: Record<string, EpisodeDef> = {
     ],
     retries: RETRIES,
   },
+  /** Episode 2, "Previously On": Sunny's party wave (beat 3), The Recap (beat 4), then the Titan with its first real part (beats 5 to 8). */
+  'previously-on': {
+    id: 'previously-on',
+    phases: [
+      { kind: 'battle', fight: WAVES['party-wave']! },
+      { kind: 'battle', fight: FIGHTS.recap! },
+      { kind: 'giant', giant: GIANTS['previously-on']! },
+    ],
+    retries: RETRIES,
+  },
 };

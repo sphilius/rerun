@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { greedyBot, playtest, randomBot, runBot, styleBot, targetMinutes, type BotReport } from '../src/bots/bots';
 import { runReplay } from '../src/sim/core';
 import { FIGHTS, WAVES, battleRules } from '../src/sim/battle';
-import { EPISODES } from '../src/sim/episode';
+import { EPISODES, withAudience } from '../src/sim/episode';
 import { EPISODE_BOTS, episodePlaytest } from '../src/bots/episodeBots';
 import { battleCodec } from '../src/save/battleCodec';
 import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
@@ -129,5 +129,30 @@ describe('the whole Pilot episode (wave, fight, giant fight, retakes)', () => {
   it('every phase of a won episode takes some play time (minutes per beat for R3 to compare)', () => {
     expect(r.style!.phaseMinutes).toHaveLength(ep.phases.length);
     for (const m of r.style!.phaseMinutes) expect(m).toBeGreaterThan(0);
+  });
+});
+
+/** R4: every later episode meets the Pilot's whole-episode budgets, at the audience level it is played at (all four for an episode with the dial). */
+describe.each(Object.keys(EPISODES).filter((id) => id !== 'pilot'))('the whole episode: %s', (id) => {
+  const base = EPISODES[id]!;
+  const levels = base.dial ? [0, 1, 2, 3] : [0];
+  describe.each(levels)('audience level %i', (level) => {
+    const ep = withAudience(base, level);
+    const r = Object.fromEntries(EPISODE_BOTS.map((b) => [b.name, episodePlaytest(ep, b, 200)]));
+
+    it('style and safe play finish the episode, random play does not', () => {
+      expect(r.style!.winRate).toBeGreaterThanOrEqual(0.9);
+      expect(r.greedy!.winRate).toBeGreaterThanOrEqual(0.8);
+      expect(r.random!.winRate).toBeLessThanOrEqual(0.1);
+    });
+
+    it('stylish play scores at least 2 times safe play over the episode', () => {
+      expect(r.style!.score.median).toBeGreaterThanOrEqual(2 * r.greedy!.score.median);
+    });
+
+    it('every phase of a won episode takes some play time', () => {
+      expect(r.style!.phaseMinutes).toHaveLength(ep.phases.length);
+      for (const m of r.style!.phaseMinutes) expect(m).toBeGreaterThan(0);
+    });
   });
 });

@@ -84,10 +84,16 @@ export const AUDIENCE_HP_PCT = 12;
 export const AUDIENCE_WIN_BONUS = 5;
 export const AUDIENCE_MAX = 3;
 
-/** The Recap (episode 2): every `every` rounds, at the end of the round, the suits come off; each mix first seen since the last recap pays `perNewMix`. */
+/** The Recap (episode 2): every `every` rounds, at the end of the round, the suits come off (handing back `meterPerSuit` each); each different mix used since the last recap pays `perMix`, and each pose `perPose`: the recap shows the best bits. */
 export const RECAP = {
-  every: 3,
-  perNewMix: 6,
+  every: 4,
+  perMix: 8,
+  perPose: 4,
+  /** A recap with fewer best bits than this (mixes plus poses) is dull, and viewers change the channel: `dullCost` ratings are lost. */
+  dullBelow: 3,
+  dullCost: 20,
+  /** Meter handed back for each suit the recap takes off, so the team can suit up again. */
+  meterPerSuit: 20,
 } as const;
 
 /** Static (episode 3): every `every` rounds, at the end of the round, each hero present gets a new suit colour, no two alike. */

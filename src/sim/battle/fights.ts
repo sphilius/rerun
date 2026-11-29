@@ -18,6 +18,16 @@ export const extras = (hp: number): MonsterDef => ({
   attacks: 1,
 });
 
+/** Episode 2's monster: born from a clip show that was never aired. Every third round, "Previously on..." and the suits come off. */
+export const theRecap = (hp: number, attacks = 1): MonsterDef => ({
+  id: 'recap',
+  name: 'The Recap',
+  hp,
+  hit: [4, 7],
+  attacks,
+  gimmick: 'recap',
+});
+
 const fight = (
   id: string,
   heroes: FightDef['heroes'],
@@ -48,6 +58,7 @@ export const FIGHTS: Record<string, FightDef> = {
   pilot: fight('pilot', ['red', 'blue'], laughTrack(60, 1), MAX_ROUNDS, { blue: 4 }),
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS),
   trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(100, 2), MAX_ROUNDS),
+  recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(100, 2), MAX_ROUNDS),
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(185, 3), MAX_ROUNDS),
 };
 
@@ -57,4 +68,6 @@ export const FIGHTS: Record<string, FightDef> = {
  */
 export const WAVES: Record<string, FightDef> = {
   'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS),
+  /** Episode 2: Sunny alone at a birthday party when the Extras crash it. */
+  'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS),
 };

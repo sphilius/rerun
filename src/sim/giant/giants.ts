@@ -16,4 +16,15 @@ export const GIANTS: Record<string, GiantDef> = {
     finisherDmg: 25,
     maxRounds: 6,
   },
+  /** Episode 2: the ratings bought the Titan its first real part, a steel fist. Funland, the party hall, is in the way. */
+  'previously-on': {
+    id: 'previously-on',
+    monster: { id: 'recap', name: 'The Recap', hp: 46, hit: [7, 11] },
+    titan: { name: 'Prism Titan (steel fist)', hp: 40, punch: [10, 13] },
+    building: { name: 'Funland party hall', hp: 20 },
+    buildingAimQuarters: 2,
+    finisherBelowPct: 40,
+    finisherDmg: 25,
+    maxRounds: 6,
+  },
 };

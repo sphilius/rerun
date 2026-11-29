@@ -10,6 +10,7 @@ import {
   legalInputs,
   mixFor,
   mixOf,
+  roundsToGimmick,
   suitOf,
   type BattleInput,
   type BattleState,
@@ -95,6 +96,9 @@ function best(state: BattleState, value: (input: BattleInput) => number): Battle
   return top;
 }
 
+/** The Recap takes the suits off at the end of this round, as the HUD's countdown shows: a suit put on now is wasted. */
+const recapDue = (state: BattleState, fight: FightDef): boolean => fight.monster.gimmick === 'recap' && roundsToGimmick(fight, state.round) === 1;
+
 /** Any legal input, uniformly: any hero, any action. The floor every other bot must beat. */
 export const randomBot: Bot = {
   name: 'random',
@@ -108,7 +112,7 @@ export const randomBot: Bot = {
  */
 export const greedyBot: Bot = {
   name: 'greedy',
-  choose(state, _fight, rng) {
+  choose(state, fight, rng) {
     const value = (i: BattleInput): number => {
       const me = heroOf(state, i.hero);
       switch (i.act) {
@@ -119,7 +123,7 @@ export const greedyBot: Bot = {
           return target.hp <= 10 ? 100 - target.hp + (me.morphed ? 0 : 1) : -1;
         }
         case 'morph':
-          return 60;
+          return recapDue(state, fight) ? -1 : 60;
         case 'mix': {
           const perTurn = mixDamage(state, mixId(state, i)!) / 2;
           return perTurn > strikeAvg(true) ? 20 + perTurn : -1;
@@ -186,7 +190,7 @@ export const styleBot: Bot = {
           const opens = state.heroes.filter(
             (h) => h.morphed && !h.down && !state.mixesUsed.includes(mixFor(suitOf(heroOf(state, i.hero)), suitOf(h)).id),
           ).length;
-          return 60 + 5 * opens;
+          return recapDue(state, fight) ? -1 : 60 + 5 * opens;
         }
         case 'play':
           return me.morphed ? (lowEnough && !waitForFresh ? -1 : RATINGS.pose) : RATINGS.play + 3;

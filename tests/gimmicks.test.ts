@@ -9,41 +9,59 @@ const round = (s: BattleState, acts: BattleInput[]): BattleState => acts.reduce(
 const playAll = (s: BattleState) => round(s, [0, 1, 2].map((hero) => ({ hero, act: 'play' }) as BattleInput));
 
 describe('The Recap (R4.2)', () => {
-  it('counts down to every third round', () => {
-    expect([1, 2, 3, 4, 5, 6, 7].map((r) => roundsToGimmick(recapDef, r))).toEqual([3, 2, 1, 3, 2, 1, 3]);
+  it('counts down to every fourth round', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((r) => roundsToGimmick(recapDef, r))).toEqual([4, 3, 2, 1, 4, 3, 2, 1, 4]);
     expect(roundsToGimmick(FIGHTS.pilot!, 3)).toBeNull();
   });
 
-  it('takes every suit off at the end of round 3, and not before', () => {
+  it('takes every suit off at the end of round 4, and not before, handing back meter for each', () => {
     let s = rules.init(4);
     s = round(s, [{ hero: 0, act: 'morph' }, { hero: 1, act: 'play' }, { hero: 2, act: 'play' }]);
     expect(s.heroes[0]!.morphed).toBe(true);
     s = playAll(s);
+    s = playAll(s);
     expect(s.heroes[0]!.morphed).toBe(true);
     expect(s.events.some((e) => e.e === 'recap')).toBe(false);
+    s.meter = 0;
     s = playAll(s);
-    expect(s.round).toBe(4);
-    expect(s.events).toContainEqual({ e: 'recap', unsuited: 1, newMixes: 0 });
+    expect(s.round).toBe(5);
+    expect(s.events).toContainEqual({ e: 'recap', unsuited: 1, mixes: 0, poses: 3, dull: false });
+    // 8 for Dex's pose, 20 each for two plays, the recap's refund for one suit, then the new round's 10.
+    expect(s.meter).toBe(8 + 20 + 20 + RECAP.meterPerSuit + 10);
     expect(s.heroes.every((h) => !h.morphed)).toBe(true);
   });
 
-  it('pays for each mix first seen since the last recap', () => {
+  it('pays for each different mix used since the last recap', () => {
     let s = rules.init(9);
     s.meter = 100;
     for (const h of s.heroes) h.morphed = true;
     s = round(s, [{ hero: 0, act: 'mix', partner: 1 }, { hero: 2, act: 'play' }]);
     s = round(s, [{ hero: 1, act: 'mix', partner: 2 }, { hero: 0, act: 'play' }]);
+    s = round(s, [{ hero: 0, act: 'play' }, { hero: 1, act: 'play' }, { hero: 2, act: 'play' }]);
     const before = s.ratings;
     s = round(s, [{ hero: 0, act: 'strike' }, { hero: 1, act: 'strike' }, { hero: 2, act: 'strike' }]);
     const recap = s.events.find((e) => e.e === 'recap');
-    expect(recap).toEqual({ e: 'recap', unsuited: 3, newMixes: 2 });
-    expect(s.events).toContainEqual({ e: 'ratings', points: 2 * RECAP.perNewMix, why: 'recap' });
-    expect(s.ratings - before).toBeGreaterThanOrEqual(2 * RECAP.perNewMix);
-    expect(s.recapShown).toBe(2);
+    expect(recap).toMatchObject({ e: 'recap', unsuited: 3, mixes: 2 });
+    const poses = recap?.e === 'recap' ? recap.poses : 0;
+    expect(s.events).toContainEqual({ e: 'ratings', points: 2 * RECAP.perMix + poses * RECAP.perPose, why: 'recap' });
+    expect(s.ratings - before).toBeGreaterThanOrEqual(2 * RECAP.perMix);
+    expect(s.recapReel).toEqual([]);
   });
 
-  it('leaves a fight without the gimmick exactly as it was (no recapShown field)', () => {
-    expect('recapShown' in battleRules(FIGHTS.pilot!).init(1)).toBe(false);
+  it('a dull recap (fewer than three mixes and poses) costs ratings, never below 0', () => {
+    let s = rules.init(6);
+    s.ratings = 50;
+    for (let k = 0; k < 4; k++) s = round(s, [0, 1, 2].map((hero) => ({ hero, act: 'strike' }) as BattleInput));
+    const recap = s.events.find((e) => e.e === 'recap');
+    expect(recap).toMatchObject({ mixes: 0, poses: 0, dull: true });
+    expect(s.events).toContainEqual({ e: 'ratings', points: -RECAP.dullCost, why: 'recap' });
+    let t = rules.init(6);
+    for (let k = 0; k < 4; k++) t = round(t, [0, 1, 2].map((hero) => ({ hero, act: 'distract' }) as BattleInput));
+    expect(t.ratings).toBeGreaterThanOrEqual(0);
+  });
+
+  it('leaves a fight without the gimmick exactly as it was (no recapReel field)', () => {
+    expect('recapReel' in battleRules(FIGHTS.pilot!).init(1)).toBe(false);
   });
 });
 
