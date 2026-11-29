@@ -4,6 +4,7 @@ import type { GiantDef, GiantState } from '../sim/giant';
 import { CAST, SHOW, SPEAKERS, type EpisodeScript, type Line } from '../story';
 import { AUTO_BOT, autoInput } from './autodrive';
 import { describeEvent } from './battleText';
+import { loadSave } from '../save/save';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
 import {
@@ -41,11 +42,12 @@ export class PhaseScreen {
   private readonly log: HTMLElement;
   private readonly speech: HTMLElement;
   private readonly hint: HTMLElement;
+  private readonly baseSpeed = loadSave().settings.speed;
   private shown = -1;
   private shownAttempt = -1;
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   private readonly fast = (e: KeyboardEvent) => {
-    if (e.key === ' ' || e.key === 'Shift') this.stage.speed = e.type === 'keydown' ? 3 : 1;
+    if (e.key === ' ' || e.key === 'Shift') this.stage.speed = (e.type === 'keydown' ? 3 : 1) * this.baseSpeed;
   };
 
   constructor(
@@ -72,6 +74,7 @@ export class PhaseScreen {
     this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, bottom);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
+    this.stage.speed = this.baseSpeed;
     if (AUTO_BOT) this.stage.speed = 8;
   }
 

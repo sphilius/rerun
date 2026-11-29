@@ -26,6 +26,15 @@ export interface Settings {
   skipIntro: boolean;
   /** Count down to the next episode on the end card (R3.6). */
   autoplay: boolean;
+  /** Animation speed in fights: 1 or 2 (holding Space triples it). */
+  speed: 1 | 2;
+  textSize: 'normal' | 'large';
+  /** Record how long each input and line takes, in this browser only (R3.9). */
+  timings: boolean;
+}
+
+export function defaultSettings(): Settings {
+  return { volume: 0.8, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true };
 }
 
 export interface SaveData {
@@ -36,7 +45,7 @@ export interface SaveData {
 }
 
 export function emptySave(): SaveData {
-  return { v: SAVE_VERSION, settings: { volume: 0.8, skipIntro: false, autoplay: true }, episodes: {}, inProgress: null };
+  return { v: SAVE_VERSION, settings: defaultSettings(), episodes: {}, inProgress: null };
 }
 
 /** Parses stored text. Anything unreadable or from an unknown version falls back to an empty save. */
@@ -57,6 +66,9 @@ export function parseSave(text: string | null): SaveData {
   }
   if (typeof settings.skipIntro === 'boolean') save.settings.skipIntro = settings.skipIntro;
   if (typeof settings.autoplay === 'boolean') save.settings.autoplay = settings.autoplay;
+  if (settings.speed === 1 || settings.speed === 2) save.settings.speed = settings.speed;
+  if (settings.textSize === 'normal' || settings.textSize === 'large') save.settings.textSize = settings.textSize;
+  if (typeof settings.timings === 'boolean') save.settings.timings = settings.timings;
   if (isRecord(raw.episodes)) {
     for (const [id, rec] of Object.entries(raw.episodes)) {
       if (isRecord(rec) && Number.isFinite(rec.bestScore) && typeof rec.bestCode === 'string') {
@@ -77,6 +89,16 @@ export function recordRun(save: SaveData, episode: string, score: number, code: 
   const prev = save.episodes[episode];
   if (prev && prev.bestScore >= score) return save;
   return { ...save, episodes: { ...save.episodes, [episode]: { bestScore: score, bestCode: code, ...(slot ? { slot } : {}) } } };
+}
+
+/** Changes one setting. */
+export function setSetting<K extends keyof Settings>(save: SaveData, key: K, value: Settings[K]): SaveData {
+  return { ...save, settings: { ...save.settings, [key]: value } };
+}
+
+/** Erases progress and records but keeps the settings. */
+export function resetProgress(save: SaveData): SaveData {
+  return { ...emptySave(), settings: save.settings };
 }
 
 /** Notes where an unfinished episode stands, or clears it (null) when the episode ends. */

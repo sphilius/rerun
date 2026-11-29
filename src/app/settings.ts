@@ -1,0 +1,160 @@
+import { loadSave, resetProgress, setSetting, writeSave, type SaveData, type Settings } from '../save/save';
+import { SHOW } from '../story';
+
+/**
+ * Settings, from Halcyon's top bar or the pause screen. Each change saves at
+ * once. Text size applies to the whole page through a data attribute;
+ * animation speed is read by the battle screen when a fight starts.
+ */
+export function applySettings(s: Settings = loadSave().settings): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.text = s.textSize;
+  ensureStyles();
+}
+
+/** Extra panels the settings screen can show (R3.9 adds the playtest timings). */
+export const SETTINGS_EXTRAS: ((save: SaveData) => HTMLElement)[] = [];
+
+export function openSettings(root: HTMLElement): Promise<void> {
+  ensureStyles();
+  let save = loadSave();
+  const shade = document.createElement('div');
+  shade.className = 'st-shade';
+  const card = document.createElement('div');
+  card.className = 'st-card';
+  shade.appendChild(card);
+  root.appendChild(shade);
+  const commit = (next: SaveData) => {
+    save = next;
+    writeSave(save);
+    applySettings(save.settings);
+  };
+  return new Promise((resolve) => {
+    const close = () => {
+      window.removeEventListener('keydown', onKey, true);
+      shade.remove();
+      resolve();
+    };
+    const draw = () => {
+      card.innerHTML = '';
+      card.append(h('st-title', 'Settings'));
+      const s = save.settings;
+      card.append(
+        toggle('Autoplay next episode', 'A 10 second countdown on the end card.', s.autoplay, (v) => commit(setSetting(save, 'autoplay', v))),
+        toggle('Always skip intro', 'Go straight from Halcyon to the cold open.', s.skipIntro, (v) => commit(setSetting(save, 'skipIntro', v))),
+        choice('Animation speed', 'Hold Space in a fight to go faster still.', [['1', 'Normal'], ['2', 'Fast']], String(s.speed), (v) => commit(setSetting(save, 'speed', v === '2' ? 2 : 1))),
+        choice('Text size', '', [['normal', 'Normal'], ['large', 'Large']], s.textSize, (v) => commit(setSetting(save, 'textSize', v === 'large' ? 'large' : 'normal'))),
+        slider('Volume', 'No sound yet: the theme song and voices come later.', s.volume, (v) => commit(setSetting(save, 'volume', v))),
+        toggle('Record playtest timings', 'How long each move and line takes you. Kept in this browser only.', s.timings, (v) => commit(setSetting(save, 'timings', v))),
+      );
+      for (const extra of SETTINGS_EXTRAS) card.appendChild(extra(save));
+      const reset = button('Erase saved progress', 'st-danger', () => {
+        if (reset.dataset.armed) {
+          commit(resetProgress(save));
+          draw();
+        } else {
+          reset.dataset.armed = '1';
+          reset.textContent = 'Press again to erase best scores and progress';
+        }
+      });
+      card.append(reset, button('Done (Esc)', 'st-done', close));
+      card.appendChild(h('st-foot', `${SHOW.name} keeps its save in this browser only. Nothing is sent anywhere.`));
+      (card.querySelector('input, button') as HTMLElement | null)?.focus();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      }
+      // Keys stay with the settings screen while it is open.
+      e.stopImmediatePropagation();
+    };
+    window.addEventListener('keydown', onKey, true);
+    shade.onclick = (e) => {
+      if (e.target === shade) close();
+    };
+    draw();
+  });
+}
+
+function h(cls: string, t: string): HTMLElement {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.textContent = t;
+  return d;
+}
+
+function row(label: string, hint: string, control: HTMLElement): HTMLElement {
+  const r = document.createElement('label');
+  r.className = 'st-row';
+  const text = document.createElement('div');
+  text.append(h('st-label', label));
+  if (hint) text.append(h('st-hint', hint));
+  r.append(text, control);
+  return r;
+}
+
+function toggle(label: string, hint: string, on: boolean, set: (v: boolean) => void): HTMLElement {
+  const i = document.createElement('input');
+  i.type = 'checkbox';
+  i.checked = on;
+  i.onchange = () => set(i.checked);
+  return row(label, hint, i);
+}
+
+function choice(label: string, hint: string, options: [string, string][], value: string, set: (v: string) => void): HTMLElement {
+  const sel = document.createElement('select');
+  for (const [v, t] of options) {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = t;
+    o.selected = v === value;
+    sel.appendChild(o);
+  }
+  sel.onchange = () => set(sel.value);
+  return row(label, hint, sel);
+}
+
+function slider(label: string, hint: string, value: number, set: (v: number) => void): HTMLElement {
+  const i = document.createElement('input');
+  i.type = 'range';
+  i.min = '0';
+  i.max = '1';
+  i.step = '0.1';
+  i.value = String(value);
+  i.onchange = () => set(Number(i.value));
+  return row(label, hint, i);
+}
+
+function button(label: string, cls: string, f: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.className = cls;
+  b.textContent = label;
+  b.onclick = f;
+  return b;
+}
+
+let styled = false;
+function ensureStyles(): void {
+  if (styled) return;
+  styled = true;
+  const s = document.createElement('style');
+  s.textContent = `
+html[data-text="large"] .rr-s-box, html[data-text="large"] .rr-speech, html[data-text="large"] .rr-bottom, html[data-text="large"] .rr-top, html[data-text="large"] .rr-foe, html[data-text="large"] .rr-side, html[data-text="large"] .hc-home, html[data-text="large"] .rr-end > * { zoom: 1.2; }
+.st-shade { position: absolute; inset: 0; z-index: 60; background: #05050add; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; color: #f1ede6; padding: 16px; }
+.st-card { width: min(560px, 94vw); max-height: 92vh; overflow-y: auto; background: #16141d; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px #000; }
+.st-title { font-weight: 900; font-size: 26px; margin-bottom: 4px; }
+.st-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px solid #ffffff14; cursor: pointer; }
+.st-label { font-weight: 700; font-size: 15px; }
+.st-hint { font-size: 12px; opacity: 0.6; margin-top: 2px; }
+.st-row input[type=checkbox] { width: 20px; height: 20px; accent-color: #ffd27a; }
+.st-row select, .st-row input[type=range] { font: inherit; accent-color: #ffd27a; }
+.st-card button { font: 700 14px system-ui, sans-serif; color: #f1ede6; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+.st-danger { background: transparent; border: 1px solid #ff7b7b88; color: #ff9b9b !important; align-self: flex-start; margin-top: 6px; }
+.st-done { background: #f1ede6; color: #0b0a10 !important; border: 0; align-self: flex-end; }
+.st-card :focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+.st-foot { font-size: 11px; opacity: 0.45; }
+.st-sub { font-weight: 800; font-size: 15px; margin-top: 8px; }
+`;
+  document.head.appendChild(s);
+}
