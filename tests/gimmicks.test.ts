@@ -46,3 +46,58 @@ describe('The Recap (R4.2)', () => {
     expect('recapShown' in battleRules(FIGHTS.pilot!).init(1)).toBe(false);
   });
 });
+
+/** R4.3: Static retunes the suits every third round: a new colour each, no two alike, so the mixes change. */
+describe('Static (R4.3)', () => {
+  const quad: FightDef = {
+    ...FIGHTS.trio!,
+    id: 'static-test',
+    heroes: ['red', 'blue', 'yellow', 'green'],
+    monster: { ...laughTrack(900), id: 'static', name: 'Static', hit: [1, 1], attacks: 1, gimmick: 'static' },
+  };
+  const r = battleRules(quad);
+  const playRound = (s: BattleState) => [0, 1, 2, 3].reduce((x, hero) => r.step(x, { hero, act: 'play' }), s);
+
+  it('retunes at the end of rounds 3 and 6 only', () => {
+    let s = r.init(11);
+    const at: number[] = [];
+    for (let k = 0; k < 7; k++) {
+      s = playRound(s);
+      if (s.events.some((e) => e.e === 'retune')) at.push(s.round - 1);
+    }
+    expect(at).toEqual([3, 6]);
+  });
+
+  it('gives each hero a distinct suit, and keeps the field off a hero back in their own colour', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      let s = r.init(seed);
+      for (let k = 0; k < 3; k++) s = playRound(s);
+      const ev = s.events.find((e) => e.e === 'retune');
+      expect(ev).toBeDefined();
+      if (ev?.e !== 'retune') continue;
+      expect(new Set(ev.suits).size).toBe(4);
+      s.heroes.forEach((h, i) => {
+        expect(ev.heroes[i]).toBe(i);
+        if (ev.suits[i] === i) expect('suit' in h).toBe(false);
+        else expect(h.suit).toBe(ev.suits[i]);
+      });
+    }
+  });
+
+  it('changes which mixes a pair makes, over enough seeds', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      let s = r.init(seed);
+      for (let k = 0; k < 3; k++) s = playRound(s);
+      for (const h of s.heroes) h.morphed = true;
+      const m = battleRules(quad).step(s, { hero: 0, act: 'mix', partner: 1 }).events.find((e) => e.e === 'mix');
+      if (m?.e === 'mix') seen.add(m.mix);
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(6);
+  });
+
+  it('replays the same retune from the same seed', () => {
+    const run = () => [0, 1, 2].reduce((s) => playRound(s), r.init(77)).heroes.map((h) => h.suit ?? -1);
+    expect(run()).toEqual(run());
+  });
+});

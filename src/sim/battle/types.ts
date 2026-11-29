@@ -35,8 +35,9 @@ export interface MonsterDef {
    * What the monster does to the show (R4.2). The Laugh Track's healing is
    * keyed on its id, as in R1; later monsters name theirs here.
    * `recap`: every few rounds "Previously on..." and every suit comes off.
+   * `static`: every few rounds the suits are retuned to new colours.
    */
-  gimmick?: 'recap';
+  gimmick?: 'recap' | 'static';
 }
 
 export interface HeroState {
@@ -99,6 +100,8 @@ export type BattleEvent =
   | { e: 'laugh'; heal: number }
   /** "Previously on...": the suits came off; `ratings` paid for the new mixes the recap showed. */
   | { e: 'recap'; unsuited: number; newMixes: number }
+  /** Static retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
+  | { e: 'retune'; heroes: number[]; suits: number[] }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 

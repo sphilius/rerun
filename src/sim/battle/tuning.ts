@@ -80,3 +80,8 @@ export const RECAP = {
   every: 3,
   perNewMix: 6,
 } as const;
+
+/** Static (episode 3): every `every` rounds, at the end of the round, each hero present gets a new suit colour, no two alike. */
+export const STATIC = {
+  every: 3,
+} as const;

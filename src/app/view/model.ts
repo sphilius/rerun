@@ -178,6 +178,7 @@ export type Cue =
   | { kind: 'monster-heal'; amount: number }
   | { kind: 'monster-burn'; dmg: number }
   | { kind: 'recap' }
+  | { kind: 'retune' }
   | { kind: 'won' }
   | { kind: 'lost' }
   | { kind: 'titan-punch'; dmg: number; charged: boolean }
@@ -219,6 +220,8 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'monster-burn', dmg: e.dmg }];
       case 'recap':
         return [{ kind: 'recap' }];
+      case 'retune':
+        return [{ kind: 'retune' }];
       case 'won':
         return [{ kind: 'won' }];
       case 'lost':
