@@ -3,7 +3,9 @@ import type { EpisodeDef } from '../sim/episode';
 import { SHOW } from '../story';
 import { showHome, type HomeChoice } from './home';
 import { ExitToHome, startSession } from './pause';
+import { AUTO_BOT } from './autodrive';
 import { applySettings, openSettings } from './settings';
+import { setTimingsEnabled } from './timings';
 
 /**
  * The whole app: Halcyon's home screen, then the chosen episode, then home
@@ -26,6 +28,7 @@ export async function startApp(root: HTMLElement): Promise<never> {
     if (!ep || !script) continue;
     const saved = loadSave().inProgress;
     const start = (choice.resume && saved ? r.resumeFrom(ep, script, saved) : null) ?? r.freshStart(ep, f.freshSeed());
+    setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);
     const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });
     try {
       const { after } = await f.playEpisode(root, ep, script, start, session);

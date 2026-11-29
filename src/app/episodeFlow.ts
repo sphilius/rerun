@@ -6,6 +6,7 @@ import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, SPEAKERS, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT } from './autodrive';
+import { stopwatch } from './timings';
 import { playOpening } from './opening';
 import { onAbort, ExitToHome, type Session } from './pause';
 import { progressOf, type EpisodeStart } from './resume';
@@ -26,6 +27,7 @@ export function freshSeed(): number {
 
 export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, start: EpisodeStart, session?: Session): Promise<{ state: EpisodeState; after: AfterEpisode }> {
   await playOpening(root, script, start.resumed || AUTO_BOT !== null || loadSave().settings.skipIntro, session);
+  const whole = start.resumed ? () => undefined : stopwatch('episode');
   const rules = episodeRules(ep);
   const { seed } = start;
   let state = start.state;
@@ -74,6 +76,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     screen?.dispose();
     screen = null;
     const code = encodeShareCode({ rules: rules.id, version: EPISODE_VERSION, seed, inputs }, episodeCodec);
+    if (state.outcome === 'won') whole();
     const score = rules.score(state);
     const par = SEASON.find((e) => e.id === ep.id)?.par ?? 1;
     const slot = halcyonSlot(state.report, par, state.outcome === 'won');
@@ -142,23 +145,26 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session): P
       box.appendChild(text(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
       box.appendChild(text('rr-more', 'Enter'));
     };
+    let line = stopwatch('line');
+    const next = () => {
+      line();
+      line = stopwatch('line');
+      i += 1;
+      show();
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 's' || e.key === 'S') finish();
       else if (e.key === 'Escape') session?.pause();
       else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        i += 1;
-        show();
+        next();
       }
     };
     skip.onclick = (e) => {
       e.stopPropagation();
       finish();
     };
-    box.onclick = () => {
-      i += 1;
-      show();
-    };
+    box.onclick = next;
     window.addEventListener('keydown', onKey);
     show();
     if (AUTO_BOT) {

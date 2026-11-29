@@ -3,6 +3,7 @@ import { awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type
 import type { GiantDef, GiantState } from '../sim/giant';
 import { CAST, SHOW, SPEAKERS, type EpisodeScript, type Line } from '../story';
 import { AUTO_BOT, autoInput } from './autodrive';
+import { stopwatch } from './timings';
 import { describeEvent } from './battleText';
 import { loadSave } from '../save/save';
 import { ExitToHome, onAbort, type Session } from './pause';
@@ -110,7 +111,9 @@ export class PhaseScreen {
         reject(new ExitToHome());
       });
       let auto = 0;
+      const timed = stopwatch(phase.kind === 'giant' ? 'giant' : 'hero');
       const done = (input: EpisodeInput) => {
+        if (!('next' in input) && !('retry' in input)) timed();
         off();
         this.setKeys(null);
         this.menu.innerHTML = '';
@@ -129,6 +132,14 @@ export class PhaseScreen {
 
   /** Animates what the last input did, then shows the new state. */
   async play(next: EpisodeState): Promise<void> {
+    const attacks =
+      (next.battle?.events.filter((e) => e.e === 'monster-hit').length ?? 0) + (next.giant?.events.filter((e) => e.e === 'giant-hit').length ?? 0);
+    const timed = stopwatch(attacks > 0 ? 'playback-monster' : 'playback');
+    await this.playOut(next);
+    timed();
+  }
+
+  private async playOut(next: EpisodeState): Promise<void> {
     const phase = phaseOf(this.ep, next);
     if (phase.kind === 'giant' && next.giant) {
       for (const e of next.giant.events) {
@@ -179,7 +190,10 @@ export class PhaseScreen {
         this.speech.appendChild(span('rr-more', 'Enter'));
         this.speech.classList.add('on');
       };
+      let line = stopwatch('line');
       const advance = () => {
+        line();
+        line = stopwatch('line');
         i += 1;
         show();
       };

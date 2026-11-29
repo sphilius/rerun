@@ -1,5 +1,6 @@
 import { loadSave, resetProgress, setSetting, writeSave, type SaveData, type Settings } from '../save/save';
 import { SHOW } from '../story';
+import { clearTimings, loadTimings, summarise, timingsText } from './timings';
 
 /**
  * Settings, from Halcyon's top bar or the pause screen. Each change saves at
@@ -11,9 +12,6 @@ export function applySettings(s: Settings = loadSave().settings): void {
   document.documentElement.dataset.text = s.textSize;
   ensureStyles();
 }
-
-/** Extra panels the settings screen can show (R3.9 adds the playtest timings). */
-export const SETTINGS_EXTRAS: ((save: SaveData) => HTMLElement)[] = [];
 
 export function openSettings(root: HTMLElement): Promise<void> {
   ensureStyles();
@@ -47,7 +45,7 @@ export function openSettings(root: HTMLElement): Promise<void> {
         slider('Volume', 'No sound yet: the theme song and voices come later.', s.volume, (v) => commit(setSetting(save, 'volume', v))),
         toggle('Record playtest timings', 'How long each move and line takes you. Kept in this browser only.', s.timings, (v) => commit(setSetting(save, 'timings', v))),
       );
-      for (const extra of SETTINGS_EXTRAS) card.appendChild(extra(save));
+      card.appendChild(timingsPanel(draw));
       const reset = button('Erase saved progress', 'st-danger', () => {
         if (reset.dataset.armed) {
           commit(resetProgress(save));
@@ -75,6 +73,40 @@ export function openSettings(root: HTMLElement): Promise<void> {
     };
     draw();
   });
+}
+
+/** The playtest timings so far: a median per kind of moment, with Copy for the thread and Clear. */
+function timingsPanel(redraw: () => void): HTMLElement {
+  const t = loadTimings();
+  const box = document.createElement('div');
+  box.className = 'st-timings';
+  box.append(h('st-sub', 'Playtest timings'));
+  const table = document.createElement('table');
+  for (const r of summarise(t)) {
+    const tr = document.createElement('tr');
+    const a = document.createElement('td');
+    a.textContent = r.label;
+    const b = document.createElement('td');
+    b.textContent = r.median === null ? '-' : `${r.median.toFixed(1)} ${r.kind === 'episode' ? 'min' : 's'}`;
+    const c = document.createElement('td');
+    c.textContent = String(r.count);
+    tr.append(a, b, c);
+    table.appendChild(tr);
+  }
+  const buttons = document.createElement('div');
+  buttons.className = 'st-tbuttons';
+  const copy = button('Copy timings', 'st-alt', () => {
+    void navigator.clipboard?.writeText(timingsText(t)).then(
+      () => (copy.textContent = 'Copied: paste it in the thread'),
+      () => (copy.textContent = 'Copy failed: select the table instead'),
+    );
+  });
+  buttons.append(copy, button('Clear', 'st-alt', () => {
+    clearTimings();
+    redraw();
+  }));
+  box.append(h('st-hint', 'Medians, with the number of samples. A sample over two minutes counts as away from the keyboard and is dropped.'), table, buttons);
+  return box;
 }
 
 function h(cls: string, t: string): HTMLElement {
@@ -154,6 +186,11 @@ html[data-text="large"] .rr-s-box, html[data-text="large"] .rr-speech, html[data
 .st-done { background: #f1ede6; color: #0b0a10 !important; border: 0; align-self: flex-end; }
 .st-card :focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
 .st-foot { font-size: 11px; opacity: 0.45; }
+.st-timings table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; user-select: text; }
+.st-timings td { padding: 3px 0; border-bottom: 1px solid #ffffff10; }
+.st-timings td:nth-child(2), .st-timings td:nth-child(3) { text-align: right; padding-left: 12px; }
+.st-tbuttons { display: flex; gap: 8px; }
+.st-alt { background: #ffffff14; border: 1px solid #ffffff44; }
 .st-sub { font-weight: 800; font-size: 15px; margin-top: 8px; }
 `;
   document.head.appendChild(s);
