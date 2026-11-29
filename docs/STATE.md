@@ -22,8 +22,8 @@ Plan: `second-game/r1-plan.md` in the project files. Every number is a placehold
 | R1.1 | Battle core (`src/sim/battle`): fight definitions with a per-fight roster, colour-order turns, the shared morph meter, strike, morph, play to the cameras, distract and heal, the monster's attack, suit break, win, wipe and feed-cut losses, `legalInputs` shared by bots, screen and replays | Done |
 | R1.2 | Ratings and score (`ratings.ts`): every action rated, poses over strikes, half again for acting at a quarter HP, a comeback bonus, a win bonus; only a win scores. The Laugh Track heals 10 % when a round earns under 4 ratings per hero | Done |
 | R1.3 | Colour mixing (`mixes.ts`): any two morphed heroes who have not acted spend both turns on their pair's mix; ten mixes (Violet Lance, Sunburst, Amber Quake, Ruby Rush, Seafoam Shield, Teal Tide, Lilac Lock, Lime Spark, Coral Confetti, Mint Encore). Mixes pay 10, +6 the first time, half for a straight rerun, +20 flair as the final blow. The Prism Finale opens with all five morphed, nobody acted, 50 meter and the monster at 40 % or less: 60 damage, the whole round, +50 flair | Done |
-| R1.4 | Battle input codec and share-code round trip | Next |
-| R1.5 | Bots and `npm run bots` | |
+| R1.4 | Battle input codec (`src/save/battleCodec.ts`): one byte per input, action in the high bits and a colour in the low three; the 15 valid bytes round-trip and every other byte is refused. Tests that real fights round-trip through a share code and replay to the same hash and score, that a full fight to the round cap fits a QR code, and that swapped-in illegal inputs are refused | Done |
+| R1.5 | Bots and `npm run bots` | Next |
 | R1.6 | Bot budgets as tests, and tuning | |
 | R1.7 | Debug battle screen behind `?debug=battle` | |
 | R1.8 | Retire the R0 stub and port its tests (owner sign-off) | |
