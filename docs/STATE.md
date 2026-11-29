@@ -41,6 +41,17 @@ Plan: `second-game/r1-plan.md` in the project files. Every number is a placehold
 | trio (+ Yellow; 100 HP, 2 attacks; 3.5 min) | 0 % | 98 %, 3.0, 85 | 93 %, 3.3, 172 |
 | full (all five; 185 HP, 3 attacks; 6.5 min) | 0 % | 90 %, 6.5, 135 | 98 %, 5.2, 351 |
 
+**R1 result (2026-11-29):** merged into `main` and pushed on the owner's go-ahead at dca5bed; verify green, 122 tests.
+
+## Batch R2: the Pilot, start to end (branch `r2-pilot`, cut from `main` at dca5bed, started 2026-11-29)
+
+Plan: `second-game/r2-plan.md` in the project files, approved by the owner as suggested on 29 Nov (wave tuned to 2 to 3 rounds). Built on the owner's ten classic episode beats.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R2.1 | Episode runner (`src/sim/episode`): an episode is its playable phases in order, each from its own seed drawn from the episode seed, so one seed and one input list replay the whole episode (rules id `ep-<id>`). Losing a phase offers only a retry of that phase with a fresh seed (the try-fail beat), two per phase for now, then the episode is lost and scores 0. Episode codec: battle bytes plus 240 for a retry, so one share code holds the whole episode | Done |
+<!-- r2-rows -->
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.
