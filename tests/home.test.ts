@@ -1,23 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { emptySave, recordRun } from '../src/save/save';
 import { homeModel } from '../src/app/view/home';
+import { SEASON, hasAired } from '../src/story';
 
 describe('the Halcyon home screen model', () => {
-  it('a fresh save features the Pilot with Play and lists all four episodes, only the Pilot aired', () => {
+  // R4 changed this test on purpose: episode 2 has aired, so its tile is new and has chapters.
+  it('a fresh save features the Pilot with Play and lists all four episodes, the aired ones new', () => {
     const m = homeModel(emptySave());
     expect(m.feature.verb).toBe('Play');
     expect(m.feature.tile.ep.id).toBe('pilot');
-    expect(m.tiles.map((t) => t.state)).toEqual(['new', 'unaired', 'unaired', 'unaired']);
+    expect(m.tiles.map((t) => t.state)).toEqual(m.tiles.map((t) => (hasAired(t.ep.id) ? 'new' : 'unaired')));
+    expect(m.tiles.slice(0, 2).map((t) => t.state)).toEqual(['new', 'new']);
+    expect(m.tiles[3]!.state).toBe('unaired');
     expect(m.continuing).toBeNull();
     expect(m.tiles[0]!.chapters.length).toBeGreaterThan(0);
-    expect(m.tiles[1]!.chapters).toEqual([]);
+    expect(m.tiles[1]!.chapters.length).toBeGreaterThan(0);
+    expect(m.tiles[3]!.chapters).toEqual([]);
   });
 
-  it('a watched Pilot shows its best score and the banner offers it again', () => {
+  // R4 changed this test on purpose: after the Pilot the banner moves on to episode 2; "Play again" waits until every aired episode is watched.
+  it('a watched Pilot shows its best score and the banner moves on to the next aired episode', () => {
     const m = homeModel(recordRun(emptySave(), 'pilot', 150, 'CODE'));
     expect(m.tiles[0]!.state).toBe('watched');
     expect(m.tiles[0]!.best).toBe(150);
+    expect(m.feature.verb).toBe('Play');
+    expect(m.feature.tile.ep.id).toBe('previously-on');
+  });
+
+  it('with every aired episode watched, the banner offers the Pilot again', () => {
+    const save = SEASON.filter((e) => hasAired(e.id)).reduce((s, e) => recordRun(s, e.id, 100, 'C'), emptySave());
+    const m = homeModel(save);
     expect(m.feature.verb).toBe('Play again');
+    expect(m.feature.tile.ep.id).toBe('pilot');
   });
 
   it('an episode in progress becomes the banner Resume and a Continue watching tile at its chapter', () => {

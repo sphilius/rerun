@@ -25,6 +25,9 @@ interface HeroRig {
   home: THREE.Vector3;
 }
 
+
+/** Each monster's placeholder colour (R4): Laugh Track purple, The Recap grey-blue, Static white noise. */
+const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4 };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -128,7 +131,7 @@ export class Stage {
       this.heroes[c] = this.buildHero(c, new THREE.Vector3(x, 0, z));
     });
     if (state.monster.id === 'extras') this.buildExtras();
-    else this.buildMonster(1.15);
+    else this.buildMonster(1.15, state.monster.id);
     this.syncBattle(state);
   }
 
@@ -196,9 +199,9 @@ export class Stage {
     return { group, body, head, visor, sash, home: home.clone() };
   }
 
-  private buildMonster(size: number): void {
+  private buildMonster(size: number, id: string): void {
     const group = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), new THREE.MeshStandardMaterial({ color: 0x7d3c98, flatShading: true, roughness: 0.4 }));
+    const body = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), new THREE.MeshStandardMaterial({ color: MONSTER_HEX[id] ?? 0x7d3c98, flatShading: true, roughness: 0.4 }));
     body.position.y = size * 1.1;
     group.add(body);
     for (const dx of [-0.35, 0.35]) {
@@ -252,7 +255,7 @@ export class Stage {
       this.world.add(block);
     }
     this.buildTitan(new THREE.Vector3(-4.5, 0, 0));
-    this.buildMonster(2.6);
+    this.buildMonster(2.6, def.monster.id);
     this.monster!.position.set(5, 0, 0);
     this.buildBuilding(def, new THREE.Vector3(0.6, 0, -3.5));
     const marker = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), new THREE.MeshStandardMaterial({ color: 0xff2a2a, emissive: 0x991111 }));

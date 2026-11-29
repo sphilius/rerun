@@ -1,7 +1,7 @@
 import type { BattleState, FightDef } from '../sim/battle';
 import { awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import type { GiantDef, GiantState } from '../sim/giant';
-import { CAST, SHOW, SPEAKERS, type EpisodeScript, type Line } from '../story';
+import { CAST, SHOW, speakerName, type EpisodeScript, type Line } from '../story';
 import { AUTO_BOT, autoInput } from './autodrive';
 import { stopwatch } from './timings';
 import { describeEvent } from './battleText';
@@ -20,6 +20,7 @@ import {
   heroCards,
   heroName,
   laughLine,
+  gimmickLine,
   type ActionOption,
 } from './view/model';
 
@@ -185,7 +186,7 @@ export class PhaseScreen {
         }
         const line = lines[i]!;
         this.speech.innerHTML = '';
-        if (line.who !== 'caption') this.speech.appendChild(span('rr-who', SPEAKERS[line.who]));
+        if (line.who !== 'caption') this.speech.appendChild(span('rr-who', speakerName(this.script, line.who)));
         this.speech.appendChild(span(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
         this.speech.appendChild(span('rr-more', 'Enter'));
         this.speech.classList.add('on');
@@ -325,6 +326,8 @@ export class PhaseScreen {
       const ok = laugh.earned >= laugh.needed;
       this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The audience is hooked this round (${laugh.earned} ratings).` : `Keep the cameras busy: ${laugh.earned} of ${laugh.needed} ratings this round, or Laugh Track heals.`));
     }
+    const gimmick = gimmickLine(fight, b);
+    if (gimmick) this.foe.appendChild(span('rr-laugh', gimmick));
     this.side.innerHTML = '';
     this.side.appendChild(bar('Morph meter', b.meter, 100, '#f4f1ea'));
     this.cards.innerHTML = '';

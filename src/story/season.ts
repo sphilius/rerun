@@ -15,7 +15,7 @@ export interface SeasonEpisode {
   monster: string;
   /** Shown on a tile that has not aired yet. */
   teaser: string;
-  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot). Placeholders for unaired episodes. */
+  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2). Placeholders for unaired episodes. */
   par: number;
   /** Estimated seconds of each playable phase, for chapter widths (R2.9 bot numbers until R3.9 measures real ones). */
   phaseSeconds: readonly number[];
@@ -34,13 +34,13 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'previously-on',
-    par: 250,
+    par: 280,
     number: 2,
     title: 'Previously On',
     synopsis: 'Sunny Vega still plays Yellow at birthday parties. This Saturday, the party bites back.',
     monster: 'Static',
     teaser: 'Sunny Vega still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.',
-    phaseSeconds: [30, 150, 60],
+    phaseSeconds: [30, 190, 55],
   },
   {
     id: 'cliffhanger',

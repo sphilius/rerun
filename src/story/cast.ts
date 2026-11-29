@@ -22,4 +22,10 @@ export const SPEAKERS: Record<SpeakerId, string> = {
   director: 'Director',
   monster: 'Laugh Track',
   announcer: 'Announcer',
+  guest: 'Guest',
 };
+
+/** The name over a line: the episode's own name for the speaker when it has one (its monster, its guest), else the default. */
+export function speakerName(script: { speakers?: Partial<Record<SpeakerId, string>> } | undefined, who: SpeakerId): string {
+  return script?.speakers?.[who] ?? SPEAKERS[who];
+}

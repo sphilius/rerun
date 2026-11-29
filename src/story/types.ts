@@ -3,7 +3,7 @@
  * owner can rewrite the plot, the cast and the antagonist without touching
  * code. Names are placeholders until the owner approves them.
  */
-export type SpeakerId = 'caption' | 'dex' | 'priya' | 'sunny' | 'theo' | 'bea' | 'vance' | 'director' | 'monster' | 'announcer';
+export type SpeakerId = 'caption' | 'dex' | 'priya' | 'sunny' | 'theo' | 'bea' | 'vance' | 'director' | 'monster' | 'announcer' | 'guest';
 
 export interface Line {
   who: SpeakerId;
@@ -34,4 +34,6 @@ export interface EpisodeScript {
   arrivals: Partial<Record<number, readonly Line[]>>;
   /** Shown after a lost phase, before the retry. */
   retake: readonly Line[];
+  /** Names for this episode's speakers where they differ from the defaults: the monster, a guest (R4). */
+  speakers?: Partial<Record<SpeakerId, string>>;
 }

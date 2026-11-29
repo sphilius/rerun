@@ -1,0 +1,134 @@
+import type { EpisodeScript } from './types';
+
+/**
+ * Episode 2, "Previously On", on the owner's ten classic beats. A placeholder
+ * draft: every line is for the owner to rewrite. Sunny joins; Halcyon's first
+ * live broadcast; the ratings buy the Titan its first real part.
+ */
+export const PREVIOUSLY_ON: EpisodeScript = {
+  episode: 'previously-on',
+  number: 2,
+  title: 'Previously On',
+  speakers: { monster: 'The Recap', guest: 'Birthday kid' },
+  scenes: [
+    {
+      id: 'party',
+      beat: 1,
+      art: 'party',
+      lines: [
+        { who: 'caption', text: 'Saturday. Funland party hall. Marisol "Sunny" Vega has played Yellow at four birthdays this weekend, and her knee has opinions about all of them.' },
+        { who: 'guest', text: 'Are you the real Yellow?' },
+        { who: 'sunny', text: 'I am the only Yellow, sweetheart. Cake first, questions after.' },
+        { who: 'caption', text: 'Somebody puts Prism Squad! on the hall TV for the kids. It is the Pilot, the one from last week. Twelve million people have seen it now.' },
+      ],
+    },
+    {
+      id: 'previously',
+      beat: 2,
+      art: 'previously',
+      lines: [
+        { who: 'announcer', text: '"Previously on Prism Squad!"' },
+        { who: 'caption', text: 'The TV plays a recap of an episode nobody ever filmed. The Extras step out of it, into the bouncy castle.' },
+        { who: 'sunny', text: 'Everyone behind the cake table. Now, please.' },
+      ],
+    },
+    {
+      id: 'live',
+      beat: 4,
+      art: 'recap',
+      lines: [
+        { who: 'caption', text: 'Dex and Priya burst in, and behind them, a Halcyon camera crew. A red light comes on. They are live.' },
+        { who: 'dex', text: 'Sunny! You still have the morpher?' },
+        { who: 'sunny', text: 'I use it as a cake slice. It is very sharp.' },
+        { who: 'caption', text: 'The TV static folds into a shape: a monster made of clip-show cuts, talking in other people\'s old lines.' },
+        { who: 'monster', text: 'Previously, on Prism Squad!: you lost.' },
+      ],
+    },
+    {
+      id: 'grow',
+      beat: 5,
+      art: 'grow',
+      lines: [
+        { who: 'caption', text: 'The live chat scrolls too fast to read. The Recap replays itself bigger, and bigger, until it is looking down at Funland\'s roof.' },
+      ],
+    },
+    {
+      id: 'part',
+      beat: 6,
+      art: 'titan-fist',
+      lines: [
+        { who: 'priya', text: 'Halcyon wired us money this morning. Last week\'s ratings.' },
+        { who: 'dex', text: 'And?' },
+        { who: 'priya', text: 'And I bought a fist. A real one. Steel. Only the right hand, the rest is still foam.' },
+        { who: 'caption', text: 'The Prism Titan stands up in the car park with one steel fist and a very nervous Sunny in the cockpit.' },
+      ],
+    },
+    {
+      id: 'cake',
+      beat: 9,
+      art: 'party',
+      lines: [
+        { who: 'caption', text: 'Later. The party hall has three walls left. The birthday kid has frosting on the morpher.' },
+        { who: 'guest', text: 'You are the real Yellow.' },
+        { who: 'sunny', text: 'I am Sunny. Yellow is just the suit.' },
+      ],
+    },
+    {
+      id: 'trust',
+      beat: 10,
+      art: 'vance-office',
+      lines: [
+        { who: 'caption', text: 'Halcyon tower. Gordon Vance has the overnight numbers on every screen in his office.' },
+        { who: 'vance', text: 'Thirty million. The city watched us save a birthday party.' },
+        { who: 'vance', text: 'People sleep better when they can see the heroes. Book the next one. Prime time.' },
+      ],
+    },
+    {
+      id: 'next-time',
+      beat: 10,
+      chapter: 'Next time on',
+      art: 'next-time',
+      lines: [
+        { who: 'announcer', text: 'Next time on Prism Squad!: "Cliffhanger". Theo Park will come back for a cut of the money. Someone at Halcyon is caught on camera. And the static is getting louder.' },
+      ],
+    },
+  ],
+  order: [
+    { scene: 'party' },
+    { scene: 'previously' },
+    {
+      phase: 0,
+      beat: 3,
+      chapter: 'The party crashers',
+      intro: [
+        { who: 'caption', text: 'Sunny is alone with the Extras, a bad knee and a morpher covered in icing.' },
+        { who: 'sunny', text: 'Fine. For the kids. Refract!' },
+      ],
+    },
+    { scene: 'live' },
+    {
+      phase: 1,
+      beat: 4,
+      chapter: 'The Recap',
+      intro: [
+        { who: 'caption', text: 'Every fourth round, The Recap cuts to "Previously on..." and every suit comes off. Suit up after it, not before.' },
+        { who: 'priya', text: 'It only replays what it saw. Give it combos and poses, or the viewers change the channel.' },
+      ],
+    },
+    { scene: 'grow' },
+    { scene: 'part' },
+    {
+      phase: 2,
+      beat: 7,
+      intro: [
+        { who: 'caption', text: 'The kids are still inside Funland. Watch where The Recap looks before you swing.' },
+        { who: 'sunny', text: 'One steel fist. Let us make it count.' },
+      ],
+    },
+    { scene: 'cake' },
+    { scene: 'trust' },
+    { scene: 'next-time' },
+  ],
+  arrivals: {},
+  retake: [{ who: 'director', text: 'Cut! Going again. Somebody fix the bouncy castle.' }],
+};

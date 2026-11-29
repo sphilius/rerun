@@ -3,7 +3,7 @@ import { loadSave, noteRatings, recordRun, setInProgress, writeSave, type SaveDa
 import { encodeShareCode } from '../save/shareCode';
 import { EPISODE_VERSION, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
-import { SEASON, SHOW, SPEAKERS, type EpisodeScript, type Scene } from '../story';
+import { SEASON, SHOW, speakerName, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT } from './autodrive';
 import { stopwatch } from './timings';
@@ -47,7 +47,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       keep();
       if ('scene' in step) {
         const scene = script.scenes.find((s) => s.id === step.scene)!;
-        await playScene(root, scene, session);
+        await playScene(root, scene, session, script);
         continue;
       }
       screen ??= new PhaseScreen(root, ep, script, session);
@@ -107,11 +107,15 @@ const ART: Record<string, [string, string]> = {
   'titan-prop': ['Storage C', 'linear-gradient(160deg,#3a3326,#f3b3b355)'],
   'craft-table': ['What is left of Stage 4', 'linear-gradient(160deg,#2a2420,#4a3a2a)'],
   'vance-office': ['Halcyon tower, the top floor', 'linear-gradient(160deg,#0e1a2a,#203a5a)'],
+  party: ['Funland party hall', 'linear-gradient(160deg,#3a2350,#f4c43055)'],
+  previously: ['"Previously on..."', 'repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px),linear-gradient(160deg,#3a3f4a,#0b0b12)'],
+  recap: ['The Recap', 'repeating-linear-gradient(90deg,#ffffff10 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 45%,#7a8696,#0b0b12 70%)'],
+  'titan-fist': ['The car park', 'linear-gradient(160deg,#3a3326,#9aa0b055)'],
   'next-time': ['Next time on Prism Squad!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
 /** A scene: a placeholder still with its lines one at a time. Enter moves on; S or the Skip button skips the scene; Esc pauses. */
-export function playScene(root: HTMLElement, scene: Scene, session?: Session): Promise<void> {
+export function playScene(root: HTMLElement, scene: Scene, session?: Session, script?: EpisodeScript): Promise<void> {
   const [place, bg] = ART[scene.art] ?? [scene.art, '#0b0b12'];
   const card = panel(root, 'rr-scene');
   card.style.background = bg;
@@ -141,7 +145,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session): P
       if (i >= scene.lines.length) return finish();
       const line = scene.lines[i]!;
       box.innerHTML = '';
-      if (line.who !== 'caption') box.appendChild(text('rr-who', SPEAKERS[line.who]));
+      if (line.who !== 'caption') box.appendChild(text('rr-who', speakerName(script, line.who)));
       box.appendChild(text(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
       box.appendChild(text('rr-more', 'Enter'));
     };

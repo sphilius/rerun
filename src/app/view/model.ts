@@ -1,6 +1,8 @@
 import {
   COLOURS,
   LAUGH,
+  RECAP,
+  roundsToGimmick,
   MIX,
   TUNING,
   actionsFor,
@@ -135,6 +137,18 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
     out.push({ key: 'f', label: 'PRISM FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
   }
   return out;
+}
+
+/** The countdown to a monster's between-rounds gimmick (R4.2, R4.3), for the HUD. Null for a monster without one. */
+export function gimmickLine(fight: FightDef, state: BattleState): string | null {
+  const n = roundsToGimmick(fight, state.round);
+  if (n === null || state.outcome !== 'ongoing') return null;
+  const when = n === 1 ? 'at the end of this round' : `in ${n} rounds`;
+  if (fight.monster.gimmick === 'recap') {
+    const bits = (state.recapReel?.length ?? 0) + (state.recapPoses ?? 0);
+    return `"Previously on..." ${when}: every suit comes off. ${bits} of ${RECAP.dullBelow} best bits (mixes, poses) so far, or viewers change the channel.`;
+  }
+  return `Static retunes the suits ${when}: new colours, new mixes.`;
 }
 
 /** Laugh Track watches every round: under this many ratings, the audience laughs and it heals. */
