@@ -29,16 +29,16 @@ Plan: `second-game/r1-plan.md` in the project files. Every number is a placehold
 | R1.8 | Retire the R0 stub and port its tests (owner sign-off) | Waiting for sign-off |
 | R1.9 | Mid-fight arrival: a fight can bring a hero in at the start of a set round (`arrivals`), in colour order, at full HP and unmorphed. New `pilot` fight: Red alone, Blue runs in at round 4, Laugh Track at 130 HP. The Laugh Track's dull-round line now counts the heroes present | Done |
 | R1.10 | Player-picked turn order (owner's answer to question 1): every input names the hero who acts; any standing hero who has not acted may go next; the round ends when all have acted. `legalInputs` lists every ready hero's actions, `actionsFor` one hero's; a mix may be called by either of the pair; the finale by the lead hero. Codec: byte = hero x 16 + action, 75 valid bytes. Bots now pick hero and action by value. Debug screen: click a card or press R, B, Y, G, P to pick who acts. Full fight retuned to 220 HP and three attacks a round, so style scores still spread | Done |
-| R1.11 | Round cap 10 in every fight and minutes at 4 s per input (owner's answers 5 and 8), retune | Next |
+| R1.11 | Round cap 10 in every fight (owner's answer 5) and fights retuned for it: pilot 60 HP, duo 75, trio 100 with two attacks a round, full 185 with three. Minutes are 4 s per input (answer 8) plus a proposed 4 s per monster turn, waiting on the owner. With 10 rounds the small fights run 1 to 2 minutes, so the per-fight 2-to-4-minute budget became "a style win lasts at least 6 rounds" and the 3-minute done-when moved from duo to the full fight (both on the sign-off list) | Done, minutes rule pending |
 
-**Bot numbers at R1.9** (seeds 1 to 300; minutes are estimates of the bot's wins, 4 s per input plus 4 s per monster turn):
+**Bot numbers at R1.11** (seeds 1 to 300; minutes are estimates of the bot's wins, 4 s per input plus 4 s per monster turn):
 
 | Fight | random wins | greedy wins, minutes, median score | style wins, minutes, median score |
 | --- | --- | --- | --- |
-| pilot (Red, Blue from round 4; 130 HP) | 1 % | 100 %, 2.2, 111 | 99 %, 2.8, 235 |
-| duo (Red, Blue; 150 HP) | 0 % | 100 %, 2.4, 138 | 95 %, 3.1, 274 |
-| trio (+ Yellow; 200 HP) | 0 % | 100 %, 3.2, 132 | 100 %, 2.5, 232 |
-| full (all five; 240 HP) | 0 % | 99 %, 3.5, 195 | 100 %, 3.5, 406 |
+| pilot (Red, Blue from round 4; 60 HP) | 2 % | 100 %, 1.1, 65 | 100 %, 1.4, 107 |
+| duo (Red, Blue; 75 HP) | 1 % | 100 %, 1.1, 77 | 99 %, 1.5, 135 |
+| trio (+ Yellow; 100 HP, 2 attacks) | 0 % | 98 %, 1.7, 85 | 93 %, 1.8, 172 |
+| full (all five; 185 HP, 3 attacks) | 0 % | 90 %, 3.2, 135 | 98 %, 2.7, 351 |
 
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.

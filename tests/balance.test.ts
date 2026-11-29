@@ -7,7 +7,8 @@ import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 
 /**
  * Balance budgets, checked by bots on every verify. These are R1's done-when:
- * a bot wins a fight of about three minutes, style scores clearly above safe
+ * a bot wins the full fight in about three minutes (4 s per input plus 4 s per
+ * monster turn; with 10 rounds the smaller fights run 1 to 2 minutes), style scores clearly above safe
  * play, and choices matter (random play loses). Never loosen one to get green;
  * retune the battle instead (npm run bots shows the numbers).
  */
@@ -41,10 +42,13 @@ describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
     expect(r.style!.score.median).toBeGreaterThanOrEqual(1.5 * r.greedy!.score.median);
   });
 
-  it('a style win takes 2 to 4 estimated minutes', () => {
-    const m = report(fight).style!.winMinutes.median;
-    expect(m).toBeGreaterThanOrEqual(2);
-    expect(m).toBeLessThanOrEqual(4);
+  it('a style win is a real fight: at least 6 of the 10 rounds (median)', () => {
+    const r = report(fight).style!;
+    const rounds = Array.from({ length: SEEDS }, (_, i) => runBot(FIGHTS[fight]!, styleBot, i + 1)).filter((x) => x.won);
+    const median = [...rounds.map((x) => x.rounds)].sort((a, b) => a - b)[rounds.length >> 1]!;
+    expect(r.winRate).toBeGreaterThan(0);
+    expect(median).toBeGreaterThanOrEqual(6);
+    expect(median).toBeLessThanOrEqual(FIGHTS[fight]!.maxRounds);
   });
 
   it('style scores spread out, so play changes the result', () => {
@@ -54,8 +58,8 @@ describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
 });
 
 describe('the done-when of R1', () => {
-  it('a bot wins the Pilot pair fight in about three minutes', () => {
-    const m = report('duo').style!.winMinutes.median;
+  it('a bot wins the full five-hero fight in about three minutes', () => {
+    const m = report('full').style!.winMinutes.median;
     expect(m).toBeGreaterThanOrEqual(2.5);
     expect(m).toBeLessThanOrEqual(3.5);
   });

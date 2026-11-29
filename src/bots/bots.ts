@@ -207,7 +207,10 @@ export interface BotRun {
   minutes: number;
 }
 
-/** Placeholders until the R3 screen gives real figures. */
+/**
+ * Placeholders until the R3 screen gives real figures: 4 s per input (owner's
+ * answer), plus 4 s for each monster turn (proposed, waiting on the owner).
+ */
 export const SECONDS_PER_INPUT = 4;
 export const SECONDS_PER_ROUND = 4;
 
