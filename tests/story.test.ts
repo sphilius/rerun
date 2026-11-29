@@ -30,7 +30,7 @@ describe.each(Object.keys(SCRIPTS))('story script: %s', (id) => {
   });
 
   it('keeps the beats in the classic order', () => {
-    const beats = script.order.flatMap((st) => ('scene' in st ? [script.scenes.find((s) => s.id === st.scene)!.beat] : []));
+    const beats = script.order.map((st) => ('scene' in st ? script.scenes.find((s) => s.id === st.scene)!.beat : st.beat));
     expect([...beats].sort((a, b) => a - b)).toEqual(beats);
     expect(beats[0]).toBe(1);
   });

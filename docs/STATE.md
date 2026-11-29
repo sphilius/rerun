@@ -62,6 +62,15 @@ Plan: `second-game/r2-plan.md` in the project files, approved by the owner as su
 
 **R2 result (2026-11-29):** merged into `main` and pushed on the owner's go-ahead ("Merge and push once completed"); verify green, 171 tests. Playable build for the owner: a private artifact of the Pilot. Next: R3, the streaming home screen around the Pilot.
 
+## Batch R3: the streaming home screen (branch `r3-home`, cut from `main` at 5b9cbc9, started 2026-11-29)
+
+Plan: `second-game/r3-plan.md` in the project files; built on its suggested answers while the owner reads it. The service is Halcyon, the network in the story; the ten beats are the chapters; the ranking idea is a Halcyon time slot.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R3.1 | Season as data (`src/story/season.ts`): the four episodes with title, synopsis, monster, teaser and estimated phase seconds; an episode has aired when it has a script. Every playable step now names its beat, and `chapters()` turns a running order into chapter marks sized by estimated time. Tests | Done |
+<!-- r3-rows -->
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.

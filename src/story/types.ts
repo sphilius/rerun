@@ -20,7 +20,7 @@ export interface Scene {
 }
 
 /** One step of an episode's running order: a scene, or a playable phase by its index in the episode. */
-export type Step = { scene: string } | { phase: number; intro: readonly Line[] };
+export type Step = { scene: string } | { phase: number; beat: number; intro: readonly Line[] };
 
 export interface EpisodeScript {
   episode: string;

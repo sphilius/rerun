@@ -95,6 +95,7 @@ export const PILOT: EpisodeScript = {
     { scene: 'threat' },
     {
       phase: 0,
+      beat: 3,
       intro: [
         { who: 'caption', text: 'Dex is alone, and the suit is tight in places it never used to be.' },
         { who: 'dex', text: 'Twenty years. Fine. Refract!' },
@@ -103,12 +104,14 @@ export const PILOT: EpisodeScript = {
     { scene: 'confront' },
     {
       phase: 1,
+      beat: 4,
       intro: [{ who: 'caption', text: 'Laugh Track feeds on a dull scene. Keep the cameras busy.' }],
     },
     { scene: 'grow' },
     { scene: 'combine' },
     {
       phase: 2,
+      beat: 7,
       intro: [
         { who: 'caption', text: "St. Lumen's Hospital is two blocks east. Watch where Laugh Track looks before you swing." },
         { who: 'priya', text: 'The sword is foam too. It will work once. Maybe.' },

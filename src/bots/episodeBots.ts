@@ -1,3 +1,4 @@
+import { LINE_SECONDS } from '../story/season';
 import { seedRng, type RngState } from '../sim/rng';
 import { episodeInputs, episodeRules, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { greedyBot, randomBot, secondsFor, spread, styleBot, type Bot, type Spread } from './bots';
@@ -47,7 +48,7 @@ export function runEpisodeBot(ep: EpisodeDef, bot: EpisodeBot, seed: number): Ep
 }
 
 /** Reading time per story line, a placeholder like the fight's time model until R3 measures it. */
-export const SECONDS_PER_LINE = 4;
+export const SECONDS_PER_LINE = LINE_SECONDS;
 
 export interface PhaseTime {
   phase: number;
