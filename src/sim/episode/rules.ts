@@ -2,7 +2,7 @@ import { IllegalInput, type Rules } from '../core';
 import { battleRules, legalInputs as battleInputs, type BattleInput } from '../battle';
 import { giantInputs, giantRules, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
-import type { EpisodeDef, EpisodeInput, EpisodeState, PhaseDef, RetryInput } from './types';
+import type { EpisodeDef, EpisodeInput, EpisodeState, PhaseDef, ReportCard, RetryInput } from './types';
 
 /**
  * Bumped whenever a change to the episode, the battle or a phase would alter
@@ -55,6 +55,7 @@ export function initEpisode(ep: EpisodeDef, seed: number): EpisodeState {
     banked: 0,
     phaseScores: [],
     retries: 0,
+    report: emptyReport(),
     outcome: 'ongoing',
     rng,
   };
@@ -96,11 +97,17 @@ export function episodeInputs(ep: EpisodeDef, state: EpisodeState): EpisodeInput
 function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): EpisodeState {
   if (prev.outcome !== 'ongoing') throw new IllegalInput('the episode is over');
   if (typeof input !== 'object' || input === null) throw new IllegalInput(`input is not an action: ${String(input)}`);
-  const s: EpisodeState = { ...prev, seeds: [...prev.seeds], phaseScores: [...prev.phaseScores] };
+  const s: EpisodeState = {
+    ...prev,
+    seeds: [...prev.seeds],
+    phaseScores: [...prev.phaseScores],
+    report: { ...prev.report, mixesFound: [...prev.report.mixesFound] },
+  };
   if (isRetry(input)) {
     if (!awaitingRetry(ep, s)) throw new IllegalInput('nothing to retry');
     s.attempt += 1;
     s.retries += 1;
+    s.report.retries += 1;
     startPhase(ep, s);
     return s;
   }
@@ -118,8 +125,10 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     s.battle = rules.step(s.battle, input as BattleInput);
     score = rules.score(s.battle);
   }
+  noteStep(s);
   const outcome = phaseOutcome(s);
   if (outcome === 'won') {
+    s.report.ratings += score;
     s.banked += score;
     s.phaseScores.push(score);
     if (s.phase + 1 >= ep.phases.length) {
@@ -133,4 +142,43 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     s.outcome = 'lost';
   }
   return s;
+}
+
+export function emptyReport(): ReportCard {
+  return {
+    ratings: 0,
+    rounds: 0,
+    inputs: 0,
+    retries: 0,
+    heroesDowned: 0,
+    suitBreaks: 0,
+    damageTaken: 0,
+    mixesFound: [],
+    finales: 0,
+    cityDamage: 0,
+    buildingsSaved: 0,
+    buildingsLost: 0,
+  };
+}
+
+/** Adds what the last input did to the report card, from the phase's events. */
+function noteStep(s: EpisodeState): void {
+  const r = s.report;
+  r.inputs += 1;
+  for (const e of s.battle?.events ?? []) {
+    if (e.e === 'round') r.rounds += 1;
+    else if (e.e === 'down') r.heroesDowned += 1;
+    else if (e.e === 'suit-break') r.suitBreaks += 1;
+    else if (e.e === 'monster-hit') r.damageTaken += e.dmg;
+    else if (e.e === 'finale') r.finales += 1;
+    else if (e.e === 'mix' && !r.mixesFound.includes(e.mix)) r.mixesFound.push(e.mix);
+  }
+  for (const e of s.giant?.events ?? []) {
+    if (e.e === 'round') r.rounds += 1;
+    else if (e.e === 'giant-hit' && e.target === 'titan') r.damageTaken += e.dmg;
+    else if (e.e === 'giant-hit' && e.target === 'building') r.cityDamage += e.dmg;
+    else if (e.e === 'building-falls') r.buildingsLost += 1;
+    else if (e.e === 'won' && s.giant!.building.hp > 0) r.buildingsSaved += 1;
+  }
+  if (phaseOutcome(s) !== 'ongoing') r.rounds += 1;
 }

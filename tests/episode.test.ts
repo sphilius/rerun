@@ -6,6 +6,7 @@ import {
   EPISODE_VERSION,
   attemptSeed,
   awaitingRetry,
+  emptyReport,
   episodeInputs,
   episodeRules,
   type EpisodeDef,
@@ -14,6 +15,7 @@ import {
 } from '../src/sim/episode';
 import { episodeCodec, RETRY_BYTE } from '../src/save/episodeCodec';
 import { BadShareCode, decodeShareCode, encodeShareCode } from '../src/save/shareCode';
+import { EPISODE_BOTS, runEpisodeBot } from '../src/bots/episodeBots';
 
 const tiny = (id: string, hp: number): FightDef => ({ ...FIGHTS.duo!, id, monster: laughTrack(hp, 1) });
 /** Two short fights back to back, so the tests can cross a phase quickly. */
@@ -129,7 +131,7 @@ describe('episodes', () => {
     expect({ hash: r.hash, applied: r.applied, score: r.score }).toMatchInlineSnapshot(`
       {
         "applied": 40,
-        "hash": "db33c31c",
+        "hash": "28218483",
         "score": 0,
       }
     `);
@@ -152,5 +154,41 @@ describe('episode share codes', () => {
     expect(episodeCodec.decode(0x81)).toEqual({ titan: 'guard' });
     expect(() => episodeCodec.decode(0x84)).toThrow(BadShareCode);
     expect(() => episodeCodec.decode(0x5f)).toThrow(BadShareCode);
+  });
+});
+
+describe('the report card (hero rankings later weigh it with ratings)', () => {
+  const ep = EPISODES.pilot!;
+  const runs = Array.from({ length: 40 }, (_, i) => runEpisodeBot(ep, EPISODE_BOTS[2]!, i + 1));
+  const won = runs.filter((r) => r.won);
+
+  it('starts empty', () => {
+    expect(episodeRules(ep).init(1).report).toEqual(emptyReport());
+  });
+
+  it('keeps ratings apart from mission numbers, and its ratings match the score of a win', () => {
+    expect(won.length).toBeGreaterThan(0);
+    for (const r of won) {
+      expect(r.state.report.ratings).toBe(r.score);
+      expect(r.state.report.inputs).toBe(r.inputs.filter((i) => !('retry' in i)).length);
+      expect(r.state.report.retries).toBe(r.inputs.filter((i) => 'retry' in i).length);
+    }
+  });
+
+  it('counts every round played, the colour mixes found, and the building saved or lost', () => {
+    for (const r of won) {
+      const rep = r.state.report;
+      expect(rep.rounds).toBeGreaterThanOrEqual(r.state.battle === null ? 3 : 2);
+      expect(rep.buildingsSaved + rep.buildingsLost).toBeLessThanOrEqual(1 + rep.retries);
+      expect(rep.buildingsSaved).toBe(r.state.giant!.building.hp > 0 ? 1 : 0);
+      expect(new Set(rep.mixesFound).size).toBe(rep.mixesFound.length);
+    }
+    expect(won.some((r) => r.state.report.mixesFound.includes('violet'))).toBe(true);
+    expect(won.some((r) => r.state.report.damageTaken > 0)).toBe(true);
+  });
+
+  it('notes city damage when the hospital is hit', () => {
+    const greedy = Array.from({ length: 40 }, (_, i) => runEpisodeBot(ep, EPISODE_BOTS[1]!, i + 1));
+    expect(greedy.some((r) => r.state.report.cityDamage > 0)).toBe(true);
   });
 });

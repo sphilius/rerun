@@ -24,6 +24,29 @@ export interface RetryInput {
 
 export type EpisodeInput = BattleInput | GiantInput | RetryInput;
 
+/**
+ * The episode's report card: how the mission went, kept apart from ratings
+ * (popularity) so a hero rank can later weigh both (owner's idea C, 29 Nov).
+ * Counts cover every attempt, retries included.
+ */
+export interface ReportCard {
+  /** Ratings of the won phases: the popularity side. */
+  ratings: number;
+  rounds: number;
+  inputs: number;
+  retries: number;
+  heroesDowned: number;
+  suitBreaks: number;
+  /** Damage the team took, in HP. */
+  damageTaken: number;
+  /** Distinct colour mixes used across the episode. */
+  mixesFound: string[];
+  finales: number;
+  cityDamage: number;
+  buildingsSaved: number;
+  buildingsLost: number;
+}
+
 export interface EpisodeState {
   episode: string;
   /** Index into the episode's phases. */
@@ -41,6 +64,7 @@ export interface EpisodeState {
   phaseScores: number[];
   /** Total retries used across the episode. */
   retries: number;
+  report: ReportCard;
   outcome: 'ongoing' | 'won' | 'lost';
   rng: RngState;
 }
