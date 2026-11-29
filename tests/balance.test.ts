@@ -83,6 +83,11 @@ describe.each(Object.keys(WAVES))('wave: %s', (id) => {
 });
 
 describe('the done-when of R1', () => {
+  it('in the Pilot, stylish play scores at least 2 times safe play (owner, 29 Nov: safe play earns clearly less)', () => {
+    const r = report('pilot');
+    expect(r.style!.score.median).toBeGreaterThanOrEqual(2 * r.greedy!.score.median);
+  });
+
   it('a bot wins the Pilot in about two minutes (the base of the length rule)', () => {
     const m = report('pilot').style!.winMinutes.median;
     expect(m).toBeGreaterThanOrEqual(1.75);

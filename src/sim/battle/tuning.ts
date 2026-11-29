@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 1;
+export const BATTLE_VERSION = 2;
 
 export const TUNING = {
   heroHp: 30,
@@ -46,7 +46,7 @@ export const RATINGS = {
   /** Winning after the team fell below this percentage of its total HP. */
   comebackBelowPct: 40,
   comeback: 30,
-  win: 10,
+  win: 5,
 } as const;
 
 /** The Laugh Track's gimmick: a round worth fewer than this many ratings per hero present makes the audience laugh, and it heals. */

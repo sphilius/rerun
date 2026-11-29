@@ -162,8 +162,8 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
     case 'mix': {
       const partner = s.heroes.find((h) => colourIndex(h) === input.partner)!;
       partner.acted = true;
-      applyMix(s, hero, partner);
-      blow = 'mix';
+      // A rerun as the final blow gets no flair: the audience has seen it.
+      blow = applyMix(s, hero, partner) ? 'strike' : 'mix';
       break;
     }
     case 'finale': {
@@ -186,7 +186,8 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   return s;
 }
 
-function applyMix(s: BattleState, a: HeroState, b: HeroState): void {
+/** Applies the mix of two heroes' colours. Returns whether it was a rerun. */
+function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
   const mix = mixFor(colourIndex(a), colourIndex(b));
   const first = !s.mixesUsed.includes(mix.id);
   const rerun = isRerun(s, mix.id);
@@ -248,6 +249,7 @@ function applyMix(s: BattleState, a: HeroState, b: HeroState): void {
   const hurtest = a.hp * b.maxHp <= b.hp * a.maxHp ? a : b;
   rateAction(s, hurtest, (rerun ? RATINGS.mix >> 1 : RATINGS.mix) + bonus);
   if (first) addRatings(s, RATINGS.newMix, 'new-mix');
+  return rerun;
 }
 
 /** The same mix this round or the round before: the audience has seen it, so it pays half. */

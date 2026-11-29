@@ -163,6 +163,10 @@ export const styleBot: Bot = {
     const needPerTurn = state.monster.hp / roundsLeft / Math.max(1, standing.length);
     const w = needPerTurn > strikeAvg(true) * 0.6 ? 2 : 0.4;
     const lowEnough = state.monster.hp <= strikeAvg(true) * 2;
+    // A rerun as the final blow earns no flair, so with time in hand it waits a round for a fresh one.
+    const finishers = legalInputs(state).filter((i) => i.act === 'mix' && mixMinDamage(state, mixOf(i)!) >= state.monster.hp);
+    const waitForFresh =
+      roundsLeft > 2 && finishers.length > 0 && finishers.every((i) => isRerun(state, mixOf(i)!));
     const value = (i: BattleInput): number => {
       const me = heroOf(state, i.hero);
       switch (i.act) {
@@ -170,7 +174,7 @@ export const styleBot: Bot = {
           return 1000;
         case 'mix': {
           const id = mixOf(i)!;
-          if (mixMinDamage(state, id) >= state.monster.hp) return 900;
+          if (mixMinDamage(state, id) >= state.monster.hp) return waitForFresh ? 0 : 900;
           return (mixShowValue(state, id) + w * mixDamage(state, id)) / 2;
         }
         case 'heal': {
@@ -184,9 +188,9 @@ export const styleBot: Bot = {
           return 60 + 5 * opens;
         }
         case 'play':
-          return me.morphed ? (lowEnough ? -1 : RATINGS.pose) : RATINGS.play + 3;
+          return me.morphed ? (lowEnough && !waitForFresh ? -1 : RATINGS.pose) : RATINGS.play + 3;
         case 'strike':
-          return RATINGS.strike + w * strikeAvg(me.morphed);
+          return waitForFresh ? RATINGS.strike : RATINGS.strike + w * strikeAvg(me.morphed);
         case 'distract':
           return RATINGS.distract;
       }
