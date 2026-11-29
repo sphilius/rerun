@@ -18,11 +18,11 @@ const fmt = (s: Spread, digits = 0) =>
 console.log(`bots: ${seeds} seeds per bot per fight; minutes assume ${SECONDS_PER_INPUT} s per input and ${SECONDS_PER_ROUND} s per monster turn\n`);
 for (const fight of fights) {
   console.log(`${fight.id}: ${fight.heroes.join(', ')} vs ${fight.monster.name} (${fight.monster.hp} HP, ${fight.maxRounds} rounds)`);
-  console.log('  bot     win    rounds              minutes                 score median (p25 to p75, max)   mean');
+  console.log('  bot     win    rounds              minutes (wins only)     score median (p25 to p75, max)   mean');
   for (const bot of BOTS) {
     const r = playtest(fight, bot, seeds);
     console.log(
-      `  ${bot.name.padEnd(7)} ${(r.winRate * 100).toFixed(0).padStart(3)} %  ${fmt(r.rounds).padEnd(18)}  ${fmt(r.minutes, 1).padEnd(22)}  ${fmt(r.score).padEnd(31)}  ${r.score.mean.toFixed(0)}`,
+      `  ${bot.name.padEnd(7)} ${(r.winRate * 100).toFixed(0).padStart(3)} %  ${fmt(r.rounds).padEnd(18)}  ${fmt(r.winMinutes, 1).padEnd(22)}  ${fmt(r.score).padEnd(31)}  ${r.score.mean.toFixed(0)}`,
     );
   }
   console.log('');

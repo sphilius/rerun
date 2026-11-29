@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import { greedyBot, playtest, randomBot, runBot, styleBot, type BotReport } from '../src/bots/bots';
+import { runReplay } from '../src/sim/core';
+import { FIGHTS, battleRules } from '../src/sim/battle';
+import { battleCodec } from '../src/save/battleCodec';
+import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
+
+/**
+ * Balance budgets, checked by bots on every verify. These are R1's done-when:
+ * a bot wins a fight of about three minutes, style scores clearly above safe
+ * play, and choices matter (random play loses). Never loosen one to get green;
+ * retune the battle instead (npm run bots shows the numbers).
+ */
+const SEEDS = 300;
+const reports = new Map<string, Record<string, BotReport>>();
+const report = (fight: string) => {
+  let r = reports.get(fight);
+  if (!r) {
+    const def = FIGHTS[fight]!;
+    r = Object.fromEntries([randomBot, greedyBot, styleBot].map((b) => [b.name, playtest(def, b, SEEDS)]));
+    reports.set(fight, r);
+  }
+  return r;
+};
+
+describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
+  it('the style bot wins at least 85 % of fights', () => {
+    expect(report(fight).style!.winRate).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('safe, efficient play still wins at least 80 % of fights', () => {
+    expect(report(fight).greedy!.winRate).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('random legal play wins at most 10 %, so choices matter', () => {
+    expect(report(fight).random!.winRate).toBeLessThanOrEqual(0.1);
+  });
+
+  it('style scores at least 1.5 times what safe play scores (medians)', () => {
+    const r = report(fight);
+    expect(r.style!.score.median).toBeGreaterThanOrEqual(1.5 * r.greedy!.score.median);
+  });
+
+  it('a style win takes 2 to 4 estimated minutes', () => {
+    const m = report(fight).style!.winMinutes.median;
+    expect(m).toBeGreaterThanOrEqual(2);
+    expect(m).toBeLessThanOrEqual(4);
+  });
+
+  it('style scores spread out, so play changes the result', () => {
+    const s = report(fight).style!.score;
+    expect(s.p75).toBeGreaterThan(s.p25);
+  });
+});
+
+describe('the done-when of R1', () => {
+  it('a bot wins the Pilot pair fight in about three minutes', () => {
+    const m = report('duo').style!.winMinutes.median;
+    expect(m).toBeGreaterThanOrEqual(2.5);
+    expect(m).toBeLessThanOrEqual(3.5);
+  });
+
+  it('a won bot fight round-trips through a share code and replays to the same hash and score', () => {
+    const fight = FIGHTS.duo!;
+    const rules = battleRules(fight);
+    const seed = Array.from({ length: 20 }, (_, i) => i + 1).find((s) => runBot(fight, styleBot, s).won)!;
+    const run = runBot(fight, styleBot, seed);
+    const replay = { rules: rules.id, version: rules.version, seed, inputs: run.inputs };
+    const back = decodeShareCode(encodeShareCode(replay, battleCodec), battleCodec);
+    const a = runReplay(rules, replay);
+    const b = runReplay(rules, back);
+    expect(a.state.outcome).toBe('won');
+    expect(b.hash).toBe(a.hash);
+    expect(b.score).toBe(run.score);
+    expect(b.score).toBeGreaterThan(0);
+  });
+});

@@ -24,10 +24,18 @@ Plan: `second-game/r1-plan.md` in the project files. Every number is a placehold
 | R1.3 | Colour mixing (`mixes.ts`): any two morphed heroes who have not acted spend both turns on their pair's mix; ten mixes (Violet Lance, Sunburst, Amber Quake, Ruby Rush, Seafoam Shield, Teal Tide, Lilac Lock, Lime Spark, Coral Confetti, Mint Encore). Mixes pay 10, +6 the first time, half for a straight rerun, +20 flair as the final blow. The Prism Finale opens with all five morphed, nobody acted, 50 meter and the monster at 40 % or less: 60 damage, the whole round, +50 flair | Done |
 | R1.4 | Battle input codec (`src/save/battleCodec.ts`): one byte per input, action in the high bits and a colour in the low three; the 15 valid bytes round-trip and every other byte is refused. Tests that real fights round-trip through a share code and replay to the same hash and score, that a full fight to the round cap fits a QR code, and that swapped-in illegal inputs are refused | Done |
 | R1.5 | Bots (`src/bots`): random legal, greedy (safe and efficient: heals at 10 HP, morphs first, most damage per turn) and style (new mixes, poses, no reruns, heals only at 6 HP, saves a mix for the final blow, weighs damage more as the cap nears). `npm run bots [-- --seeds N --fight id]` prints win rate, rounds, estimated minutes (4 s per input plus 4 s per monster turn) and score spread. Building them changed the battle: the monster attacks a set number of times per round (duo 1, trio 1, full 2); a rerun is the same mix this round or the last, paying half; starting meter 40 so the first hero can morph at once; pose 8; Laugh Track hits 6 to 11 and heals 5 % when a round earns under 3 ratings per hero; fights at 150, 200 and 280 HP with caps of 20, 16 and 14 rounds | Done |
-| R1.6 | Bot budgets as tests, and tuning | Next |
-| R1.7 | Debug battle screen behind `?debug=battle` | |
+| R1.6 | Bot budgets in verify (`tests/balance.test.ts`, 300 seeds per bot per fight): style wins at least 85 %, greedy at least 80 %, random at most 10 %; style's median score at least 1.5 times greedy's; a style win takes 2 to 4 estimated minutes, and the Pilot pair fight 2.5 to 3.5; style scores spread; a won bot fight round-trips a share code. Held on three other seed windows | Done |
+| R1.7 | Debug battle screen behind `?debug=battle` | Next |
 | R1.8 | Retire the R0 stub and port its tests (owner sign-off) | |
 | R1.9 | Mid-fight arrival (below the cut line) | |
+
+**Bot numbers at R1.6** (seeds 1 to 300; minutes are estimates of the bot's wins, 4 s per input plus 4 s per monster turn):
+
+| Fight | random wins | greedy wins, minutes, median score | style wins, minutes, median score |
+| --- | --- | --- | --- |
+| duo (Red, Blue; 150 HP) | 0 % | 100 %, 2.4, 136 | 93 %, 3.1, 273 |
+| trio (+ Yellow; 200 HP) | 0 % | 100 %, 3.2, 132 | 100 %, 2.5, 230 |
+| full (all five; 280 HP) | 0 % | 98 %, 4.1, 159 | 100 %, 3.6, 431 |
 
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.

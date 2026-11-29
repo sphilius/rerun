@@ -232,6 +232,8 @@ export interface BotReport {
   winRate: number;
   rounds: Spread;
   minutes: Spread;
+  /** Estimated minutes of the runs it won. */
+  winMinutes: Spread;
   /** Over all runs, losses scoring 0. */
   score: Spread;
 }
@@ -261,6 +263,7 @@ export function playtest(fight: FightDef, bot: Bot, seeds: number, from = 1): Bo
     winRate: runs.filter((r) => r.won).length / runs.length,
     rounds: spread(runs.map((r) => r.rounds)),
     minutes: spread(runs.map((r) => r.minutes)),
+    winMinutes: spread(runs.filter((r) => r.won).map((r) => r.minutes)),
     score: spread(runs.map((r) => r.score)),
   };
 }
