@@ -15,9 +15,9 @@ import {
 } from './types';
 
 /**
- * The turn-based battle. Each round every standing hero acts once, in colour
- * order, then the monster acts. One input is one hero's action, so the state
- * always says whose turn it is. Pure and integer-only.
+ * The turn-based battle. Each round every standing hero acts once, in the
+ * order the player picks, then the monster acts. One input names the hero and
+ * their action. Pure and integer-only.
  */
 export function battleRules(fight: FightDef): Rules<BattleState, BattleInput> {
   return {
@@ -63,10 +63,10 @@ function newHero(colour: Colour): HeroState {
   return { colour, hp: TUNING.heroHp, maxHp: TUNING.heroHp, morphed: false, down: false, acted: false };
 }
 
-/** Index into `state.heroes` of the hero whose turn it is, or -1 when the fight is over. */
-export function currentHero(state: BattleState): number {
-  if (state.outcome !== 'ongoing') return -1;
-  return state.heroes.findIndex((h) => !h.down && !h.acted);
+/** The heroes who may still act this round, in colour order. Empty when the fight is over. */
+export function readyHeroes(state: BattleState): HeroState[] {
+  if (state.outcome !== 'ongoing') return [];
+  return state.heroes.filter((h) => !h.down && !h.acted);
 }
 
 export const colourIndex = (hero: HeroState): number => COLOURS.indexOf(hero.colour);
@@ -82,28 +82,35 @@ export function finaleReady(state: BattleState): boolean {
   );
 }
 
-/** Every input the current hero may make, in a stable order. Bots, the screen and replays share this list. */
+/** Every input the player may make now, hero by hero in colour order. Bots, the screen and replays share this list. */
 export function legalInputs(state: BattleState): BattleInput[] {
-  const hero = state.heroes[currentHero(state)];
-  if (!hero) return [];
-  const out: BattleInput[] = [{ act: 'strike' }];
-  if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ act: 'morph' });
-  out.push({ act: 'play' }, { act: 'distract' });
+  const out = readyHeroes(state).flatMap((hero) => actionsFor(state, hero));
+  const lead = readyHeroes(state)[0];
+  if (lead && finaleReady(state)) out.push({ hero: colourIndex(lead), act: 'finale' });
+  return out;
+}
+
+/** What one ready hero may do (the finale is the team's, so it is not listed here). */
+export function actionsFor(state: BattleState, hero: HeroState): BattleInput[] {
+  if (state.outcome !== 'ongoing' || hero.down || hero.acted) return [];
+  const me = colourIndex(hero);
+  const out: BattleInput[] = [{ hero: me, act: 'strike' }];
+  if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
+  out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
   for (const h of state.heroes) {
-    if (!h.down && h.hp < h.maxHp) out.push({ act: 'heal', target: colourIndex(h) });
+    if (!h.down && h.hp < h.maxHp) out.push({ hero: me, act: 'heal', target: colourIndex(h) });
   }
   if (hero.morphed) {
     for (const h of state.heroes) {
-      if (h !== hero && h.morphed && !h.down && !h.acted) out.push({ act: 'mix', partner: colourIndex(h) });
+      if (h !== hero && h.morphed && !h.down && !h.acted) out.push({ hero: me, act: 'mix', partner: colourIndex(h) });
     }
   }
-  if (finaleReady(state)) out.push({ act: 'finale' });
   return out;
 }
 
 export function inputKey(input: BattleInput): string {
-  const raw = input as { act?: unknown; target?: unknown; partner?: unknown };
-  return `${String(raw.act)}:${String(raw.target ?? raw.partner ?? '')}`;
+  const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown };
+  return `${String(raw.hero)}:${String(raw.act)}:${String(raw.target ?? raw.partner ?? '')}`;
 }
 
 function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): BattleState {
@@ -115,8 +122,8 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   }
   const s = clone(prev);
   s.events = [];
-  const hero = s.heroes[currentHero(s)]!;
-  const me = colourIndex(hero);
+  const hero = s.heroes.find((h) => colourIndex(h) === input.hero)!;
+  const me = input.hero;
   let blow: Blow = 'strike';
 
   switch (input.act) {
@@ -175,7 +182,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
     win(s, blow);
     return s;
   }
-  if (currentHero(s) < 0) endRound(fight, s);
+  if (readyHeroes(s).length === 0) endRound(fight, s);
   return s;
 }
 

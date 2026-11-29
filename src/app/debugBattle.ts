@@ -7,7 +7,8 @@ import {
   FIGHTS,
   LAUGH,
   battleRules,
-  currentHero,
+  actionsFor,
+  readyHeroes,
   isRerun,
   legalInputs,
   mixFor,
@@ -20,9 +21,10 @@ import { HERO_HEX, colourName, describeEvent, describeInput } from './battleText
 
 /**
  * A bare debug battle screen behind `?debug=battle`, so the owner can try the
- * battle before the real UI (R3). Plain buttons; keys 1 to 9 press the action
- * buttons in order. Options: `&fight=duo|trio|full&seed=N`, or `&code=...` to
- * load a share code.
+ * battle before the real UI (R3). Plain buttons. Pick who acts next (click a
+ * hero card, or press R, B, Y, G, P), then an action (click, or keys 1 to 9;
+ * F for the Prism Finale). Options: `&fight=pilot|duo|trio|full&seed=N`, or
+ * `&code=...` to load a share code.
  */
 export function startDebugBattle(root: HTMLElement, params: URLSearchParams): void {
   document.body.style.overflow = 'auto';
@@ -38,6 +40,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
   let inputs: BattleInput[] = [];
   let botRng: RngState = seedRng(seed);
   let notice = '';
+  let picked = 0;
 
   const code = params.get('code');
   if (code) loadCode(code);
@@ -81,7 +84,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
     do {
       if (rules.isOver(state)) break;
       let input: BattleInput;
-      [input, botRng] = bot.choose(state, botRng);
+      [input, botRng] = bot.choose(state, FIGHTS[fightId]!, botRng);
       inputs = [...inputs, input];
       state = rules.step(state, input);
     } while (all);
@@ -145,12 +148,22 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
     page.appendChild(info);
 
     const heroes = el('div', 'rr-heroes');
-    const turn = currentHero(state);
-    state.heroes.forEach((h, i) => {
-      const card = el('div', `rr-hero${i === turn ? ' rr-turn' : ''}${h.down ? ' rr-down' : ''}`);
-      card.style.borderColor = HERO_HEX[colourIndex(h)]!;
+    const ready = readyHeroes(state);
+    if (!ready.some((h) => colourIndex(h) === picked)) picked = ready[0] ? colourIndex(ready[0]) : -1;
+    state.heroes.forEach((h) => {
+      const c = colourIndex(h);
+      const canAct = ready.includes(h);
+      const card = el(canAct ? 'button' : 'div', `rr-hero${c === picked ? ' rr-turn' : ''}${h.down || !canAct ? ' rr-down' : ''}`);
+      card.style.borderColor = HERO_HEX[c]!;
+      if (canAct) {
+        card.dataset.hero = String(c);
+        card.addEventListener('click', () => {
+          picked = c;
+          render();
+        });
+      }
       card.append(
-        el('div', 'rr-name', `${colourName(h.colour)}${i === turn ? ' · your move' : ''}`),
+        el('div', 'rr-name', `${colourName(h.colour)}${canAct ? ` (${colourName(h.colour)[0]})` : ''}${c === picked ? ' · acting' : ''}`),
         el('div', '', `${h.hp} / ${h.maxHp} HP`),
         bar('HP', h.hp, h.maxHp, HERO_HEX[colourIndex(h)]!),
         el('div', 'rr-dim', [h.down ? 'down' : h.morphed ? 'morphed' : 'unmorphed', h.acted ? 'acted' : ''].filter(Boolean).join(' · ')),
@@ -165,6 +178,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
       card.append(el('div', 'rr-name', colourName(colour)), el('div', 'rr-dim', `runs in at round ${round}`));
       heroes.appendChild(card);
     }
+    page.appendChild(el('div', 'rr-dim', 'Pick who acts next: click a card, or press R, B, Y, G or P. Then pick an action with 1 to 9.'));
     page.appendChild(heroes);
 
     const actions = el('div', 'rr-actions');
@@ -178,17 +192,25 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
         el('code', 'rr-code', share),
       );
     } else {
-      legalInputs(state).forEach((input, k) => {
+      const hero = state.heroes.find((h) => colourIndex(h) === picked);
+      actions.appendChild(el('div', 'rr-dim', hero ? `${colourName(hero.colour)} acts:` : ''));
+      (hero ? actionsFor(state, hero) : []).forEach((input, k) => {
         const b = button(`${k < 9 ? `${k + 1}. ` : ''}${describeInput(state, input)}`, () => act(input));
         if (input.act === 'mix') {
-          const hero = state.heroes[turn]!;
-          const mix = mixFor(colourIndex(hero), input.partner);
+          const mix = mixFor(input.hero, input.partner);
           b.style.borderColor = mix.hex;
           if (isRerun(state, mix.id)) b.textContent += ' · rerun, half ratings';
         }
         b.dataset.key = String(k + 1);
         actions.appendChild(b);
       });
+      const finale = legalInputs(state).find((i) => i.act === 'finale');
+      if (finale) {
+        const b = button(`F. ${describeInput(state, finale)}`, () => act(finale));
+        b.dataset.key = 'f';
+        b.className = 'rr-finale';
+        actions.appendChild(b);
+      }
       const bots = el('div', 'rr-row');
       bots.append(
         button('Bot move: greedy', () => botMove(greedyBot)),
@@ -227,7 +249,12 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
 
   window.addEventListener('keydown', (ev) => {
     if (ev.target instanceof HTMLInputElement) return;
-    const b = page.querySelector<HTMLButtonElement>(`.rr-actions button[data-key="${ev.key}"]`);
+    const key = ev.key.toLowerCase();
+    const heroKey = ['r', 'b', 'y', 'g', 'p'].indexOf(key);
+    const b =
+      heroKey >= 0
+        ? page.querySelector<HTMLButtonElement>(`.rr-heroes button[data-hero="${heroKey}"]`)
+        : page.querySelector<HTMLButtonElement>(`.rr-actions button[data-key="${key}"]`);
     b?.click();
   });
   render();
@@ -276,7 +303,9 @@ function style(): HTMLStyleElement {
     .rr-monster { margin-top: 8px; font-weight: 600; }
     .rr-heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin: 8px 0; }
     .rr-hero { background: #15151f; border: 2px solid; border-radius: 8px; padding: 8px; opacity: 0.75; }
+    button.rr-hero { font: inherit; color: inherit; text-align: left; cursor: pointer; opacity: 0.9; }
     .rr-hero.rr-turn { opacity: 1; box-shadow: 0 0 0 2px #f4f1ea; }
+    .rr-actions button.rr-finale { border-color: #f4f1ea; font-weight: 700; }
     .rr-hero.rr-down { opacity: 0.4; }
     .rr-name { font-weight: 700; }
     .rr-dim { color: #9a98a8; font-size: 13px; }

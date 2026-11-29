@@ -5,20 +5,28 @@ import {
   FIGHTS,
   TUNING,
   battleRules,
-  currentHero,
   laughTrack,
   legalInputs,
   type BattleInput,
   type BattleState,
   type FightDef,
+  colourIndex,
+  readyHeroes,
+  type BattleAction,
 } from '../src/sim/battle';
+
+/** Acts with the first ready hero in colour order, the way the R1.1 tests were written before you could pick the order. */
+const first =
+  (rules: { step(s: BattleState, i: BattleInput): BattleState }) =>
+  (s: BattleState, a: BattleAction): BattleState =>
+    rules.step(s, { hero: colourIndex(readyHeroes(s)[0]!), ...a } as BattleInput);
 
 const duo = battleRules(FIGHTS.duo!);
 const full = battleRules(FIGHTS.full!);
 const fight = (over: Partial<FightDef>): FightDef => ({ ...FIGHTS.duo!, ...over });
-const run = (rules: typeof duo, state: BattleState, inputs: BattleInput[]): BattleState =>
-  inputs.reduce((s, i) => rules.step(s, i), state);
-const actorColour = (s: BattleState) => s.heroes[currentHero(s)]?.colour;
+const run = (rules: typeof duo, state: BattleState, actions: BattleAction[]): BattleState =>
+  actions.reduce((s, a) => first(rules)(s, a), state);
+const actorColour = (s: BattleState) => readyHeroes(s)[0]?.colour;
 
 /** Plays random legal inputs to the end, so every reachable state is exercised. */
 function randomPlay(rules: typeof duo, seed: number): { state: BattleState; inputs: BattleInput[] } {
@@ -30,7 +38,7 @@ function randomPlay(rules: typeof duo, seed: number): { state: BattleState; inpu
     let k: number;
     [k, pick] = nextInt(pick, legal.length);
     inputs.push(legal[k]!);
-    state = rules.step(state, legal[k]!);
+    state = first(rules)(state, legal[k]!);
   }
   return { state, inputs };
 }
@@ -54,9 +62,9 @@ describe('turns', () => {
   it('runs heroes in colour order, then the monster, then a new round with more meter', () => {
     let s = duo.init(3);
     expect(actorColour(s)).toBe('red');
-    s = duo.step(s, { act: 'play' });
+    s = first(duo)(s, { act: 'play' });
     expect(actorColour(s)).toBe('blue');
-    s = duo.step(s, { act: 'distract' });
+    s = first(duo)(s, { act: 'distract' });
     expect(s.round).toBe(2);
     expect(actorColour(s)).toBe('red');
     expect(s.events.some((e) => e.e === 'monster-hit')).toBe(true);
@@ -76,10 +84,10 @@ describe('the morph meter', () => {
     let s = duo.init(1);
     s.meter = TUNING.morphCost - 1;
     expect(legalInputs(s).some((i) => i.act === 'morph')).toBe(false);
-    expect(() => duo.step(s, { act: 'morph' })).toThrow(IllegalInput);
-    s = duo.step(s, { act: 'play' });
+    expect(() => first(duo)(s, { act: 'morph' })).toThrow(IllegalInput);
+    s = first(duo)(s, { act: 'play' });
     const before = s.meter;
-    s = duo.step(s, { act: 'morph' });
+    s = first(duo)(s, { act: 'morph' });
     expect(s.heroes[1]!.morphed).toBe(true);
     expect(s.meter).toBe(before - TUNING.morphCost + TUNING.meterPerRound);
   });
@@ -90,7 +98,7 @@ describe('the morph meter', () => {
       for (let seed = 0; seed < 60; seed++) {
         const s = duo.init(seed);
         s.heroes[0]!.morphed = morphed;
-        const e = duo.step(s, { act: 'strike' }).events[0]!;
+        const e = first(duo)(s, { act: 'strike' }).events[0]!;
         if (e.e === 'strike') out.push(e.dmg);
       }
       return out;
@@ -106,7 +114,7 @@ describe('the morph meter', () => {
   it('caps the meter', () => {
     let s = duo.init(1);
     s.meter = TUNING.meterMax - 1;
-    s = duo.step(s, { act: 'play' });
+    s = first(duo)(s, { act: 'play' });
     expect(s.meter).toBe(TUNING.meterMax);
   });
 });
@@ -126,9 +134,10 @@ describe('unmorphed actions', () => {
     let s = duo.init(2);
     expect(legalInputs(s).some((i) => i.act === 'heal')).toBe(false);
     s.heroes[1]!.hp = 12;
-    expect(legalInputs(s)).toContainEqual({ act: 'heal', target: 1 });
-    expect(() => duo.step(s, { act: 'heal', target: 0 })).toThrow(IllegalInput);
-    s = duo.step(s, { act: 'heal', target: 1 });
+    expect(legalInputs(s)).toContainEqual({ hero: 0, act: 'heal', target: 1 });
+    expect(legalInputs(s)).toContainEqual({ hero: 1, act: 'heal', target: 1 });
+    expect(() => first(duo)(s, { act: 'heal', target: 0 })).toThrow(IllegalInput);
+    s = first(duo)(s, { act: 'heal', target: 1 });
     expect(s.heroes[1]!.hp).toBe(12 + TUNING.heal);
   });
 });
@@ -150,7 +159,7 @@ describe('damage and the end of a fight', () => {
     let s = rules.init(1);
     s.heroes[0]!.down = true;
     s.heroes[0]!.hp = 0;
-    s = rules.step(s, { act: 'strike' });
+    s = first(rules)(s, { act: 'strike' });
     expect(s.outcome).toBe('lost');
     expect(s.events).toContainEqual({ e: 'lost', why: 'wiped' });
     expect(rules.isOver(s)).toBe(true);
@@ -158,14 +167,14 @@ describe('damage and the end of a fight', () => {
 
   it('cuts the feed after the last round', () => {
     const rules = battleRules(fight({ maxRounds: 2, monster: { ...laughTrack(500), hit: [1, 1] } }));
-    const s = run(rules, rules.init(1), Array.from({ length: 4 }, () => ({ act: 'distract' }) as BattleInput));
+    const s = run(rules, rules.init(1), Array.from({ length: 4 }, () => ({ act: 'distract' }) as BattleAction));
     expect(s.outcome).toBe('lost');
     expect(s.events).toContainEqual({ e: 'lost', why: 'feed-cut' });
   });
 
   it('wins the moment the monster reaches 0, before it can act', () => {
     const rules = battleRules(fight({ monster: laughTrack(1) }));
-    const s = rules.step(rules.init(1), { act: 'strike' });
+    const s = first(rules)(rules.init(1), { act: 'strike' });
     expect(s.outcome).toBe('won');
     expect(s.monster.hp).toBe(0);
     expect(s.events.some((e) => e.e === 'monster-hit')).toBe(false);
@@ -173,9 +182,50 @@ describe('damage and the end of a fight', () => {
 
   it('refuses every input once the fight is over', () => {
     const rules = battleRules(fight({ monster: laughTrack(1) }));
-    const s = rules.step(rules.init(1), { act: 'strike' });
+    const s = first(rules)(rules.init(1), { act: 'strike' });
     expect(legalInputs(s)).toEqual([]);
-    expect(() => rules.step(s, { act: 'strike' })).toThrow(IllegalInput);
+    expect(() => rules.step(s, { hero: 1, act: 'strike' })).toThrow(IllegalInput);
+  });
+});
+
+describe('the player picks who acts', () => {
+  it('lets any standing hero who has not acted go next, in any order', () => {
+    let s = full.init(1);
+    expect(new Set(legalInputs(s).map((i) => i.hero))).toEqual(new Set([0, 1, 2, 3, 4]));
+    s = full.step(s, { hero: 4, act: 'play' });
+    s = full.step(s, { hero: 2, act: 'morph' });
+    expect(readyHeroes(s).map((h) => h.colour)).toEqual(['red', 'blue', 'green']);
+    expect(legalInputs(s).some((i) => i.hero === 4 || i.hero === 2)).toBe(false);
+    expect(() => full.step(s, { hero: 4, act: 'strike' })).toThrow(IllegalInput);
+  });
+
+  it('ends the round, and the monster acts, only once every standing hero has acted', () => {
+    let s = duo.init(3);
+    s = duo.step(s, { hero: 1, act: 'play' });
+    expect(s.round).toBe(1);
+    expect(s.events.some((e) => e.e === 'monster-hit')).toBe(false);
+    s = duo.step(s, { hero: 0, act: 'play' });
+    expect(s.round).toBe(2);
+    expect(s.events.some((e) => e.e === 'monster-hit')).toBe(true);
+    expect(readyHeroes(s)).toHaveLength(2);
+  });
+
+  it('refuses a hero who is down, absent or out of range', () => {
+    const s = duo.init(1);
+    s.heroes[0]!.down = true;
+    s.heroes[0]!.hp = 0;
+    for (const hero of [0, 2, 4, 7, -1]) expect(() => duo.step(s, { hero, act: 'strike' })).toThrow(IllegalInput);
+    expect(duo.step(s, { hero: 1, act: 'strike' }).round).toBe(2);
+  });
+
+  it('lets morph order decide the mixes: morph late and the pair waits a round', () => {
+    let s = duo.init(1);
+    s.meter = 80;
+    s = duo.step(s, { hero: 0, act: 'morph' });
+    expect(legalInputs(s).some((i) => i.act === 'mix')).toBe(false);
+    s = duo.step(s, { hero: 1, act: 'morph' });
+    expect(legalInputs(s)).toContainEqual({ hero: 0, act: 'mix', partner: 1 });
+    expect(legalInputs(s)).toContainEqual({ hero: 1, act: 'mix', partner: 0 });
   });
 });
 
@@ -183,7 +233,7 @@ describe('battle replays', () => {
   it('refuse malformed inputs', () => {
     const s = duo.init(1);
     for (const bad of [{ act: 'dance' }, { act: 'strike', target: 1 }, { act: 'heal' }, {}, null]) {
-      expect(() => duo.step(s, bad as unknown as BattleInput)).toThrow(IllegalInput);
+      expect(() => first(duo)(s, bad as unknown as BattleInput)).toThrow(IllegalInput);
     }
   });
 
@@ -207,8 +257,8 @@ describe('battle replays', () => {
   it('never mutate the state they are given', () => {
     const s = duo.init(5);
     const copy = JSON.stringify(s);
-    duo.step(s, { act: 'strike' });
-    duo.step(s, { act: 'play' });
+    first(duo)(s, { act: 'strike' });
+    first(duo)(s, { act: 'play' });
     expect(JSON.stringify(s)).toBe(copy);
   });
 });
@@ -219,7 +269,7 @@ describe('mid-fight arrivals', () => {
   it('start the Pilot with Red alone, and bring Blue in at the start of the set round', () => {
     let s = pilot.init(4);
     expect(s.heroes.map((h) => h.colour)).toEqual(['red']);
-    while (s.round < FIGHTS.pilot!.arrivals!.blue! && !pilot.isOver(s)) s = pilot.step(s, { act: 'distract' });
+    while (s.round < FIGHTS.pilot!.arrivals!.blue! && !pilot.isOver(s)) s = first(pilot)(s, { act: 'distract' });
     expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'blue']);
     expect(s.events).toContainEqual({ e: 'arrive', hero: 1 });
     const blue = s.heroes[1]!;
@@ -231,7 +281,7 @@ describe('mid-fight arrivals', () => {
     const rules = battleRules(fight({ heroes: ['red', 'blue', 'yellow'], arrivals: { blue: 2 } }));
     let s = rules.init(1);
     expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'yellow']);
-    s = rules.step(rules.step(s, { act: 'play' }), { act: 'play' });
+    s = first(rules)(first(rules)(s, { act: 'play' }), { act: 'play' });
     expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'blue', 'yellow']);
     expect(actorColour(s)).toBe('red');
   });

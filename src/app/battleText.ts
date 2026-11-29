@@ -1,5 +1,5 @@
 import { COLOURS, MIXES, mixFor, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
-import { currentHero, colourIndex, TUNING, MIX } from '../sim/battle';
+import { TUNING, MIX } from '../sim/battle';
 
 /** Words for the debug screen. Every name is a placeholder until the owner approves the cast and the mixes. */
 export const HERO_NAMES = ['Red', 'Blue', 'Yellow', 'Green', 'Pink'] as const;
@@ -55,10 +55,9 @@ export function describeEvent(e: BattleEvent): string {
   }
 }
 
-/** A button label for an input, from the point of view of the hero whose turn it is. */
+/** A button label for an input, from the point of view of the hero who acts. */
 export function describeInput(state: BattleState, input: BattleInput): string {
-  const hero = state.heroes[currentHero(state)];
-  const morphed = hero?.morphed ?? false;
+  const morphed = state.heroes.find((h) => h.colour === COLOURS[input.hero])?.morphed ?? false;
   switch (input.act) {
     case 'strike':
       return morphed ? 'Strike' : 'Strike (weak)';
@@ -71,7 +70,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     case 'heal':
       return `Heal ${name(input.target)}`;
     case 'mix': {
-      const mix = mixFor(hero ? colourIndex(hero) : 0, input.partner);
+      const mix = mixFor(input.hero, input.partner);
       return `Mix with ${name(input.partner)}: ${mix.name} (${mix.does})`;
     }
     case 'finale':

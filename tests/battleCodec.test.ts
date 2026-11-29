@@ -25,7 +25,11 @@ function play(seed: number, seen?: BattleInput[]): Replay<BattleInput> {
 
 describe('battle input codec', () => {
   it('round-trips every input the battle can offer', () => {
-    const seen: BattleInput[] = [{ act: 'finale' }, { act: 'mix', partner: 4 }, { act: 'heal', target: 0 }];
+    const seen: BattleInput[] = [
+      { hero: 0, act: 'finale' },
+      { hero: 3, act: 'mix', partner: 4 },
+      { hero: 4, act: 'heal', target: 0 },
+    ];
     for (let seed = 0; seed < 40; seed++) play(seed, seen);
     for (const input of seen) expect(battleCodec.decode(battleCodec.encode(input))).toEqual(input);
   });
@@ -43,12 +47,13 @@ describe('battle input codec', () => {
       accepted += 1;
       expect(battleCodec.encode(input)).toBe(b);
     }
-    expect(accepted).toBe(5 + 5 + 5);
+    expect(accepted).toBe(5 * 15);
   });
 
   it('refuses to encode a colour outside the five', () => {
-    expect(() => battleCodec.encode({ act: 'mix', partner: 5 })).toThrow();
-    expect(() => battleCodec.encode({ act: 'heal', target: -1 })).toThrow();
+    expect(() => battleCodec.encode({ hero: 0, act: 'mix', partner: 5 })).toThrow();
+    expect(() => battleCodec.encode({ hero: 0, act: 'heal', target: -1 })).toThrow();
+    expect(() => battleCodec.encode({ hero: 5, act: 'strike' })).toThrow();
   });
 });
 
@@ -75,7 +80,7 @@ describe('a real fight through a share code', () => {
 
   it('refuses a code whose inputs were swapped for illegal ones', () => {
     const replay = play(5);
-    const tampered = { ...replay, inputs: [{ act: 'finale' } as BattleInput, ...replay.inputs.slice(1)] };
+    const tampered = { ...replay, inputs: [{ hero: 0, act: 'finale' } as BattleInput, ...replay.inputs.slice(1)] };
     const back = decodeShareCode(encodeShareCode(tampered, battleCodec), battleCodec);
     expect(() => runReplay(full, back)).toThrow(IllegalInput);
   });

@@ -30,5 +30,5 @@ export const FIGHTS: Record<string, FightDef> = {
   pilot: fight('pilot', ['red', 'blue'], laughTrack(130, 1), 20, { blue: 4 }),
   duo: fight('duo', ['red', 'blue'], laughTrack(150, 1), 20),
   trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(200, 1), 16),
-  full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(240, 2), 14),
+  full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(220, 3), 14),
 };

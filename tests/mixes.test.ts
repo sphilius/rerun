@@ -13,7 +13,17 @@ import {
   type BattleState,
   type FightDef,
   type MixId,
+  colourIndex,
+  readyHeroes,
+  type BattleAction,
+  type BattleInput,
 } from '../src/sim/battle';
+
+/** Acts with the first ready hero in colour order, the way the R1.1 tests were written before you could pick the order. */
+const first =
+  (rules: { step(s: BattleState, i: BattleInput): BattleState }) =>
+  (s: BattleState, a: BattleAction): BattleState =>
+    rules.step(s, { hero: colourIndex(readyHeroes(s)[0]!), ...a } as BattleInput);
 
 const fullDef = (over: Partial<FightDef> = {}): FightDef => ({
   ...FIGHTS.full!,
@@ -31,7 +41,7 @@ function ready(a: number, seed = 1): BattleState {
   });
   return s;
 }
-const mixAt = (a: number, b: number, s = ready(a)) => rules.step(s, { act: 'mix', partner: b });
+const mixAt = (a: number, b: number, s = ready(a)) => first(rules)(s, { act: 'mix', partner: b });
 const pairOf = (id: MixId) => MIXES.find((m) => m.id === id)!.pair;
 const useMix = (id: MixId, s?: BattleState) => mixAt(pairOf(id)[0], pairOf(id)[1], s ?? ready(pairOf(id)[0]));
 
@@ -49,7 +59,10 @@ describe('colour mixing', () => {
     s.heroes[0]!.morphed = true;
     expect(legalInputs(s).some((i) => i.act === 'mix')).toBe(false);
     s.heroes[3]!.morphed = true;
-    expect(legalInputs(s).filter((i) => i.act === 'mix')).toEqual([{ act: 'mix', partner: 3 }]);
+    expect(legalInputs(s).filter((i) => i.act === 'mix')).toEqual([
+      { hero: 0, act: 'mix', partner: 3 },
+      { hero: 3, act: 'mix', partner: 0 },
+    ]);
     s.heroes[3]!.acted = true;
     expect(legalInputs(s).some((i) => i.act === 'mix')).toBe(false);
     const unmorphedLead = rules.init(1);
@@ -74,14 +87,14 @@ describe('colour mixing', () => {
   it('Sunburst burns at the end of each of the next rounds', () => {
     let s = useMix('sunburst');
     expect(s.monster.burn).toBe(MIX.sunburstRounds);
-    while (s.round === 1) s = rules.step(s, { act: 'distract' });
+    while (s.round === 1) s = first(rules)(s, { act: 'distract' });
     expect(s.events).toContainEqual({ e: 'burn', dmg: MIX.sunburstBurn });
     expect(s.monster.burn).toBe(MIX.sunburstRounds - 1);
   });
 
   it('Amber Quake makes the monster skip its next attack', () => {
     let s = useMix('amber');
-    while (s.round === 1) s = rules.step(s, { act: 'play' });
+    while (s.round === 1) s = first(rules)(s, { act: 'play' });
     expect(s.events).toContainEqual({ e: 'stunned' });
     expect(s.events.some((e) => e.e === 'monster-hit')).toBe(false);
   });
@@ -98,7 +111,7 @@ describe('colour mixing', () => {
   it('Seafoam Shield halves the next two attacks', () => {
     let s = useMix('seafoam');
     expect(s.monster.shield).toBe(MIX.seafoamHits);
-    while (s.round === 1) s = rules.step(s, { act: 'play' });
+    while (s.round === 1) s = first(rules)(s, { act: 'play' });
     expect(s.events).toContainEqual({ e: 'shielded', dmg: 1 });
     expect(s.monster.shield).toBe(1);
   });
@@ -114,7 +127,7 @@ describe('colour mixing', () => {
     let s = useMix('lilac');
     expect(s.monster.exposed).toBe(true);
     const before = s.monster.hp;
-    s = rules.step(s, { act: 'strike' });
+    s = first(rules)(s, { act: 'strike' });
     const hit = s.events.find((e) => e.e === 'strike');
     expect(hit?.e === 'strike' && hit.dmg % 2).toBe(0);
     expect(before - s.monster.hp).toBe(hit?.e === 'strike' ? hit.dmg : -1);
@@ -205,10 +218,27 @@ describe('the Prism Finale', () => {
   });
 
   it('always ends the fight, with the biggest flair bonus', () => {
-    const won = rules.step(low(), { act: 'finale' });
+    const won = first(rules)(low(), { act: 'finale' });
     expect(won.outcome).toBe('won');
     expect(won.monster.hp).toBe(0);
     expect(won.events).toContainEqual({ e: 'ratings', points: RATINGS.flairFinale, why: 'flair' });
     expect(won.ratings).toBe(RATINGS.finale + RATINGS.flairFinale + RATINGS.win);
+  });
+});
+
+describe('mixes and the finale under a picked order', () => {
+  it('give the same mix whichever of the pair calls it', () => {
+    const a = rules.step(ready(0), { hero: 0, act: 'mix', partner: 1 });
+    const b = rules.step(ready(0), { hero: 1, act: 'mix', partner: 0 });
+    expect(a.monster.hp).toBe(b.monster.hp);
+    expect(a.mixesUsed).toEqual(b.mixesUsed);
+  });
+
+  it('let only the lead hero call the finale', () => {
+    const s = ready(0);
+    s.meter = MIX.finaleCost;
+    s.monster.hp = MIX.finaleHit;
+    expect(legalInputs(s).filter((i) => i.act === 'finale')).toEqual([{ hero: 0, act: 'finale' }]);
+    expect(() => rules.step(s, { hero: 2, act: 'finale' })).toThrow();
   });
 });

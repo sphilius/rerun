@@ -116,10 +116,10 @@ export interface BattleState {
 }
 
 /**
- * One hero's action. `target` and `partner` are colour indexes (0 red to 4 pink),
+ * What a hero does. `target` and `partner` are colour indexes (0 red to 4 pink),
  * so an input means the same thing in every fight.
  */
-export type BattleInput =
+export type BattleAction =
   | { act: 'strike' }
   | { act: 'morph' }
   | { act: 'play' }
@@ -127,5 +127,12 @@ export type BattleInput =
   | { act: 'heal'; target: number }
   /** Both heroes spend their turn on the mix of their two colours. Both must be morphed. */
   | { act: 'mix'; partner: number }
-  /** The white finisher: all five morphed, the whole round. */
+  /** The white finisher: all five morphed, the whole round. Called by the first hero in colour order. */
   | { act: 'finale' };
+
+/**
+ * One input: which hero acts (a colour index), and what they do. The player
+ * picks the order: any standing hero who has not acted this round may go next,
+ * and the monster acts once they all have.
+ */
+export type BattleInput = BattleAction & { hero: number };

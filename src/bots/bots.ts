@@ -1,29 +1,29 @@
 import { nextInt, seedRng, type RngState } from '../sim/rng';
 import {
-  FIGHTS,
+  COLOURS,
   MIX,
   RATINGS,
   TUNING,
   battleRules,
   colourIndex,
-  currentHero,
   isRerun,
   legalInputs,
   mixFor,
   type BattleInput,
   type BattleState,
   type FightDef,
+  type HeroState,
   type MixId,
 } from '../sim/battle';
 
 /**
  * Headless players for balance checks. A bot sees only what a player sees (the
- * state, never the rolls to come) and draws its own choices from its own seeded
- * generator, so a bot run reproduces exactly.
+ * state, never the rolls to come), picks both which hero acts and what they do,
+ * and draws any randomness from its own seeded generator, so a run reproduces.
  */
 export interface Bot {
   name: string;
-  choose(state: BattleState, rng: RngState): [BattleInput, RngState];
+  choose(state: BattleState, fight: FightDef, rng: RngState): [BattleInput, RngState];
 }
 
 const pick = <T>(items: readonly T[], rng: RngState): [T, RngState] => {
@@ -36,18 +36,22 @@ const strikeAvg = (morphed: boolean) => {
   return (lo + hi) / 2;
 };
 
-/** Expected damage of a mix this turn (burn counted in full), as a player would reckon it from the move list. */
+const rubyNow = (state: BattleState) =>
+  MIX.rubyBase + MIX.rubyPerMix * (state.mixesUsed.length + (state.mixesUsed.includes('ruby') ? 0 : 1));
+
+/** Expected damage of a mix (burn counted in full), as a player would reckon it from the move list. */
 function mixDamage(state: BattleState, id: MixId): number {
   const avg = (r: readonly [number, number]) => (r[0] + r[1]) / 2;
+  const exposed = state.monster.exposed ? 2 : 1;
   switch (id) {
     case 'violet':
-      return avg(MIX.violetHit);
+      return avg(MIX.violetHit) * exposed;
     case 'sunburst':
-      return avg(MIX.sunburstHit) + MIX.sunburstBurn * MIX.sunburstRounds;
+      return avg(MIX.sunburstHit) * exposed + MIX.sunburstBurn * MIX.sunburstRounds;
     case 'amber':
-      return avg(MIX.amberHit);
+      return avg(MIX.amberHit) * exposed;
     case 'ruby':
-      return MIX.rubyBase + MIX.rubyPerMix * (state.mixesUsed.length + (state.mixesUsed.includes('ruby') ? 0 : 1));
+      return rubyNow(state) * exposed;
     default:
       return 0;
   }
@@ -64,59 +68,70 @@ function mixMinDamage(state: BattleState, id: MixId): number {
     case 'amber':
       return MIX.amberHit[0] * exposed;
     case 'ruby':
-      return (MIX.rubyBase + MIX.rubyPerMix * (state.mixesUsed.length + (state.mixesUsed.includes('ruby') ? 0 : 1))) * exposed;
+      return rubyNow(state) * exposed;
     default:
       return 0;
   }
 }
 
-const mixOf = (state: BattleState, input: BattleInput): MixId | undefined => {
-  if (input.act !== 'mix') return undefined;
-  const me = state.heroes[currentHero(state)]!;
-  return mixFor(colourIndex(me), input.partner).id;
-};
+const heroOf = (state: BattleState, colour: number): HeroState =>
+  state.heroes.find((h) => h.colour === COLOURS[colour])!;
 
-function lowestHurt(state: BattleState, below: number): number | undefined {
-  const hurt = state.heroes.filter((h) => !h.down && h.hp <= below).sort((a, b) => a.hp - b.hp)[0];
-  return hurt ? colourIndex(hurt) : undefined;
+const mixOf = (input: BattleInput): MixId | undefined =>
+  input.act === 'mix' ? mixFor(input.hero, input.partner).id : undefined;
+
+/** Picks the input a value function likes best; ties go to the earlier input in the legal list. */
+function best(state: BattleState, value: (input: BattleInput) => number): BattleInput {
+  let top = legalInputs(state)[0]!;
+  let topValue = -Infinity;
+  for (const input of legalInputs(state)) {
+    const v = value(input);
+    if (v > topValue) {
+      top = input;
+      topValue = v;
+    }
+  }
+  return top;
 }
 
-/** Any legal input, uniformly. The floor every other bot must beat. */
+/** Any legal input, uniformly: any hero, any action. The floor every other bot must beat. */
 export const randomBot: Bot = {
   name: 'random',
-  choose: (state, rng) => pick(legalInputs(state), rng),
+  choose: (state, _fight, rng) => pick(legalInputs(state), rng),
 };
 
 /**
- * The safe, efficient player: heals anyone in danger, morphs as soon as it can
- * (playing to the cameras only to fill the meter for that), then takes the
- * most damage per turn. The bot whose wins should score little.
+ * The safe, efficient player: heals anyone at 10 HP or less, morphs whoever it
+ * can, fills the meter with unmorphed heroes, then takes the most damage per
+ * turn. The bot whose wins should score little.
  */
 export const greedyBot: Bot = {
   name: 'greedy',
-  choose(state, rng) {
-    const legal = legalInputs(state);
-    const has = (act: BattleInput['act']) => legal.find((i) => i.act === act);
-    const me = state.heroes[currentHero(state)]!;
-    const finale = has('finale');
-    if (finale) return [finale, rng];
-    const hurt = lowestHurt(state, 10);
-    if (hurt !== undefined && legal.some((i) => i.act === 'heal' && i.target === hurt)) {
-      return [{ act: 'heal', target: hurt }, rng];
-    }
-    if (!me.morphed) return [has('morph') ?? { act: 'play' }, rng];
-    let best: BattleInput = { act: 'strike' };
-    let bestPerTurn = strikeAvg(true);
-    for (const i of legal) {
-      const id = mixOf(state, i);
-      if (!id) continue;
-      const perTurn = mixDamage(state, id) / 2;
-      if (perTurn > bestPerTurn) {
-        best = i;
-        bestPerTurn = perTurn;
+  choose(state, _fight, rng) {
+    const value = (i: BattleInput): number => {
+      const me = heroOf(state, i.hero);
+      switch (i.act) {
+        case 'finale':
+          return 1000;
+        case 'heal': {
+          const target = heroOf(state, i.target);
+          return target.hp <= 10 ? 100 - target.hp + (me.morphed ? 0 : 1) : -1;
+        }
+        case 'morph':
+          return 60;
+        case 'mix': {
+          const perTurn = mixDamage(state, mixOf(i)!) / 2;
+          return perTurn > strikeAvg(true) ? 20 + perTurn : -1;
+        }
+        case 'strike':
+          return me.morphed ? 20 + strikeAvg(true) : strikeAvg(false);
+        case 'play':
+          return me.morphed ? 0 : 5;
+        case 'distract':
+          return 0;
       }
-    }
-    return [best, rng];
+    };
+    return [best(state, value), rng];
   },
 };
 
@@ -134,58 +149,51 @@ function mixShowValue(state: BattleState, id: MixId): number {
 }
 
 /**
- * The showboat: morphs early, plays to the cameras while waiting for meter,
- * hunts for mixes it has not used yet, avoids straight reruns, keeps rounds
- * lively, heals only when someone is about to fall, and saves a mix (or the
- * finale) for the final blow. It weighs damage more as the round cap nears,
- * so it still wins.
+ * The showboat: morphs the heroes that open mixes it has not used yet, plays to
+ * the cameras while waiting for meter, hunts new mixes, avoids reruns, poses,
+ * heals only when someone is about to fall, and saves a mix (or the finale)
+ * for the final blow. It weighs damage more as the round cap nears, so it
+ * still wins.
  */
 export const styleBot: Bot = {
   name: 'style',
-  choose(state, rng) {
-    const legal = legalInputs(state);
-    const has = (act: BattleInput['act']) => legal.find((i) => i.act === act);
-    const me = state.heroes[currentHero(state)]!;
-    const finale = has('finale');
-    if (finale) return [finale, rng];
-
-    const mixes = legal.filter((i) => i.act === 'mix');
-    const finisher = mixes.find((i) => mixMinDamage(state, mixOf(state, i)!) >= state.monster.hp);
-    if (finisher) return [finisher, rng];
-
-    const hurt = lowestHurt(state, 6);
-    if (hurt !== undefined && legal.some((i) => i.act === 'heal' && i.target === hurt)) {
-      return [{ act: 'heal', target: hurt }, rng];
-    }
-    if (!me.morphed) return [has('morph') ?? { act: 'play' }, rng];
-
-    const roundsLeft = Math.max(1, FIGHT_ROUNDS(state) - state.round + 1);
-    const needPerTurn = state.monster.hp / roundsLeft / Math.max(1, state.heroes.filter((h) => !h.down).length);
-    const dmgWeight = needPerTurn > strikeAvg(true) * 0.6 ? 2 : 0.4;
+  choose(state, fight, rng) {
+    const standing = state.heroes.filter((h) => !h.down);
+    const roundsLeft = Math.max(1, fight.maxRounds - state.round + 1);
+    const needPerTurn = state.monster.hp / roundsLeft / Math.max(1, standing.length);
+    const w = needPerTurn > strikeAvg(true) * 0.6 ? 2 : 0.4;
     const lowEnough = state.monster.hp <= strikeAvg(true) * 2;
-    let best: BattleInput = { act: 'play' };
-    let bestValue = lowEnough ? -1 : RATINGS.pose;
-    const consider = (input: BattleInput, value: number) => {
-      if (value > bestValue) {
-        best = input;
-        bestValue = value;
+    const value = (i: BattleInput): number => {
+      const me = heroOf(state, i.hero);
+      switch (i.act) {
+        case 'finale':
+          return 1000;
+        case 'mix': {
+          const id = mixOf(i)!;
+          if (mixMinDamage(state, id) >= state.monster.hp) return 900;
+          return (mixShowValue(state, id) + w * mixDamage(state, id)) / 2;
+        }
+        case 'heal': {
+          const target = heroOf(state, i.target);
+          return target.hp <= 6 ? 100 - target.hp : -1;
+        }
+        case 'morph': {
+          const opens = state.heroes.filter(
+            (h) => h.morphed && !h.down && !state.mixesUsed.includes(mixFor(i.hero, colourIndex(h)).id),
+          ).length;
+          return 60 + 5 * opens;
+        }
+        case 'play':
+          return me.morphed ? (lowEnough ? -1 : RATINGS.pose) : RATINGS.play + 3;
+        case 'strike':
+          return RATINGS.strike + w * strikeAvg(me.morphed);
+        case 'distract':
+          return RATINGS.distract;
       }
     };
-    consider({ act: 'strike' }, RATINGS.strike + dmgWeight * strikeAvg(true));
-    for (const i of mixes) {
-      const id = mixOf(state, i)!;
-      consider(i, (mixShowValue(state, id) + dmgWeight * mixDamage(state, id)) / 2);
-    }
-    return [best, rng];
+    return [best(state, value), rng];
   },
 };
-
-let roundsByFight: Record<string, number> = {};
-/** The round cap of the state's fight, which the showboat watches. */
-const FIGHT_ROUNDS = (state: BattleState): number => roundsByFight[state.fight] ?? 12;
-export function knowFights(fights: readonly FightDef[]): void {
-  roundsByFight = Object.fromEntries(fights.map((f) => [f.id, f.maxRounds]));
-}
 
 export const BOTS: readonly Bot[] = [randomBot, greedyBot, styleBot];
 
@@ -204,14 +212,13 @@ export const SECONDS_PER_INPUT = 4;
 export const SECONDS_PER_ROUND = 4;
 
 export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
-  knowFights([...Object.values(FIGHTS), fight]);
   const rules = battleRules(fight);
   let state = rules.init(seed);
   let rng = seedRng((seed ^ 0xb075) >>> 0);
   const inputs: BattleInput[] = [];
   while (!rules.isOver(state)) {
     let input: BattleInput;
-    [input, rng] = bot.choose(state, rng);
+    [input, rng] = bot.choose(state, fight, rng);
     inputs.push(input);
     state = rules.step(state, input);
   }
