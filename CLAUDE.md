@@ -1,0 +1,23 @@
+# RERUN: working rules
+
+RERUN is a turn-based sentai RPG mini-season (4 episodes, 4 to 5 minutes each) for OpenGame Jam #1, RPG track. Entries close Fri 18 Dec 2026, 11:59 pm PT. Story spine and build plan: docs/SPINE_AND_PLAN.md. Current state: docs/STATE.md.
+
+## The owner's rules
+- Every batch ends with `npm run verify` green. Never loosen a budget or delete an assertion to get a green run.
+- One commit per item.
+- Update docs/STATE.md with every item.
+- Never merge or push without the owner's typed go-ahead.
+- Every batch starts on a new branch cut from the previous batch's tip (`r0-setup`, `r1-battle`, ...). Never build on main.
+
+## Jam constraints the code must respect
+- Desktop browser, mouse and keyboard; static files only.
+- The first frame must draw with no network (OpenGame reviews offline) and within 30 s.
+- No login, account, email or key before play. Sharing (Director's Room) is optional and only after play.
+- Budgets checked in verify: build under 50 MB and 25,000 files.
+- Original IP only: no Power Rangers names, suits, "Morphin" or "Zords"; no Netflix branding.
+
+## Determinism
+The simulation in src/sim is pure and deterministic: the same seed and input list always produce the same state and score. No Math.random, Date, or floating-point timing inside src/sim. Replays, share codes and server-side score checks depend on this.
+
+## Assets
+Every generated asset is logged in assets/manifest.json (file, provider, model, prompt, date). Sponsor tracks open only for models listed under "models used" at submission, made on the owner's own account.

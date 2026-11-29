@@ -1,0 +1,17 @@
+# RERUN: state
+
+_Updated with every item._
+
+## Batch R0: setup (branch `r0-setup`, started 2026-11-28)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R0.1 | Vite + Three.js + TypeScript scaffold, placeholder title card, verify (typecheck, tests, build, size budget) | Done |
+| R0.2 | Deterministic simulation core: seeded RNG, pure step function, replay runner, state hash | Not started |
+| R0.3 | Save format and share-code codec (Director's Room foundation) | Not started |
+| R0.4 | Asset manifest, validator in verify, "models used" generator | Not started |
+
+## Open with the owner
+- Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
+- Art direction in one line.
+- X account for the Meshy post.
