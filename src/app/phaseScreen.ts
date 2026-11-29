@@ -1,5 +1,5 @@
 import type { BattleState, FightDef } from '../sim/battle';
-import { awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import type { GiantDef, GiantState } from '../sim/giant';
 import { CAST, SHOW, speakerName, type EpisodeScript, type Line } from '../story';
 import { AUTO_BOT, autoInput } from './autodrive';
@@ -8,6 +8,7 @@ import { describeEvent } from './battleText';
 import { loadSave } from '../save/save';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
+import { dialEffect } from './view/dial';
 import {
   HERO_KEYS,
   battleCues,
@@ -295,6 +296,8 @@ export class PhaseScreen {
     this.top.innerHTML = '';
     const show = div('rr-show');
     show.append(span('rr-logo', SHOW.name), span('rr-ep', `Episode ${this.script.number}: ${this.script.title}`));
+    // The ratings-feed dial (R4.8): from episode 3, tonight's audience is always in sight.
+    if (this.ep.dial) show.appendChild(span('rr-dial', `Audience: ${AUDIENCE_NAMES[this.ep.audience ?? 0]} (${this.ep.audience ?? 0} of 3) · ${dialEffect(this.ep.audience ?? 0)}`));
     this.top.appendChild(show);
     const rate = div('rr-ratings');
     if (phase.kind === 'giant' && state.giant) {
@@ -435,6 +438,7 @@ function styles(): HTMLStyleElement {
 .rr-show { display: flex; flex-direction: column; }
 .rr-logo { font-weight: 900; font-size: clamp(18px, 2.2vw, 30px); letter-spacing: 0.04em; background: linear-gradient(90deg,#e63946,#2f6fde,#f4c430,#2fa84f,#ee6fb0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .rr-ep { font-size: clamp(12px, 1.1vw, 16px); opacity: 0.8; }
+.rr-dial { font-size: clamp(11px, 1vw, 14px); color: #ffd27a; max-width: 34vw; }
 .rr-ratings { text-align: right; display: flex; flex-direction: column; }
 .rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
 .rr-big { font-size: clamp(28px, 3.4vw, 52px); font-weight: 900; line-height: 1; }

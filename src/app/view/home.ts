@@ -1,4 +1,6 @@
 import type { SaveData } from '../../save/save';
+import { EPISODES } from '../../sim/episode';
+import { dialFor, type Dial } from './dial';
 import { CAST, SEASON, chapters, hasAired, scriptFor, type Chapter, type SeasonEpisode } from '../../story';
 
 /**
@@ -16,6 +18,8 @@ export interface Tile {
   slot: string | null;
   /** 0 to 1 through the episode when it is in progress, else null. */
   progress: number | null;
+  /** Tonight's audience, for an aired episode on the ratings-feed dial (R4.8). */
+  dial: Dial | null;
 }
 
 export interface HomeModel {
@@ -44,6 +48,7 @@ export function homeModel(save: SaveData): HomeModel {
       best: rec ? rec.bestScore : null,
       slot: rec?.slot ?? null,
       progress,
+      dial: hasAired(ep.id) && EPISODES[ep.id] ? dialFor(EPISODES[ep.id]!, save) : null,
     };
   });
   const continuing = tiles.find((t) => t.progress !== null) ?? null;

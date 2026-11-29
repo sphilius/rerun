@@ -1,7 +1,7 @@
 import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
-import { EPISODE_VERSION, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { AUDIENCE_NAMES, EPISODE_VERSION, audienceLevel, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
@@ -12,6 +12,7 @@ import { onAbort, ExitToHome, type Session } from './pause';
 import { progressOf, type EpisodeStart } from './resume';
 import { autoplayPlan, type AfterEpisode } from './view/autoplay';
 import { reportRows } from './view/model';
+import { dialEffect } from './view/dial';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -111,6 +112,9 @@ const ART: Record<string, [string, string]> = {
   previously: ['"Previously on..."', 'repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px),linear-gradient(160deg,#3a3f4a,#0b0b12)'],
   recap: ['The Recap', 'repeating-linear-gradient(90deg,#ffffff10 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 45%,#7a8696,#0b0b12 70%)'],
   'titan-fist': ['The car park', 'linear-gradient(160deg,#3a3326,#9aa0b055)'],
+  deposition: ['Halcyon tower, the forty-first floor', 'linear-gradient(160deg,#1c2430,#3a4656)'],
+  static: ['The Halcyon lobby', 'repeating-linear-gradient(45deg,#ffffff18 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#ffffff10 0 1px,transparent 1px 4px),#20232a'],
+  'tower-window': ['The plaza, under Halcyon Tower', 'linear-gradient(0deg,#0b0b12,#2a3a5a 60%,#ffd27a33)'],
   'next-time': ['Next time on Prism Squad!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
@@ -217,6 +221,10 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     copy.onclick = () => void navigator.clipboard?.writeText(code).then(() => (copy.textContent = 'Copied'), () => undefined);
     share.appendChild(copy);
     card.appendChild(share);
+  }
+  if (won && ep.dial) {
+    const next = audienceLevel(state.report.ratings, SEASON.find((e) => e.id === ep.id)?.par ?? 1);
+    card.appendChild(text('rr-e-next', `Tonight's ${state.report.ratings} ratings set next week's audience: ${AUDIENCE_NAMES[next]} (${next} of 3). ${dialEffect(next)}`));
   }
   if (plan.upcoming) {
     card.appendChild(text('rr-e-next', `Next on ${SHOW.service}: Episode ${plan.upcoming.number}, "${plan.upcoming.title}". Coming next week. ${plan.upcoming.teaser}`));

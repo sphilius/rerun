@@ -120,6 +120,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
     text('hc-tile-syn', t.state === 'unaired' ? t.ep.teaser : t.ep.synopsis),
     text('hc-tile-meta', t.state === 'unaired' ? 'Not aired yet' : t.best !== null ? `Your best: ${t.best} ratings` : 'New episode'),
   );
+  if (t.dial) el.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name}`));
   el.onclick = () => open(t);
   return el;
 }
@@ -161,6 +162,7 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
     t.chapters.forEach((c, i) => list.appendChild(text('hc-ch-item', `${i + 1}. ${c.label}`)));
     card.append(text('hc-row-title', 'Chapters'), list);
     if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}`));
+    if (t.dial) card.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name} (level ${t.dial.level} of 3${t.dial.measured ? `, from your ratings in "${t.dial.from}"` : ', a normal night until you finish the episode before'}). ${t.dial.effect}`));
   } else {
     card.appendChild(text('hc-tile-meta', 'Not aired yet. Coming next week.'));
   }
@@ -279,6 +281,7 @@ function ensureStyles(): void {
 .hc-tile-title { font-weight: 800; font-size: clamp(14px, 1.1vw, 16px); }
 .hc-tile-syn { font-size: 13px; opacity: 0.8; line-height: 1.35; }
 .hc-tile-meta { font-size: 12px; opacity: 0.6; }
+.hc-tile-dial { font-size: 12px; color: #ffd27a; padding: 0 10px 8px; }
 .hc-cast { flex: 0 0 clamp(150px, 13vw, 200px); background: #16141d; border-radius: 10px; padding: 10px 12px; border-top: 4px solid var(--c); display: flex; flex-direction: column; gap: 3px; }
 .hc-cast.c-red { --c: #e63946; } .hc-cast.c-blue { --c: #2f6fde; } .hc-cast.c-yellow { --c: #f4c430; } .hc-cast.c-green { --c: #2fa84f; } .hc-cast.c-pink { --c: #ee6fb0; }
 .hc-cast-col { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--c); font-weight: 800; }

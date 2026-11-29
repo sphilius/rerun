@@ -15,7 +15,7 @@ export interface SeasonEpisode {
   monster: string;
   /** Shown on a tile that has not aired yet. */
   teaser: string;
-  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2). Placeholders for unaired episodes. */
+  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0). Placeholders for unaired episodes. */
   par: number;
   /** Estimated seconds of each playable phase, for chapter widths (R2.9 bot numbers until R3.9 measures real ones). */
   phaseSeconds: readonly number[];
@@ -44,13 +44,13 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'cliffhanger',
-    par: 320,
+    par: 370,
     number: 3,
     title: 'Cliffhanger',
     synopsis: 'Theo Park will fight for a cut of the revenue. Someone at Halcyon is caught on camera.',
     monster: 'Cliffhanger',
     teaser: 'Every three turns, a word from our sponsors. Theo wants his cut.',
-    phaseSeconds: [30, 200, 60],
+    phaseSeconds: [40, 230, 55],
   },
   {
     id: 'series-finale',

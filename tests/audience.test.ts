@@ -73,3 +73,22 @@ describe('the ratings-feed dial (R4.4)', () => {
     expect(noteRatings(emptySave(), 'pilot', 5)).toEqual(emptySave());
   });
 });
+
+describe('the dial on screen (R4.8)', () => {
+  it('episode 3 reads it, from episode 2\'s last won ratings; earlier episodes do not', async () => {
+    const { homeModel } = await import('../src/app/view/home');
+    const { dialFor } = await import('../src/app/view/dial');
+    const { SEASON } = await import('../src/story');
+    expect(EPISODES.cliffhanger!.dial).toBe(true);
+    expect(EPISODES.pilot!.dial ?? false).toBe(false);
+    expect(EPISODES['previously-on']!.dial ?? false).toBe(false);
+    const par = SEASON.find((e) => e.id === 'previously-on')!.par;
+    const fresh = homeModel(emptySave());
+    expect(fresh.tiles.find((t) => t.ep.id === 'cliffhanger')!.dial).toMatchObject({ level: 1, measured: false, from: 'Previously On' });
+    expect(fresh.tiles.find((t) => t.ep.id === 'pilot')!.dial).toBeNull();
+    const big = noteRatings(recordRun(emptySave(), 'previously-on', 400, 'C'), 'previously-on', par * 2);
+    expect(dialFor(EPISODES.cliffhanger!, big)).toMatchObject({ level: 3, name: 'Record ratings', measured: true });
+    const small = noteRatings(recordRun(emptySave(), 'previously-on', 50, 'C'), 'previously-on', 10);
+    expect(dialFor(EPISODES.cliffhanger!, small)?.level).toBe(0);
+  });
+});
