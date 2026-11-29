@@ -31,6 +31,12 @@ export interface MonsterDef {
   hit: readonly [number, number];
   /** Attacks per round, each on its own target roll. */
   attacks: number;
+  /**
+   * What the monster does to the show (R4.2). The Laugh Track's healing is
+   * keyed on its id, as in R1; later monsters name theirs here.
+   * `recap`: every few rounds "Previously on..." and every suit comes off.
+   */
+  gimmick?: 'recap';
 }
 
 export interface HeroState {
@@ -91,10 +97,12 @@ export type BattleEvent =
   | { e: 'meter'; amount: number }
   | { e: 'revive'; hero: number; hp: number }
   | { e: 'laugh'; heal: number }
+  /** "Previously on...": the suits came off; `ratings` paid for the new mixes the recap showed. */
+  | { e: 'recap'; unsuited: number; newMixes: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
@@ -114,6 +122,8 @@ export interface BattleState {
   /** The mix used most recently and the round it was used, so the same mix two rounds running (a rerun) pays less. */
   lastMix: MixId | '';
   lastMixRound: number;
+  /** How many mixes the last recap had already shown (The Recap only; absent otherwise). */
+  recapShown?: number;
   heroes: HeroState[];
   monster: MonsterState;
   outcome: Outcome;

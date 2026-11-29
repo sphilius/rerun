@@ -74,3 +74,9 @@ export const MIX = {
   finaleHit: 60,
   finaleCost: 50,
 } as const;
+
+/** The Recap (episode 2): every `every` rounds, at the end of the round, the suits come off; each mix first seen since the last recap pays `perNewMix`. */
+export const RECAP = {
+  every: 3,
+  perNewMix: 6,
+} as const;

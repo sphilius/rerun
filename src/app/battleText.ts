@@ -46,6 +46,8 @@ function describe(e: BattleEvent): string {
       return `+${e.points} ratings (${e.why}).`;
     case 'laugh':
       return `The audience laughs. Laugh Track heals ${e.heal}.`;
+    case 'recap':
+      return `"Previously on Prism Squad!" ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} come off.` : 'Nobody was suited.'}${e.newMixes ? ` The recap shows ${e.newMixes} new mix${e.newMixes === 1 ? '' : 'es'}.` : ''}`;
     case 'mix':
       return `${name(e.hero)} + ${name(e.partner)}: ${mixName(e.mix)}!${e.dmg ? ` ${e.dmg} damage.` : ''}`;
     case 'finale':

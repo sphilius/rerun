@@ -1,5 +1,6 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
+import { roundEndGimmick } from './gimmicks';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
 import { BATTLE_VERSION, MIX, RATINGS, TUNING } from './tuning';
@@ -41,6 +42,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     mixesUsed: [],
     lastMix: '',
     lastMixRound: 0,
+    ...(fight.monster.gimmick === 'recap' ? { recapShown: 0 } : {}),
     heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map(newHero),
     monster: {
       id: fight.monster.id,
@@ -297,6 +299,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     s.events.push({ e: 'lost', why: 'feed-cut' });
     return;
   }
+  roundEndGimmick(fight, s);
   s.round += 1;
   s.roundRatings = 0;
   s.meter = Math.min(TUNING.meterMax, s.meter + TUNING.meterPerRound);

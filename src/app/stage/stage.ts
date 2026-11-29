@@ -537,6 +537,10 @@ export class Stage {
         this.float(this.monsterTop(), `+${cue.amount}`, '#7dff9e');
         return;
       }
+      case 'recap':
+        this.flashScreen('#f4f1ea');
+        await this.wait(450);
+        return;
       case 'monster-burn':
         if (this.monster) {
           await this.shake(this.monster, 250);

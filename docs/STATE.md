@@ -90,6 +90,7 @@ Plan: `second-game/r4-plan.md` in the project files. Owner's card answer (29 Nov
 | Item | What | Status |
 | --- | --- | --- |
 | R4.1 | Suits, the hero/colour split: a hero may wear a suit of another colour (`HeroState.suit`, absent means their own, so fights without it hash as before and the Pilot golden is unchanged). Mixes come from the two suits (`mixOf`, `suitOf`); a hero who runs in takes a free suit if their colour is worn. Bots, the screen, the stage and the log follow the suits; hero cards say "Yellow, in Pink" | Done |
+| R4.2 | Monster gimmicks as data (`MonsterDef.gimmick`, `src/sim/battle/gimmicks.ts`, run at the end of a round after the monster acts) and The Recap: every third round "Previously on Prism Squad!" takes every suit off, and pays 6 ratings for each mix first seen since the last recap (`RECAP` in tuning). `roundsToGimmick` gives the HUD its countdown. A white flash on the stage and a log line. The Laugh Track keeps its R1 code | Done |
 <!-- r4-rows -->
 
 ## Open with the owner
