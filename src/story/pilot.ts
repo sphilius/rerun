@@ -93,10 +93,17 @@ export const PILOT: EpisodeScript = {
   order: [
     { scene: 'cold-open' },
     { scene: 'threat' },
-    { scene: 'confront' },
     {
       phase: 0,
-      intro: [{ who: 'caption', text: 'Dex is alone, and the suit is tight in places it never used to be.' }],
+      intro: [
+        { who: 'caption', text: 'Dex is alone, and the suit is tight in places it never used to be.' },
+        { who: 'dex', text: 'Twenty years. Fine. Refract!' },
+      ],
+    },
+    { scene: 'confront' },
+    {
+      phase: 1,
+      intro: [{ who: 'caption', text: 'Laugh Track feeds on a dull scene. Keep the cameras busy.' }],
     },
     { scene: 'grow' },
     { scene: 'combine' },

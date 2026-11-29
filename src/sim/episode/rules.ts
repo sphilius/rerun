@@ -5,7 +5,8 @@ import type { EpisodeDef, EpisodeInput, EpisodeState, PhaseDef, RetryInput } fro
 
 /**
  * Bumped whenever a change to the episode, the battle or a phase would alter
- * an existing episode replay. The golden episode test fails first as a reminder.
+ * an existing episode replay, once codes are out in the world (from the first
+ * OpenGame upload in R3). The golden episode test fails first as a reminder.
  */
 export const EPISODE_VERSION = 1;
 

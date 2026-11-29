@@ -121,15 +121,15 @@ describe('episodes', () => {
     expect(() => rules.step(rules.init(1), null as unknown as EpisodeInput)).toThrow(IllegalInput);
   });
 
-  it('match a recorded golden result (bump EPISODE_VERSION when a change alters it)', () => {
+  it('match a recorded golden result (update only on purpose; after R3 also bump EPISODE_VERSION)', () => {
     const ep = EPISODES.pilot!;
     const rules = episodeRules(ep);
     const { inputs } = playFirst(ep, 1234, 40);
     const r = runReplay(rules, { rules: rules.id, version: EPISODE_VERSION, seed: 1234, inputs });
     expect({ hash: r.hash, applied: r.applied, score: r.score }).toMatchInlineSnapshot(`
       {
-        "applied": 32,
-        "hash": "99c1bf50",
+        "applied": 40,
+        "hash": "348fa5e3",
         "score": 0,
       }
     `);

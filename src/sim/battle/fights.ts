@@ -9,6 +9,15 @@ export const laughTrack = (hp: number, attacks = 1): MonsterDef => ({
   attacks,
 });
 
+/** Beat 3's foot soldiers: the faceless crowd from scripts never filmed. One group, one HP bar, no gimmick; they hit softly. */
+export const extras = (hp: number): MonsterDef => ({
+  id: 'extras',
+  name: 'The Extras',
+  hp,
+  hit: [2, 4],
+  attacks: 1,
+});
+
 const fight = (
   id: string,
   heroes: FightDef['heroes'],
@@ -28,10 +37,24 @@ const fight = (
 /** Every fight's round cap for now (owner's answer, a placeholder): after round 10 the feed is cut. */
 export const MAX_ROUNDS = 10;
 
+/** The Pilot's wave: enough HP that Dex morphs, then needs two or so suited strikes. */
+/** A wave's round cap: the Extras are a short scene, so posing through it cannot farm ratings. */
+export const WAVE_ROUNDS = 4;
+
+export const EXTRAS_HP = 14;
+
 /** The R1 test fights: the Pilot (Red alone, Blue runs in), the pair, the pair plus Yellow, and the whole team. */
 export const FIGHTS: Record<string, FightDef> = {
   pilot: fight('pilot', ['red', 'blue'], laughTrack(60, 1), MAX_ROUNDS, { blue: 4 }),
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS),
   trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(100, 2), MAX_ROUNDS),
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(185, 3), MAX_ROUNDS),
+};
+
+/**
+ * Warm-up waves (beat 3), kept apart from FIGHTS because they answer to their
+ * own budget: a short lesson the bots win in 2 to 3 rounds (owner, 29 Nov).
+ */
+export const WAVES: Record<string, FightDef> = {
+  'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS),
 };

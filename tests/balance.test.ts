@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { greedyBot, playtest, randomBot, runBot, styleBot, targetMinutes, type BotReport } from '../src/bots/bots';
 import { runReplay } from '../src/sim/core';
-import { FIGHTS, battleRules } from '../src/sim/battle';
+import { FIGHTS, WAVES, battleRules } from '../src/sim/battle';
 import { battleCodec } from '../src/save/battleCodec';
 import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 
@@ -62,6 +62,23 @@ describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
   it('style scores spread out, so play changes the result', () => {
     const s = report(fight).style!.score;
     expect(s.p75).toBeGreaterThan(s.p25);
+  });
+});
+
+describe.each(Object.keys(WAVES))('wave: %s', (id) => {
+  const wave = WAVES[id]!;
+  const r = Object.fromEntries([randomBot, greedyBot, styleBot].map((b) => [b.name, playtest(wave, b, SEEDS)]));
+
+  it('greedy and style bots win at least 95 %, so the lesson is not a wall', () => {
+    expect(r.greedy!.winRate).toBeGreaterThanOrEqual(0.95);
+    expect(r.style!.winRate).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it('bots win in 2 to 3 rounds (owner, 29 Nov: enough repetition to learn)', () => {
+    for (const bot of ['greedy', 'style']) {
+      expect(r[bot]!.rounds.median).toBeGreaterThanOrEqual(2);
+      expect(r[bot]!.rounds.median).toBeLessThanOrEqual(3);
+    }
   });
 });
 

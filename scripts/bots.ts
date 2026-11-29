@@ -1,7 +1,7 @@
 // Headless bot playtests: npm run bots [-- --seeds 500 --fight duo]
 // Prints win rate, fight length and score spread per bot per fight.
 import { BOTS, SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, playtest, targetMinutes, type Spread } from '../src/bots/bots';
-import { FIGHTS } from '../src/sim/battle';
+import { FIGHTS, WAVES } from '../src/sim/battle';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => {
@@ -10,7 +10,7 @@ const flag = (name: string) => {
 };
 const seeds = Number(flag('seeds') ?? 300);
 const only = flag('fight');
-const fights = Object.values(FIGHTS).filter((f) => !only || f.id === only);
+const fights = [...Object.values(WAVES), ...Object.values(FIGHTS)].filter((f) => !only || f.id === only);
 
 const fmt = (s: Spread, digits = 0) =>
   `${s.median.toFixed(digits)} (${s.p25.toFixed(digits)} to ${s.p75.toFixed(digits)}, max ${s.max.toFixed(digits)})`;
