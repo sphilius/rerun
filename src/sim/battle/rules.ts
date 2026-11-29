@@ -73,14 +73,14 @@ export function currentHero(state: BattleState): number {
 
 export const colourIndex = (hero: HeroState): number => COLOURS.indexOf(hero.colour);
 
-/** Whether the white finisher is open: all five present, standing and morphed, nobody has acted, the meter can pay and the monster is low. */
+/** Whether the white finisher is open: all five present, standing and morphed, nobody has acted, the meter can pay, and it will finish the monster. */
 export function finaleReady(state: BattleState): boolean {
   return (
     state.outcome === 'ongoing' &&
     state.heroes.length === COLOURS.length &&
     state.heroes.every((h) => h.morphed && !h.down && !h.acted) &&
     state.meter >= MIX.finaleCost &&
-    state.monster.hp * 100 <= state.monster.maxHp * MIX.finaleBelowPct
+    state.monster.hp <= MIX.finaleHit
   );
 }
 
@@ -138,7 +138,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
     case 'play': {
       const gain = hero.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed;
       s.meter = Math.min(TUNING.meterMax, s.meter + gain);
-      s.events.push({ e: 'play', hero: me, meter: gain });
+      s.events.push({ e: 'play', hero: me, meter: gain, pose: hero.morphed });
       rateAction(s, hero, hero.morphed ? RATINGS.pose : RATINGS.play);
       break;
     }

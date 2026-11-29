@@ -66,7 +66,7 @@ export type Outcome = 'ongoing' | 'won' | 'lost';
 export type BattleEvent =
   | { e: 'strike'; hero: number; dmg: number }
   | { e: 'morph'; hero: number }
-  | { e: 'play'; hero: number; meter: number }
+  | { e: 'play'; hero: number; meter: number; pose: boolean }
   | { e: 'distract'; hero: number }
   | { e: 'heal'; hero: number; target: number; amount: number }
   | { e: 'monster-hit'; target: number; dmg: number }

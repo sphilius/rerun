@@ -70,8 +70,7 @@ export const MIX = {
   limeMeter: 40,
   coralRatings: 12,
   coralHeal: 5,
+  /** The finale is a finisher: it opens only when this much damage will end the fight. */
   finaleHit: 60,
   finaleCost: 50,
-  /** The finale is a finisher: the monster must be at or below this percentage of its HP. */
-  finaleBelowPct: 40,
 } as const;

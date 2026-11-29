@@ -1,0 +1,80 @@
+import { COLOURS, MIXES, mixFor, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
+import { currentHero, colourIndex, TUNING, MIX } from '../sim/battle';
+
+/** Words for the debug screen. Every name is a placeholder until the owner approves the cast and the mixes. */
+export const HERO_NAMES = ['Red', 'Blue', 'Yellow', 'Green', 'Pink'] as const;
+export const HERO_HEX = ['#e63946', '#2f6fde', '#f4c430', '#2fa84f', '#ee6fb0'] as const;
+
+const name = (c: number) => HERO_NAMES[c] ?? `hero ${c}`;
+const mixName = (id: string) => MIXES.find((m) => m.id === id)?.name ?? id;
+
+export function describeEvent(e: BattleEvent): string {
+  switch (e.e) {
+    case 'strike':
+      return `${name(e.hero)} strikes for ${e.dmg}.`;
+    case 'morph':
+      return `${name(e.hero)}: "Refract!" Suit on.`;
+    case 'play':
+      return e.pose ? `${name(e.hero)} strikes a pose (+${e.meter} meter).` : `${name(e.hero)} plays to the cameras (+${e.meter} meter).`;
+    case 'distract':
+      return `${name(e.hero)} draws the monster's eye.`;
+    case 'heal':
+      return `${name(e.hero)} patches up ${name(e.target)} (+${e.amount} HP).`;
+    case 'monster-hit':
+      return `The monster hits ${name(e.target)} for ${e.dmg}.`;
+    case 'suit-break':
+      return `${name(e.hero)}'s suit breaks! Back to street clothes.`;
+    case 'down':
+      return `${name(e.hero)} is down.`;
+    case 'round':
+      return `Round ${e.round}. Meter ${e.meter}.`;
+    case 'ratings':
+      return `+${e.points} ratings (${e.why}).`;
+    case 'laugh':
+      return `The audience laughs. Laugh Track heals ${e.heal}.`;
+    case 'mix':
+      return `${name(e.hero)} + ${name(e.partner)}: ${mixName(e.mix)}!${e.dmg ? ` ${e.dmg} damage.` : ''}`;
+    case 'finale':
+      return `PRISM FINALE! ${e.dmg} damage.`;
+    case 'burn':
+      return `Sunburst burns for ${e.dmg}.`;
+    case 'stunned':
+      return 'The monster is stunned and loses its turn.';
+    case 'shielded':
+      return `Seafoam Shield softens the blow to ${e.dmg}.`;
+    case 'meter':
+      return `Lime Spark: +${e.amount} meter.`;
+    case 'revive':
+      return `${name(e.hero)} is back up with ${e.hp} HP.`;
+    case 'won':
+      return 'The monster falls. Cut to credits!';
+    case 'lost':
+      return e.why === 'wiped' ? 'The whole team is down.' : 'The network cuts the feed.';
+  }
+}
+
+/** A button label for an input, from the point of view of the hero whose turn it is. */
+export function describeInput(state: BattleState, input: BattleInput): string {
+  const hero = state.heroes[currentHero(state)];
+  const morphed = hero?.morphed ?? false;
+  switch (input.act) {
+    case 'strike':
+      return morphed ? 'Strike' : 'Strike (weak)';
+    case 'morph':
+      return `Morph (${TUNING.morphCost} meter)`;
+    case 'play':
+      return morphed ? 'Pose' : 'Play to the cameras';
+    case 'distract':
+      return 'Distract';
+    case 'heal':
+      return `Heal ${name(input.target)}`;
+    case 'mix': {
+      const mix = mixFor(hero ? colourIndex(hero) : 0, input.partner);
+      return `Mix with ${name(input.partner)}: ${mix.name} (${mix.does})`;
+    }
+    case 'finale':
+      return `Prism Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
+  }
+}
+
+export const colourName = (c: (typeof COLOURS)[number]) => name(COLOURS.indexOf(c));

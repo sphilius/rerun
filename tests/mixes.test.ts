@@ -179,17 +179,17 @@ describe('the Prism Finale', () => {
   const low = (seed = 1) => {
     const s = ready(0, seed);
     s.meter = MIX.finaleCost;
-    s.monster.hp = (s.monster.maxHp * MIX.finaleBelowPct) / 100;
+    s.monster.hp = MIX.finaleHit;
     return s;
   };
 
-  it('opens only with all five morphed, nobody acted, the meter paid and the monster low', () => {
+  it('opens only with all five morphed, nobody acted, the meter paid and the finish in reach', () => {
     expect(finaleReady(low())).toBe(true);
     const unmorphed = low();
     unmorphed.heroes[4]!.morphed = false;
     expect(finaleReady(unmorphed)).toBe(false);
     const healthy = low();
-    healthy.monster.hp = healthy.monster.maxHp;
+    healthy.monster.hp = MIX.finaleHit + 1;
     expect(finaleReady(healthy)).toBe(false);
     const poor = low();
     poor.meter = MIX.finaleCost - 1;
@@ -204,15 +204,11 @@ describe('the Prism Finale', () => {
     expect(finaleReady(four)).toBe(false);
   });
 
-  it('takes the whole round and finishes with the biggest flair bonus', () => {
-    const s = low();
-    s.monster.hp = MIX.finaleHit;
-    const won = rules.step(s, { act: 'finale' });
+  it('always ends the fight, with the biggest flair bonus', () => {
+    const won = rules.step(low(), { act: 'finale' });
     expect(won.outcome).toBe('won');
+    expect(won.monster.hp).toBe(0);
     expect(won.events).toContainEqual({ e: 'ratings', points: RATINGS.flairFinale, why: 'flair' });
-    const big = rules.step({ ...low(), monster: { ...low().monster, hp: 200 } }, { act: 'finale' });
-    expect(big.round).toBe(2);
-    expect(big.monster.hp).toBe(200 - MIX.finaleHit);
-    expect(big.meter).toBe(0 + 10);
+    expect(won.ratings).toBe(RATINGS.finale + RATINGS.flairFinale + RATINGS.win);
   });
 });
