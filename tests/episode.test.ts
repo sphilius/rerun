@@ -129,7 +129,7 @@ describe('episodes', () => {
     expect({ hash: r.hash, applied: r.applied, score: r.score }).toMatchInlineSnapshot(`
       {
         "applied": 40,
-        "hash": "348fa5e3",
+        "hash": "db33c31c",
         "score": 0,
       }
     `);
@@ -147,9 +147,10 @@ describe('episode share codes', () => {
     expect(runReplay(rules, back).hash).toBe(runReplay(rules, replay).hash);
   });
 
-  it('reject bytes that are neither battle inputs nor a retry', () => {
+  it('decode the Titan bytes and reject bytes that are no input', () => {
     expect(episodeCodec.decode(RETRY_BYTE)).toEqual({ retry: true });
-    expect(() => episodeCodec.decode(0x81)).toThrow(BadShareCode);
+    expect(episodeCodec.decode(0x81)).toEqual({ titan: 'guard' });
+    expect(() => episodeCodec.decode(0x84)).toThrow(BadShareCode);
     expect(() => episodeCodec.decode(0x5f)).toThrow(BadShareCode);
   });
 });

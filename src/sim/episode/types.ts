@@ -1,4 +1,5 @@
 import type { BattleInput, BattleState, FightDef } from '../battle';
+import type { GiantDef, GiantInput, GiantState } from '../giant';
 import type { RngState } from '../rng';
 
 /**
@@ -6,7 +7,7 @@ import type { RngState } from '../rng';
  * are not phases: they take no input, so they live in the story script and the
  * screen, and the simulation never sees them.
  */
-export type PhaseDef = { kind: 'battle'; fight: FightDef };
+export type PhaseDef = { kind: 'battle'; fight: FightDef } | { kind: 'giant'; giant: GiantDef };
 
 export interface EpisodeDef {
   /** Lower-case id; the rules id becomes `ep-<id>`. */
@@ -21,7 +22,7 @@ export interface RetryInput {
   retry: true;
 }
 
-export type EpisodeInput = BattleInput | RetryInput;
+export type EpisodeInput = BattleInput | GiantInput | RetryInput;
 
 export interface EpisodeState {
   episode: string;
@@ -31,7 +32,9 @@ export interface EpisodeState {
   attempt: number;
   /** One base seed per phase, drawn at the start from the episode seed. */
   seeds: number[];
+  /** The current phase's state: a battle or a giant fight. */
   battle: BattleState | null;
+  giant: GiantState | null;
   /** Score of the phases already won. */
   banked: number;
   /** Score of each won phase, in order. */

@@ -1,0 +1,100 @@
+import { nextInt, seedRng, type RngState } from '../sim/rng';
+import { finisherOpen, giantInputs, giantRules, type GiantDef, type GiantInput, type GiantState } from '../sim/giant';
+import { SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, spread, type Spread } from './bots';
+
+/** A headless player for the giant fight. Its randomness comes from its own seeded stream, so runs reproduce. */
+export interface GiantBot {
+  name: string;
+  choose(state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState];
+}
+
+export const randomGiant: GiantBot = {
+  name: 'random',
+  choose(state, def, rng) {
+    const legal = giantInputs(def, state);
+    const [k, next] = nextInt(rng, legal.length);
+    return [legal[k]!, next];
+  },
+};
+
+/** Safe and efficient: the most damage every round, the finisher as soon as it opens. Ignores the building. */
+export const greedyGiant: GiantBot = {
+  name: 'greedy',
+  choose(state, def, rng) {
+    if (finisherOpen(def, state)) return [{ titan: 'finisher' }, rng];
+    return [{ titan: 'punch' }, rng];
+  },
+};
+
+/** Plays for the cameras: guards the building when it is aimed at, charges for the big punch, saves the finisher for the final blow unless the Titan is about to fall. */
+export const styleGiant: GiantBot = {
+  name: 'style',
+  choose(state, def, rng) {
+    const maxHit = def.monster.hit[1];
+    if (finisherOpen(def, state) && (def.finisherDmg >= state.monster.hp || state.titan.hp <= maxHit)) {
+      return [{ titan: 'finisher' }, rng];
+    }
+    if (state.aim === 'building' && state.building.hp > 0) return [{ titan: 'guard' }, rng];
+    if (state.titan.charged) return [{ titan: 'punch' }, rng];
+    if (state.monster.hp > def.titan.punch[1] * 2) return [{ titan: 'charge' }, rng];
+    return [{ titan: 'punch' }, rng];
+  },
+};
+
+export const GIANT_BOTS: readonly GiantBot[] = [randomGiant, greedyGiant, styleGiant];
+
+export interface GiantRun {
+  won: boolean;
+  rounds: number;
+  inputs: GiantInput[];
+  score: number;
+  standing: boolean;
+  monsterAttacks: number;
+  minutes: number;
+}
+
+export function runGiantBot(def: GiantDef, bot: GiantBot, seed: number): GiantRun {
+  const rules = giantRules(def);
+  let state = rules.init(seed);
+  let rng = seedRng((seed ^ 0x6147) >>> 0);
+  const inputs: GiantInput[] = [];
+  let monsterAttacks = 0;
+  while (!rules.isOver(state)) {
+    let input: GiantInput;
+    [input, rng] = bot.choose(state, def, rng);
+    inputs.push(input);
+    state = rules.step(state, input);
+    monsterAttacks += state.events.filter((e) => e.e === 'giant-hit').length;
+  }
+  return {
+    won: state.outcome === 'won',
+    rounds: state.round,
+    inputs,
+    score: rules.score(state),
+    standing: state.building.hp > 0,
+    monsterAttacks,
+    minutes:
+      (inputs.length * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) + monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK)) / 60,
+  };
+}
+
+export interface GiantReport {
+  bot: string;
+  winRate: number;
+  standingRate: number;
+  rounds: Spread;
+  winMinutes: Spread;
+  score: Spread;
+}
+
+export function giantPlaytest(def: GiantDef, bot: GiantBot, seeds: number, from = 1): GiantReport {
+  const runs = Array.from({ length: seeds }, (_, i) => runGiantBot(def, bot, from + i));
+  return {
+    bot: bot.name,
+    winRate: runs.filter((r) => r.won).length / runs.length,
+    standingRate: runs.filter((r) => r.standing).length / runs.length,
+    rounds: spread(runs.map((r) => r.rounds)),
+    winMinutes: spread(runs.filter((r) => r.won).map((r) => r.minutes)),
+    score: spread(runs.map((r) => r.score)),
+  };
+}

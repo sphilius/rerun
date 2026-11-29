@@ -107,6 +107,13 @@ export const PILOT: EpisodeScript = {
     },
     { scene: 'grow' },
     { scene: 'combine' },
+    {
+      phase: 2,
+      intro: [
+        { who: 'caption', text: "St. Lumen's Hospital is two blocks east. Watch where Laugh Track looks before you swing." },
+        { who: 'priya', text: 'The sword is foam too. It will work once. Maybe.' },
+      ],
+    },
     { scene: 'tag' },
     { scene: 'stinger' },
     { scene: 'next-time' },

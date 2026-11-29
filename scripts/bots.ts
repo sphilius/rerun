@@ -2,6 +2,8 @@
 // Prints win rate, fight length and score spread per bot per fight.
 import { BOTS, SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, playtest, targetMinutes, type Spread } from '../src/bots/bots';
 import { FIGHTS, WAVES } from '../src/sim/battle';
+import { GIANTS } from '../src/sim/giant';
+import { GIANT_BOTS, giantPlaytest } from '../src/bots/giantBots';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => {
@@ -24,6 +26,19 @@ for (const fight of fights) {
     const r = playtest(fight, bot, seeds);
     console.log(
       `  ${bot.name.padEnd(7)} ${(r.winRate * 100).toFixed(0).padStart(3)} %  ${fmt(r.rounds).padEnd(18)}  ${fmt(r.winMinutes, 1).padEnd(22)}  ${fmt(r.score).padEnd(31)}  ${r.score.mean.toFixed(0)}`,
+    );
+  }
+  console.log('');
+}
+
+for (const giant of Object.values(GIANTS)) {
+  if (only && `giant-${giant.id}` !== only) continue;
+  console.log(`giant-${giant.id}: ${giant.titan.name} (${giant.titan.hp} HP) vs ${giant.monster.name} (${giant.monster.hp} HP), ${giant.building.name} (${giant.building.hp} HP), ${giant.maxRounds} rounds`);
+  console.log('  bot     win    standing  rounds              minutes (wins only)     score median (p25 to p75, max)');
+  for (const bot of GIANT_BOTS) {
+    const r = giantPlaytest(giant, bot, seeds);
+    console.log(
+      `  ${bot.name.padEnd(7)} ${(r.winRate * 100).toFixed(0).padStart(3)} %  ${(r.standingRate * 100).toFixed(0).padStart(5)} %   ${fmt(r.rounds).padEnd(18)}  ${fmt(r.winMinutes, 1).padEnd(22)}  ${fmt(r.score)}`,
     );
   }
   console.log('');
