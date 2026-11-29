@@ -8,7 +8,7 @@ export const BATTLE_VERSION = 1;
 export const TUNING = {
   heroHp: 30,
   meterMax: 100,
-  meterStart: 20,
+  meterStart: 40,
   meterPerRound: 10,
   morphCost: 40,
   /** Inclusive damage ranges of a strike. */
@@ -31,7 +31,7 @@ export const RATINGS = {
   /** Play to the cameras while unmorphed. */
   play: 4,
   /** Play to the cameras while morphed: a pose. */
-  pose: 6,
+  pose: 8,
   distract: 2,
   heal: 1,
   mix: 10,
@@ -51,8 +51,8 @@ export const RATINGS = {
 
 /** The Laugh Track's gimmick: a round worth fewer than this many ratings per hero present makes the audience laugh, and it heals. */
 export const LAUGH = {
-  ratingsPerHero: 4,
-  healPct: 10,
+  ratingsPerHero: 3,
+  healPct: 5,
 } as const;
 
 /** The ten colour mixes and the white finisher. Effects are placeholders. */

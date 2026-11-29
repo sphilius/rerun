@@ -27,6 +27,8 @@ export interface MonsterDef {
   hp: number;
   /** Inclusive damage range of its attack. */
   hit: readonly [number, number];
+  /** Attacks per round, each on its own target roll. */
+  attacks: number;
 }
 
 export interface HeroState {
@@ -100,8 +102,9 @@ export interface BattleState {
   comeback: boolean;
   /** Each mix the first time it was used this fight, in order. */
   mixesUsed: MixId[];
-  /** The mix used most recently, so a straight repeat (a rerun) pays less. */
+  /** The mix used most recently and the round it was used, so the same mix two rounds running (a rerun) pays less. */
   lastMix: MixId | '';
+  lastMixRound: number;
   heroes: HeroState[];
   monster: MonsterState;
   outcome: Outcome;

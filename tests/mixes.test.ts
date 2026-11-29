@@ -149,13 +149,20 @@ describe('colour mixing', () => {
     expect(healed.heroes[2]!.hp).toBe(30 - (hit?.e === 'monster-hit' ? hit.dmg : 0));
   });
 
-  it('pays a mix more than a strike, extra the first time, and half for a straight rerun', () => {
+  it('pays a mix more than a strike, extra the first time, and half for a rerun in the next round', () => {
     const first = useMix('violet');
     expect(first.ratings).toBe(RATINGS.mix + RATINGS.newMix);
     const s = ready(0);
     s.mixesUsed = ['violet'];
     s.lastMix = 'violet';
+    s.lastMixRound = 1;
     expect(useMix('violet', s).ratings).toBe(RATINGS.mix >> 1);
+    const later = ready(0);
+    later.round = 3;
+    later.mixesUsed = ['violet'];
+    later.lastMix = 'violet';
+    later.lastMixRound = 1;
+    expect(useMix('violet', later).ratings).toBe(RATINGS.mix);
     expect(RATINGS.mix).toBeGreaterThan(RATINGS.strike * 5);
   });
 

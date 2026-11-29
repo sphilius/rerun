@@ -13,7 +13,8 @@
     "check:size": "node scripts/check-size.mjs",
     "verify": "npm run typecheck && npm run test && npm run check:assets && npm run build && npm run check:size",
     "check:assets": "node scripts/check-assets.mjs",
-    "models-used": "node scripts/models-used.mjs"
+    "models-used": "node scripts/models-used.mjs",
+    "bots": "vite-node scripts/bots.ts --"
   },
   "dependencies": {
     "three": "0.170.0"
@@ -23,6 +24,7 @@
     "@types/three": "0.170.0",
     "typescript": "5.6.3",
     "vite": "5.4.21",
+    "vite-node": "2.1.9",
     "vitest": "2.1.9"
   }
 }

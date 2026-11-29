@@ -74,6 +74,7 @@ describe('turns', () => {
 describe('the morph meter', () => {
   it('lets a hero morph only when the shared meter can pay, and charges it', () => {
     let s = duo.init(1);
+    s.meter = TUNING.morphCost - 1;
     expect(legalInputs(s).some((i) => i.act === 'morph')).toBe(false);
     expect(() => duo.step(s, { act: 'morph' })).toThrow(IllegalInput);
     s = duo.step(s, { act: 'play' });

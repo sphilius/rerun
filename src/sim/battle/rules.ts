@@ -39,6 +39,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     comeback: false,
     mixesUsed: [],
     lastMix: '',
+    lastMixRound: 0,
     heroes: fight.heroes.map((colour) => ({
       colour,
       hp: TUNING.heroHp,
@@ -183,9 +184,10 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
 function applyMix(s: BattleState, a: HeroState, b: HeroState): void {
   const mix = mixFor(colourIndex(a), colourIndex(b));
   const first = !s.mixesUsed.includes(mix.id);
-  const rerun = s.lastMix === mix.id;
+  const rerun = isRerun(s, mix.id);
   if (first) s.mixesUsed.push(mix.id);
   s.lastMix = mix.id;
+  s.lastMixRound = s.round;
   let dmg = 0;
   let bonus = 0;
   switch (mix.id) {
@@ -243,6 +245,9 @@ function applyMix(s: BattleState, a: HeroState, b: HeroState): void {
   if (first) addRatings(s, RATINGS.newMix, 'new-mix');
 }
 
+/** The same mix this round or the round before: the audience has seen it, so it pays half. */
+export const isRerun = (s: BattleState, id: string): boolean => s.lastMix === id && s.round - s.lastMixRound <= 1;
+
 /** The monster's turn, then the next round begins (or the fight ends). */
 function endRound(fight: FightDef, s: BattleState): void {
   laughTrackGimmick(fight, s);
@@ -256,7 +261,13 @@ function endRound(fight: FightDef, s: BattleState): void {
       return;
     }
   }
-  monsterAttack(fight, s);
+  if (s.monster.stunned) {
+    s.monster.stunned = false;
+    s.monster.distractedBy = -1;
+    s.events.push({ e: 'stunned' });
+  } else {
+    for (let k = 0; k < fight.monster.attacks && s.heroes.some((h) => !h.down); k++) monsterAttack(fight, s);
+  }
   watchComeback(s);
   if (s.heroes.every((h) => h.down)) {
     s.outcome = 'lost';
@@ -283,15 +294,11 @@ function win(s: BattleState, blow: Blow): void {
   s.events.push({ e: 'won' });
 }
 
+/** One attack. A distraction draws only the first attack of the round. */
 function monsterAttack(fight: FightDef, s: BattleState): void {
   const m = s.monster;
   const distractedBy = m.distractedBy;
   m.distractedBy = -1;
-  if (m.stunned) {
-    m.stunned = false;
-    s.events.push({ e: 'stunned' });
-    return;
-  }
   const standing = s.heroes.filter((h) => !h.down);
   const distractor = standing.find((h) => colourIndex(h) === distractedBy);
   const target = distractor ?? standing[roll(s, 0, standing.length - 1)]!;
