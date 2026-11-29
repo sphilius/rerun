@@ -1,12 +1,14 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
-import { battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { BATTLE_VERSION, RATINGS, TUNING } from './tuning';
+import { mixFor } from './mixes';
+import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
+import { BATTLE_VERSION, MIX, RATINGS, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
   type BattleInput,
   type BattleState,
+  type Blow,
   type FightDef,
   type HeroState,
 } from './types';
@@ -35,6 +37,8 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     ratings: 0,
     roundRatings: 0,
     comeback: false,
+    mixesUsed: [],
+    lastMix: '',
     heroes: fight.heroes.map((colour) => ({
       colour,
       hp: TUNING.heroHp,
@@ -43,7 +47,17 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
       down: false,
       acted: false,
     })),
-    monster: { id: fight.monster.id, hp: fight.monster.hp, maxHp: fight.monster.hp, distractedBy: -1 },
+    monster: {
+      id: fight.monster.id,
+      hp: fight.monster.hp,
+      maxHp: fight.monster.hp,
+      distractedBy: -1,
+      burn: 0,
+      burnDmg: 0,
+      stunned: false,
+      shield: 0,
+      exposed: false,
+    },
     outcome: 'ongoing',
     events: [],
     rng: seedRng(seed),
@@ -58,10 +72,20 @@ export function currentHero(state: BattleState): number {
 
 export const colourIndex = (hero: HeroState): number => COLOURS.indexOf(hero.colour);
 
+/** Whether the white finisher is open: all five present, standing and morphed, nobody has acted, the meter can pay and the monster is low. */
+export function finaleReady(state: BattleState): boolean {
+  return (
+    state.outcome === 'ongoing' &&
+    state.heroes.length === COLOURS.length &&
+    state.heroes.every((h) => h.morphed && !h.down && !h.acted) &&
+    state.meter >= MIX.finaleCost &&
+    state.monster.hp * 100 <= state.monster.maxHp * MIX.finaleBelowPct
+  );
+}
+
 /** Every input the current hero may make, in a stable order. Bots, the screen and replays share this list. */
 export function legalInputs(state: BattleState): BattleInput[] {
-  const i = currentHero(state);
-  const hero = state.heroes[i];
+  const hero = state.heroes[currentHero(state)];
   if (!hero) return [];
   const out: BattleInput[] = [{ act: 'strike' }];
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ act: 'morph' });
@@ -69,6 +93,12 @@ export function legalInputs(state: BattleState): BattleInput[] {
   for (const h of state.heroes) {
     if (!h.down && h.hp < h.maxHp) out.push({ act: 'heal', target: colourIndex(h) });
   }
+  if (hero.morphed) {
+    for (const h of state.heroes) {
+      if (h !== hero && h.morphed && !h.down && !h.acted) out.push({ act: 'mix', partner: colourIndex(h) });
+    }
+  }
+  if (finaleReady(state)) out.push({ act: 'finale' });
   return out;
 }
 
@@ -86,15 +116,14 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   }
   const s = clone(prev);
   s.events = [];
-  const idx = currentHero(s);
-  const hero = s.heroes[idx]!;
+  const hero = s.heroes[currentHero(s)]!;
   const me = colourIndex(hero);
+  let blow: Blow = 'strike';
 
   switch (input.act) {
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
-      const dmg = roll(s, lo, hi);
-      s.monster.hp = Math.max(0, s.monster.hp - dmg);
+      const dmg = hitMonster(s, roll(s, lo, hi));
       s.events.push({ e: 'strike', hero: me, dmg });
       rateAction(s, hero, RATINGS.strike);
       break;
@@ -119,28 +148,114 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       break;
     case 'heal': {
       const target = s.heroes.find((h) => colourIndex(h) === input.target)!;
-      const amount = Math.min(TUNING.heal, target.maxHp - target.hp);
-      target.hp += amount;
+      const amount = heal(target, TUNING.heal);
       s.events.push({ e: 'heal', hero: me, target: input.target, amount });
       rateAction(s, hero, RATINGS.heal);
+      break;
+    }
+    case 'mix': {
+      const partner = s.heroes.find((h) => colourIndex(h) === input.partner)!;
+      partner.acted = true;
+      applyMix(s, hero, partner);
+      blow = 'mix';
+      break;
+    }
+    case 'finale': {
+      for (const h of s.heroes) h.acted = true;
+      s.meter -= MIX.finaleCost;
+      const dmg = hitMonster(s, MIX.finaleHit);
+      s.events.push({ e: 'finale', hero: me, dmg });
+      addRatings(s, RATINGS.finale, 'action');
+      blow = 'finale';
       break;
     }
   }
   hero.acted = true;
 
   if (s.monster.hp <= 0) {
-    s.outcome = 'won';
-    winBonuses(s);
-    s.events.push({ e: 'won' });
+    win(s, blow);
     return s;
   }
   if (currentHero(s) < 0) endRound(fight, s);
   return s;
 }
 
+function applyMix(s: BattleState, a: HeroState, b: HeroState): void {
+  const mix = mixFor(colourIndex(a), colourIndex(b));
+  const first = !s.mixesUsed.includes(mix.id);
+  const rerun = s.lastMix === mix.id;
+  if (first) s.mixesUsed.push(mix.id);
+  s.lastMix = mix.id;
+  let dmg = 0;
+  let bonus = 0;
+  switch (mix.id) {
+    case 'violet':
+      dmg = hitMonster(s, roll(s, MIX.violetHit[0], MIX.violetHit[1]));
+      break;
+    case 'sunburst':
+      dmg = hitMonster(s, roll(s, MIX.sunburstHit[0], MIX.sunburstHit[1]));
+      s.monster.burn = MIX.sunburstRounds;
+      s.monster.burnDmg = MIX.sunburstBurn;
+      break;
+    case 'amber':
+      dmg = hitMonster(s, roll(s, MIX.amberHit[0], MIX.amberHit[1]));
+      s.monster.stunned = true;
+      break;
+    case 'ruby':
+      dmg = hitMonster(s, MIX.rubyBase + MIX.rubyPerMix * s.mixesUsed.length);
+      break;
+    case 'seafoam':
+      s.monster.shield = MIX.seafoamHits;
+      break;
+    case 'teal':
+      for (const h of s.heroes) if (!h.down) heal(h, MIX.tealHeal);
+      break;
+    case 'lilac':
+      s.monster.exposed = true;
+      break;
+    case 'lime': {
+      const before = s.meter;
+      s.meter = Math.min(TUNING.meterMax, s.meter + MIX.limeMeter);
+      s.events.push({ e: 'meter', amount: s.meter - before });
+      break;
+    }
+    case 'coral':
+      for (const h of s.heroes) if (!h.down) heal(h, MIX.coralHeal);
+      bonus = MIX.coralRatings;
+      break;
+    case 'mint': {
+      const downed = s.heroes.find((h) => h.down);
+      if (downed) {
+        downed.down = false;
+        downed.acted = true;
+        downed.hp = downed.maxHp >> 1;
+        s.events.push({ e: 'revive', hero: colourIndex(downed), hp: downed.hp });
+      } else {
+        const low = s.heroes.reduce((m, h) => (h.hp - h.maxHp < m.hp - m.maxHp ? h : m));
+        heal(low, low.maxHp);
+      }
+      break;
+    }
+  }
+  s.events.push({ e: 'mix', mix: mix.id, hero: colourIndex(a), partner: colourIndex(b), dmg });
+  const hurtest = a.hp * b.maxHp <= b.hp * a.maxHp ? a : b;
+  rateAction(s, hurtest, (rerun ? RATINGS.mix >> 1 : RATINGS.mix) + bonus);
+  if (first) addRatings(s, RATINGS.newMix, 'new-mix');
+}
+
 /** The monster's turn, then the next round begins (or the fight ends). */
 function endRound(fight: FightDef, s: BattleState): void {
   laughTrackGimmick(fight, s);
+  if (s.monster.burn > 0) {
+    s.monster.burn -= 1;
+    const dmg = Math.min(s.monster.hp, s.monster.burnDmg);
+    s.monster.hp -= dmg;
+    s.events.push({ e: 'burn', dmg });
+    if (s.monster.hp <= 0) {
+      win(s, 'burn');
+      return;
+    }
+  }
   monsterAttack(fight, s);
   watchComeback(s);
   if (s.heroes.every((h) => h.down)) {
@@ -160,15 +275,52 @@ function endRound(fight: FightDef, s: BattleState): void {
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
 }
 
+function win(s: BattleState, blow: Blow): void {
+  s.outcome = 'won';
+  if (blow === 'mix') addRatings(s, RATINGS.flairMix, 'flair');
+  if (blow === 'finale') addRatings(s, RATINGS.flairFinale, 'flair');
+  winBonuses(s);
+  s.events.push({ e: 'won' });
+}
+
 function monsterAttack(fight: FightDef, s: BattleState): void {
+  const m = s.monster;
+  const distractedBy = m.distractedBy;
+  m.distractedBy = -1;
+  if (m.stunned) {
+    m.stunned = false;
+    s.events.push({ e: 'stunned' });
+    return;
+  }
   const standing = s.heroes.filter((h) => !h.down);
-  const distractor = standing.find((h) => colourIndex(h) === s.monster.distractedBy);
-  s.monster.distractedBy = -1;
+  const distractor = standing.find((h) => colourIndex(h) === distractedBy);
   const target = distractor ?? standing[roll(s, 0, standing.length - 1)]!;
   let dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
   if (distractor) dmg = halve(dmg);
   if (target.morphed) dmg = halve(dmg);
+  if (m.shield > 0) {
+    m.shield -= 1;
+    dmg = halve(dmg);
+    s.events.push({ e: 'shielded', dmg });
+  }
   hurt(s, target, dmg);
+}
+
+/** Damage from a hero, doubled once by Lilac Lock. Returns what was dealt. */
+function hitMonster(s: BattleState, dmg: number): number {
+  let d = dmg;
+  if (s.monster.exposed) {
+    s.monster.exposed = false;
+    d *= 2;
+  }
+  s.monster.hp = Math.max(0, s.monster.hp - d);
+  return d;
+}
+
+function heal(hero: HeroState, amount: number): number {
+  const gained = Math.min(amount, hero.maxHp - hero.hp);
+  hero.hp += gained;
+  return gained;
 }
 
 function hurt(s: BattleState, hero: HeroState, dmg: number): void {
@@ -199,6 +351,7 @@ function roll(s: BattleState, lo: number, hi: number): number {
 function clone(s: BattleState): BattleState {
   return {
     ...s,
+    mixesUsed: [...s.mixesUsed],
     heroes: s.heroes.map((h) => ({ ...h })),
     monster: { ...s.monster },
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],

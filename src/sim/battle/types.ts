@@ -45,7 +45,18 @@ export interface MonsterState {
   maxHp: number;
   /** Colour index of the hero drawing its next attack, or -1. */
   distractedBy: number;
+  /** Rounds of burn left, and the damage each deals at the end of a round (Sunburst). */
+  burn: number;
+  burnDmg: number;
+  /** Skips its next attack (Amber Quake). */
+  stunned: boolean;
+  /** Its next attacks that are halved (Seafoam Shield). */
+  shield: number;
+  /** The next hero hit on it does double (Lilac Lock). */
+  exposed: boolean;
 }
+
+export type MixId = 'violet' | 'sunburst' | 'amber' | 'ruby' | 'seafoam' | 'teal' | 'lilac' | 'lime' | 'coral' | 'mint';
 
 export type Outcome = 'ongoing' | 'won' | 'lost';
 
@@ -61,11 +72,21 @@ export type BattleEvent =
   | { e: 'down'; hero: number }
   | { e: 'round'; round: number; meter: number }
   | { e: 'ratings'; points: number; why: RatingReason }
+  | { e: 'mix'; mix: MixId; hero: number; partner: number; dmg: number }
+  | { e: 'finale'; hero: number; dmg: number }
+  | { e: 'burn'; dmg: number }
+  | { e: 'stunned' }
+  | { e: 'shielded'; dmg: number }
+  | { e: 'meter'; amount: number }
+  | { e: 'revive'; hero: number; hp: number }
   | { e: 'laugh'; heal: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'comeback' | 'win';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win';
+
+/** How the final blow landed, which decides the flair bonus. */
+export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
 
 export interface BattleState {
   fight: string;
@@ -77,6 +98,10 @@ export interface BattleState {
   roundRatings: number;
   /** The team fell below the comeback line at some point, so a win now is a comeback. */
   comeback: boolean;
+  /** Each mix the first time it was used this fight, in order. */
+  mixesUsed: MixId[];
+  /** The mix used most recently, so a straight repeat (a rerun) pays less. */
+  lastMix: MixId | '';
   heroes: HeroState[];
   monster: MonsterState;
   outcome: Outcome;
@@ -93,4 +118,8 @@ export type BattleInput =
   | { act: 'morph' }
   | { act: 'play' }
   | { act: 'distract' }
-  | { act: 'heal'; target: number };
+  | { act: 'heal'; target: number }
+  /** Both heroes spend their turn on the mix of their two colours. Both must be morphed. */
+  | { act: 'mix'; partner: number }
+  /** The white finisher: all five morphed, the whole round. */
+  | { act: 'finale' };

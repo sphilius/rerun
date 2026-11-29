@@ -34,6 +34,13 @@ export const RATINGS = {
   pose: 6,
   distract: 2,
   heal: 1,
+  mix: 10,
+  /** Extra for a mix's first use in a fight. */
+  newMix: 6,
+  finale: 25,
+  /** Paid when the final blow is a mix, or the finale. A strike or burn pays none. */
+  flairMix: 20,
+  flairFinale: 50,
   /** An action by a hero at or below this share of their HP (in quarters) earns half again. */
   riskQuarters: 1,
   /** Winning after the team fell below this percentage of its total HP. */
@@ -46,4 +53,25 @@ export const RATINGS = {
 export const LAUGH = {
   ratingsPerHero: 4,
   healPct: 10,
+} as const;
+
+/** The ten colour mixes and the white finisher. Effects are placeholders. */
+export const MIX = {
+  violetHit: [18, 24] as const,
+  sunburstHit: [10, 13] as const,
+  sunburstBurn: 4,
+  sunburstRounds: 3,
+  amberHit: [9, 12] as const,
+  rubyBase: 8,
+  /** Ruby Rush grows by this much for each different mix used this fight, itself included. */
+  rubyPerMix: 4,
+  seafoamHits: 2,
+  tealHeal: 10,
+  limeMeter: 40,
+  coralRatings: 12,
+  coralHeal: 5,
+  finaleHit: 60,
+  finaleCost: 50,
+  /** The finale is a finisher: the monster must be at or below this percentage of its HP. */
+  finaleBelowPct: 40,
 } as const;
