@@ -1,6 +1,7 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
-import { BATTLE_VERSION, TUNING } from './tuning';
+import { battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
+import { BATTLE_VERSION, RATINGS, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -22,7 +23,7 @@ export function battleRules(fight: FightDef): Rules<BattleState, BattleInput> {
     init: (seed) => initBattle(fight, seed),
     step: (state, input) => stepBattle(fight, state, input),
     isOver: (state) => state.outcome !== 'ongoing',
-    score: () => 0,
+    score: battleScore,
   };
 }
 
@@ -31,6 +32,9 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     fight: fight.id,
     round: 1,
     meter: TUNING.meterStart,
+    ratings: 0,
+    roundRatings: 0,
+    comeback: false,
     heroes: fight.heroes.map((colour) => ({
       colour,
       hp: TUNING.heroHp,
@@ -92,28 +96,33 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       const dmg = roll(s, lo, hi);
       s.monster.hp = Math.max(0, s.monster.hp - dmg);
       s.events.push({ e: 'strike', hero: me, dmg });
+      rateAction(s, hero, RATINGS.strike);
       break;
     }
     case 'morph':
       s.meter -= TUNING.morphCost;
       hero.morphed = true;
       s.events.push({ e: 'morph', hero: me });
+      rateAction(s, hero, RATINGS.morph);
       break;
     case 'play': {
       const gain = hero.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed;
       s.meter = Math.min(TUNING.meterMax, s.meter + gain);
       s.events.push({ e: 'play', hero: me, meter: gain });
+      rateAction(s, hero, hero.morphed ? RATINGS.pose : RATINGS.play);
       break;
     }
     case 'distract':
       s.monster.distractedBy = me;
       s.events.push({ e: 'distract', hero: me });
+      rateAction(s, hero, RATINGS.distract);
       break;
     case 'heal': {
       const target = s.heroes.find((h) => colourIndex(h) === input.target)!;
       const amount = Math.min(TUNING.heal, target.maxHp - target.hp);
       target.hp += amount;
       s.events.push({ e: 'heal', hero: me, target: input.target, amount });
+      rateAction(s, hero, RATINGS.heal);
       break;
     }
   }
@@ -121,6 +130,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
 
   if (s.monster.hp <= 0) {
     s.outcome = 'won';
+    winBonuses(s);
     s.events.push({ e: 'won' });
     return s;
   }
@@ -130,7 +140,9 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
 
 /** The monster's turn, then the next round begins (or the fight ends). */
 function endRound(fight: FightDef, s: BattleState): void {
+  laughTrackGimmick(fight, s);
   monsterAttack(fight, s);
+  watchComeback(s);
   if (s.heroes.every((h) => h.down)) {
     s.outcome = 'lost';
     s.events.push({ e: 'lost', why: 'wiped' });
@@ -142,6 +154,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     return;
   }
   s.round += 1;
+  s.roundRatings = 0;
   s.meter = Math.min(TUNING.meterMax, s.meter + TUNING.meterPerRound);
   for (const h of s.heroes) h.acted = false;
   s.events.push({ e: 'round', round: s.round, meter: s.meter });

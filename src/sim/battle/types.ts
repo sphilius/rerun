@@ -60,13 +60,23 @@ export type BattleEvent =
   | { e: 'suit-break'; hero: number }
   | { e: 'down'; hero: number }
   | { e: 'round'; round: number; meter: number }
+  | { e: 'ratings'; points: number; why: RatingReason }
+  | { e: 'laugh'; heal: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
+
+export type RatingReason = 'action' | 'risk' | 'comeback' | 'win';
 
 export interface BattleState {
   fight: string;
   round: number;
   meter: number;
+  /** Ratings earned this fight; the score of a win. */
+  ratings: number;
+  /** Ratings earned this round, which the Laugh Track watches. */
+  roundRatings: number;
+  /** The team fell below the comeback line at some point, so a win now is a comeback. */
+  comeback: boolean;
   heroes: HeroState[];
   monster: MonsterState;
   outcome: Outcome;

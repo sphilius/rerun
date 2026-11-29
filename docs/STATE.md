@@ -20,8 +20,8 @@ Plan: `second-game/r1-plan.md` in the project files. Every number is a placehold
 | Item | What | Status |
 | --- | --- | --- |
 | R1.1 | Battle core (`src/sim/battle`): fight definitions with a per-fight roster, colour-order turns, the shared morph meter, strike, morph, play to the cameras, distract and heal, the monster's attack, suit break, win, wipe and feed-cut losses, `legalInputs` shared by bots, screen and replays | Done |
-| R1.2 | Ratings and score, the Laugh Track gimmick | Next |
-| R1.3 | Colour mixing: ten mixes and the white finisher | |
+| R1.2 | Ratings and score (`ratings.ts`): every action rated, poses over strikes, half again for acting at a quarter HP, a comeback bonus, a win bonus; only a win scores. The Laugh Track heals 10 % when a round earns under 4 ratings per hero | Done |
+| R1.3 | Colour mixing: ten mixes and the white finisher | Next |
 | R1.4 | Battle input codec and share-code round trip | |
 | R1.5 | Bots and `npm run bots` | |
 | R1.6 | Bot budgets as tests, and tuning | |

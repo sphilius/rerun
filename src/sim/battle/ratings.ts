@@ -1,0 +1,40 @@
+import { LAUGH, RATINGS } from './tuning';
+import type { BattleState, FightDef, HeroState, RatingReason } from './types';
+
+export function addRatings(s: BattleState, points: number, why: RatingReason): void {
+  if (points <= 0) return;
+  s.ratings += points;
+  s.roundRatings += points;
+  s.events.push({ e: 'ratings', points, why });
+}
+
+/** Rates one hero's action, with the risk bonus when they act hurt. */
+export function rateAction(s: BattleState, hero: HeroState, base: number): void {
+  addRatings(s, base, 'action');
+  if (hero.hp * 4 <= hero.maxHp * RATINGS.riskQuarters) addRatings(s, base >> 1, 'risk');
+}
+
+/** Called after the monster acts: arms the comeback bonus when the team is low. */
+export function watchComeback(s: BattleState): void {
+  const hp = s.heroes.reduce((n, h) => n + h.hp, 0);
+  const max = s.heroes.reduce((n, h) => n + h.maxHp, 0);
+  if (hp * 100 < max * RATINGS.comebackBelowPct) s.comeback = true;
+}
+
+/** The Laugh Track's gimmick, at the end of a round: a dull round makes the audience laugh, and laughter heals it. */
+export function laughTrackGimmick(fight: FightDef, s: BattleState): void {
+  if (s.monster.id !== 'laugh-track') return;
+  if (s.roundRatings >= LAUGH.ratingsPerHero * fight.heroes.length) return;
+  const heal = Math.min(Math.floor((s.monster.maxHp * LAUGH.healPct) / 100), s.monster.maxHp - s.monster.hp);
+  if (heal <= 0) return;
+  s.monster.hp += heal;
+  s.events.push({ e: 'laugh', heal });
+}
+
+/** Bonuses paid the moment the monster falls. */
+export function winBonuses(s: BattleState): void {
+  if (s.comeback) addRatings(s, RATINGS.comeback, 'comeback');
+  addRatings(s, RATINGS.win, 'win');
+}
+
+export const battleScore = (s: BattleState): number => (s.outcome === 'won' ? s.ratings : 0);
