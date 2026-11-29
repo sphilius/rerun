@@ -9,6 +9,7 @@ import {
   type BattleInput,
   type BattleState,
   type Blow,
+  type Colour,
   type FightDef,
   type HeroState,
 } from './types';
@@ -40,14 +41,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     mixesUsed: [],
     lastMix: '',
     lastMixRound: 0,
-    heroes: fight.heroes.map((colour) => ({
-      colour,
-      hp: TUNING.heroHp,
-      maxHp: TUNING.heroHp,
-      morphed: false,
-      down: false,
-      acted: false,
-    })),
+    heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map(newHero),
     monster: {
       id: fight.monster.id,
       hp: fight.monster.hp,
@@ -63,6 +57,10 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     events: [],
     rng: seedRng(seed),
   };
+}
+
+function newHero(colour: Colour): HeroState {
+  return { colour, hp: TUNING.heroHp, maxHp: TUNING.heroHp, morphed: false, down: false, acted: false };
 }
 
 /** Index into `state.heroes` of the hero whose turn it is, or -1 when the fight is over. */
@@ -250,7 +248,7 @@ export const isRerun = (s: BattleState, id: string): boolean => s.lastMix === id
 
 /** The monster's turn, then the next round begins (or the fight ends). */
 function endRound(fight: FightDef, s: BattleState): void {
-  laughTrackGimmick(fight, s);
+  laughTrackGimmick(s);
   if (s.monster.burn > 0) {
     s.monster.burn -= 1;
     const dmg = Math.min(s.monster.hp, s.monster.burnDmg);
@@ -284,6 +282,12 @@ function endRound(fight: FightDef, s: BattleState): void {
   s.meter = Math.min(TUNING.meterMax, s.meter + TUNING.meterPerRound);
   for (const h of s.heroes) h.acted = false;
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
+  for (const colour of fight.heroes) {
+    if (fight.arrivals?.[colour] !== s.round || s.heroes.some((h) => h.colour === colour)) continue;
+    s.heroes.push(newHero(colour));
+    s.heroes.sort((a, b) => colourIndex(a) - colourIndex(b));
+    s.events.push({ e: 'arrive', hero: COLOURS.indexOf(colour) });
+  }
 }
 
 function win(s: BattleState, blow: Blow): void {

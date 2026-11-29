@@ -17,7 +17,8 @@ const fmt = (s: Spread, digits = 0) =>
 
 console.log(`bots: ${seeds} seeds per bot per fight; minutes assume ${SECONDS_PER_INPUT} s per input and ${SECONDS_PER_ROUND} s per monster turn\n`);
 for (const fight of fights) {
-  console.log(`${fight.id}: ${fight.heroes.join(', ')} vs ${fight.monster.name} (${fight.monster.hp} HP, ${fight.maxRounds} rounds)`);
+  const joins = Object.entries(fight.arrivals ?? {}).map(([c, r]) => `${c} from round ${r}`);
+  console.log(`${fight.id}: ${fight.heroes.join(', ')}${joins.length ? ` (${joins.join(', ')})` : ''} vs ${fight.monster.name} (${fight.monster.hp} HP, ${fight.maxRounds} rounds)`);
   console.log('  bot     win    rounds              minutes (wins only)     score median (p25 to p75, max)   mean');
   for (const bot of BOTS) {
     const r = playtest(fight, bot, seeds);

@@ -14,6 +14,8 @@ export interface FightDef {
   /** Lower-case id; the rules id becomes `battle-<id>`. */
   id: string;
   heroes: readonly Colour[];
+  /** Heroes who run in mid-fight, by the round they join at its start (Blue in the Pilot). Everyone else starts the fight. */
+  arrivals?: Partial<Record<Colour, number>>;
   monster: MonsterDef;
   /** The feed is cut after this round and the fight is lost. */
   maxRounds: number;
@@ -73,6 +75,7 @@ export type BattleEvent =
   | { e: 'suit-break'; hero: number }
   | { e: 'down'; hero: number }
   | { e: 'round'; round: number; meter: number }
+  | { e: 'arrive'; hero: number }
   | { e: 'ratings'; points: number; why: RatingReason }
   | { e: 'mix'; mix: MixId; hero: number; partner: number; dmg: number }
   | { e: 'finale'; hero: number; dmg: number }

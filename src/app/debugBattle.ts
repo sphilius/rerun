@@ -3,6 +3,7 @@ import { battleCodec } from '../save/battleCodec';
 import { decodeShareCode, encodeShareCode } from '../save/shareCode';
 import { seedRng, type RngState } from '../sim/rng';
 import {
+  COLOURS,
   FIGHTS,
   LAUGH,
   battleRules,
@@ -132,7 +133,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
       m.shield ? `shield ${m.shield}` : '',
       m.exposed ? 'exposed' : '',
     ].filter(Boolean);
-    const laughLine = LAUGH.ratingsPerHero * fight.heroes.length;
+    const laughLine = LAUGH.ratingsPerHero * state.heroes.length;
     const info = el('div', 'rr-panel');
     info.append(
       el('div', '', `Round ${state.round} of ${fight.maxRounds} · Meter ${state.meter} / 100 · Ratings ${state.ratings} (this round ${state.roundRatings}; under ${laughLine} and the audience laughs)`),
@@ -156,6 +157,14 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
       );
       heroes.appendChild(card);
     });
+    for (const colour of fight.heroes) {
+      const round = fight.arrivals?.[colour];
+      if (round === undefined || state.heroes.some((h) => h.colour === colour)) continue;
+      const card = el('div', 'rr-hero rr-down');
+      card.style.borderColor = HERO_HEX[COLOURS.indexOf(colour)]!;
+      card.append(el('div', 'rr-name', colourName(colour)), el('div', 'rr-dim', `runs in at round ${round}`));
+      heroes.appendChild(card);
+    }
     page.appendChild(heroes);
 
     const actions = el('div', 'rr-actions');

@@ -46,6 +46,8 @@ export function describeEvent(e: BattleEvent): string {
       return `Lime Spark: +${e.amount} meter.`;
     case 'revive':
       return `${name(e.hero)} is back up with ${e.hp} HP.`;
+    case 'arrive':
+      return `${name(e.hero)} runs in to join the fight!`;
     case 'won':
       return 'The monster falls. Cut to credits!';
     case 'lost':

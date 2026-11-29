@@ -1,5 +1,5 @@
 import { LAUGH, RATINGS } from './tuning';
-import type { BattleState, FightDef, HeroState, RatingReason } from './types';
+import type { BattleState, HeroState, RatingReason } from './types';
 
 export function addRatings(s: BattleState, points: number, why: RatingReason): void {
   if (points <= 0) return;
@@ -22,9 +22,9 @@ export function watchComeback(s: BattleState): void {
 }
 
 /** The Laugh Track's gimmick, at the end of a round: a dull round makes the audience laugh, and laughter heals it. */
-export function laughTrackGimmick(fight: FightDef, s: BattleState): void {
+export function laughTrackGimmick(s: BattleState): void {
   if (s.monster.id !== 'laugh-track') return;
-  if (s.roundRatings >= LAUGH.ratingsPerHero * fight.heroes.length) return;
+  if (s.roundRatings >= LAUGH.ratingsPerHero * s.heroes.length) return;
   const heal = Math.min(Math.floor((s.monster.maxHp * LAUGH.healPct) / 100), s.monster.maxHp - s.monster.hp);
   if (heal <= 0) return;
   s.monster.hp += heal;

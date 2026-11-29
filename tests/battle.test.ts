@@ -188,7 +188,7 @@ describe('battle replays', () => {
   });
 
   it('never let a legal input throw, and always end within the round cap', () => {
-    for (const rules of [duo, battleRules(FIGHTS.trio!), full]) {
+    for (const rules of Object.values(FIGHTS).map(battleRules)) {
       for (let seed = 0; seed < 100; seed++) {
         const { state } = randomPlay(rules, seed);
         expect(state.outcome).not.toBe('ongoing');
@@ -210,5 +210,35 @@ describe('battle replays', () => {
     duo.step(s, { act: 'strike' });
     duo.step(s, { act: 'play' });
     expect(JSON.stringify(s)).toBe(copy);
+  });
+});
+
+describe('mid-fight arrivals', () => {
+  const pilot = battleRules(FIGHTS.pilot!);
+
+  it('start the Pilot with Red alone, and bring Blue in at the start of the set round', () => {
+    let s = pilot.init(4);
+    expect(s.heroes.map((h) => h.colour)).toEqual(['red']);
+    while (s.round < FIGHTS.pilot!.arrivals!.blue! && !pilot.isOver(s)) s = pilot.step(s, { act: 'distract' });
+    expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'blue']);
+    expect(s.events).toContainEqual({ e: 'arrive', hero: 1 });
+    const blue = s.heroes[1]!;
+    expect(blue.hp).toBe(TUNING.heroHp);
+    expect(blue.morphed).toBe(false);
+  });
+
+  it('keep colour order when a hero joins ahead of others', () => {
+    const rules = battleRules(fight({ heroes: ['red', 'blue', 'yellow'], arrivals: { blue: 2 } }));
+    let s = rules.init(1);
+    expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'yellow']);
+    s = rules.step(rules.step(s, { act: 'play' }), { act: 'play' });
+    expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'blue', 'yellow']);
+    expect(actorColour(s)).toBe('red');
+  });
+
+  it('replay the same with an arrival in the middle', () => {
+    const { state, inputs } = randomPlay(pilot, 12);
+    const r = runReplay(pilot, { rules: pilot.id, version: pilot.version, seed: 12, inputs });
+    expect(r.state).toEqual(state);
   });
 });
