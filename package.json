@@ -15,7 +15,8 @@
     "check:assets": "node scripts/check-assets.mjs",
     "models-used": "node scripts/models-used.mjs",
     "bots": "vite-node scripts/bots.ts --",
-    "check:browser": "node scripts/check-browser.mjs"
+    "check:browser": "node scripts/check-browser.mjs",
+    "package": "node scripts/package.mjs"
   },
   "dependencies": {
     "three": "0.170.0"
