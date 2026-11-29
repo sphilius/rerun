@@ -1,3 +1,4 @@
+import { loadSave } from '../save/save';
 import { showHome } from './home';
 
 /**
@@ -8,10 +9,12 @@ export async function startApp(root: HTMLElement): Promise<never> {
   for (;;) {
     const choice = await showHome(root);
     if (choice.kind !== 'play') continue;
-    const [f, e, s] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story')]);
+    const [f, e, s, r] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume')]);
     const ep = e.EPISODES[choice.id];
     const script = s.SCRIPTS[choice.id];
     if (!ep || !script) continue;
-    await f.playEpisode(root, ep, script, f.freshSeed());
+    const saved = loadSave().inProgress;
+    const start = (choice.resume && saved ? r.resumeFrom(ep, script, saved) : null) ?? r.freshStart(ep, f.freshSeed());
+    await f.playEpisode(root, ep, script, start);
   }
 }

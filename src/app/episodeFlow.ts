@@ -1,10 +1,11 @@
 import { episodeCodec } from '../save/episodeCodec';
-import { loadSave, recordRun, writeSave } from '../save/save';
+import { loadSave, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
 import { EPISODE_VERSION, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { SHOW, SPEAKERS, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { playOpening } from './opening';
+import { progressOf, type EpisodeStart } from './resume';
 import { reportRows } from './view/model';
 
 /**
@@ -19,19 +20,25 @@ export function freshSeed(): number {
   return (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0;
 }
 
-export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, seed: number): Promise<EpisodeState> {
-  await playOpening(root, script, loadSave().settings.skipIntro);
+export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, start: EpisodeStart): Promise<EpisodeState> {
+  await playOpening(root, script, start.resumed || loadSave().settings.skipIntro);
   const rules = episodeRules(ep);
-  let state = rules.init(seed);
-  const inputs: EpisodeInput[] = [];
+  const { seed } = start;
+  let state = start.state;
+  const inputs: EpisodeInput[] = [...start.inputs];
   let screen: PhaseScreen | null = null;
+  let at = start.step;
+  const keep = () => saveQuietly((s) => setInProgress(s, progressOf(ep, seed, inputs, at)));
   const apply = (input: EpisodeInput) => {
     inputs.push(input);
     state = rules.step(state, input);
+    keep();
   };
 
   try {
-    for (const step of script.order) {
+    for (; at < script.order.length; at++) {
+      const step = script.order[at]!;
+      keep();
       if ('scene' in step) {
         const scene = script.scenes.find((s) => s.id === step.scene)!;
         await playScene(root, scene);
@@ -39,7 +46,8 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       }
       screen ??= new PhaseScreen(root, ep, script);
       screen.enter(state);
-      await screen.say(step.intro);
+      // A resumed phase picks up where it was, without its intro again.
+      if (!(start.resumed && at === start.step)) await screen.say(step.intro);
       for (;;) {
         const input = await screen.choose(state);
         if (isNext(input)) {
@@ -63,17 +71,23 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     screen = null;
     const code = encodeShareCode({ rules: rules.id, version: EPISODE_VERSION, seed, inputs }, episodeCodec);
     const score = rules.score(state);
-    if (state.outcome === 'won') {
-      try {
-        writeSave(recordRun(loadSave(), ep.id, score, code));
-      } catch {
-        // Saving is a convenience; the game runs without it.
-      }
-    }
+    saveQuietly((s) => {
+      const done = setInProgress(s, null);
+      return state.outcome === 'won' ? recordRun(done, ep.id, score, code) : done;
+    });
     await endCard(root, script, state, score, code);
     return state;
   } finally {
     screen?.dispose();
+  }
+}
+
+/** Saving is a convenience; the game runs without it. */
+function saveQuietly(change: (s: SaveData) => SaveData): void {
+  try {
+    writeSave(change(loadSave()));
+  } catch {
+    // Storage blocked or full: play on.
   }
 }
 
