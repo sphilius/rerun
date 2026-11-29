@@ -43,3 +43,23 @@ for (const giant of Object.values(GIANTS)) {
   }
   console.log('');
 }
+
+if (!only || only.startsWith('ep-')) {
+  const { EPISODES } = await import('../src/sim/episode');
+  const { EPISODE_BOTS, SECONDS_PER_LINE, episodePlaytest } = await import('../src/bots/episodeBots');
+  const { SCRIPTS, storyLines } = await import('../src/story');
+  for (const ep of Object.values(EPISODES)) {
+    if (only && `ep-${ep.id}` !== only) continue;
+    const lines = storyLines(SCRIPTS[ep.id]!);
+    const readMin = ((lines.scenes + lines.intros + lines.arrivals) * SECONDS_PER_LINE) / 60;
+    console.log(`ep-${ep.id}: ${ep.phases.length} phases, ${ep.retries} retakes per phase; story ${lines.scenes + lines.intros + lines.arrivals} lines at ${SECONDS_PER_LINE} s = ${readMin.toFixed(1)} min`);
+    console.log('  bot     win    retakes  score median (p25 to p75, max)   minutes per phase (wins)      play + story');
+    for (const bot of EPISODE_BOTS) {
+      const r = episodePlaytest(ep, bot, seeds);
+      console.log(
+        `  ${bot.name.padEnd(7)} ${(r.winRate * 100).toFixed(0).padStart(3)} %  ${r.retries.median.toFixed(0).padStart(3)}      ${fmt(r.score).padEnd(31)}  ${r.phaseMinutes.map((m) => m.toFixed(1)).join(' + ').padEnd(28)}  ${(r.playMinutes + readMin).toFixed(1)} min`,
+      );
+    }
+    console.log('');
+  }
+}
