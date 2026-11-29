@@ -1,7 +1,7 @@
 // Browser check (R3.10): the built game in headless Chromium with no network,
 // at OpenGame's five window sizes. For each size: time to Halcyon's first
 // frame, nothing wider than the window, the Play button in sight. Then a bot
-// plays the Pilot from Halcyon to its end card. Fails on any console error or
+// plays the three aired episodes in a row from Halcyon, end card to end card (R4.10). Fails on any console error or
 // any request that leaves the page's own files.
 //
 // Needs Playwright with Chromium (not a project dependency, so verify stays
@@ -87,18 +87,32 @@ for (const [w, h] of SIZES) {
 }
 
 {
+  // R4.10: the style bot plays the season so far in a row, from Halcyon, going on from each end card to the next episode.
   const [w, h] = [1920, 1080];
   const { p, errors } = await page(w, h);
   await p.goto('http://rerun.local/?bot=style');
   await p.waitForSelector('.hc-play');
-  const t0 = Date.now();
   await p.click('.hc-play');
-  const end = await p.waitForSelector('.rr-end', { timeout: 120_000 }).catch(() => null);
-  const score = end ? await p.evaluate(() => document.querySelector('.rr-e-score')?.textContent ?? '') : '';
-  const slot = end ? await p.evaluate(() => document.querySelector('.rr-e-slotname')?.textContent ?? '') : '';
-  if (out) await p.screenshot({ path: join(out, `pilot-end-${w}x${h}.png`) });
-  console.log(`Pilot with the style bot: ${end ? `end card in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${score}, ${slot}` : 'NO END CARD'}${errors.length ? `, errors: ${errors.join(' | ')}` : ''}`);
-  if (!end || errors.length) failures.push('pilot');
+  const names = ['Pilot', 'Previously On', 'Cliffhanger'];
+  for (let i = 0; i < names.length; i++) {
+    const t0 = Date.now();
+    const end = await p.waitForSelector('.rr-end', { timeout: 180_000 }).catch(() => null);
+    const read = (sel) => p.evaluate((q) => [...document.querySelectorAll(q)].map((e) => e.textContent ?? '').join(' / '), sel);
+    const title = end ? await read('.rr-end .rr-t-show') : '';
+    const score = end ? await read('.rr-e-score') : '';
+    const slot = end ? await read('.rr-e-slotname') : '';
+    if (out) await p.screenshot({ path: join(out, `ep${i + 1}-end-${w}x${h}.png`) });
+    const right = end && title.includes(names[i]);
+    console.log(`Episode ${i + 1} with the style bot: ${end ? `end card in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${title}, ${score}, ${slot}` : 'NO END CARD'}${errors.length ? `, errors: ${errors.join(' | ')}` : ''}`);
+    if (!right || errors.length) failures.push(`episode ${i + 1}`);
+    if (!end) break;
+    await p.click('.rr-e-main');
+    await p.waitForSelector('.rr-end', { state: 'detached', timeout: 10_000 }).catch(() => null);
+  }
+  const season = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
+  console.log(`Back on Halcyon: ${season ?? 'NO SEASON LINE'}`);
+  if (!season || !season.includes('3 of 3')) failures.push('season line');
+  if (out) await p.screenshot({ path: join(out, `home-after-season-${w}x${h}.png`) });
   await p.close();
 }
 
@@ -111,4 +125,4 @@ if (failures.length) {
   console.error(`check-browser: FAIL at ${failures.join(', ')}`);
   process.exit(1);
 }
-console.log('check-browser: all sizes and the Pilot pass, with no network');
+console.log('check-browser: all sizes and the three aired episodes pass, with no network');
