@@ -60,6 +60,8 @@ Plan: `second-game/r2-plan.md` in the project files, approved by the owner as su
 | R2.9 | Whole-episode bot playtest: `npm run bots` now ends with the Pilot as one run (retakes included) and its minutes per beat, plus story reading time at a placeholder 4 s a line (31 lines, 2.1 min). Style: wins 100 %, score 193, wave 0.5 + fight 2.0 + giant 0.9 min of play, 5.5 min with the story; greedy: wins 100 %, score 87 (style is 2.2 times), 5.0 min; random: wins 0 %. Budgets: style wins at least 90 % of whole episodes, greedy 80 %, random at most 10 %, and style scores at least 2 times greedy over the episode | Done |
 <!-- r2-rows -->
 
+**R2 result (2026-11-29):** merged into `main` and pushed on the owner's go-ahead ("Merge and push once completed"); verify green, 171 tests. Playable build for the owner: a private artifact of the Pilot. Next: R3, the streaming home screen around the Pilot.
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.
