@@ -28,6 +28,16 @@ export const theRecap = (hp: number, attacks = 1): MonsterDef => ({
   gimmick: 'recap',
 });
 
+/** Episode 3's monster: the noise between channels, grown loud on thirty million viewers. Every third round it retunes the suits. */
+export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
+  id: 'static',
+  name: 'Static',
+  hp,
+  hit: [3, 5],
+  attacks,
+  gimmick: 'static',
+});
+
 const fight = (
   id: string,
   heroes: FightDef['heroes'],
@@ -59,6 +69,8 @@ export const FIGHTS: Record<string, FightDef> = {
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS),
   trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(100, 2), MAX_ROUNDS),
   recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(100, 2), MAX_ROUNDS),
+  /** Episode 3: Dex, Priya and Sunny; Theo runs in at round 3, for his cut. */
+  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(86, 3), MAX_ROUNDS, { green: 3 }),
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(185, 3), MAX_ROUNDS),
 };
 
@@ -70,4 +82,6 @@ export const WAVES: Record<string, FightDef> = {
   'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS),
   /** Episode 2: Sunny alone at a birthday party when the Extras crash it. */
   'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS),
+  /** Episode 3: the three in Halcyon's lobby, a bigger crowd of Extras. */
+  'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(20), WAVE_ROUNDS),
 };

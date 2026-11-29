@@ -1,5 +1,5 @@
 import type { SaveData } from '../../save/save';
-import { AUDIENCE_HP_PCT, AUDIENCE_WIN_BONUS } from '../../sim/battle';
+import { AUDIENCE_HIT, AUDIENCE_HP_PCT, AUDIENCE_FLAIR_BONUS } from '../../sim/battle';
 import { AUDIENCE_NAMES, DEFAULT_AUDIENCE, audienceLevel, type EpisodeDef } from '../../sim/episode';
 import { SEASON } from '../../story';
 
@@ -25,4 +25,4 @@ export function dialFor(ep: EpisodeDef, save: SaveData): Dial | null {
 }
 
 export const dialEffect = (level: number): string =>
-  level === 0 ? 'Monsters at their weakest; no audience bonus.' : `Monsters +${AUDIENCE_HP_PCT * level} % HP; every win +${AUDIENCE_WIN_BONUS * level} ratings.`;
+  level === 0 ? 'Monsters at their weakest; no crowd bonus.' : `Monsters +${AUDIENCE_HP_PCT * level} % HP and +${AUDIENCE_HIT * level} per hit; a showy final blow +${AUDIENCE_FLAIR_BONUS * level} ratings.`;

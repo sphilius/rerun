@@ -1,4 +1,4 @@
-import { AUDIENCE_WIN_BONUS, LAUGH, RATINGS } from './tuning';
+import { LAUGH, RATINGS } from './tuning';
 import type { BattleState, HeroState, RatingReason } from './types';
 
 export function addRatings(s: BattleState, points: number, why: RatingReason): void {
@@ -32,9 +32,9 @@ export function laughTrackGimmick(s: BattleState): void {
 }
 
 /** Bonuses paid the moment the monster falls. */
-export function winBonuses(s: BattleState, audience = 0): void {
+export function winBonuses(s: BattleState): void {
   if (s.comeback) addRatings(s, RATINGS.comeback, 'comeback');
-  addRatings(s, RATINGS.win + AUDIENCE_WIN_BONUS * audience, 'win');
+  addRatings(s, RATINGS.win, 'win');
 }
 
 export const battleScore = (s: BattleState): number => (s.outcome === 'won' ? s.ratings : 0);

@@ -27,4 +27,15 @@ export const GIANTS: Record<string, GiantDef> = {
     finisherDmg: 25,
     maxRounds: 6,
   },
+  /** Episode 3: Static, grown on the audience, against the Titan's steel fist, with Halcyon Tower in the way. */
+  cliffhanger: {
+    id: 'cliffhanger',
+    monster: { id: 'static', name: 'Static', hp: 46, hit: [7, 11] },
+    titan: { name: 'Prism Titan (steel fist)', hp: 40, punch: [10, 13] },
+    building: { name: 'Halcyon Tower', hp: 20 },
+    buildingAimQuarters: 2,
+    finisherBelowPct: 40,
+    finisherDmg: 25,
+    maxRounds: 6,
+  },
 };

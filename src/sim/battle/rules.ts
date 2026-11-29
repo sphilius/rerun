@@ -3,7 +3,7 @@ import { nextInt, seedRng } from '../rng';
 import { roundEndGimmick } from './gimmicks';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { BATTLE_VERSION, MIX, RATINGS, TUNING } from './tuning';
+import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, MIX, RATINGS, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -320,9 +320,10 @@ function endRound(fight: FightDef, s: BattleState): void {
 
 function win(fight: FightDef, s: BattleState, blow: Blow): void {
   s.outcome = 'won';
-  if (blow === 'mix') addRatings(s, RATINGS.flairMix, 'flair');
-  if (blow === 'finale') addRatings(s, RATINGS.flairFinale, 'flair');
-  winBonuses(s, fight.audience);
+  const crowd = AUDIENCE_FLAIR_BONUS * fight.audience;
+  if (blow === 'mix') addRatings(s, RATINGS.flairMix + crowd, 'flair');
+  if (blow === 'finale') addRatings(s, RATINGS.flairFinale + crowd, 'flair');
+  winBonuses(s);
   s.events.push({ e: 'won' });
 }
 

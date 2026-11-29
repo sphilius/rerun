@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUDIENCE_WIN_BONUS, FIGHTS, battleRules } from '../src/sim/battle';
+import { AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, AUDIENCE_HP_PCT, FIGHTS, RATINGS, battleRules } from '../src/sim/battle';
 import { EPISODES, audienceLevel, audienceOfRulesId, episodeRules, withAudience, type EpisodeDef } from '../src/sim/episode';
 import { runEpisodeBot, EPISODE_BOTS } from '../src/bots/episodeBots';
 import { runReplay } from '../src/sim/core';
@@ -29,22 +29,29 @@ describe('the ratings-feed dial (R4.4)', () => {
     expect(audienceOfRulesId('ep-dial-test-a2')).toBe(2);
     expect(audienceOfRulesId('ep-pilot')).toBe(0);
     const hp = (ep: EpisodeDef) => ep.phases.map((p) => (p.kind === 'battle' ? p.fight.monster.hp : p.giant.monster.hp));
-    expect(hp(a2)).toEqual(hp(dialled).map((h) => h + Math.floor((h * 24) / 100)));
+    const tougher = (h: number) => h + Math.floor((h * 2 * AUDIENCE_HP_PCT) / 100);
+    const [wave, fight, giant] = hp(dialled);
+    expect(hp(a2)).toEqual([wave, tougher(fight!), tougher(giant!)]);
+    const hit = (ep: EpisodeDef) => ep.phases.map((p) => (p.kind === 'battle' ? p.fight.monster.hit : p.giant.monster.hit));
+    const [w, f, g] = hit(dialled);
+    expect(hit(a2)).toEqual([w, [f![0] + 2 * AUDIENCE_HIT, f![1] + 2 * AUDIENCE_HIT], g]);
     expect(withAudience(dialled, 9).audience).toBe(3);
   });
 
-  it('pays a bigger win bonus for a bigger audience', () => {
+  it('pays a bigger flair bonus for a showy final blow in front of a bigger audience, and nothing more for a plain one', () => {
     const base = FIGHTS.duo!;
     const big = { ...base, audience: 2 };
-    const win = (f: typeof base) => {
+    const finish = (f: typeof base, mix: boolean) => {
       const r = battleRules(f);
       let s = r.init(1);
       s.monster.hp = 1;
-      s = r.step(s, { hero: 0, act: 'strike' });
-      return s.events.find((e) => e.e === 'ratings' && e.why === 'win');
+      for (const h of s.heroes) h.morphed = true;
+      s = r.step(s, mix ? { hero: 0, act: 'mix', partner: 1 } : { hero: 0, act: 'strike' });
+      return s.events.filter((e) => e.e === 'ratings' && (e.why === 'flair' || e.why === 'win'));
     };
-    expect(win(base)).toMatchObject({ points: 5 });
-    expect(win(big)).toMatchObject({ points: 5 + 2 * AUDIENCE_WIN_BONUS });
+    expect(finish(big, false)).toEqual(finish(base, false));
+    expect(finish(base, true)).toContainEqual({ e: 'ratings', points: RATINGS.flairMix, why: 'flair' });
+    expect(finish(big, true)).toContainEqual({ e: 'ratings', points: RATINGS.flairMix + 2 * AUDIENCE_FLAIR_BONUS, why: 'flair' });
   });
 
   it('a share code of a dialled run replays only against the same audience', () => {

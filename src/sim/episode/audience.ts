@@ -1,12 +1,13 @@
-import { AUDIENCE_HP_PCT, AUDIENCE_MAX, type FightDef } from '../battle';
+import { AUDIENCE_HIT, AUDIENCE_HP_PCT, AUDIENCE_MAX, type FightDef } from '../battle';
 import type { GiantDef } from '../giant';
 import type { EpisodeDef, PhaseDef } from './types';
 
 /**
  * The ratings-feed dial (R4.4): the episode-3 reveal that the monsters feed on
  * being watched. Last week's ratings against last week's par set this week's
- * audience, 0 to 3. Each level makes every monster of the episode tougher and
- * every win pay more. The level is built into the episode before it starts and
+ * audience, 0 to 3. Each level makes the episode's monster tougher (in the fight
+ * it also hits harder; the warm-up wave of Extras is left alone), and a showy
+ * final blow pay more. The level is built into the episode before it starts and
  * named in its rules id, so the simulation stays pure and a share code replays
  * the same monsters.
  */
@@ -23,6 +24,7 @@ export function audienceLevel(lastRatings: number | null | undefined, par: numbe
 }
 
 const tougher = (hp: number, level: number): number => hp + Math.floor((hp * AUDIENCE_HP_PCT * level) / 100);
+const harder = (hit: readonly [number, number], level: number): [number, number] => [hit[0] + AUDIENCE_HIT * level, hit[1] + AUDIENCE_HIT * level];
 
 /** The episode built for an audience. Level 0, or an episode without the dial, is the episode as written. */
 export function withAudience(ep: EpisodeDef, level: number): EpisodeDef {
@@ -30,7 +32,9 @@ export function withAudience(ep: EpisodeDef, level: number): EpisodeDef {
   if (!ep.dial || a === 0) return ep;
   const phase = (p: PhaseDef): PhaseDef => {
     if (p.kind === 'battle') {
-      const fight: FightDef = { ...p.fight, audience: a, monster: { ...p.fight.monster, hp: tougher(p.fight.monster.hp, a) } };
+      // The Extras are the crowd, not the monster: a warm-up wave is played as written.
+      if (p.fight.monster.id === 'extras') return p;
+      const fight: FightDef = { ...p.fight, audience: a, monster: { ...p.fight.monster, hp: tougher(p.fight.monster.hp, a), hit: harder(p.fight.monster.hit, a) } };
       return { kind: 'battle', fight };
     }
     const giant: GiantDef = { ...p.giant, audience: a, monster: { ...p.giant.monster, hp: tougher(p.giant.monster.hp, a) } };

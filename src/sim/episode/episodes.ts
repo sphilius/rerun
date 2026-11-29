@@ -26,4 +26,15 @@ export const EPISODES: Record<string, EpisodeDef> = {
     ],
     retries: RETRIES,
   },
+  /** Episode 3, "Cliffhanger": the lobby wave (beat 3), Static with Theo running in (beat 4), the giant fight at Halcyon Tower (beats 5 to 8). The first episode on the ratings-feed dial. */
+  cliffhanger: {
+    id: 'cliffhanger',
+    phases: [
+      { kind: 'battle', fight: WAVES['lobby-wave']! },
+      { kind: 'battle', fight: FIGHTS.static! },
+      { kind: 'giant', giant: GIANTS.cliffhanger! },
+    ],
+    retries: RETRIES,
+    dial: true,
+  },
 };
