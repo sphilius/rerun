@@ -1,0 +1,273 @@
+import {
+  COLOURS,
+  LAUGH,
+  MIX,
+  TUNING,
+  actionsFor,
+  finaleReady,
+  isRerun,
+  mixFor,
+  readyHeroes,
+  type BattleEvent,
+  type BattleState,
+  type FightDef,
+} from '../../sim/battle';
+import { GIANT_ACTIONS, finisherOpen, giantInputs, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
+import type { EpisodeInput } from '../../sim/episode';
+import { CAST } from '../../story';
+import { HERO_HEX } from '../battleText';
+
+/**
+ * What the battle screen shows, worked out from the state alone. Pure, so it
+ * is tested without a browser; the stage and the HUD only draw it.
+ */
+export const HERO_KEYS = ['r', 'b', 'y', 'g', 'p'] as const;
+
+export interface HeroCard {
+  colour: number;
+  name: string;
+  colourName: string;
+  hex: string;
+  /** Not in this fight yet (runs in later) or not in it at all. */
+  present: boolean;
+  hp: number;
+  maxHp: number;
+  morphed: boolean;
+  down: boolean;
+  acted: boolean;
+  ready: boolean;
+  key: string;
+}
+
+export interface ActionOption {
+  key: string;
+  label: string;
+  detail: string;
+  /** Set when the action needs no target. */
+  input?: EpisodeInput;
+  /** Set when the player then picks a hero (by card or colour key): who to patch up, or who to mix with. */
+  targets?: TargetOption[];
+}
+
+export interface TargetOption {
+  colour: number;
+  label: string;
+  detail: string;
+  input: EpisodeInput;
+}
+
+export const heroName = (c: number): string => CAST[c]?.short ?? `Hero ${c}`;
+
+export function heroCards(fight: FightDef, state: BattleState): HeroCard[] {
+  const ready = new Set(readyHeroes(state).map((h) => h.colour));
+  return fight.heroes.map((colour) => {
+    const c = COLOURS.indexOf(colour);
+    const h = state.heroes.find((x) => x.colour === colour);
+    return {
+      colour: c,
+      name: heroName(c),
+      colourName: CAST[c]!.colour,
+      hex: HERO_HEX[c]!,
+      present: !!h,
+      hp: h?.hp ?? 0,
+      maxHp: h?.maxHp ?? TUNING.heroHp,
+      morphed: h?.morphed ?? false,
+      down: h?.down ?? false,
+      acted: h?.acted ?? false,
+      ready: ready.has(colour),
+      key: HERO_KEYS[c]!,
+    };
+  });
+}
+
+/** The hero the screen selects by default: the first one still to act. */
+export function defaultHero(state: BattleState): number {
+  const h = readyHeroes(state)[0];
+  return h ? COLOURS.indexOf(h.colour) : -1;
+}
+
+/**
+ * The actions of one ready hero: strike, morph, play and distract on their
+ * own keys, "Patch up" and "Mix" open a pick of the hero to target, and the
+ * finale on F when it is open. At most six entries, whatever the team size.
+ */
+export function heroActions(state: BattleState, hero: number): ActionOption[] {
+  const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === hero);
+  if (!h) return [];
+  const legal = actionsFor(state, h);
+  const out: ActionOption[] = [];
+  const add = (label: string, detail: string, rest: Pick<ActionOption, 'input' | 'targets'>) =>
+    out.push({ key: String(out.length + 1), label, detail, ...rest });
+  for (const input of legal) {
+    if (input.act === 'strike') {
+      const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+      add(h.morphed ? 'Strike' : 'Strike (weak)', `${lo} to ${hi} damage`, { input });
+    } else if (input.act === 'morph') {
+      add('"Refract!"', `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
+    } else if (input.act === 'play') {
+      add(h.morphed ? 'Pose' : 'Play to the cameras', `+${h.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed} meter, ratings`, { input });
+    } else if (input.act === 'distract') {
+      add('Distract', 'Draw the next attack, for half damage', { input });
+    }
+  }
+  const heals = legal.flatMap((input): TargetOption[] =>
+    input.act === 'heal'
+      ? [{ colour: input.target, label: input.target === hero ? 'Patch yourself up' : `Patch up ${heroName(input.target)}`, detail: `+${TUNING.heal} HP`, input }]
+      : [],
+  );
+  if (heals.length) add('Patch up...', `+${TUNING.heal} HP to a hurt hero: pick who`, { targets: heals });
+  const mixes = legal.flatMap((input): TargetOption[] => {
+    if (input.act !== 'mix') return [];
+    const mix = mixFor(input.hero, input.partner);
+    return [{ colour: input.partner, label: `${mix.name} with ${heroName(input.partner)}`, detail: isRerun(state, mix.id) ? `${mix.does} (a rerun: half ratings)` : mix.does, input }];
+  });
+  if (mixes.length) add('Mix...', 'Both heroes spend their turn on one combo: pick a partner', { targets: mixes });
+  if (finaleReady(state)) {
+    out.push({ key: 'f', label: 'PRISM FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
+  }
+  return out;
+}
+
+/** Laugh Track watches every round: under this many ratings, the audience laughs and it heals. */
+export function laughLine(state: BattleState): { earned: number; needed: number } | null {
+  if (state.monster.id !== 'laugh-track') return null;
+  return { earned: state.roundRatings, needed: LAUGH.ratingsPerHero * state.heroes.length };
+}
+
+const GIANT_LABELS: Record<(typeof GIANT_ACTIONS)[number], [string, string]> = {
+  punch: ['Punch', 'Hit it'],
+  guard: ['Guard', 'Step in front of the blow: take half, shove back'],
+  charge: ['Charge', 'The next punch hits twice as hard'],
+  finisher: ['Foam sword', 'One use, works exactly once'],
+};
+
+export function giantActions(def: GiantDef, state: GiantState): ActionOption[] {
+  return giantInputs(def, state).map((input) => {
+    const k = GIANT_ACTIONS.indexOf(input.titan);
+    const [label, detail] = GIANT_LABELS[input.titan];
+    const d = input.titan === 'finisher' ? `${detail}: ${def.finisherDmg} damage` : input.titan === 'punch' ? `${def.titan.punch[0]} to ${def.titan.punch[1]} damage` : detail;
+    return { key: String(k + 1), label, detail: d, input };
+  });
+}
+
+export const finisherHint = (def: GiantDef, state: GiantState): string =>
+  finisherOpen(def, state) ? 'The foam sword is ready.' : `The foam sword opens at ${def.finisherBelowPct} % Titan HP.`;
+
+/** One thing for the stage to animate. */
+export type Cue =
+  | { kind: 'hero-strike'; hero: number; dmg: number }
+  | { kind: 'hero-morph'; hero: number }
+  | { kind: 'hero-pose'; hero: number }
+  | { kind: 'hero-heal'; hero: number; target: number }
+  | { kind: 'hero-distract'; hero: number }
+  | { kind: 'mix'; hero: number; partner: number; hex: string; dmg: number }
+  | { kind: 'finale'; dmg: number }
+  | { kind: 'monster-hit'; target: number; dmg: number }
+  | { kind: 'hero-down'; hero: number }
+  | { kind: 'suit-break'; hero: number }
+  | { kind: 'arrive'; hero: number }
+  | { kind: 'monster-heal'; amount: number }
+  | { kind: 'monster-burn'; dmg: number }
+  | { kind: 'won' }
+  | { kind: 'lost' }
+  | { kind: 'titan-punch'; dmg: number; charged: boolean }
+  | { kind: 'titan-guard'; dmg: number }
+  | { kind: 'titan-charge' }
+  | { kind: 'titan-finisher'; dmg: number }
+  | { kind: 'giant-hit'; target: 'titan' | 'building'; dmg: number }
+  | { kind: 'building-falls' }
+  | { kind: 'aim'; target: 'titan' | 'building' };
+
+export function battleCues(events: readonly BattleEvent[]): Cue[] {
+  return events.flatMap((e): Cue[] => {
+    switch (e.e) {
+      case 'strike':
+        return [{ kind: 'hero-strike', hero: e.hero, dmg: e.dmg }];
+      case 'morph':
+        return [{ kind: 'hero-morph', hero: e.hero }];
+      case 'play':
+        return [{ kind: 'hero-pose', hero: e.hero }];
+      case 'heal':
+        return [{ kind: 'hero-heal', hero: e.hero, target: e.target }];
+      case 'distract':
+        return [{ kind: 'hero-distract', hero: e.hero }];
+      case 'mix':
+        return [{ kind: 'mix', hero: e.hero, partner: e.partner, hex: mixFor(e.hero, e.partner).hex, dmg: e.dmg }];
+      case 'finale':
+        return [{ kind: 'finale', dmg: e.dmg }];
+      case 'monster-hit':
+        return [{ kind: 'monster-hit', target: e.target, dmg: e.dmg }];
+      case 'down':
+        return [{ kind: 'hero-down', hero: e.hero }];
+      case 'suit-break':
+        return [{ kind: 'suit-break', hero: e.hero }];
+      case 'arrive':
+        return [{ kind: 'arrive', hero: e.hero }];
+      case 'laugh':
+        return [{ kind: 'monster-heal', amount: e.heal }];
+      case 'burn':
+        return [{ kind: 'monster-burn', dmg: e.dmg }];
+      case 'won':
+        return [{ kind: 'won' }];
+      case 'lost':
+        return [{ kind: 'lost' }];
+      default:
+        return [];
+    }
+  });
+}
+
+export function giantCues(events: readonly GiantEvent[]): Cue[] {
+  return events.flatMap((e): Cue[] => {
+    switch (e.e) {
+      case 'punch':
+        return [{ kind: 'titan-punch', dmg: e.dmg, charged: e.charged }];
+      case 'guard':
+        return [{ kind: 'titan-guard', dmg: e.dmg }];
+      case 'charge':
+        return [{ kind: 'titan-charge' }];
+      case 'finisher':
+        return [{ kind: 'titan-finisher', dmg: e.dmg }];
+      case 'giant-hit':
+        return [{ kind: 'giant-hit', target: e.target, dmg: e.dmg }];
+      case 'building-falls':
+        return [{ kind: 'building-falls' }];
+      case 'aim':
+        return [{ kind: 'aim', target: e.target }];
+      case 'won':
+        return [{ kind: 'won' }];
+      case 'lost':
+        return [{ kind: 'lost' }];
+      default:
+        return [];
+    }
+  });
+}
+
+/** Captions for the giant fight's log line. */
+export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null {
+  switch (e.e) {
+    case 'punch':
+      return e.charged ? `A charged punch! ${e.dmg} damage.` : `The Titan punches for ${e.dmg}.`;
+    case 'guard':
+      return `The Titan steps in front and shoves back for ${e.dmg}.`;
+    case 'charge':
+      return 'The Titan winds up. Foam creaks.';
+    case 'finisher':
+      return `The foam sword! ${e.dmg} damage. It will not do that again.`;
+    case 'giant-hit':
+      return e.target === 'building' ? `${def.monster.name} smashes ${def.building.name} for ${e.dmg}.` : `${def.monster.name} hits the Titan for ${e.dmg}${e.guarded ? ' (guarded)' : ''}.`;
+    case 'building-falls':
+      return `${def.building.name} comes down, live on air.`;
+    case 'aim':
+      return e.target === 'building' ? `${def.monster.name} turns toward ${def.building.name}!` : `${def.monster.name} squares up to the Titan.`;
+    case 'won':
+      return `${def.monster.name} falls. Roll credits!`;
+    case 'lost':
+      return e.why === 'titan-down' ? 'The Titan goes down in a cloud of foam.' : 'The network cuts the feed.';
+    case 'ratings':
+      return e.amount >= 0 ? null : `${-e.amount} ratings lost.`;
+    case 'round':
+      return null;
+  }
+}

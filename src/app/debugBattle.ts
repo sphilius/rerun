@@ -241,7 +241,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
       .reverse()
       .forEach(({ events, i }) => {
         const entry = el('div', 'rr-entry');
-        entry.append(el('span', 'rr-dim', `${i + 1}. `), document.createTextNode(events.map(describeEvent).join(' ')));
+        entry.append(el('span', 'rr-dim', `${i + 1}. `), document.createTextNode(events.map((e) => describeEvent(e)).join(' ')));
         logBox.appendChild(entry);
       });
     page.appendChild(logBox);

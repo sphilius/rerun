@@ -13,7 +13,7 @@ import {
   type EpisodeInput,
   type EpisodeState,
 } from '../src/sim/episode';
-import { episodeCodec, RETRY_BYTE } from '../src/save/episodeCodec';
+import { episodeCodec, NEXT_BYTE, RETRY_BYTE } from '../src/save/episodeCodec';
 import { BadShareCode, decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 import { EPISODE_BOTS, runEpisodeBot } from '../src/bots/episodeBots';
 
@@ -55,6 +55,7 @@ function playToWin(ep: EpisodeDef, seed: number): { inputs: EpisodeInput[]; stat
   while (!rules.isOver(state) && inputs.length < 500) {
     const legal = episodeInputs(ep, state);
     const pick =
+      legal.find((i) => 'next' in i) ??
       legal.find((i) => 'act' in i && i.act === 'mix') ??
       legal.find((i) => 'act' in i && i.act === 'morph') ??
       legal.find((i) => 'act' in i && i.act === 'strike') ??
@@ -66,6 +67,21 @@ function playToWin(ep: EpisodeDef, seed: number): { inputs: EpisodeInput[]; stat
 }
 
 describe('episodes', () => {
+  it('wait for "next" after a won phase, with the won phase still in view', () => {
+    const rules = episodeRules(twoFights);
+    const { inputs } = playToWin(twoFights, 3);
+    let state = rules.init(3);
+    for (const i of inputs.slice(0, inputs.findIndex((x) => 'next' in x))) state = rules.step(state, i);
+    expect(episodeInputs(twoFights, state)).toEqual([{ next: true }]);
+    expect(state.battle!.outcome).toBe('won');
+    expect(state.phaseScores).toHaveLength(1);
+    expect(() => rules.step(state, { hero: 0, act: 'strike' })).toThrow(IllegalInput);
+    expect(() => rules.step(rules.init(3), { next: true })).toThrow(IllegalInput);
+    state = rules.step(state, { next: true });
+    expect(state.phase).toBe(1);
+    expect(state.battle!.round).toBe(1);
+  });
+
   it('play their phases in order and add up the phase scores', () => {
     const { state } = playToWin(twoFights, 3);
     expect(state.outcome).toBe('won');
@@ -131,7 +147,7 @@ describe('episodes', () => {
     expect({ hash: r.hash, applied: r.applied, score: r.score }).toMatchInlineSnapshot(`
       {
         "applied": 40,
-        "hash": "85aef2ab",
+        "hash": "dd55e276",
         "score": 0,
       }
     `);
@@ -151,6 +167,8 @@ describe('episode share codes', () => {
 
   it('decode the Titan bytes and reject bytes that are no input', () => {
     expect(episodeCodec.decode(RETRY_BYTE)).toEqual({ retry: true });
+    expect(episodeCodec.decode(NEXT_BYTE)).toEqual({ next: true });
+    expect(episodeCodec.encode({ next: true })).toBe(NEXT_BYTE);
     expect(episodeCodec.decode(0x81)).toEqual({ titan: 'guard' });
     expect(() => episodeCodec.decode(0x84)).toThrow(BadShareCode);
     expect(() => episodeCodec.decode(0x5f)).toThrow(BadShareCode);
@@ -170,7 +188,7 @@ describe('the report card (hero rankings later weigh it with ratings)', () => {
     expect(won.length).toBeGreaterThan(0);
     for (const r of won) {
       expect(r.state.report.ratings).toBe(r.score);
-      expect(r.state.report.inputs).toBe(r.inputs.filter((i) => !('retry' in i)).length);
+      expect(r.state.report.inputs).toBe(r.inputs.filter((i) => !('retry' in i) && !('next' in i)).length);
       expect(r.state.report.retries).toBe(r.inputs.filter((i) => 'retry' in i).length);
     }
   });

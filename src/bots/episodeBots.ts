@@ -1,9 +1,9 @@
 import { seedRng, type RngState } from '../sim/rng';
-import { episodeInputs, episodeRules, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { episodeInputs, episodeRules, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { greedyBot, randomBot, styleBot, type Bot } from './bots';
 import { greedyGiant, randomGiant, styleGiant, type GiantBot } from './giantBots';
 
-/** A whole-episode player: one battle bot and one giant bot, retrying a lost phase whenever it may. */
+/** A whole-episode player: one battle bot and one giant bot, going on after a won phase and retrying a lost one whenever it may. */
 export interface EpisodeBot {
   name: string;
   battle: Bot;
@@ -18,8 +18,8 @@ export const EPISODE_BOTS: readonly EpisodeBot[] = [
 
 export function chooseEpisodeInput(ep: EpisodeDef, state: EpisodeState, bot: EpisodeBot, rng: RngState): [EpisodeInput, RngState] {
   const legal = episodeInputs(ep, state);
-  const retry = legal.find(isRetry);
-  if (retry) return [retry, rng];
+  const between = legal.find((i) => isRetry(i) || isNext(i));
+  if (between) return [between, rng];
   const phase = phaseOf(ep, state);
   if (phase.kind === 'giant') return bot.giant.choose(state.giant!, phase.giant, rng);
   return bot.battle.choose(state.battle!, phase.fight, rng);

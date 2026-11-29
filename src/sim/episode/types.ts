@@ -22,7 +22,12 @@ export interface RetryInput {
   retry: true;
 }
 
-export type EpisodeInput = BattleInput | GiantInput | RetryInput;
+/** After a won phase: go on to the next one. The won phase stays on screen until then. */
+export interface NextInput {
+  next: true;
+}
+
+export type EpisodeInput = BattleInput | GiantInput | RetryInput | NextInput;
 
 /**
  * The episode's report card: how the mission went, kept apart from ratings

@@ -2,7 +2,7 @@ import { IllegalInput, type Rules } from '../core';
 import { battleRules, legalInputs as battleInputs, type BattleInput } from '../battle';
 import { giantInputs, giantRules, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
-import type { EpisodeDef, EpisodeInput, EpisodeState, PhaseDef, ReportCard, RetryInput } from './types';
+import type { EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetryInput } from './types';
 
 /**
  * Bumped whenever a change to the episode, the battle or a phase would alter
@@ -12,6 +12,10 @@ import type { EpisodeDef, EpisodeInput, EpisodeState, PhaseDef, ReportCard, Retr
 export const EPISODE_VERSION = 1;
 
 const RETRY: RetryInput = { retry: true };
+const NEXT: NextInput = { next: true };
+
+export const isNext = (input: EpisodeInput): input is NextInput =>
+  typeof input === 'object' && input !== null && (input as NextInput).next === true;
 
 export const isRetry = (input: EpisodeInput): input is RetryInput =>
   typeof input === 'object' && input !== null && (input as RetryInput).retry === true;
@@ -22,8 +26,9 @@ export const isGiantInput = (input: EpisodeInput): input is GiantInput =>
 /**
  * An episode as one run of the rules: its playable phases in order, each one
  * from its own seed, so one seed and one input list replay the whole episode
- * and one share code shares it. Losing a phase offers a retry of that phase
- * (the try-fail beat); when the retries run out the episode is lost.
+ * and one share code shares it. Winning a phase banks its score and waits for
+ * "next", so the screen can show how it ended. Losing a phase offers a retry
+ * of that phase (the try-fail beat); when the retries run out the episode is lost.
  */
 export function episodeRules(ep: EpisodeDef): Rules<EpisodeState, EpisodeInput> {
   if (ep.phases.length === 0) throw new Error(`episode ${ep.id} has no phases`);
@@ -85,10 +90,16 @@ export function awaitingRetry(ep: EpisodeDef, state: EpisodeState): boolean {
   return state.outcome === 'ongoing' && phaseOutcome(state) === 'lost' && state.attempt < ep.retries;
 }
 
+/** Whether the current phase was won and the episode waits to go on to the next phase. */
+export function awaitingNext(state: EpisodeState): boolean {
+  return state.outcome === 'ongoing' && phaseOutcome(state) === 'won';
+}
+
 /** Every input the player may make now. Bots, the screen and replays share this list. */
 export function episodeInputs(ep: EpisodeDef, state: EpisodeState): EpisodeInput[] {
   if (state.outcome !== 'ongoing') return [];
   if (awaitingRetry(ep, state)) return [RETRY];
+  if (awaitingNext(state)) return [NEXT];
   const phase = phaseOf(ep, state);
   if (phase.kind === 'giant') return state.giant ? giantInputs(phase.giant, state.giant) : [];
   return state.battle ? battleInputs(state.battle) : [];
@@ -103,6 +114,13 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     phaseScores: [...prev.phaseScores],
     report: { ...prev.report, mixesFound: [...prev.report.mixesFound] },
   };
+  if (isNext(input)) {
+    if (!awaitingNext(s)) throw new IllegalInput('nothing to go on from');
+    s.phase += 1;
+    s.attempt = 0;
+    startPhase(ep, s);
+    return s;
+  }
   if (isRetry(input)) {
     if (!awaitingRetry(ep, s)) throw new IllegalInput('nothing to retry');
     s.attempt += 1;
@@ -112,6 +130,7 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     return s;
   }
   if (awaitingRetry(ep, s)) throw new IllegalInput('the phase is over: retry it');
+  if (awaitingNext(s)) throw new IllegalInput('the phase is won: go on to the next one');
   const phase = phaseOf(ep, s);
   let score = 0;
   if (phase.kind === 'giant') {
@@ -131,13 +150,7 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     s.report.ratings += score;
     s.banked += score;
     s.phaseScores.push(score);
-    if (s.phase + 1 >= ep.phases.length) {
-      s.outcome = 'won';
-    } else {
-      s.phase += 1;
-      s.attempt = 0;
-      startPhase(ep, s);
-    }
+    if (s.phase + 1 >= ep.phases.length) s.outcome = 'won';
   } else if (outcome === 'lost' && s.attempt >= ep.retries) {
     s.outcome = 'lost';
   }

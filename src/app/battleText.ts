@@ -5,10 +5,24 @@ import { TUNING, MIX } from '../sim/battle';
 export const HERO_NAMES = ['Red', 'Blue', 'Yellow', 'Green', 'Pink'] as const;
 export const HERO_HEX = ['#e63946', '#2f6fde', '#f4c430', '#2fa84f', '#ee6fb0'] as const;
 
-const name = (c: number) => HERO_NAMES[c] ?? `hero ${c}`;
+let NAMES: readonly string[] = HERO_NAMES;
+let FOE = 'The monster';
+const name = (c: number) => NAMES[c] ?? `hero ${c}`;
 const mixName = (id: string) => MIXES.find((m) => m.id === id)?.name ?? id;
 
-export function describeEvent(e: BattleEvent): string {
+/** Describes a battle event. The debug screen names heroes by colour; the battle screen passes the cast's names. */
+export function describeEvent(e: BattleEvent, names: readonly string[] = HERO_NAMES, foe = 'The monster'): string {
+  NAMES = names;
+  FOE = foe;
+  try {
+    return describe(e);
+  } finally {
+    NAMES = HERO_NAMES;
+    FOE = 'The monster';
+  }
+}
+
+function describe(e: BattleEvent): string {
   switch (e.e) {
     case 'strike':
       return `${name(e.hero)} strikes for ${e.dmg}.`;
@@ -21,7 +35,7 @@ export function describeEvent(e: BattleEvent): string {
     case 'heal':
       return `${name(e.hero)} patches up ${name(e.target)} (+${e.amount} HP).`;
     case 'monster-hit':
-      return `The monster hits ${name(e.target)} for ${e.dmg}.`;
+      return `${FOE} hits ${name(e.target)} for ${e.dmg}.`;
     case 'suit-break':
       return `${name(e.hero)}'s suit breaks! Back to street clothes.`;
     case 'down':
@@ -39,7 +53,7 @@ export function describeEvent(e: BattleEvent): string {
     case 'burn':
       return `Sunburst burns for ${e.dmg}.`;
     case 'stunned':
-      return 'The monster is stunned and loses its turn.';
+      return `${FOE} is stunned and loses its turn.`;
     case 'shielded':
       return `Seafoam Shield softens the blow to ${e.dmg}.`;
     case 'meter':
@@ -49,7 +63,7 @@ export function describeEvent(e: BattleEvent): string {
     case 'arrive':
       return `${name(e.hero)} runs in to join the fight!`;
     case 'won':
-      return 'The monster falls. Cut to credits!';
+      return `${FOE} falls. Cut to credits!`;
     case 'lost':
       return e.why === 'wiped' ? 'The whole team is down.' : 'The network cuts the feed.';
   }
