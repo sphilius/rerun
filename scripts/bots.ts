@@ -1,6 +1,6 @@
 // Headless bot playtests: npm run bots [-- --seeds 500 --fight duo]
 // Prints win rate, fight length and score spread per bot per fight.
-import { BOTS, SECONDS_PER_INPUT, SECONDS_PER_ROUND, playtest, type Spread } from '../src/bots/bots';
+import { BOTS, SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, playtest, targetMinutes, type Spread } from '../src/bots/bots';
 import { FIGHTS } from '../src/sim/battle';
 
 const args = process.argv.slice(2);
@@ -15,10 +15,10 @@ const fights = Object.values(FIGHTS).filter((f) => !only || f.id === only);
 const fmt = (s: Spread, digits = 0) =>
   `${s.median.toFixed(digits)} (${s.p25.toFixed(digits)} to ${s.p75.toFixed(digits)}, max ${s.max.toFixed(digits)})`;
 
-console.log(`bots: ${seeds} seeds per bot per fight; minutes assume ${SECONDS_PER_INPUT} s per input and ${SECONDS_PER_ROUND} s per monster turn\n`);
+console.log(`bots: ${seeds} seeds per bot per fight; minutes assume ${SECONDS_PER_INPUT} + ${SECONDS_PLAYBACK} s per hero input and ${SECONDS_PER_MONSTER_INPUT} + ${SECONDS_PLAYBACK} s per monster attack\n`);
 for (const fight of fights) {
   const joins = Object.entries(fight.arrivals ?? {}).map(([c, r]) => `${c} from round ${r}`);
-  console.log(`${fight.id}: ${fight.heroes.join(', ')}${joins.length ? ` (${joins.join(', ')})` : ''} vs ${fight.monster.name} (${fight.monster.hp} HP, ${fight.maxRounds} rounds)`);
+  console.log(`${fight.id}: ${fight.heroes.join(', ')}${joins.length ? ` (${joins.join(', ')})` : ''} vs ${fight.monster.name} (${fight.monster.hp} HP, ${fight.maxRounds} rounds), target ${targetMinutes(fight)} min`);
   console.log('  bot     win    rounds              minutes (wins only)     score median (p25 to p75, max)   mean');
   for (const bot of BOTS) {
     const r = playtest(fight, bot, seeds);

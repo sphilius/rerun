@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { greedyBot, playtest, randomBot, runBot, styleBot, type BotReport } from '../src/bots/bots';
+import { greedyBot, playtest, randomBot, runBot, styleBot, targetMinutes, type BotReport } from '../src/bots/bots';
 import { runReplay } from '../src/sim/core';
 import { FIGHTS, battleRules } from '../src/sim/battle';
 import { battleCodec } from '../src/save/battleCodec';
@@ -7,10 +7,11 @@ import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 
 /**
  * Balance budgets, checked by bots on every verify. These are R1's done-when:
- * a bot wins the full fight in about three minutes (4 s per input plus 4 s per
- * monster turn; with 10 rounds the smaller fights run 1 to 2 minutes), style scores clearly above safe
- * play, and choices matter (random play loses). Never loosen one to get green;
- * retune the battle instead (npm run bots shows the numbers).
+ * a style win lasts about as long as the owner's length rule says (the Pilot's
+ * two heroes about 2 minutes, each further hero +90 s; time model in
+ * src/bots/bots.ts), style scores clearly above safe play, and choices matter
+ * (random play loses). Never loosen one to get green; retune the battle
+ * instead (npm run bots shows the numbers).
  */
 const SEEDS = 300;
 const reports = new Map<string, Record<string, BotReport>>();
@@ -51,6 +52,13 @@ describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
     expect(median).toBeLessThanOrEqual(FIGHTS[fight]!.maxRounds);
   });
 
+  it('a style win lasts within 25 % of the target length (owner, 29 Nov: 2 min for two heroes, +90 s per hero)', () => {
+    const m = report(fight).style!.winMinutes.median;
+    const target = targetMinutes(FIGHTS[fight]!);
+    expect(m).toBeGreaterThanOrEqual(0.75 * target);
+    expect(m).toBeLessThanOrEqual(1.25 * target);
+  });
+
   it('style scores spread out, so play changes the result', () => {
     const s = report(fight).style!.score;
     expect(s.p75).toBeGreaterThan(s.p25);
@@ -58,10 +66,10 @@ describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
 });
 
 describe('the done-when of R1', () => {
-  it('a bot wins the full five-hero fight in about three minutes', () => {
-    const m = report('full').style!.winMinutes.median;
-    expect(m).toBeGreaterThanOrEqual(2.5);
-    expect(m).toBeLessThanOrEqual(3.5);
+  it('a bot wins the Pilot in about two minutes (the base of the length rule)', () => {
+    const m = report('pilot').style!.winMinutes.median;
+    expect(m).toBeGreaterThanOrEqual(1.75);
+    expect(m).toBeLessThanOrEqual(2.25);
   });
 
   it('a won bot fight round-trips through a share code and replays to the same hash and score', () => {

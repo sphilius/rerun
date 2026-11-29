@@ -29,16 +29,17 @@ Plan: `second-game/r1-plan.md` in the project files. Every number is a placehold
 | R1.8 | Retired the R0 stand-in ruleset (`src/sim/rules/stub.ts`). Every replay check (repeatable, golden, seed divergence, padded replays, wrong rules or version, unknown input) and every share-code check now runs on the real battle and its codec, with a new golden from the duo fight. Signed off by the owner 29 Nov | Done |
 | R1.9 | Mid-fight arrival: a fight can bring a hero in at the start of a set round (`arrivals`), in colour order, at full HP and unmorphed. New `pilot` fight: Red alone, Blue runs in at round 4, Laugh Track at 130 HP. The Laugh Track's dull-round line now counts the heroes present | Done |
 | R1.10 | Player-picked turn order (owner's answer to question 1): every input names the hero who acts; any standing hero who has not acted may go next; the round ends when all have acted. `legalInputs` lists every ready hero's actions, `actionsFor` one hero's; a mix may be called by either of the pair; the finale by the lead hero. Codec: byte = hero x 16 + action, 75 valid bytes. Bots now pick hero and action by value. Debug screen: click a card or press R, B, Y, G, P to pick who acts. Full fight retuned to 220 HP and three attacks a round, so style scores still spread | Done |
-| R1.11 | Round cap 10 in every fight (owner's answer 5) and fights retuned for it: pilot 60 HP, duo 75, trio 100 with two attacks a round, full 185 with three. Minutes are 4 s per input (answer 8) plus a proposed 4 s per monster turn, waiting on the owner. With 10 rounds the small fights run 1 to 2 minutes, so the per-fight 2-to-4-minute budget became "a style win lasts at least 6 rounds" and the 3-minute done-when moved from duo to the full fight (both on the sign-off list) | Done, minutes rule pending |
+| R1.11 | Round cap 10 in every fight (owner's answer 5) and fights retuned for it: pilot 60 HP, duo 75, trio 100 with two attacks a round, full 185 with three. Minutes are 4 s per input (answer 8) plus a proposed 4 s per monster turn, waiting on the owner. With 10 rounds the small fights run 1 to 2 minutes, so the per-fight 2-to-4-minute budget became "a style win lasts at least 6 rounds" and the 3-minute done-when moved from duo to the full fight (both signed off by the owner 29 Nov, then replaced in R1.12) | Done |
+| R1.12 | The owner's length rule (29 Nov), an estimate until R3: a hero input takes 4 s to choose plus 3 s to play out, a monster attack 1.5 s plus 3 s; the Pilot's two heroes run about 2 minutes and each further hero adds 90 s. New budget: a style win's median lasts within 25 % of its fight's target; the done-when is the Pilot in about 2 minutes. The "at least 6 rounds" check stays. The full fight runs about 5.2 minutes against a 6.5 target: more HP would push the safe bot under its 80 % win budget at the 10-round cap | Done |
 
-**Bot numbers at R1.11** (seeds 1 to 300; minutes are estimates of the bot's wins, 4 s per input plus 4 s per monster turn):
+**Bot numbers at R1.12** (seeds 1 to 300; minutes are estimates of the bot's wins: 4 + 3 s per hero input, 1.5 + 3 s per monster attack):
 
-| Fight | random wins | greedy wins, minutes, median score | style wins, minutes, median score |
+| Fight (target) | random wins | greedy wins, minutes, median score | style wins, minutes, median score |
 | --- | --- | --- | --- |
-| pilot (Red, Blue from round 4; 60 HP) | 2 % | 100 %, 1.1, 65 | 100 %, 1.4, 107 |
-| duo (Red, Blue; 75 HP) | 1 % | 100 %, 1.1, 77 | 99 %, 1.5, 135 |
-| trio (+ Yellow; 100 HP, 2 attacks) | 0 % | 98 %, 1.7, 85 | 93 %, 1.8, 172 |
-| full (all five; 185 HP, 3 attacks) | 0 % | 90 %, 3.2, 135 | 98 %, 2.7, 351 |
+| pilot (Red, Blue from round 4; 60 HP; 2 min) | 2 % | 100 %, 1.5, 65 | 100 %, 2.0, 107 |
+| duo (Red, Blue; 75 HP; 2 min) | 1 % | 100 %, 1.6, 77 | 99 %, 2.2, 135 |
+| trio (+ Yellow; 100 HP, 2 attacks; 3.5 min) | 0 % | 98 %, 3.0, 85 | 93 %, 3.3, 172 |
+| full (all five; 185 HP, 3 attacks; 6.5 min) | 0 % | 90 %, 6.5, 135 | 98 %, 5.2, 351 |
 
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.

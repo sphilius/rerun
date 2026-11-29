@@ -201,37 +201,56 @@ export interface BotRun {
   won: boolean;
   rounds: number;
   inputs: BattleInput[];
+  /** How many times the monster attacked. */
+  monsterAttacks: number;
   score: number;
   ratings: number;
-  /** Estimated play time: SECONDS_PER_INPUT per input plus SECONDS_PER_ROUND for each monster turn. */
+  /** Estimated play time; see secondsFor. */
   minutes: number;
 }
 
 /**
- * Placeholders until the R3 screen gives real figures: 4 s per input (owner's
- * answer), plus 4 s for each monster turn (proposed, waiting on the owner).
+ * The owner's time model (29 Nov), a placeholder until the R3 screen gives real
+ * figures: a hero's input takes 4 s to choose and 3 s to play out; a monster's
+ * attack takes 1.5 s to choose (1 to 2 s) and 3 s to play out.
  */
 export const SECONDS_PER_INPUT = 4;
-export const SECONDS_PER_ROUND = 4;
+export const SECONDS_PLAYBACK = 3;
+export const SECONDS_PER_MONSTER_INPUT = 1.5;
+
+export function secondsFor(inputs: number, monsterAttacks: number): number {
+  return inputs * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) + monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK);
+}
+
+/**
+ * The owner's length rule (29 Nov): the Pilot's two-hero fight runs about
+ * 2 minutes, and every further hero adds 90 s. An estimate, not a lock.
+ */
+export function targetMinutes(fight: FightDef): number {
+  return 2 + 1.5 * (fight.heroes.length - 2);
+}
 
 export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
   const rules = battleRules(fight);
   let state = rules.init(seed);
   let rng = seedRng((seed ^ 0xb075) >>> 0);
   const inputs: BattleInput[] = [];
+  let monsterAttacks = 0;
   while (!rules.isOver(state)) {
     let input: BattleInput;
     [input, rng] = bot.choose(state, fight, rng);
     inputs.push(input);
     state = rules.step(state, input);
+    monsterAttacks += state.events.filter((e) => e.e === 'monster-hit').length;
   }
   return {
     won: state.outcome === 'won',
     rounds: state.round,
     inputs,
+    monsterAttacks,
     score: rules.score(state),
     ratings: state.ratings,
-    minutes: (inputs.length * SECONDS_PER_INPUT + state.round * SECONDS_PER_ROUND) / 60,
+    minutes: secondsFor(inputs.length, monsterAttacks) / 60,
   };
 }
 
