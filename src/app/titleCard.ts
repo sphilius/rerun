@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
 /**
- * Placeholder title card: the show's logo on a slowly drifting colour field.
- * Stands in until the streaming-style home screen lands in batch R3.
+ * The opening titles' backdrop: the show's logo on a slowly drifting colour
+ * field, five bars for the five colours (R0's title card, R3.3's opening).
  */
-export function startTitleCard(root: HTMLElement): () => void {
+export function startTitleCard(root: HTMLElement, withLogo = true): () => void {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(root.clientWidth, root.clientHeight);
@@ -32,7 +32,7 @@ export function startTitleCard(root: HTMLElement): () => void {
     new THREE.PlaneGeometry(1.6, 0.4),
     new THREE.MeshBasicMaterial({ map: makeLogoTexture(), transparent: true }),
   );
-  scene.add(logo);
+  if (withLogo) scene.add(logo);
 
   const resize = () => {
     const w = root.clientWidth;

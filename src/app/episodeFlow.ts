@@ -4,27 +4,23 @@ import { encodeShareCode } from '../save/shareCode';
 import { EPISODE_VERSION, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { SHOW, SPEAKERS, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
-import { startTitleCard } from './titleCard';
+import { playOpening } from './opening';
 import { reportRows } from './view/model';
 
 /**
- * One episode from its title card to its end card: the title card opens the
- * cold open, then the script's running order plays scenes (skippable) and
+ * One episode from its opening titles to its end card: the opening (R3.3,
+ * with Skip intro) leads into the cold open, then the script's running order plays scenes (skippable) and
  * phases on the battle screen. A lost phase gets a retake; when the retakes
  * run out, the network cuts the feed and the episode can start again. The end
  * card shows the score, the report card and the episode's share code.
  */
-export async function playEpisodeLoop(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript): Promise<never> {
-  for (;;) await playEpisode(root, ep, script, freshSeed());
-}
-
 /** A new seed per play. Randomness lives here, outside the simulation; the seed goes into the share code. */
 export function freshSeed(): number {
   return (Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0;
 }
 
 export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, seed: number): Promise<EpisodeState> {
-  await titleCard(root, script);
+  await playOpening(root, script, loadSave().settings.skipIntro);
   const rules = episodeRules(ep);
   let state = rules.init(seed);
   const inputs: EpisodeInput[] = [];
@@ -79,18 +75,6 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   } finally {
     screen?.dispose();
   }
-}
-
-/** The title card (R0's logo) as the episode's opening: Enter or a click starts the cold open. */
-function titleCard(root: HTMLElement, script: EpisodeScript): Promise<void> {
-  const stop = startTitleCard(root);
-  const card = panel(root, 'rr-title');
-  card.innerHTML = '';
-  card.append(text('rr-t-show', SHOW.name), text('rr-t-ep', `Episode ${script.number}: "${script.title}"`), text('rr-t-go', 'Press Enter or click to play'));
-  return waitFor(card, ['Enter', ' ']).then(() => {
-    card.remove();
-    stop();
-  });
 }
 
 const ART: Record<string, [string, string]> = {
