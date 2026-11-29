@@ -1,4 +1,4 @@
-import { COLOURS, MIXES, mixFor, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
+import { COLOURS, MIXES, mixOf, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
 import { TUNING, MIX } from '../sim/battle';
 
 /** Words for the debug screen. Every name is a placeholder until the owner approves the cast and the mixes. */
@@ -84,7 +84,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     case 'heal':
       return `Heal ${name(input.target)}`;
     case 'mix': {
-      const mix = mixFor(input.hero, input.partner);
+      const mix = mixOf(state, input)!;
       return `Mix with ${name(input.partner)}: ${mix.name} (${mix.does})`;
     }
     case 'finale':

@@ -11,5 +11,7 @@ export {
   inputKey,
   isRerun,
   legalInputs,
+  mixOf,
   readyHeroes,
+  suitOf,
 } from './rules';

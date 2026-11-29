@@ -1,6 +1,6 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
-import { mixFor } from './mixes';
+import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
 import { BATTLE_VERSION, MIX, RATINGS, TUNING } from './tuning';
 import {
@@ -70,6 +70,17 @@ export function readyHeroes(state: BattleState): HeroState[] {
 }
 
 export const colourIndex = (hero: HeroState): number => COLOURS.indexOf(hero.colour);
+
+/** The colour of the suit a hero wears: their own, unless Static has retuned it. */
+export const suitOf = (hero: HeroState): number => hero.suit ?? colourIndex(hero);
+
+/** The mix a mix input makes, from the two heroes' suits; undefined for any other input. */
+export function mixOf(state: BattleState, input: BattleInput): MixDef | undefined {
+  if (input.act !== 'mix') return undefined;
+  const a = state.heroes.find((h) => colourIndex(h) === input.hero);
+  const b = state.heroes.find((h) => colourIndex(h) === input.partner);
+  return a && b ? mixFor(suitOf(a), suitOf(b)) : undefined;
+}
 
 /** Whether the white finisher is open: all five present, standing and morphed, nobody has acted, the meter can pay, and it will finish the monster. */
 export function finaleReady(state: BattleState): boolean {
@@ -188,7 +199,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
 
 /** Applies the mix of two heroes' colours. Returns whether it was a rerun. */
 function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
-  const mix = mixFor(colourIndex(a), colourIndex(b));
+  const mix = mixFor(suitOf(a), suitOf(b));
   const first = !s.mixesUsed.includes(mix.id);
   const rerun = isRerun(s, mix.id);
   if (first) s.mixesUsed.push(mix.id);
@@ -293,7 +304,10 @@ function endRound(fight: FightDef, s: BattleState): void {
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
   for (const colour of fight.heroes) {
     if (fight.arrivals?.[colour] !== s.round || s.heroes.some((h) => h.colour === colour)) continue;
-    s.heroes.push(newHero(colour));
+    const arriving = newHero(colour);
+    const worn = s.heroes.map(suitOf);
+    if (worn.includes(colourIndex(arriving))) arriving.suit = COLOURS.findIndex((_, c) => !worn.includes(c));
+    s.heroes.push(arriving);
     s.heroes.sort((a, b) => colourIndex(a) - colourIndex(b));
     s.events.push({ e: 'arrive', hero: COLOURS.indexOf(colour) });
   }

@@ -9,6 +9,8 @@ import {
   isRerun,
   legalInputs,
   mixFor,
+  mixOf,
+  suitOf,
   type BattleInput,
   type BattleState,
   type FightDef,
@@ -77,8 +79,7 @@ function mixMinDamage(state: BattleState, id: MixId): number {
 const heroOf = (state: BattleState, colour: number): HeroState =>
   state.heroes.find((h) => h.colour === COLOURS[colour])!;
 
-const mixOf = (input: BattleInput): MixId | undefined =>
-  input.act === 'mix' ? mixFor(input.hero, input.partner).id : undefined;
+const mixId = (state: BattleState, input: BattleInput): MixId | undefined => mixOf(state, input)?.id;
 
 /** Picks the input a value function likes best; ties go to the earlier input in the legal list. */
 function best(state: BattleState, value: (input: BattleInput) => number): BattleInput {
@@ -120,7 +121,7 @@ export const greedyBot: Bot = {
         case 'morph':
           return 60;
         case 'mix': {
-          const perTurn = mixDamage(state, mixOf(i)!) / 2;
+          const perTurn = mixDamage(state, mixId(state, i)!) / 2;
           return perTurn > strikeAvg(true) ? 20 + perTurn : -1;
         }
         case 'strike':
@@ -164,16 +165,16 @@ export const styleBot: Bot = {
     const w = needPerTurn > strikeAvg(true) * 0.6 ? 2 : 0.4;
     const lowEnough = state.monster.hp <= strikeAvg(true) * 2;
     // A rerun as the final blow earns no flair, so with time in hand it waits a round for a fresh one.
-    const finishers = legalInputs(state).filter((i) => i.act === 'mix' && mixMinDamage(state, mixOf(i)!) >= state.monster.hp);
+    const finishers = legalInputs(state).filter((i) => i.act === 'mix' && mixMinDamage(state, mixId(state, i)!) >= state.monster.hp);
     const waitForFresh =
-      roundsLeft > 2 && finishers.length > 0 && finishers.every((i) => isRerun(state, mixOf(i)!));
+      roundsLeft > 2 && finishers.length > 0 && finishers.every((i) => isRerun(state, mixId(state, i)!));
     const value = (i: BattleInput): number => {
       const me = heroOf(state, i.hero);
       switch (i.act) {
         case 'finale':
           return 1000;
         case 'mix': {
-          const id = mixOf(i)!;
+          const id = mixId(state, i)!;
           if (mixMinDamage(state, id) >= state.monster.hp) return waitForFresh ? 0 : 900;
           return (mixShowValue(state, id) + w * mixDamage(state, id)) / 2;
         }
@@ -183,7 +184,7 @@ export const styleBot: Bot = {
         }
         case 'morph': {
           const opens = state.heroes.filter(
-            (h) => h.morphed && !h.down && !state.mixesUsed.includes(mixFor(i.hero, colourIndex(h)).id),
+            (h) => h.morphed && !h.down && !state.mixesUsed.includes(mixFor(suitOf(heroOf(state, i.hero)), suitOf(h)).id),
           ).length;
           return 60 + 5 * opens;
         }

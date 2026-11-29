@@ -6,7 +6,9 @@ import {
   actionsFor,
   finaleReady,
   isRerun,
-  mixFor,
+  MIXES,
+  mixOf,
+  suitOf,
   readyHeroes,
   type BattleEvent,
   type BattleState,
@@ -37,6 +39,10 @@ export interface HeroCard {
   acted: boolean;
   ready: boolean;
   key: string;
+  /** The colour of the suit worn now: their own unless Static retuned it. */
+  suit: number;
+  suitName: string;
+  suitHex: string;
 }
 
 export interface ActionOption {
@@ -76,6 +82,9 @@ export function heroCards(fight: FightDef, state: BattleState): HeroCard[] {
       acted: h?.acted ?? false,
       ready: ready.has(colour),
       key: HERO_KEYS[c]!,
+      suit: h ? suitOf(h) : c,
+      suitName: CAST[h ? suitOf(h) : c]!.colour,
+      suitHex: HERO_HEX[h ? suitOf(h) : c]!,
     };
   });
 }
@@ -118,7 +127,7 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
   if (heals.length) add('Patch up...', `+${TUNING.heal} HP to a hurt hero: pick who`, { targets: heals });
   const mixes = legal.flatMap((input): TargetOption[] => {
     if (input.act !== 'mix') return [];
-    const mix = mixFor(input.hero, input.partner);
+    const mix = mixOf(state, input)!;
     return [{ colour: input.partner, label: `${mix.name} with ${heroName(input.partner)}`, detail: isRerun(state, mix.id) ? `${mix.does} (a rerun: half ratings)` : mix.does, input }];
   });
   if (mixes.length) add('Mix...', 'Both heroes spend their turn on one combo: pick a partner', { targets: mixes });
@@ -192,7 +201,7 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'distract':
         return [{ kind: 'hero-distract', hero: e.hero }];
       case 'mix':
-        return [{ kind: 'mix', hero: e.hero, partner: e.partner, hex: mixFor(e.hero, e.partner).hex, dmg: e.dmg }];
+        return [{ kind: 'mix', hero: e.hero, partner: e.partner, hex: MIXES.find((m) => m.id === e.mix)!.hex, dmg: e.dmg }];
       case 'finale':
         return [{ kind: 'finale', dmg: e.dmg }];
       case 'monster-hit':

@@ -83,6 +83,15 @@ Plan: `second-game/r3-plan.md` in the project files; built on its suggested answ
 
 **R3 result (2026-11-29):** verify green, 205 tests. The browser check passes at all five window sizes with no network (Halcyon in under 0.1 s), and the style bot plays the Pilot from Halcyon to its end card. Upload zip 0.17 MB. Playable build for the owner: a private artifact. Waiting on the owner: their first playtest (timings copied from Settings) and the first private OpenGame upload. Merged into `main` and pushed on the owner's go-ahead at fd3e311.
 
+## Batch R4: episodes 2 and 3 (branch `r4-episodes`, cut from `main` at 6ad2c68, started 2026-11-29)
+
+Plan: `second-game/r4-plan.md` in the project files. Owner's card answer (29 Nov): Static goes in episode 3, The Recap in episode 2. The other seven plan answers run on the suggested ones until the owner changes them.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R4.1 | Suits, the hero/colour split: a hero may wear a suit of another colour (`HeroState.suit`, absent means their own, so fights without it hash as before and the Pilot golden is unchanged). Mixes come from the two suits (`mixOf`, `suitOf`); a hero who runs in takes a free suit if their colour is worn. Bots, the screen, the stage and the log follow the suits; hero cards say "Yellow, in Pink" | Done |
+<!-- r4-rows -->
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.

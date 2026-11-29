@@ -11,7 +11,7 @@ import {
   readyHeroes,
   isRerun,
   legalInputs,
-  mixFor,
+  mixOf,
   colourIndex,
   type BattleEvent,
   type BattleInput,
@@ -197,7 +197,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
       (hero ? actionsFor(state, hero) : []).forEach((input, k) => {
         const b = button(`${k < 9 ? `${k + 1}. ` : ''}${describeInput(state, input)}`, () => act(input));
         if (input.act === 'mix') {
-          const mix = mixFor(input.hero, input.partner);
+          const mix = mixOf(state, input)!;
           b.style.borderColor = mix.hex;
           if (isRerun(state, mix.id)) b.textContent += ' · rerun, half ratings';
         }

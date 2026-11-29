@@ -41,6 +41,12 @@ export interface HeroState {
   down: boolean;
   /** Has taken their action this round. */
   acted: boolean;
+  /**
+   * The colour of the suit this hero wears, when it is not their own (Static
+   * retunes the suits, R4). Absent means their own colour, so a fight without
+   * Static hashes exactly as before. Mixes are made from the two suits.
+   */
+  suit?: number;
 }
 
 export interface MonsterState {

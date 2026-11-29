@@ -138,7 +138,7 @@ export class Stage {
       const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === c);
       rig.group.visible = !!h;
       if (!h) return;
-      const hex = new THREE.Color(HERO_HEX[c]!);
+      const hex = new THREE.Color(HERO_HEX[h.suit ?? c]!);
       rig.body.material.color.set(h.morphed ? hex : new THREE.Color(STREET));
       rig.body.material.emissive.set(h.morphed ? hex.clone().multiplyScalar(0.18) : new THREE.Color(0));
       rig.head.material.color.set(h.morphed ? hex : new THREE.Color(0xe0b8a0));

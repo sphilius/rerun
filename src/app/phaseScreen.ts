@@ -331,9 +331,9 @@ export class PhaseScreen {
     for (const card of heroCards(fight, b)) {
       const c = div(`rr-card${card.colour === selected ? ' sel' : ''}${card.ready ? ' ready' : ''}${!card.present ? ' away' : ''}${card.down ? ' down' : ''}`);
       c.dataset.colour = String(card.colour);
-      c.style.setProperty('--hero', card.hex);
+      c.style.setProperty('--hero', card.suitHex);
       const status = !card.present ? 'Not here yet' : card.down ? 'Down' : card.acted ? 'Done this round' : card.morphed ? 'Suited' : 'Street clothes';
-      c.append(span('rr-key', card.key.toUpperCase()), span('rr-name', `${card.name}`), span('rr-col', card.colourName), bar('', card.hp, card.maxHp, card.hex), span('rr-status', status));
+      c.append(span('rr-key', card.key.toUpperCase()), span('rr-name', `${card.name}`), span('rr-col', card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`), bar('', card.hp, card.maxHp, card.hex), span('rr-status', status));
       if (picking?.targets?.some((t) => t.colour === card.colour)) c.classList.add('target');
       this.cards.appendChild(c);
     }
