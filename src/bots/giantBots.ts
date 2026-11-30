@@ -1,5 +1,6 @@
 import { nextInt, seedRng, type RngState } from '../sim/rng';
 import { finisherOpen, giantDefFor, giantInputs, giantRules, isFit, needsFit, type GiantDef, type GiantInput, type GiantState } from '../sim/giant';
+import { LOADOUTS, loadoutFromIds } from '../sim/garage';
 import { SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, spread, type Spread } from './bots';
 
 /**
@@ -13,8 +14,9 @@ export interface GiantBot {
   fit(def: GiantDef, rng: RngState): [number, RngState];
 }
 
-/** Steel fist on the foam prop: the R4 Titan. */
-const R4_TITAN = 9;
+/** R5 loadouts (src/sim/garage): what each kind of player fits. */
+export const SAFE_LOADOUT = loadoutFromIds({ arms: 'steel-fist', body: 'steel-frame', rig: 'foam-sword' });
+export const SHOWY_LOADOUT = loadoutFromIds({ arms: 'wrecking-arm', body: 'steel-frame', rig: 'spotlight' });
 
 /** The bot's next input in any giant fight: the parts first in a Garage giant, then its moves against the fitted Titan. */
 export function chooseGiant(bot: GiantBot, state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState] {
@@ -27,7 +29,7 @@ export function chooseGiant(bot: GiantBot, state: GiantState, def: GiantDef, rng
 
 export const randomGiant: GiantBot = {
   name: 'random',
-  fit: (_def, rng) => [R4_TITAN, rng],
+  fit: (_def, rng) => nextInt(rng, LOADOUTS),
   choose(state, def, rng) {
     const legal = giantInputs(def, state);
     const [k, next] = nextInt(rng, legal.length);
@@ -35,28 +37,31 @@ export const randomGiant: GiantBot = {
   },
 };
 
-/** Safe and efficient: the most damage every round, the finisher as soon as it opens. Ignores the building. */
+/** Safe and efficient: the most damage every round, the finisher as soon as it opens. Ignores the building. Fits the toughest parts. */
 export const greedyGiant: GiantBot = {
   name: 'greedy',
-  fit: (_def, rng) => [R4_TITAN, rng],
+  fit: (_def, rng) => [SAFE_LOADOUT, rng],
   choose(state, def, rng) {
     if (finisherOpen(def, state)) return [{ titan: 'finisher' }, rng];
     return [{ titan: 'punch' }, rng];
   },
 };
 
-/** Plays for the cameras: guards the building when it is aimed at, charges for the big punch, saves the finisher for the final blow unless the Titan is about to fall. */
+/** Plays for the cameras, and fits the showiest parts it can stand up in: guards the building when it is aimed at, charges for the big punch, saves the finisher for the final blow unless the Titan is about to fall. */
 export const styleGiant: GiantBot = {
   name: 'style',
-  fit: (_def, rng) => [R4_TITAN, rng],
+  fit: (_def, rng) => [SHOWY_LOADOUT, rng],
   choose(state, def, rng) {
     const maxHit = def.monster.hit[1];
     if (finisherOpen(def, state) && (def.finisherDmg >= state.monster.hp || state.titan.hp <= maxHit)) {
       return [{ titan: 'finisher' }, rng];
     }
-    if (state.aim === 'building' && state.building.hp > 0) return [{ titan: 'guard' }, rng];
+    // A braced building can take a blow at half; guard it only when that half could bring it down.
+    const exposed = def.titan.brace ? state.building.hp <= maxHit - (maxHit >> 1) : true;
+    if (state.aim === 'building' && state.building.hp > 0 && exposed) return [{ titan: 'guard' }, rng];
     if (state.titan.charged) return [{ titan: 'punch' }, rng];
-    if (state.monster.hp > def.titan.punch[1] * 2) return [{ titan: 'charge' }, rng];
+    // A bounce core charges on a guard, which blocks too.
+    if (state.monster.hp > def.titan.punch[1] * 2) return [{ titan: def.titan.guardCharges ? 'guard' : 'charge' }, rng];
     return [{ titan: 'punch' }, rng];
   },
 };

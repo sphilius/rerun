@@ -39,8 +39,10 @@ export interface TitanBuild {
   guardShift?: number;
   /** A guard shoves back a full punch instead of half of one. */
   fullShove?: boolean;
-  /** Guarding the building also shores it up by this many HP, up to its full HP. */
-  brace?: number;
+  /** The building is braced: a blow the Titan does not guard does half to it (scaffold brace). */
+  brace?: boolean;
+  /** A guard stores the blow it stopped: the next punch is charged (bounce core). */
+  guardCharges?: boolean;
   /** A charged punch throws the monster through the condemned block, once a fight. */
   knockThrough?: boolean;
 }
@@ -69,8 +71,8 @@ export type GiantEvent =
   | { e: 'fit'; loadout: number; hp: number }
   /** R5: the wrecking arm throws the monster through the condemned block. */
   | { e: 'knock-through'; dmg: number; city: number }
-  /** R5: the scaffold brace shores the building up while the Titan guards it. */
-  | { e: 'brace'; hp: number }
+  /** R5: the scaffold brace takes half of an unguarded blow on the building. */
+  | { e: 'brace'; held: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'titan-down' | 'feed-cut' };
 

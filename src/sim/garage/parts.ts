@@ -25,13 +25,13 @@ export interface PartDef {
   /** One line on what it changes. */
   does: string;
   /** What it sets on the Titan. */
-  build: Partial<TitanBuild> & { finisherBelowPct?: number; flairBonus?: number };
+  build: Partial<TitanBuild> & { finisherBelowPct?: number; finisherDmg?: number; flairBonus?: number };
 }
 
 export const PARTS: Record<SlotId, readonly PartDef[]> = {
   arms: [
     { id: 'foam-arms', slot: 'arms', name: 'Foam arms', short: 'foam arms', from: 'The 2006 prop', cost: 0, does: 'Punch 8 to 11.', build: { punch: [8, 11] } },
-    { id: 'steel-fist', slot: 'arms', name: 'Steel fist', short: 'steel fist', from: 'Priya, with last week\'s ratings', cost: 120, does: 'Punch 10 to 13.', build: { punch: [10, 13] } },
+    { id: 'steel-fist', slot: 'arms', name: 'Steel fist', short: 'steel fist', from: 'Priya, with last week\'s ratings', cost: 90, does: 'Punch 11 to 14.', build: { punch: [11, 14] } },
     {
       id: 'wrecking-arm',
       slot: 'arms',
@@ -45,7 +45,16 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
   ],
   body: [
     { id: 'foam-body', slot: 'body', name: 'Foam body', short: 'foam body', from: 'The 2006 prop', cost: 0, does: '40 HP. A guard takes half the blow.', build: { hp: 40 } },
-    { id: 'steel-frame', slot: 'body', name: 'Steel frame', short: 'steel frame', from: 'The Halcyon catalogue', cost: 140, does: '52 HP.', build: { hp: 52 } },
+    {
+      id: 'steel-frame',
+      slot: 'body',
+      name: 'Steel frame',
+      short: 'steel frame',
+      from: 'The Halcyon catalogue',
+      cost: 140,
+      does: '46 HP. A guard shoves back a full punch.',
+      build: { hp: 46, fullShove: true },
+    },
     {
       id: 'bounce-core',
       slot: 'body',
@@ -53,8 +62,8 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       short: 'bounce core',
       from: 'Sunny, a bouncy-castle blower',
       cost: 130,
-      does: '40 HP. A guard takes a quarter of the blow and shoves back a full punch.',
-      build: { hp: 40, guardShift: 2, fullShove: true },
+      does: '40 HP. A guard bounces the blow back into the Titan: the next punch is charged.',
+      build: { hp: 40, guardCharges: true },
     },
   ],
   rig: [
@@ -66,8 +75,8 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       short: 'spotlight',
       from: 'Halcyon\'s lighting truss',
       cost: 150,
-      does: 'The finisher opens at 70 % HP, and a finishing blow pays 15 more.',
-      build: { finisherBelowPct: 70, flairBonus: 15 },
+      does: 'The finisher hits for 30 and opens at 55 % HP, and a finishing blow pays 15 more.',
+      build: { finisherBelowPct: 55, finisherDmg: 30, flairBonus: 15 },
     },
     {
       id: 'scaffold-brace',
@@ -76,8 +85,8 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       short: 'scaffold brace',
       from: 'Theo, from the building he sued',
       cost: 120,
-      does: 'Guarding the building also shores it up by 4 HP. The finisher opens at 40 % HP.',
-      build: { finisherBelowPct: 40, brace: 4 },
+      does: 'The building takes half of any blow the Titan does not guard, so the Titan can keep swinging. The finisher opens at 40 % HP.',
+      build: { finisherBelowPct: 40, brace: true },
     },
   ],
 };
@@ -126,14 +135,16 @@ export function titanFor(def: GiantDef, code: number): GiantDef {
   const parts = partsOf(code);
   const titan: TitanBuild = { name: `Prism Titan (${parts.map((p) => p.short).join(', ')})`, hp: def.titan.hp, punch: def.titan.punch };
   let finisherBelowPct = def.finisherBelowPct;
+  let finisherDmg = def.finisherDmg;
   let flairBonus = def.flairBonus;
   for (const { build } of parts) {
-    const { finisherBelowPct: f, flairBonus: b, ...rest } = build;
+    const { finisherBelowPct: f, finisherDmg: fd, flairBonus: b, ...rest } = build;
     Object.assign(titan, rest);
     if (f !== undefined) finisherBelowPct = f;
+    if (fd !== undefined) finisherDmg = fd;
     if (b !== undefined) flairBonus = b;
   }
-  const out: GiantDef = { ...def, fitted: code, titan, finisherBelowPct };
+  const out: GiantDef = { ...def, fitted: code, titan, finisherBelowPct, finisherDmg };
   if (flairBonus !== undefined) out.flairBonus = flairBonus;
   return out;
 }

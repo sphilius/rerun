@@ -127,11 +127,7 @@ function stepGiant(written: GiantDef, prev: GiantState, input: GiantInput): Gian
   if (guarding) {
     const saved = s.aim === 'building' && s.building.hp > 0;
     rate(s, saved ? GIANT_RATINGS.save : GIANT_RATINGS.guard, saved ? 'save' : 'guard');
-    if (saved && def.titan.brace && s.building.hp < s.building.maxHp) {
-      const hp = Math.min(def.titan.brace, s.building.maxHp - s.building.hp);
-      s.building.hp += hp;
-      s.events.push({ e: 'brace', hp });
-    }
+    if (def.titan.guardCharges && !s.titan.charged) s.titan.charged = true;
   }
   monsterTurn(def, s, guarding);
   if (s.outcome !== 'ongoing') return s;
@@ -159,7 +155,9 @@ function monsterTurn(def: GiantDef, s: GiantState, guarding: boolean): void {
     }
     return;
   }
-  const d = Math.min(dmg, s.building.hp);
+  const held = def.titan.brace ? dmg - (dmg >> 1) : 0;
+  if (held) s.events.push({ e: 'brace', held });
+  const d = Math.min(dmg - held, s.building.hp);
   s.building.hp -= d;
   s.cityDamage += d;
   s.events.push({ e: 'giant-hit', target: 'building', dmg: d, guarded: false });

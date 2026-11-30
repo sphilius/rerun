@@ -22,7 +22,7 @@ export const GIANTS: Record<string, GiantDef> = {
   /** Episode 2: last week's ratings pay for the Titan's first real parts, fitted in the Garage (R5). Funland, the party hall, is in the way. */
   'previously-on': {
     id: 'previously-on',
-    monster: { id: 'recap', name: 'The Recap', hp: 46, hit: [7, 11] },
+    monster: { id: 'recap', name: 'The Recap', hp: 52, hit: [7, 11] },
     titan: FOAM_TITAN,
     garage: true,
     block: 'the shut-down car wash',
@@ -35,7 +35,7 @@ export const GIANTS: Record<string, GiantDef> = {
   /** Episode 3: Static, grown on the audience, against the Titan as fitted in the Garage, with Halcyon Tower in the way. */
   cliffhanger: {
     id: 'cliffhanger',
-    monster: { id: 'static', name: 'Static', hp: 46, hit: [7, 11] },
+    monster: { id: 'static', name: 'Static', hp: 52, hit: [7, 11] },
     titan: FOAM_TITAN,
     garage: true,
     block: 'the condemned studio annex',

@@ -179,7 +179,7 @@ export function giantActions(written: GiantDef, state: GiantState): ActionOption
         : input.titan === 'punch'
           ? `${def.titan.punch[0]} to ${def.titan.punch[1]} damage`
           : input.titan === 'guard'
-            ? `Step in front of the blow: ${take}, ${shove}${def.titan.brace ? `; shores the building up by ${def.titan.brace}` : ''}`
+            ? `Step in front of the blow: ${take}, ${shove}${def.titan.guardCharges ? ', and charge the next punch' : ''}`
             : input.titan === 'charge' && def.titan.knockThrough && !state.knocked
               ? `${detail}, and throws ${def.monster.name} through ${def.block ?? 'the empty block'}`
               : detail;
@@ -221,7 +221,7 @@ export type Cue =
   | { kind: 'giant-hit'; target: 'titan' | 'building'; dmg: number }
   | { kind: 'building-falls' }
   | { kind: 'knock-through'; dmg: number }
-  | { kind: 'brace'; hp: number }
+  | { kind: 'brace'; held: number }
   | { kind: 'aim'; target: 'titan' | 'building' };
 
 export function battleCues(events: readonly BattleEvent[]): Cue[] {
@@ -285,7 +285,7 @@ export function giantCues(events: readonly GiantEvent[]): Cue[] {
       case 'knock-through':
         return [{ kind: 'knock-through', dmg: e.dmg }];
       case 'brace':
-        return [{ kind: 'brace', hp: e.hp }];
+        return [{ kind: 'brace', held: e.held }];
       case 'aim':
         return [{ kind: 'aim', target: e.target }];
       case 'won':
@@ -314,7 +314,7 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
     case 'knock-through':
       return `The wrecking arm throws ${def.monster.name} clean through ${def.block ?? 'the empty block'}! ${e.dmg} more damage.`;
     case 'brace':
-      return `The scaffold brace shores up ${def.building.name}: +${e.hp}.`;
+      return `The scaffold brace holds: ${def.building.name} takes ${e.held} less.`;
     case 'giant-hit':
       return e.target === 'building' ? `${def.monster.name} smashes ${def.building.name} for ${e.dmg}.` : `${def.monster.name} hits the Titan for ${e.dmg}${e.guarded ? ' (guarded)' : ''}.`;
     case 'building-falls':
