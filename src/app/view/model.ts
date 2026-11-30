@@ -16,7 +16,7 @@ import {
   type BattleState,
   type FightDef,
 } from '../../sim/battle';
-import { GIANT_ACTIONS, finisherOpen, giantInputs, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
+import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
 import { CAST } from '../../story';
 import { HERO_HEX } from '../battleText';
@@ -164,17 +164,36 @@ const GIANT_LABELS: Record<(typeof GIANT_ACTIONS)[number], [string, string]> = {
   finisher: ['Foam sword', 'One use, works exactly once'],
 };
 
-export function giantActions(def: GiantDef, state: GiantState): ActionOption[] {
-  return giantInputs(def, state).map((input) => {
+/** The fight's moves (the Garage screen fits the parts). `def` may be as written: the fitted Titan is read from the state. */
+export function giantActions(written: GiantDef, state: GiantState): ActionOption[] {
+  const def = giantDefFor(written, state);
+  return giantInputs(written, state).flatMap((input): ActionOption[] => {
+    if (isFit(input)) return [];
     const k = GIANT_ACTIONS.indexOf(input.titan);
     const [label, detail] = GIANT_LABELS[input.titan];
-    const d = input.titan === 'finisher' ? `${detail}: ${def.finisherDmg} damage` : input.titan === 'punch' ? `${def.titan.punch[0]} to ${def.titan.punch[1]} damage` : detail;
-    return { key: String(k + 1), label, detail: d, input };
+    const shove = def.titan.fullShove ? 'shove back a full punch' : 'shove back';
+    const take = (def.titan.guardShift ?? 1) >= 2 ? 'take a quarter' : 'take half';
+    const d =
+      input.titan === 'finisher'
+        ? `${detail}: ${def.finisherDmg} damage`
+        : input.titan === 'punch'
+          ? `${def.titan.punch[0]} to ${def.titan.punch[1]} damage`
+          : input.titan === 'guard'
+            ? `Step in front of the blow: ${take}, ${shove}${def.titan.brace ? `; shores the building up by ${def.titan.brace}` : ''}`
+            : input.titan === 'charge' && def.titan.knockThrough && !state.knocked
+              ? `${detail}, and throws ${def.monster.name} through ${def.block ?? 'the empty block'}`
+              : detail;
+    return [{ key: String(k + 1), label: input.titan === 'finisher' ? finisherName(def) : label, detail: d, input }];
   });
 }
 
-export const finisherHint = (def: GiantDef, state: GiantState): string =>
-  finisherOpen(def, state) ? 'The foam sword is ready.' : `The foam sword opens at ${def.finisherBelowPct} % Titan HP.`;
+/** The finisher's name: the foam sword, or the spotlight once the studio spotlight is fitted (R5). */
+export const finisherName = (def: GiantDef): string => (def.flairBonus ? 'Spotlight finish' : 'Foam sword');
+
+export const finisherHint = (written: GiantDef, state: GiantState): string => {
+  const def = giantDefFor(written, state);
+  return finisherOpen(written, state) ? `The ${finisherName(def).toLowerCase()} is ready.` : `The ${finisherName(def).toLowerCase()} opens at ${def.finisherBelowPct} % Titan HP.`;
+};
 
 /** One thing for the stage to animate. */
 export type Cue =
@@ -201,6 +220,8 @@ export type Cue =
   | { kind: 'titan-finisher'; dmg: number }
   | { kind: 'giant-hit'; target: 'titan' | 'building'; dmg: number }
   | { kind: 'building-falls' }
+  | { kind: 'knock-through'; dmg: number }
+  | { kind: 'brace'; hp: number }
   | { kind: 'aim'; target: 'titan' | 'building' };
 
 export function battleCues(events: readonly BattleEvent[]): Cue[] {
@@ -261,6 +282,10 @@ export function giantCues(events: readonly GiantEvent[]): Cue[] {
         return [{ kind: 'giant-hit', target: e.target, dmg: e.dmg }];
       case 'building-falls':
         return [{ kind: 'building-falls' }];
+      case 'knock-through':
+        return [{ kind: 'knock-through', dmg: e.dmg }];
+      case 'brace':
+        return [{ kind: 'brace', hp: e.hp }];
       case 'aim':
         return [{ kind: 'aim', target: e.target }];
       case 'won':
@@ -283,7 +308,13 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
     case 'charge':
       return 'The Titan winds up. Foam creaks.';
     case 'finisher':
-      return `The foam sword! ${e.dmg} damage. It will not do that again.`;
+      return def.flairBonus ? `Spotlight! The whole city sees it. ${e.dmg} damage.` : `The foam sword! ${e.dmg} damage. It will not do that again.`;
+    case 'fit':
+      return `${def.titan.name} stands up: ${e.hp} HP.`;
+    case 'knock-through':
+      return `The wrecking arm throws ${def.monster.name} clean through ${def.block ?? 'the empty block'}! ${e.dmg} more damage.`;
+    case 'brace':
+      return `The scaffold brace shores up ${def.building.name}: +${e.hp}.`;
     case 'giant-hit':
       return e.target === 'building' ? `${def.monster.name} smashes ${def.building.name} for ${e.dmg}.` : `${def.monster.name} hits the Titan for ${e.dmg}${e.guarded ? ' (guarded)' : ''}.`;
     case 'building-falls':

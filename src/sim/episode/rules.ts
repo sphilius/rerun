@@ -194,6 +194,7 @@ function noteStep(s: EpisodeState): void {
     else if (e.e === 'giant-hit' && e.target === 'titan') r.damageTaken += e.dmg;
     else if (e.e === 'giant-hit' && e.target === 'building') r.cityDamage += e.dmg;
     else if (e.e === 'building-falls') r.buildingsLost += 1;
+    else if (e.e === 'knock-through') r.cityDamage += e.city;
     else if (e.e === 'won' && s.giant!.building.hp > 0) r.buildingsSaved += 1;
   }
   if (phaseOutcome(s) !== 'ongoing') r.rounds += 1;

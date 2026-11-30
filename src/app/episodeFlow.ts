@@ -1,7 +1,8 @@
 import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
-import { AUDIENCE_NAMES, EPISODE_VERSION, audienceLevel, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { AUDIENCE_NAMES, EPISODE_VERSION, audienceLevel, episodeRules, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { needsFit, type GiantDef } from '../sim/giant';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
@@ -42,6 +43,12 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     state = rules.step(state, input);
     keep();
   };
+  // R5: a Garage giant takes its parts before the fight, and again on a retake.
+  const fitIfNeeded = async () => {
+    const phase = phaseOf(ep, state);
+    if (phase.kind !== 'giant' || !state.giant || !needsFit(phase.giant, state.giant)) return;
+    apply({ titan: 'fit', loadout: await chooseLoadout(root, phase.giant, session) });
+  };
 
   try {
     for (; at < script.order.length; at++) {
@@ -52,6 +59,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         await playScene(root, scene, session, script);
         continue;
       }
+      await fitIfNeeded();
       screen ??= new PhaseScreen(root, ep, script, session);
       screen.enter(state);
       // A resumed phase picks up where it was, without its intro again.
@@ -65,6 +73,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         if (isRetry(input)) {
           await screen.say(script.retake);
           apply(input);
+          await fitIfNeeded();
           screen.enter(state);
           await screen.say(step.intro);
           continue;
@@ -90,6 +99,11 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   } finally {
     screen?.dispose();
   }
+}
+
+/** The Garage's parts for a Garage giant. Until the Garage screen (R5.5) the Titan gets the R4 build: steel fist on the foam prop. */
+async function chooseLoadout(_root: HTMLElement, _def: GiantDef, _session?: Session): Promise<number> {
+  return 9;
 }
 
 /** Saving is a convenience; the game runs without it. */

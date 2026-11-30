@@ -1,15 +1,33 @@
 import { nextInt, seedRng, type RngState } from '../sim/rng';
-import { finisherOpen, giantInputs, giantRules, type GiantDef, type GiantInput, type GiantState } from '../sim/giant';
+import { finisherOpen, giantDefFor, giantInputs, giantRules, isFit, needsFit, type GiantDef, type GiantInput, type GiantState } from '../sim/giant';
 import { SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, spread, type Spread } from './bots';
 
-/** A headless player for the giant fight. Its randomness comes from its own seeded stream, so runs reproduce. */
+/**
+ * A headless player for the giant fight. Its randomness comes from its own
+ * seeded stream, so runs reproduce. `choose` sees the fight as played (the
+ * fitted Titan); `fit` picks the Garage's parts for a Garage giant (R5).
+ */
 export interface GiantBot {
   name: string;
   choose(state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState];
+  fit(def: GiantDef, rng: RngState): [number, RngState];
+}
+
+/** Steel fist on the foam prop: the R4 Titan. */
+const R4_TITAN = 9;
+
+/** The bot's next input in any giant fight: the parts first in a Garage giant, then its moves against the fitted Titan. */
+export function chooseGiant(bot: GiantBot, state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState] {
+  if (needsFit(def, state)) {
+    const [loadout, next] = bot.fit(def, rng);
+    return [{ titan: 'fit', loadout }, next];
+  }
+  return bot.choose(state, giantDefFor(def, state), rng);
 }
 
 export const randomGiant: GiantBot = {
   name: 'random',
+  fit: (_def, rng) => [R4_TITAN, rng],
   choose(state, def, rng) {
     const legal = giantInputs(def, state);
     const [k, next] = nextInt(rng, legal.length);
@@ -20,6 +38,7 @@ export const randomGiant: GiantBot = {
 /** Safe and efficient: the most damage every round, the finisher as soon as it opens. Ignores the building. */
 export const greedyGiant: GiantBot = {
   name: 'greedy',
+  fit: (_def, rng) => [R4_TITAN, rng],
   choose(state, def, rng) {
     if (finisherOpen(def, state)) return [{ titan: 'finisher' }, rng];
     return [{ titan: 'punch' }, rng];
@@ -29,6 +48,7 @@ export const greedyGiant: GiantBot = {
 /** Plays for the cameras: guards the building when it is aimed at, charges for the big punch, saves the finisher for the final blow unless the Titan is about to fall. */
 export const styleGiant: GiantBot = {
   name: 'style',
+  fit: (_def, rng) => [R4_TITAN, rng],
   choose(state, def, rng) {
     const maxHit = def.monster.hit[1];
     if (finisherOpen(def, state) && (def.finisherDmg >= state.monster.hp || state.titan.hp <= maxHit)) {
@@ -61,7 +81,7 @@ export function runGiantBot(def: GiantDef, bot: GiantBot, seed: number): GiantRu
   let monsterAttacks = 0;
   while (!rules.isOver(state)) {
     let input: GiantInput;
-    [input, rng] = bot.choose(state, def, rng);
+    [input, rng] = chooseGiant(bot, state, def, rng);
     inputs.push(input);
     state = rules.step(state, input);
     monsterAttacks += state.events.filter((e) => e.e === 'giant-hit').length;
@@ -74,7 +94,7 @@ export function runGiantBot(def: GiantDef, bot: GiantBot, seed: number): GiantRu
     standing: state.building.hp > 0,
     monsterAttacks,
     minutes:
-      (inputs.length * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) + monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK)) / 60,
+      (inputs.filter((i) => !isFit(i)).length * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) + monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK)) / 60,
   };
 }
 

@@ -46,8 +46,12 @@ export interface TitanBuild {
 }
 
 export type GiantAction = 'punch' | 'guard' | 'charge' | 'finisher';
-export interface GiantInput {
-  titan: GiantAction;
+/** A move in the fight, or (R5) fitting the Garage's parts before a Garage giant starts. */
+export type GiantInput = { titan: GiantAction } | FitInput;
+export interface FitInput {
+  titan: 'fit';
+  /** The loadout, 0 to 26 (src/sim/garage). */
+  loadout: number;
 }
 
 export type GiantEvent =
@@ -61,10 +65,16 @@ export type GiantEvent =
   | { e: 'aim'; target: 'titan' | 'building' }
   | { e: 'round'; round: number }
   | { e: 'ratings'; amount: number; why: GiantRatingReason }
+  /** R5: the parts are fitted; the Titan stands up with their HP. */
+  | { e: 'fit'; loadout: number; hp: number }
+  /** R5: the wrecking arm throws the monster through the condemned block. */
+  | { e: 'knock-through'; dmg: number; city: number }
+  /** R5: the scaffold brace shores the building up while the Titan guards it. */
+  | { e: 'brace'; hp: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'titan-down' | 'feed-cut' };
 
-export type GiantRatingReason = 'punch' | 'charged' | 'guard' | 'save' | 'charge' | 'finisher' | 'flair' | 'standing' | 'win' | 'collapse';
+export type GiantRatingReason = 'punch' | 'charged' | 'guard' | 'save' | 'charge' | 'finisher' | 'flair' | 'standing' | 'win' | 'collapse' | 'smash';
 
 export interface GiantState {
   giant: string;
@@ -75,6 +85,10 @@ export interface GiantState {
   /** Where the monster will strike at the end of this round, shown before the player chooses. */
   aim: 'titan' | 'building';
   finisherUsed: boolean;
+  /** R5, a Garage giant only: the fitted loadout, absent until the fit input. Absent keys leave R4 hashes as they were. */
+  loadout?: number;
+  /** R5: the monster has been thrown through the condemned block (once a fight). */
+  knocked?: boolean;
   ratings: number;
   /** City damage this fight: what the monster did to the building. */
   cityDamage: number;
