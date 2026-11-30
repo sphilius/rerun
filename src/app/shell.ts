@@ -23,14 +23,16 @@ export async function startApp(root: HTMLElement): Promise<never> {
       await openSettings(root);
       continue;
     }
-    const [f, e, s, r, d] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('./view/dial')]);
+    const [f, e, s, r, d, rl] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('./view/dial'), import('./view/reel')]);
     const base: EpisodeDef | undefined = e.EPISODES[choice.id];
     const script = s.SCRIPTS[choice.id];
     if (!base || !script) continue;
     const saved = loadSave().inProgress;
     const resumed: EpisodeStart | null = choice.resume && saved ? r.resumeFrom(r.episodeForSaved(base, saved), script, saved) : null;
-    // A fresh run is built for the audience last week's ratings drew (the R4.4 dial).
-    const ep: EpisodeDef = resumed ? r.episodeForSaved(base, saved!) : e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0);
+    // A fresh run is built for the audience last week's ratings drew (the R4.4 dial), and The Rerun from your replays (R6).
+    const ep: EpisodeDef = resumed
+      ? r.episodeForSaved(base, saved!)
+      : e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []);
     const start = resumed ?? r.freshStart(ep, f.freshSeed());
     setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);
     const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });

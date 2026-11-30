@@ -3,6 +3,7 @@ import { SHOW } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
 import { seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
+import { reelLine } from './view/reel';
 
 /**
  * Halcyon, the streaming service in the story: the network that cancelled the
@@ -128,6 +129,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
     text('hc-tile-meta', t.state === 'unaired' ? 'Not aired yet' : t.best !== null ? `Your best: ${t.best} ratings` : 'New episode'),
   );
   if (t.dial) el.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name}`));
+  if (t.reel) el.appendChild(text('hc-tile-dial', t.reel.runs ? `The Rerun has seen ${t.reel.reel.length} of your mixes` : 'The Rerun has the 2006 reel'));
   el.onclick = () => open(t);
   return el;
 }
@@ -169,6 +171,7 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
     t.chapters.forEach((c, i) => list.appendChild(text('hc-ch-item', `${i + 1}. ${c.label}`)));
     card.append(text('hc-row-title', 'Chapters'), list);
     if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}`));
+    if (t.reel) card.appendChild(text('hc-tile-dial', reelLine(t.reel)));
     if (t.dial) card.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name} (level ${t.dial.level} of 3${t.dial.measured ? `, from your ratings in "${t.dial.from}"` : ', a normal night until you finish the episode before'}). ${t.dial.effect}`));
   } else {
     card.appendChild(text('hc-tile-meta', 'Not aired yet. Coming next week.'));
