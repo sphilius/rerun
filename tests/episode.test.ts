@@ -13,7 +13,7 @@ import {
   type EpisodeInput,
   type EpisodeState,
 } from '../src/sim/episode';
-import { episodeCodec, NEXT_BYTE, RETRY_BYTE } from '../src/save/episodeCodec';
+import { END_BYTE, episodeCodec, NEXT_BYTE, RECORD_BYTE, RETRY_BYTE } from '../src/save/episodeCodec';
 import { BadShareCode, decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 import { EPISODE_BOTS, runEpisodeBot } from '../src/bots/episodeBots';
 
@@ -151,6 +151,65 @@ describe('episodes', () => {
         "score": 0,
       }
     `);
+  });
+});
+
+/** R6: an episode that ends on the finale's choice. */
+const finale: EpisodeDef = { ...twoFights, id: 'finale-test', choice: { recordPct: 25 } };
+
+describe('the finale choice (R6)', () => {
+  const rules = episodeRules(finale);
+  const won = () => {
+    const inputs = playToWin(finale, 3).inputs.filter((i) => !('ending' in i));
+    let state = rules.init(3);
+    for (const i of inputs) state = rules.step(state, i);
+    return { inputs, state };
+  };
+
+  it('waits after the last phase is won, offering only the two endings', () => {
+    const { state } = won();
+    expect(state.outcome).toBe('ongoing');
+    expect(rules.isOver(state)).toBe(false);
+    expect(episodeInputs(finale, state)).toEqual([{ ending: 'end' }, { ending: 'record' }]);
+    expect(() => rules.step(state, { next: true })).toThrow(IllegalInput);
+    expect(() => rules.step(state, { hero: 0, act: 'strike' })).toThrow(IllegalInput);
+  });
+
+  it('ends the broadcast for no bonus, or goes for record ratings for a quarter more', () => {
+    const { state } = won();
+    const ratings = state.report.ratings;
+    const end = rules.step(state, { ending: 'end' });
+    const record = rules.step(state, { ending: 'record' });
+    expect(end.outcome).toBe('won');
+    expect(rules.score(end)).toBe(state.banked);
+    expect(end.report).toMatchObject({ ending: 'end', recordBonus: 0, ratings });
+    expect(record.outcome).toBe('won');
+    expect(record.report).toMatchObject({ ending: 'record', recordBonus: Math.floor(ratings / 4), ratings: ratings + Math.floor(ratings / 4) });
+    expect(rules.score(record)).toBe(state.banked + Math.floor(ratings / 4));
+    expect(rules.score(record)).toBeGreaterThan(rules.score(end));
+  });
+
+  it('refuses a choice before the last phase is won, and in an episode without one', () => {
+    expect(() => rules.step(rules.init(3), { ending: 'record' })).toThrow(IllegalInput);
+    const { state } = playToWin(twoFights, 3);
+    expect(state.outcome).toBe('won');
+    expect(state.report.ending).toBeUndefined();
+    expect(() => episodeRules(twoFights).step(state, { ending: 'end' })).toThrow(IllegalInput);
+  });
+
+  it('round-trips through a share code and replays to the same ending and score', () => {
+    const { inputs, state } = won();
+    for (const ending of ['end', 'record'] as const) {
+      const replay: Replay<EpisodeInput> = { rules: rules.id, version: EPISODE_VERSION, seed: 3, inputs: [...inputs, { ending }] };
+      const back = decodeShareCode(encodeShareCode(replay, episodeCodec), episodeCodec);
+      expect(back).toEqual(replay);
+      const r = runReplay(rules, back);
+      expect(r.over).toBe(true);
+      expect(r.state.report.ending).toBe(ending);
+      expect(r.score).toBe(rules.score(rules.step(state, { ending })));
+    }
+    expect(episodeCodec.encode({ ending: 'end' })).toBe(END_BYTE);
+    expect(episodeCodec.decode(RECORD_BYTE)).toEqual({ ending: 'record' });
   });
 });
 

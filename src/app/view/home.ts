@@ -1,6 +1,7 @@
 import type { SaveData } from '../../save/save';
 import { EPISODES } from '../../sim/episode';
 import { dialFor, type Dial } from './dial';
+import { reelFor, type ReelView } from './reel';
 import { CAST, SEASON, chapters, hasAired, scriptFor, type Chapter, type SeasonEpisode } from '../../story';
 
 /**
@@ -20,6 +21,11 @@ export interface Tile {
   progress: number | null;
   /** Tonight's audience, for an aired episode on the ratings-feed dial (R4.8). */
   dial: Dial | null;
+  /** The Rerun's reel, for an aired episode with The Rerun in it (R6). */
+  reel: ReelView | null;
+  /** R6, the finale: the ending of the best run, and every ending seen. */
+  ending: 'end' | 'record' | null;
+  endings: ('end' | 'record')[];
 }
 
 export interface HomeModel {
@@ -49,6 +55,9 @@ export function homeModel(save: SaveData): HomeModel {
       slot: rec?.slot ?? null,
       progress,
       dial: hasAired(ep.id) && EPISODES[ep.id] ? dialFor(EPISODES[ep.id]!, save) : null,
+      reel: hasAired(ep.id) && EPISODES[ep.id] ? reelFor(EPISODES[ep.id]!, save) : null,
+      ending: rec?.ending ?? null,
+      endings: rec?.endings ?? [],
     };
   });
   const continuing = tiles.find((t) => t.progress !== null) ?? null;

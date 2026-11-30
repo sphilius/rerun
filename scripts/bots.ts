@@ -64,7 +64,9 @@ if (!only || only.startsWith('ep-')) {
   const { SCRIPTS, storyLines } = await import('../src/story');
   for (const ep of Object.values(EPISODES)) {
     if (only && `ep-${ep.id}` !== only) continue;
-    const lines = storyLines(SCRIPTS[ep.id]!);
+    const script = SCRIPTS[ep.id];
+    if (!script) continue;
+    const lines = storyLines(script);
     const readMin = ((lines.scenes + lines.intros + lines.arrivals) * SECONDS_PER_LINE) / 60;
     console.log(`ep-${ep.id}: ${ep.phases.length} phases, ${ep.retries} retakes per phase; story ${lines.scenes + lines.intros + lines.arrivals} lines at ${SECONDS_PER_LINE} s = ${readMin.toFixed(1)} min`);
     console.log('  bot     win    retakes  score median (p25 to p75, max)   minutes per phase (wins)      play + story');

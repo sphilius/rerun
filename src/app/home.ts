@@ -1,15 +1,16 @@
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
-import { seasonSummary } from './view/season';
+import { ENDING_NAMES, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
+import { reelLine } from './view/reel';
 
 /**
  * Halcyon, the streaming service in the story: the network that cancelled the
  * show now streams it. The home screen is plain DOM, so its first frame draws
  * at once with no network; the episode code loads behind it.
  */
-export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' };
+export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' };
 
 const ART: Record<string, string> = {
   pilot: 'radial-gradient(circle at 70% 35%, #b45be0 0, #4a1f66 38%, #0d0a14 75%)',
@@ -71,7 +72,11 @@ function topBar(choose: (c: HomeChoice) => void): HTMLElement {
   nav.append(text('hc-nav-on', 'Home'), text('hc-nav-dim', 'Originals'), text('hc-nav-dim', 'Live now'));
   const gear = btn('hc-gear', 'Settings', () => choose({ kind: 'settings' }));
   gear.dataset.row = '0';
-  bar.append(brand, nav, gear);
+  const room = btn('hc-gear', "Director's Room", () => choose({ kind: 'room' }));
+  room.dataset.row = '0';
+  const right = div('hc-top-right');
+  right.append(room, gear);
+  bar.append(brand, nav, right);
   return bar;
 }
 
@@ -95,7 +100,14 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
   info.appendChild(buttons);
   const season = seasonSummary(loadSave());
   info.append(
-    text('hc-season', season.watched === 0 ? `Season 1 · ${season.aired} episodes streaming now` : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}${season.complete ? ' · every aired episode done' : ''}`),
+    text(
+      'hc-season',
+      season.watched === 0
+        ? `Season 1 · ${season.aired} episodes streaming now`
+        : season.complete
+          ? `Season 1 complete · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}${season.ending ? ` · ${ENDING_NAMES[season.ending]}` : ''}`
+          : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}`,
+    ),
     ...(season.watched > 0 ? [text('hc-garage', budgetLine(loadSave()))] : []),
   );
   b.appendChild(info);
@@ -120,6 +132,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
   art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
   if (t.state === 'unaired') art.appendChild(text('hc-badge', 'Coming next week'));
   else if (t.slot) art.appendChild(text('hc-badge slot', t.slot));
+  if (t.ending) art.appendChild(text('hc-badge ending', t.ending === 'end' ? 'The true ending' : 'Renewed'));
   el.appendChild(art);
   if (t.chapters.length) el.appendChild(chapterBar(t));
   el.append(
@@ -128,6 +141,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
     text('hc-tile-meta', t.state === 'unaired' ? 'Not aired yet' : t.best !== null ? `Your best: ${t.best} ratings` : 'New episode'),
   );
   if (t.dial) el.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name}`));
+  if (t.reel) el.appendChild(text('hc-tile-dial', t.reel.runs ? `The Rerun has seen ${t.reel.reel.length} of your mixes` : 'The Rerun has the 2006 reel'));
   el.onclick = () => open(t);
   return el;
 }
@@ -168,7 +182,9 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
     const list = div('hc-ch-list');
     t.chapters.forEach((c, i) => list.appendChild(text('hc-ch-item', `${i + 1}. ${c.label}`)));
     card.append(text('hc-row-title', 'Chapters'), list);
-    if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}`));
+    if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}${t.ending ? ` · ${ENDING_NAMES[t.ending]}` : ''}`));
+    if (t.endings.length === 1) card.appendChild(text('hc-tile-meta', 'There is another ending.'));
+    if (t.reel) card.appendChild(text('hc-tile-dial', reelLine(t.reel)));
     if (t.dial) card.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name} (level ${t.dial.level} of 3${t.dial.measured ? `, from your ratings in "${t.dial.from}"` : ', a normal night until you finish the episode before'}). ${t.dial.effect}`));
   } else {
     card.appendChild(text('hc-tile-meta', 'Not aired yet. Coming next week.'));
@@ -258,6 +274,7 @@ function ensureStyles(): void {
 .hc-nav { display: flex; gap: 18px; font-size: 14px; flex: 1; }
 .hc-nav-on { font-weight: 700; }
 .hc-nav-dim { opacity: 0.45; }
+.hc-top-right { display: flex; gap: 8px; }
 .hc-gear { border: 1px solid #ffffff44; background: #ffffff10; border-radius: 8px; padding: 6px 12px; }
 .hc-banner { position: relative; min-height: clamp(300px, 52vh, 620px); display: flex; align-items: flex-end; padding: 0 clamp(16px, 4vw, 56px) 36px; background: linear-gradient(90deg, #0b0a10 0, #0b0a10cc 35%, transparent 70%), linear-gradient(0deg, #0b0a10 0, transparent 40%), var(--art); }
 .hc-banner-info { max-width: min(640px, 92vw); display: flex; flex-direction: column; gap: 10px; }
@@ -283,6 +300,7 @@ function ensureStyles(): void {
 .hc-art-num { font-weight: 900; font-size: clamp(40px, 4vw, 64px); line-height: 0.9; opacity: 0.9; text-shadow: 0 2px 10px #000; }
 .hc-art-mon { font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; text-shadow: 0 1px 6px #000; }
 .hc-badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 800; background: #000000aa; border: 1px solid #ffffff55; border-radius: 4px; padding: 2px 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+.hc-badge.ending { top: auto; bottom: 8px; background: #ffffffdd; color: #0b0a10; }
 .hc-badge.slot { background: #ffd27a; color: #0b0a10; border-color: #ffd27a; }
 .hc-chapters { display: flex; gap: 2px; height: 4px; margin: 0 !important; padding: 0 !important; }
 .hc-ch { background: #ffffff2a; position: relative; overflow: hidden; }

@@ -1,5 +1,5 @@
 import { runReplay } from '../sim/core';
-import { EPISODE_VERSION, audienceOfRulesId, episodeRules, withAudience, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { EPISODE_VERSION, audienceOfRulesId, episodeFromRulesId, episodeRules, withAudience, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import type { InProgress } from '../save/save';
 import { episodeCodec } from '../save/episodeCodec';
 import { decodeShareCode, encodeShareCode } from '../save/shareCode';
@@ -14,10 +14,13 @@ export interface EpisodeStart {
   resumed: boolean;
 }
 
-/** The episode a saved run was built for: the same audience level its code names (R4.4). */
+/** The episode a saved run was built for: the same audience level (R4.4) and reel (R6) its code names. */
 export function episodeForSaved(base: EpisodeDef, ip: InProgress): EpisodeDef {
   try {
-    return withAudience(base, audienceOfRulesId(decodeShareCode(ip.code, episodeCodec).rules));
+    const rules = decodeShareCode(ip.code, episodeCodec).rules;
+    const ep = episodeFromRulesId(rules);
+    // An episode outside the season (a test's) still takes the audience its id names, as in R4.
+    return ep && ep.id === base.id ? ep : withAudience(base, audienceOfRulesId(rules));
   } catch {
     return base;
   }

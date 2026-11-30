@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { greedyBot, playtest, randomBot, runBot, styleBot, targetMinutes, type BotReport } from '../src/bots/bots';
 import { runReplay } from '../src/sim/core';
 import { FIGHTS, WAVES, battleRules } from '../src/sim/battle';
-import { EPISODES, withAudience } from '../src/sim/episode';
+import { EPISODES, takesReel, withAudience, withReel } from '../src/sim/episode';
 import { EPISODE_BOTS, episodePlaytest } from '../src/bots/episodeBots';
 import { battleCodec } from '../src/save/battleCodec';
 import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
@@ -132,11 +132,17 @@ describe('the whole Pilot episode (wave, fight, giant fight, retakes)', () => {
   });
 });
 
-/** R4: every later episode meets the Pilot's whole-episode budgets, at the audience level it is played at (all four for an episode with the dial). */
+/**
+ * R4: every later episode meets the Pilot's whole-episode budgets, at the audience level it is played at (all four for an episode with the dial).
+ * R6: an episode with The Rerun meets them with an empty reel, the 2006 show's reel and a long one, since every player brings their own.
+ */
+const REELS: Record<string, string[] | null> = { 'as written': null, empty: [], long: ['violet', 'sunburst', 'amber', 'lime', 'seafoam'] };
 describe.each(Object.keys(EPISODES).filter((id) => id !== 'pilot'))('the whole episode: %s', (id) => {
-  const base = EPISODES[id]!;
-  const levels = base.dial ? [0, 1, 2, 3] : [0];
-  describe.each(levels)('audience level %i', (level) => {
+  const written = EPISODES[id]!;
+  const levels = written.dial ? [0, 1, 2, 3] : [0];
+  const reels = takesReel(written) ? Object.keys(REELS) : ['as written'];
+  describe.each(reels.flatMap((reel) => levels.map((level) => [reel, level] as const)))('reel %s, audience level %i', (reel, level) => {
+    const base = REELS[reel] === null ? written : withReel(written, REELS[reel]!);
     const ep = withAudience(base, level);
     const r = Object.fromEntries(EPISODE_BOTS.map((b) => [b.name, episodePlaytest(ep, b, 200)]));
 

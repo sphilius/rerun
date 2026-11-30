@@ -1,5 +1,5 @@
 import type { EpisodeInput } from '../sim/episode';
-import { isGiantInput, isNext, isRetry } from '../sim/episode';
+import { isChoice, isGiantInput, isNext, isRetry } from '../sim/episode';
 import { GIANT_ACTIONS } from '../sim/giant';
 import { LOADOUTS, isLoadout } from '../sim/garage';
 import { battleCodec } from './battleCodec';
@@ -9,11 +9,14 @@ import { BadShareCode, type InputCodec } from './shareCode';
  * Episode inputs as single bytes. Battle inputs keep their battle bytes (0 to
  * 78); the Titan's punch, guard, charge and finisher are 128 to 131; fitting the
  * Garage's parts is 144 to 170 (R5); a retry
- * after a lost phase is 240, and going on after a won phase is 241. Whether an input is legal is the
+ * after a lost phase is 240, going on after a won phase is 241, and the
+ * finale's choice (R6) is 242 to end the broadcast and 243 for record ratings. Whether an input is legal is the
  * episode's call when the replay runs.
  */
 export const RETRY_BYTE = 0xf0;
 export const NEXT_BYTE = 0xf1;
+export const END_BYTE = 0xf2;
+export const RECORD_BYTE = 0xf3;
 export const GIANT_BASE = 0x80;
 /** R5: fitting the Garage's parts is 144 plus the loadout (0 to 26). */
 export const FIT_BASE = 0x90;
@@ -22,6 +25,7 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
   encode(input) {
     if (isRetry(input)) return RETRY_BYTE;
     if (isNext(input)) return NEXT_BYTE;
+    if (isChoice(input)) return input.ending === 'end' ? END_BYTE : RECORD_BYTE;
     if (isGiantInput(input) && input.titan === 'fit') {
       if (!isLoadout(input.loadout)) throw new Error(`cannot encode ${JSON.stringify(input)}`);
       return FIT_BASE + input.loadout;
@@ -36,6 +40,8 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
   decode(byte) {
     if (byte === RETRY_BYTE) return { retry: true };
     if (byte === NEXT_BYTE) return { next: true };
+    if (byte === END_BYTE) return { ending: 'end' };
+    if (byte === RECORD_BYTE) return { ending: 'record' };
     if (byte >= GIANT_BASE && byte < GIANT_BASE + GIANT_ACTIONS.length) return { titan: GIANT_ACTIONS[byte - GIANT_BASE]! };
     if (byte >= FIT_BASE && byte < FIT_BASE + LOADOUTS) return { titan: 'fit', loadout: byte - FIT_BASE };
     if (byte >= 0x80) throw new BadShareCode(`byte ${byte} is not an episode input`);

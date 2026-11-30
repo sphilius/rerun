@@ -38,6 +38,16 @@ export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
   gimmick: 'static',
 });
 
+/** Episode 4's monster (R6): born from every episode ever aired, it knows the moves you made this season and plays them back at you. */
+export const theRerun = (hp: number, attacks = 3): MonsterDef => ({
+  id: 'rerun',
+  name: 'The Rerun',
+  hp,
+  hit: [3, 6],
+  attacks,
+  gimmick: 'rerun',
+});
+
 const fight = (
   id: string,
   heroes: FightDef['heroes'],
@@ -72,6 +82,8 @@ export const FIGHTS: Record<string, FightDef> = {
   /** Episode 3: Dex, Priya and Sunny; Theo runs in at round 3, for his cut. */
   static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(86, 3), MAX_ROUNDS, { green: 3 }),
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(185, 3), MAX_ROUNDS),
+  /** Episode 4 (R6): all five for the first time; Bea runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
+  rerun: { ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(170, 3), MAX_ROUNDS, { pink: 3 }), reel: ['violet', 'sunburst', 'seafoam'] },
 };
 
 /**
@@ -84,4 +96,6 @@ export const WAVES: Record<string, FightDef> = {
   'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS),
   /** Episode 3: the three in Halcyon's lobby, a bigger crowd of Extras. */
   'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(20), WAVE_ROUNDS),
+  /** Episode 4 (R6): the four on Stage 4, before Bea makes up her mind. */
+  'studio-wave': fight('studio-wave', ['red', 'blue', 'yellow', 'green'], extras(20), WAVE_ROUNDS),
 };

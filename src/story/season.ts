@@ -15,7 +15,7 @@ export interface SeasonEpisode {
   monster: string;
   /** Shown on a tile that has not aired yet. */
   teaser: string;
-  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0). Placeholders for unaired episodes. */
+  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0; R6.5: 636 in episode 4 at level 0 with the written reel, record ratings taken). */
   par: number;
   /** Estimated seconds of each playable phase, for chapter widths (R2.9 bot numbers until R3.9 measures real ones). */
   phaseSeconds: readonly number[];
@@ -54,13 +54,13 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'series-finale',
-    par: 450,
+    par: 630,
     number: 4,
     title: 'Series Finale',
     synopsis: 'All five, for the first time. The Rerun knows every move you made this season.',
     monster: 'The Rerun',
     teaser: 'All five suit up together for the first time. The monster has seen every episode.',
-    phaseSeconds: [30, 300, 60],
+    phaseSeconds: [40, 320, 55],
   },
 ];
 
@@ -106,10 +106,14 @@ export interface Chapter {
 /** Seconds a placeholder reader spends on a story line (R2.9's guess until R3.9 measures it). */
 export const LINE_SECONDS = 4;
 
+/** Seconds a placeholder player spends on the finale's choice (R6). */
+export const CHOICE_SECONDS = 15;
+
 /** The episode's running order as chapters, one per step, sized by estimated time, like marks on a streaming scrubber. */
 export function chapters(script: EpisodeScript, phaseSeconds: readonly number[]): Chapter[] {
   const secs = script.order.map((st) => {
     if ('scene' in st) return LINE_SECONDS * (script.scenes.find((s) => s.id === st.scene)?.lines.length ?? 1);
+    if ('choice' in st) return CHOICE_SECONDS;
     return (phaseSeconds[st.phase] ?? 60) + LINE_SECONDS * st.intro.length;
   });
   const total = secs.reduce((a, b) => a + b, 0) || 1;

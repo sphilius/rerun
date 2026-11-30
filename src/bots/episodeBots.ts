@@ -1,6 +1,6 @@
 import { LINE_SECONDS } from '../story/season';
 import { seedRng, type RngState } from '../sim/rng';
-import { episodeInputs, episodeRules, isGiantInput, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { episodeInputs, episodeRules, isChoice, isGiantInput, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { greedyBot, randomBot, secondsFor, spread, styleBot, type Bot, type Spread } from './bots';
 import { chooseGiant, greedyGiant, randomGiant, styleGiant, type GiantBot } from './giantBots';
 
@@ -9,6 +9,8 @@ export interface EpisodeBot {
   name: string;
   battle: Bot;
   giant: GiantBot;
+  /** The finale's choice (R6); every bot plays for the score, so record ratings unless set. */
+  ending?: Ending;
 }
 
 export const EPISODE_BOTS: readonly EpisodeBot[] = [
@@ -21,6 +23,7 @@ export function chooseEpisodeInput(ep: EpisodeDef, state: EpisodeState, bot: Epi
   const legal = episodeInputs(ep, state);
   const between = legal.find((i) => isRetry(i) || isNext(i));
   if (between) return [between, rng];
+  if (legal.some(isChoice)) return [{ ending: bot.ending ?? 'record' }, rng];
   const phase = phaseOf(ep, state);
   if (phase.kind === 'giant') return chooseGiant(bot.giant, state.giant!, phase.giant, rng);
   return bot.battle.choose(state.battle!, phase.fight, rng);
@@ -67,7 +70,7 @@ export function phaseTimes(ep: EpisodeDef, run: EpisodeRun, seed: number): Phase
     const at = state.phase;
     state = rules.step(state, input);
     // Moves only: the Garage's fit is a menu, timed apart (R5).
-    if (isNext(input) || isRetry(input) || (isGiantInput(input) && input.titan === 'fit')) continue;
+    if (isNext(input) || isRetry(input) || isChoice(input) || (isGiantInput(input) && input.titan === 'fit')) continue;
     const t = out[at]!;
     t.inputs += 1;
     t.monsterAttacks +=

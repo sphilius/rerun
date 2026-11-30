@@ -13,6 +13,8 @@ export interface SeasonSummary {
   /** Every aired episode has a won run. */
   complete: boolean;
   episodes: { number: number; title: string; best: number | null; slot: string | null }[];
+  /** R6: the ending the finale's best run took, once the finale is watched. */
+  ending: 'end' | 'record' | null;
 }
 
 export function seasonSummary(save: SaveData): SeasonSummary {
@@ -27,11 +29,24 @@ export function seasonSummary(save: SaveData): SeasonSummary {
     score: episodes.reduce((n, e) => n + (e.best ?? 0), 0),
     complete: episodes.length > 0 && watched === episodes.length,
     episodes,
+    ending: SEASON.map((e) => save.episodes[e.id]?.ending).find((x) => x !== undefined) ?? null,
   };
 }
+
+/** R6: the season's ending in a few words, for Halcyon. */
+export const ENDING_NAMES = { end: 'the true ending', record: 'renewed for season 2' } as const;
 
 /** Whether this episode is the last one that has aired, so its end card closes the season so far. */
 export function isLastAired(id: string): boolean {
   const aired = SEASON.filter((e) => hasAired(e.id));
   return aired[aired.length - 1]?.id === id;
+}
+
+/** R6: what the finale's ending was, on its end card. */
+export function endingLine(ending: 'end' | 'record', bonus: number, seen: number): string {
+  const which =
+    ending === 'end'
+      ? 'You ended the broadcast: the true ending. Prism Squad! is off the air for good.'
+      : `You went for record ratings: +${bonus}. Halcyon renewed the show, and something is coming back.`;
+  return `${which} ${seen >= 2 ? 'You have seen both endings.' : 'There is another ending.'}`;
 }

@@ -1,7 +1,7 @@
 // Browser check (R3.10): the built game in headless Chromium with no network,
 // at OpenGame's five window sizes. For each size: time to Halcyon's first
 // frame, nothing wider than the window, the Play button in sight. Then a bot
-// plays the three aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8). Fails on any console error or
+// plays the four aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8). Fails on any console error or
 // any request that leaves the page's own files.
 //
 // Needs Playwright with Chromium (not a project dependency, so verify stays
@@ -100,7 +100,8 @@ for (const [w, h] of SIZES) {
   await p.goto('http://rerun.local/?bot=style');
   await p.waitForSelector('.hc-play');
   await p.click('.hc-play');
-  const names = ['Pilot', 'Previously On', 'Cliffhanger'];
+  const names = ['Pilot', 'Previously On', 'Cliffhanger', 'Series Finale'];
+  let finale = null;
   for (let i = 0; i < names.length; i++) {
     const t0 = Date.now();
     const end = await p.waitForSelector('.rr-end', { timeout: 180_000 }).catch(() => null);
@@ -112,21 +113,43 @@ for (const [w, h] of SIZES) {
     const right = end && title.includes(names[i]);
     console.log(`Episode ${i + 1} with the style bot: ${end ? `end card in ${((Date.now() - t0) / 1000).toFixed(1)} s, ${title}, ${score}, ${slot}` : 'NO END CARD'}${errors.length ? `, errors: ${errors.join(' | ')}` : ''}`);
     if (!right || errors.length) failures.push(`episode ${i + 1}`);
+    if (end && i === names.length - 1) finale = { score, code: (await read('.rr-e-code')).trim() };
     if (!end) break;
     await p.click('.rr-e-main');
     await p.waitForSelector('.rr-end', { state: 'detached', timeout: 10_000 }).catch(() => null);
   }
   const season = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
   console.log(`Back on Halcyon: ${season ?? 'NO SEASON LINE'}`);
-  if (!season || !season.includes('3 of 3')) failures.push('season line');
+  if (!season || !season.includes(`${names.length} of ${names.length}`)) failures.push('season line');
   // R5.8: the Garage opened in episodes 2 and 3 (at least once each), parts were bought, and Halcyon shows the budget.
   const garages = await p.evaluate(() => window.__garages);
   const owned = await p.evaluate(() => JSON.parse(localStorage.getItem('rerun.save') ?? '{}').garage?.owned ?? []);
   const garageLine = await p.evaluate(() => document.querySelector('.hc-garage')?.textContent ?? null);
   console.log(`Garage: opened ${garages} times, parts bought: ${owned.join(', ') || 'none'}; Halcyon: ${garageLine ?? 'NO GARAGE LINE'}`);
-  if (garages < 2 || owned.length === 0 || !garageLine) failures.push('garage');
+  if (garages < names.length - 1 || owned.length === 0 || !garageLine) failures.push('garage');
   if (out) await p.screenshot({ path: join(out, `home-after-season-${w}x${h}.png`) });
   await p.close();
+
+  // R6.10: the finale's share link, opened in a fresh tab with nothing saved, re-runs in the Director's Room and is watched to the same score.
+  if (finale) {
+    const { p: q, errors: qErrors } = await page(w, h);
+    const t0 = Date.now();
+    await q.goto(`http://rerun.local/#watch=${finale.code.replace(/-/g, '')}`);
+    const notice = await q.waitForSelector('.dr-notice', { timeout: 30_000 }).then((e) => e.textContent()).catch(() => null);
+    const cleared = !q.url().includes('#');
+    if (out) await q.screenshot({ path: join(out, `room-opened-${w}x${h}.png`) });
+    await q.click('.dr-new .dr-watch').catch(() => null);
+    // S skips the story scenes (the fights still play at watching pace).
+    const skipper = setInterval(() => void q.keyboard.press('s').catch(() => null), 500);
+    const end = await q.waitForSelector('.rr-end', { timeout: 600_000 }).catch(() => null);
+    clearInterval(skipper);
+    const score = end ? await q.evaluate(() => document.querySelector('.rr-e-score')?.textContent ?? '') : '';
+    if (out) await q.screenshot({ path: join(out, `watch-finale-end-${w}x${h}.png`) });
+    const same = score === finale.score && notice?.startsWith('Opened episode 4');
+    console.log(`Finale share link: ${notice ?? 'NO NOTICE'}; hash ${cleared ? 'cleared' : 'LEFT IN THE ADDRESS'}; watched to ${score || 'NO END CARD'} in ${((Date.now() - t0) / 1000).toFixed(0)} s (played: ${finale.score})${qErrors.length ? `, errors: ${qErrors.join(' | ')}` : ''}`);
+    if (!same || !cleared || qErrors.length) failures.push('shared finale link');
+    await q.close();
+  } else failures.push('no finale code');
 }
 
 await browser.close();
@@ -138,4 +161,4 @@ if (failures.length) {
   console.error(`check-browser: FAIL at ${failures.join(', ')}`);
   process.exit(1);
 }
-console.log('check-browser: all sizes and the three aired episodes pass, with no network');
+console.log('check-browser: all sizes, the four aired episodes and a shared finale link pass, with no network');

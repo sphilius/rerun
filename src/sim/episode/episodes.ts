@@ -37,4 +37,20 @@ export const EPISODES: Record<string, EpisodeDef> = {
     retries: RETRIES,
     dial: true,
   },
+  /**
+   * Episode 4, "Series Finale" (R6): the four against the Extras on Stage 4 (beat 3), The Rerun with all five,
+   * Bea running in (beat 4), the giant fight at the broadcast mast (beats 5 to 8), then the finale's choice
+   * (beat 9). On the dial, and The Rerun is built from your replays (its reel, `withReel`).
+   */
+  'series-finale': {
+    id: 'series-finale',
+    phases: [
+      { kind: 'battle', fight: WAVES['studio-wave']! },
+      { kind: 'battle', fight: FIGHTS.rerun! },
+      { kind: 'giant', giant: GIANTS['series-finale']! },
+    ],
+    retries: RETRIES,
+    dial: true,
+    choice: { recordPct: 25 },
+  },
 };

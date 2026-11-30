@@ -14,6 +14,9 @@ export interface EpisodeRecord {
   slot?: string;
   /** Ratings of the last won run, best or not: what sets next week's audience (R4.4). */
   lastRatings?: number;
+  /** R6, the finale: the ending of the best run, and every ending a won run has taken. */
+  ending?: 'end' | 'record';
+  endings?: ('end' | 'record')[];
 }
 
 /** An episode left part way: its seed and inputs (as a share code) and the step of the running order it was on. */
@@ -52,10 +55,12 @@ export interface SaveData {
   episodes: Record<string, EpisodeRecord>;
   inProgress: InProgress | null;
   garage: GarageSave;
+  /** R6.8: share codes opened in the Director's Room, newest first (src/director/room.ts). */
+  room: string[];
 }
 
 export function emptySave(): SaveData {
-  return { v: SAVE_VERSION, settings: defaultSettings(), episodes: {}, inProgress: null, garage: { owned: [], fitted: 0 } };
+  return { v: SAVE_VERSION, settings: defaultSettings(), episodes: {}, inProgress: null, garage: { owned: [], fitted: 0 }, room: [] };
 }
 
 /** Parses stored text. Anything unreadable or from an unknown version falls back to an empty save. */
@@ -85,6 +90,11 @@ export function parseSave(text: string | null): SaveData {
         save.episodes[id] = { bestScore: rec.bestScore as number, bestCode: rec.bestCode };
         if (typeof rec.slot === 'string') save.episodes[id]!.slot = rec.slot;
         if (Number.isFinite(rec.lastRatings)) save.episodes[id]!.lastRatings = rec.lastRatings as number;
+        if (rec.ending === 'end' || rec.ending === 'record') save.episodes[id]!.ending = rec.ending;
+        if (Array.isArray(rec.endings)) {
+          const seen = rec.endings.filter((x): x is 'end' | 'record' => x === 'end' || x === 'record');
+          if (seen.length) save.episodes[id]!.endings = [...new Set(seen)];
+        }
       }
     }
   }
@@ -94,6 +104,8 @@ export function parseSave(text: string | null): SaveData {
     if (Array.isArray(g.owned)) save.garage.owned = [...new Set(g.owned.filter((id): id is string => typeof id === 'string'))];
     if (Number.isInteger(g.fitted) && (g.fitted as number) >= 0 && (g.fitted as number) < 27) save.garage.fitted = g.fitted as number;
   }
+  // R6.8 added the Director's Room to version 2: a save without it has opened no codes.
+  if (Array.isArray(raw.room)) save.room = raw.room.filter((c): c is string => typeof c === 'string' && c.length > 0 && c.length < 2000).slice(0, 40);
   const ip = raw.inProgress;
   if (isRecord(ip) && typeof ip.episode === 'string' && typeof ip.code === 'string' && Number.isInteger(ip.step) && (ip.step as number) >= 0) {
     save.inProgress = { episode: ip.episode, code: ip.code, step: ip.step as number };
@@ -113,6 +125,17 @@ export function noteRatings(save: SaveData, episode: string, ratings: number): S
   const rec = save.episodes[episode];
   if (!rec) return save;
   return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, lastRatings: ratings } } };
+}
+
+/**
+ * R6: notes the ending a won finale took: kept with the best run when it is the
+ * best (call after recordRun), and added to the endings seen either way.
+ */
+export function noteEnding(save: SaveData, episode: string, ending: 'end' | 'record', best: boolean): SaveData {
+  const rec = save.episodes[episode];
+  if (!rec) return save;
+  const endings = rec.endings?.includes(ending) ? rec.endings : [...(rec.endings ?? []), ending];
+  return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, endings, ...(best ? { ending } : {}) } } };
 }
 
 /** Changes one setting. */

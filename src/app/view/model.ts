@@ -148,6 +148,15 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
     const bits = (state.recapReel?.length ?? 0) + (state.recapPoses ?? 0);
     return `"Previously on..." ${when}: every suit comes off. ${bits} of ${RECAP.dullBelow} best bits (mixes, poses) so far, or viewers change the channel.`;
   }
+  if (fight.monster.gimmick === 'rerun') {
+    const reel = state.reel ?? [];
+    const name = (id: string) => MIXES.find((m) => m.id === id)?.name ?? id;
+    if (reel.length === 0 && !(state.freshMixes?.length)) return `Nothing on its reel yet: it learns the first mix you show it.`;
+    const fresh = state.freshMixes ?? [];
+    const next = reel.length ? name(reel[(state.clips ?? 0) % reel.length]!) : name(fresh[0]!);
+    const air = fresh.length ? `Booed off: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen boos it off.';
+    return `Rerun of ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
+  }
   return `Static retunes the suits ${when}: new colours, new mixes.`;
 }
 
@@ -212,6 +221,7 @@ export type Cue =
   | { kind: 'monster-burn'; dmg: number }
   | { kind: 'recap' }
   | { kind: 'retune' }
+  | { kind: 'clip'; hex: string; booed: boolean }
   | { kind: 'won' }
   | { kind: 'lost' }
   | { kind: 'titan-punch'; dmg: number; charged: boolean }
@@ -257,6 +267,8 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'recap' }];
       case 'retune':
         return [{ kind: 'retune' }];
+      case 'clip':
+        return [{ kind: 'clip', hex: MIXES.find((m) => m.id === e.mix)!.hex, booed: e.booed }];
       case 'won':
         return [{ kind: 'won' }];
       case 'lost':
