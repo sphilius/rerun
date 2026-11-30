@@ -1280,6 +1280,71 @@
       "flow": "R1FwhfPD2qTen5OAaBA6",
       "generation": "DSs9tW1N2yyaYaq8c8xH",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/laugh-track-66e8efef.mp3",
+      "use": "voice:laugh-track-66e8efef",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "You were funnier in 2006.",
+      "voice": "laugh-track (dG7SBJDxDoZkQUrwvqrD)",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "R1FwhfPD2qTen5OAaBA6",
+      "generation": "cAcYyW1aLb58lTglAoL7",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/recap-e6bafd9d.mp3",
+      "use": "voice:recap-e6bafd9d",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Previously, on Chroma Crew!: you lost.",
+      "voice": "recap (onwK4e9ZLuTAKqWW03F9)",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "R1FwhfPD2qTen5OAaBA6",
+      "generation": "DQh2yrrRlp99HaTeBigH",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/static-853eb1db.mp3",
+      "use": "voice:static-853eb1db",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "You are watching... You are watching... You are watching...",
+      "voice": "static (6lbtrJXRylVZ6EqIQQPT)",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "R1FwhfPD2qTen5OAaBA6",
+      "generation": "MsvmhvgIjt3VqRkMRBvt",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/rerun-f7b8acee.mp3",
+      "use": "voice:rerun-f7b8acee",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Previously, on Chroma Crew!: everything. I have seen every episode. I have seen all of your moves.",
+      "voice": "rerun (WzVKtqQpTUUQ2JNx8YxI)",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "R1FwhfPD2qTen5OAaBA6",
+      "generation": "atz13bNhH1T2VyEOCO3i",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/rerun-8c22aa90.mp3",
+      "use": "voice:rerun-8c22aa90",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Stay tuned.",
+      "voice": "rerun (WzVKtqQpTUUQ2JNx8YxI)",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "R1FwhfPD2qTen5OAaBA6",
+      "generation": "qdbe9jJ7n07S9NtFfjeP",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     }
   ]
 }
