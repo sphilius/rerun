@@ -19,6 +19,12 @@ export interface EpisodeDef {
   dial?: boolean;
   /** The audience level it was built for, 0 to 3; part of the rules id, so a share code replays the same monsters. */
   audience?: number;
+  /**
+   * R6: the episode ends on a choice after its last phase (the finale, beat 9):
+   * end the broadcast (the true ending, no bonus) or go for record ratings,
+   * which adds `recordPct` % of the episode's ratings.
+   */
+  choice?: { recordPct: number };
 }
 
 /** After a lost phase: play it again from its start, with a fresh roll of the dice. */
@@ -31,7 +37,13 @@ export interface NextInput {
   next: true;
 }
 
-export type EpisodeInput = BattleInput | GiantInput | RetryInput | NextInput;
+/** R6: the finale's choice, after the last phase is won. */
+export type Ending = 'end' | 'record';
+export interface ChoiceInput {
+  ending: Ending;
+}
+
+export type EpisodeInput = BattleInput | GiantInput | RetryInput | NextInput | ChoiceInput;
 
 /**
  * The episode's report card: how the mission went, kept apart from ratings
@@ -54,6 +66,10 @@ export interface ReportCard {
   cityDamage: number;
   buildingsSaved: number;
   buildingsLost: number;
+  /** R6: the ending chosen in an episode that ends on a choice; absent otherwise, so earlier episodes hash as before. */
+  ending?: Ending;
+  /** R6: the record-ratings bonus, already counted in `ratings`. */
+  recordBonus?: number;
 }
 
 export interface EpisodeState {

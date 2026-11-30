@@ -121,6 +121,15 @@ Plan: `second-game/r5-plan.md` in the project files. The nine plan answers run o
 
 **R5 result (2026-11-30):** verify green, 351 tests. Done when: part choices change the giant fight (`tests/garageBalance.test.ts`, at every audience level). The Garage opens at beat 6 of episodes 2 and 3, parts are bought with the season's ratings, and buildings come down brick by brick. The browser check passes at all five window sizes with no network, and the style bot plays the season through the Garage (season score 957). Upload zip 0.18 MB (`second-game/rerun-r5-upload.zip`). Playable build for the owner: a private artifact. Not merged or pushed until the owner says so.
 
+## Batch R6: the Series Finale and the Director's Room (branch `r6-finale`, cut from `main` at c9df274, started 2026-11-30)
+
+Plan: `second-game/r6-plan.md` in the project files. Built on its suggested answers while the owner reads it (the finale choice's weight is on a card).
+
+| Item | What | Status |
+| --- | --- | --- |
+| R6.1 | The finale choice in the sim: an episode with `choice` waits after its last phase is won (`awaitingChoice`) for one of two inputs, end the broadcast (the true ending, no bonus) or record ratings (+`recordPct` % of the episode's ratings, 25 for now), share-code bytes 242 and 243. The report card keeps the ending and the bonus (absent keys elsewhere, so every earlier golden hash is unchanged). `awaitingNext` now needs a next phase. Bots play for the score (record ratings) unless told otherwise | Done |
+<!-- r6-rows -->
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.

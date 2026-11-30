@@ -2,7 +2,7 @@ import { IllegalInput, type Rules } from '../core';
 import { battleRules, legalInputs as battleInputs, type BattleInput } from '../battle';
 import { giantInputs, giantRules, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
-import type { EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetryInput } from './types';
+import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetryInput } from './types';
 
 /**
  * Bumped whenever a change to the episode, the battle or a phase would alter
@@ -19,6 +19,11 @@ export const isNext = (input: EpisodeInput): input is NextInput =>
 
 export const isRetry = (input: EpisodeInput): input is RetryInput =>
   typeof input === 'object' && input !== null && (input as RetryInput).retry === true;
+
+export const isChoice = (input: EpisodeInput): input is ChoiceInput =>
+  typeof input === 'object' && input !== null && ((input as ChoiceInput).ending === 'end' || (input as ChoiceInput).ending === 'record');
+
+export const ENDINGS: readonly ChoiceInput[] = [{ ending: 'end' }, { ending: 'record' }];
 
 export const isGiantInput = (input: EpisodeInput): input is GiantInput =>
   typeof input === 'object' && input !== null && typeof (input as GiantInput).titan === 'string';
@@ -95,14 +100,23 @@ export function awaitingRetry(ep: EpisodeDef, state: EpisodeState): boolean {
 
 /** Whether the current phase was won and the episode waits to go on to the next phase. */
 export function awaitingNext(state: EpisodeState): boolean {
-  return state.outcome === 'ongoing' && phaseOutcome(state) === 'won';
+  return state.outcome === 'ongoing' && phaseOutcome(state) === 'won' && state.phase + 1 < state.seeds.length;
 }
+
+/** R6: whether the last phase was won and the episode waits for the finale's choice. */
+export function awaitingChoice(state: EpisodeState): boolean {
+  return state.outcome === 'ongoing' && phaseOutcome(state) === 'won' && state.phase + 1 >= state.seeds.length;
+}
+
+/** R6: the record-ratings bonus an episode's ratings would earn. */
+export const recordBonus = (ep: EpisodeDef, ratings: number): number => Math.floor((ratings * (ep.choice?.recordPct ?? 0)) / 100);
 
 /** Every input the player may make now. Bots, the screen and replays share this list. */
 export function episodeInputs(ep: EpisodeDef, state: EpisodeState): EpisodeInput[] {
   if (state.outcome !== 'ongoing') return [];
   if (awaitingRetry(ep, state)) return [RETRY];
   if (awaitingNext(state)) return [NEXT];
+  if (awaitingChoice(state)) return [...ENDINGS];
   const phase = phaseOf(ep, state);
   if (phase.kind === 'giant') return state.giant ? giantInputs(phase.giant, state.giant) : [];
   return state.battle ? battleInputs(state.battle) : [];
@@ -132,6 +146,17 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     startPhase(ep, s);
     return s;
   }
+  if (isChoice(input)) {
+    if (!awaitingChoice(s)) throw new IllegalInput('nothing to choose');
+    const bonus = input.ending === 'record' ? recordBonus(ep, s.report.ratings) : 0;
+    s.report.ending = input.ending;
+    s.report.recordBonus = bonus;
+    s.report.ratings += bonus;
+    s.banked += bonus;
+    s.outcome = 'won';
+    return s;
+  }
+  if (awaitingChoice(s)) throw new IllegalInput('the episode waits for the finale choice');
   if (awaitingRetry(ep, s)) throw new IllegalInput('the phase is over: retry it');
   if (awaitingNext(s)) throw new IllegalInput('the phase is won: go on to the next one');
   const phase = phaseOf(ep, s);
@@ -153,7 +178,7 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     s.report.ratings += score;
     s.banked += score;
     s.phaseScores.push(score);
-    if (s.phase + 1 >= ep.phases.length) s.outcome = 'won';
+    if (s.phase + 1 >= ep.phases.length && !ep.choice) s.outcome = 'won';
   } else if (outcome === 'lost' && s.attempt >= ep.retries) {
     s.outcome = 'lost';
   }
