@@ -151,6 +151,17 @@
       "date": "2026-11-30",
       "ownAccount": true,
       "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "music/theme.mp3",
+      "use": "music:theme",
+      "provider": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "Instrumental 2000s Japanese-style kids' superhero TV theme, no vocals: fast driving rock at about 160 bpm with crunchy electric guitar power chords, a heroic brass section, bright synth stabs and punchy live drums. Opens with a big four-bar fanfare hit and drum fill, then a catchy anthem melody on lead guitar, a lift into a triumphant chorus, and ends on a big final hit. About 60 seconds.",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": "ffmpeg: trimmed to 56.9 s (trailing silence), 0.7 s fade out, 128 kbps stereo; checked instrumental with eleven_scribe_v1 (empty transcript)"
     }
   ]
 }

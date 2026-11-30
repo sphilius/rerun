@@ -1,3 +1,4 @@
+import { audio, HOME_LOOP_FROM } from './audio';
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
@@ -19,13 +20,17 @@ const ART: Record<string, string> = {
   'series-finale': 'linear-gradient(115deg, #e6394688, #2f6fde88, #f4c43088, #2fa84f88, #ee6fb088), radial-gradient(circle at 50% 50%, #ffffff, #1b1b24 70%)',
 };
 
+
 export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promise<HomeChoice> {
   ensureStyles();
   const model = homeModel(save);
   const el = div('hc-home');
   root.appendChild(el);
+  // R7: the theme loops quietly under Halcyon (it starts on the first key or click).
+  void audio.playMusic('music:theme', { loop: true, from: HOME_LOOP_FROM });
   return new Promise((resolve) => {
     const choose = (c: HomeChoice) => {
+      audio.stopMusic();
       window.removeEventListener('keydown', onKey);
       el.remove();
       resolve(c);

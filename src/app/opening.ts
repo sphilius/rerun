@@ -1,6 +1,7 @@
 import { CAST, SHOW, type EpisodeScript } from '../story';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { startTitleCard } from './titleCard';
+import { audio } from './audio';
 
 /** Seconds the opening titles run when not skipped. */
 export const OPENING_SECONDS = 8.5;
@@ -9,7 +10,7 @@ export const OPENING_SECONDS = 8.5;
  * The show's opening titles, streaming style: the logo, the original cast
  * called one by one in their colours, the transformation word, then the
  * episode card. "Skip intro" (the button, S or Enter) jumps to the episode.
- * Silent until the theme song arrives in R7.
+ * The theme plays under it (R7).
  */
 export function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean, session?: Session): Promise<void> {
   if (skip) return Promise.resolve();
@@ -30,6 +31,7 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
     const timers: number[] = [];
     const at = (s: number, f: () => void) => timers.push(window.setTimeout(f, s * 1000));
     const cleanup = () => {
+      audio.stopMusic(0.8);
       timers.forEach((t) => clearTimeout(t));
       window.removeEventListener('keydown', onKey);
       el.remove();
@@ -52,6 +54,7 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
     };
     window.addEventListener('keydown', onKey);
     button.onclick = done;
+    void audio.playMusic('music:theme', { loop: false, from: 0, length: OPENING_SECONDS + 0.5 });
     at(0.6, () => button.classList.add('on'));
     at(0.2, () => logo.classList.add('on'));
     CAST.forEach((c, i) => {

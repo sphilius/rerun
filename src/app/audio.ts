@@ -9,6 +9,9 @@ import { fetchAsset, hasAsset } from './assets/assets';
  * under a voice. Nothing here touches the simulation.
  */
 
+/** Where Halcyon's loop starts in the theme: past the opening fanfare. */
+export const HOME_LOOP_FROM = 4;
+
 /** How loud music plays while someone speaks, as a share of its level. */
 export const DUCK = 0.35;
 
@@ -96,6 +99,10 @@ class Engine {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = loop;
+    if (loop) {
+      src.loopStart = Math.min(from, buf.duration);
+      src.loopEnd = buf.duration;
+    }
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, ctx.currentTime);
     gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.3);
