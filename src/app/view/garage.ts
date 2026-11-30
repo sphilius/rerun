@@ -52,3 +52,13 @@ export function nextPart(save: SaveData): PartDef | null {
 
 /** The part a loadout puts in a slot. */
 export const partIn = (loadout: number, slot: SlotId): PartDef => partsOf(loadout)[SLOTS.indexOf(slot)]!;
+
+/** One line on the Garage for Halcyon and the end card (R5.7): what there is to spend and what it buys. */
+export function budgetLine(save: SaveData): string {
+  const { budget } = garageBooks(save);
+  const next = nextPart(save);
+  if (!next) return `Garage: every part bought. ${budget} ratings left over.`;
+  return budget >= next.cost
+    ? `Garage: ${budget} ratings to spend, enough for the ${next.name} (${next.cost}).`
+    : `Garage: ${budget} ratings to spend. The cheapest part left, the ${next.name}, needs ${next.cost}.`;
+}

@@ -62,3 +62,13 @@ describe('the Garage books', () => {
     expect(messy.garage).toEqual({ owned: ['spotlight'], fitted: 0 });
   });
 });
+
+describe('the Garage line on Halcyon and the end card', () => {
+  it('says what there is to spend and what it buys', async () => {
+    const { budgetLine } = await import('../src/app/view/garage');
+    expect(budgetLine(withBest({ pilot: 200 }))).toBe('Garage: 200 ratings to spend, enough for the Steel fist (90).');
+    expect(budgetLine(withBest({ pilot: 50 }))).toBe('Garage: 50 ratings to spend. The cheapest part left, the Steel fist, needs 90.');
+    const all = { ...withBest({ pilot: 900 }), garage: { owned: ['steel-fist', 'wrecking-arm', 'steel-frame', 'bounce-core', 'spotlight', 'scaffold-brace'], fitted: 0 } };
+    expect(budgetLine(all)).toBe('Garage: every part bought. 110 ratings left over.');
+  });
+});

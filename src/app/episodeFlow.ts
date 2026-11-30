@@ -15,6 +15,7 @@ import { autoplayPlan, type AfterEpisode } from './view/autoplay';
 import { reportRows } from './view/model';
 import { dialEffect } from './view/dial';
 import { isLastAired, seasonSummary } from './view/season';
+import { budgetLine } from './view/garage';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -253,6 +254,8 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     );
     card.appendChild(box);
   }
+  // R5.7: tonight's ratings may have raised the season's best, and with it the Garage budget.
+  if (won) card.appendChild(text('rr-e-next', budgetLine(loadSave())));
   if (plan.upcoming) {
     card.appendChild(text('rr-e-next', `Next on ${SHOW.service}: Episode ${plan.upcoming.number}, "${plan.upcoming.title}". Coming next week. ${plan.upcoming.teaser}`));
   }

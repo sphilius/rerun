@@ -2,6 +2,7 @@ import { loadSave, type SaveData } from '../save/save';
 import { SHOW } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
 import { seasonSummary } from './view/season';
+import { budgetLine } from './view/garage';
 
 /**
  * Halcyon, the streaming service in the story: the network that cancelled the
@@ -93,8 +94,9 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
   buttons.append(play, more);
   info.appendChild(buttons);
   const season = seasonSummary(loadSave());
-  info.appendChild(
+  info.append(
     text('hc-season', season.watched === 0 ? `Season 1 · ${season.aired} episodes streaming now` : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}${season.complete ? ' · every aired episode done' : ''}`),
+    ...(season.watched > 0 ? [text('hc-garage', budgetLine(loadSave()))] : []),
   );
   b.appendChild(info);
   return b;
@@ -266,6 +268,7 @@ function ensureStyles(): void {
 .hc-blurb { font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45; opacity: 0.9; }
 .hc-banner-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .hc-season { font-size: 13px; color: #ffd27a; letter-spacing: 0.02em; }
+.hc-garage { font-size: 12px; opacity: 0.8; }
 .hc-play { border: 0; background: #f1ede6; color: #0b0a10 !important; font-weight: 800; padding: 10px 20px; border-radius: 8px; font-size: clamp(14px, 1.1vw, 17px); }
 .hc-more { border: 1px solid #ffffff55; background: #ffffff18; padding: 10px 18px; border-radius: 8px; }
 .hc-row { padding: 18px clamp(16px, 4vw, 56px) 0; }
