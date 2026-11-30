@@ -9,8 +9,8 @@ export interface GiantDef {
   /** Lower-case id; the rules id becomes `giant-<id>`. */
   id: string;
   monster: { id: string; name: string; hp: number; hit: readonly [number, number] };
-  /** The Titan's build. R5's Garage will set these from its parts. */
-  titan: { name: string; hp: number; punch: readonly [number, number] };
+  /** The Titan's build. In a Garage giant (R5) the fitted parts set it, through `titanFor`. */
+  titan: TitanBuild;
   building: { name: string; hp: number };
   /** In 4ths: the chance each round that the monster aims at the building. */
   buildingAimQuarters: number;
@@ -20,6 +20,29 @@ export interface GiantDef {
   maxRounds: number;
   /** The ratings-feed dial (R4.4), 0 to 3: adds to the win bonus. Absent is 0. */
   audience?: number;
+  /** R5: the Titan is built in the Garage. The fight's first input fits the parts (a loadout, 0 to 26), and a retake fits them again. */
+  garage?: boolean;
+  /** R5: the loadout this def was built from by `titanFor`; absent on a def as written. */
+  fitted?: number;
+  /** R5: the condemned block behind the monster, which the wrecking arm can throw it through. */
+  block?: string;
+  /** R5: extra flair ratings when the finisher lands the final blow (the studio spotlight). */
+  flairBonus?: number;
+}
+
+/** What the Titan is made of: the foam prop's numbers by default, its parts' numbers once fitted (R5). */
+export interface TitanBuild {
+  name: string;
+  hp: number;
+  punch: readonly [number, number];
+  /** A guard takes the blow shifted right by this many bits: 1 is half (the default), 2 a quarter. */
+  guardShift?: number;
+  /** A guard shoves back a full punch instead of half of one. */
+  fullShove?: boolean;
+  /** Guarding the building also shores it up by this many HP, up to its full HP. */
+  brace?: number;
+  /** A charged punch throws the monster through the condemned block, once a fight. */
+  knockThrough?: boolean;
 }
 
 export type GiantAction = 'punch' | 'guard' | 'charge' | 'finisher';

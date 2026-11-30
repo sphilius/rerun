@@ -103,6 +103,15 @@ Plan: `second-game/r4-plan.md` in the project files. Owner's card answer (29 Nov
 
 **R4 result (2026-11-29):** verify green, 284 tests. Cut line A: three episodes play from Halcyon, start to end. The browser check passes at all five window sizes with no network, and the style bot plays the Pilot, Previously On and Cliffhanger in a row (season score 914). Upload zip 0.17 MB (`second-game/rerun-r4-upload.zip`). Playable build for the owner: a private artifact. Merged into `main` and pushed on the owner's go-ahead (2026-11-29). Next: R5, the Garage.
 
+## Batch R5: the Garage (branch `r5-garage`, cut from `main` at 2cae76d, started 2026-11-30)
+
+Plan: `second-game/r5-plan.md` in the project files. The nine plan answers run on the suggested ones until the owner changes them (the payment question is on a card).
+
+| Item | What | Status |
+| --- | --- | --- |
+| R5.1 | Parts and slots in the sim (`src/sim/garage`): three slots (arms, body, rig) of three parts, the first of each the free foam prop, six to buy (steel fist 120, wrecking arm 160, steel frame 140, bounce core 130, studio spotlight 150, scaffold brace 120). A loadout is one number 0 to 26 (arms * 9 + body * 3 + rig). `titanFor` builds the giant fight's Titan from a loadout, purely and idempotently; steel fist on foam is the R4 Titan exactly. `priceOf` prices the parts not owned yet | Done |
+<!-- r5-rows -->
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.
