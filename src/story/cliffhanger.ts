@@ -61,8 +61,8 @@ export const CLIFFHANGER: EpisodeScript = {
       lines: [
         { who: 'theo', text: 'Fine. I am in. Fifteen percent of whatever Halcyon pays for this.' },
         { who: 'sunny', text: 'Theo.' },
-        { who: 'theo', text: 'Twenty. The Titan still has a foam left arm, I am risking my life.' },
-        { who: 'caption', text: 'Four of them squeeze into a cockpit built for five. The Prism Titan stands up in the plaza.' },
+        { who: 'theo', text: 'Twenty. Have you seen what this robot is made of? I am risking my life.' },
+        { who: 'caption', text: 'Back to the garage first, with last week\'s money. Then four of them squeeze into a cockpit built for five.' },
       ],
     },
     {

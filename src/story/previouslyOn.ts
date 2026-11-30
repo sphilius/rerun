@@ -59,8 +59,8 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       lines: [
         { who: 'priya', text: 'Halcyon wired us money this morning. Last week\'s ratings.' },
         { who: 'dex', text: 'And?' },
-        { who: 'priya', text: 'And I bought a fist. A real one. Steel. Only the right hand, the rest is still foam.' },
-        { who: 'caption', text: 'The Prism Titan stands up in the car park with one steel fist and a very nervous Sunny in the cockpit.' },
+        { who: 'priya', text: 'And the Titan is still foam. There is a steel catalogue, a stunt yard, and a bouncy castle out back. Spend it.' },
+        { who: 'caption', text: 'The Funland car park becomes a garage. Sunny climbs into the cockpit, very nervous, while the others pick what to bolt on.' },
       ],
     },
     {
@@ -122,7 +122,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 7,
       intro: [
         { who: 'caption', text: 'The kids are still inside Funland. Watch where The Recap looks before you swing.' },
-        { who: 'sunny', text: 'One steel fist. Let us make it count.' },
+        { who: 'sunny', text: 'Whatever we bolted on, let us make it count.' },
       ],
     },
     { scene: 'cake' },

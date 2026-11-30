@@ -101,9 +101,10 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   }
 }
 
-/** The Garage's parts for a Garage giant. Until the Garage screen (R5.5) the Titan gets the R4 build: steel fist on the foam prop. */
-async function chooseLoadout(_root: HTMLElement, _def: GiantDef, _session?: Session): Promise<number> {
-  return 9;
+/** The Garage's parts for a Garage giant (R5.5): the Garage screen, loaded when an episode first needs it. */
+async function chooseLoadout(root: HTMLElement, def: GiantDef, session?: Session): Promise<number> {
+  const { openGarage } = await import('./garage');
+  return openGarage(root, def, session);
 }
 
 /** Saving is a convenience; the game runs without it. */
