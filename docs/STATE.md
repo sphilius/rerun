@@ -147,6 +147,7 @@ Plan: `second-game/r7-plan.md` in the project files. Built on its suggested answ
 | Item | What | Status |
 | --- | --- | --- |
 | R7.1 | Asset index and loader: a manifest entry may carry a `use` (`voice:`, `music:`, `sfx:`, `model:`, `card:`, `art:` plus a name, once each); `npm run assets:index` writes `src/app/assets/index.gen.ts` and `check:assets` fails when it is out of date. `src/app/assets/assets.ts` finds a use's file under `./assets/` and fetches it once, null when missing or failing, so every use keeps a code fallback. Voice keys (`src/story/voices.ts`): each spoken line's key is its voice plus a hash of its exact words (the monster and guest change voice with the episode, captions have none), so a rewritten line falls silent instead of saying the old words; `spokenLines` lists a script's lines once. Tests | Done |
+| R7.2 | Sound engine (`src/app/audio.ts`): Web Audio buses for music, voices and effects under the master volume, opened on the first key or click (silent until then, and wherever Web Audio is missing); music fades between tracks and ducks to 35 % under a voice; a new line cuts the last; M mutes anywhere outside a text box. Settings gain Music, Voices, Effects and Mute (save version 2 still; a save from before R7 gets the defaults). One earlier test changed on purpose: the settings defaults now include the sound levels. Tests | Done |
 <!-- r7-rows -->
 
 ## Open with the owner

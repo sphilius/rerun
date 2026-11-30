@@ -8,6 +8,7 @@ import { AUTO_BOT, startWatching, stopWatching } from './autodrive';
 import { codeFromHash } from '../director/link';
 import { applySettings, openSettings } from './settings';
 import { setTimingsEnabled } from './timings';
+import { installAudio } from './audio';
 
 /**
  * The whole app: Halcyon's home screen, then the chosen episode, then home
@@ -15,6 +16,7 @@ import { setTimingsEnabled } from './timings';
  * demand. "Back to Halcyon" on the pause screen ends the episode's session.
  */
 export async function startApp(root: HTMLElement): Promise<never> {
+  installAudio();
   applySettings();
   // A share link (R6.7) opens straight into the Director's Room with its code.
   let opened: string | undefined = codeFromHash(location.hash) ?? undefined;

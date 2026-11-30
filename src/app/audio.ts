@@ -1,0 +1,209 @@
+import { loadSave, setSetting, writeSave, type Settings } from '../save/save';
+import { fetchAsset, hasAsset } from './assets/assets';
+
+/**
+ * R7: the game's sound. Three buses (music, voices, effects) under a master
+ * gain, on Web Audio. The browser only lets sound start after a key or a
+ * click, so the context opens on the first one; until then, and wherever Web
+ * Audio is missing, every call is silent and returns at once. Music ducks
+ * under a voice. Nothing here touches the simulation.
+ */
+
+/** How loud music plays while someone speaks, as a share of its level. */
+export const DUCK = 0.35;
+
+/** The gain of each bus for the settings: master times the bus level, all zero when muted. */
+export function busGains(s: Pick<Settings, 'volume' | 'music' | 'voice' | 'sfx' | 'muted'>): { music: number; voice: number; sfx: number } {
+  const m = s.muted ? 0 : clamp(s.volume);
+  return { music: m * clamp(s.music), voice: m * clamp(s.voice), sfx: m * clamp(s.sfx) };
+}
+
+const clamp = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+
+type Bus = 'music' | 'voice' | 'sfx';
+
+class Engine {
+  private ctx: AudioContext | null = null;
+  private gains: Record<Bus, GainNode> | null = null;
+  private duck: GainNode | null = null;
+  private decoded = new Map<string, Promise<AudioBuffer | null>>();
+  private music: { use: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private voice: AudioBufferSourceNode | null = null;
+  private voiceDone: (() => void) | null = null;
+  private wanted: { use: string; loop: boolean; from: number; length?: number } | null = null;
+
+  /** Opens the context on a user gesture. Safe to call any number of times. */
+  unlock(): void {
+    if (this.ctx || typeof window === 'undefined') return;
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    try {
+      const ctx = new Ctor();
+      const master = ctx.createGain();
+      master.connect(ctx.destination);
+      const duck = ctx.createGain();
+      duck.connect(master);
+      const mk = (to: AudioNode) => {
+        const g = ctx.createGain();
+        g.connect(to);
+        return g;
+      };
+      this.gains = { music: mk(duck), voice: mk(master), sfx: mk(master) };
+      this.duck = duck;
+      this.ctx = ctx;
+      this.apply(loadSave().settings);
+      if (this.wanted) {
+        const w = this.wanted;
+        this.wanted = null;
+        void this.playMusic(w.use, w);
+      }
+    } catch {
+      this.ctx = null;
+    }
+  }
+
+  apply(s: Settings): void {
+    if (!this.ctx || !this.gains) return;
+    const g = busGains(s);
+    const t = this.ctx.currentTime;
+    (Object.keys(g) as Bus[]).forEach((b) => this.gains![b].gain.setTargetAtTime(g[b], t, 0.03));
+  }
+
+  private buffer(use: string): Promise<AudioBuffer | null> {
+    const ctx = this.ctx;
+    if (!ctx || !hasAsset(use)) return Promise.resolve(null);
+    let p = this.decoded.get(use);
+    if (!p) {
+      p = fetchAsset(use).then((b) => (b ? ctx.decodeAudioData(b.slice(0)).catch(() => null) : null));
+      this.decoded.set(use, p);
+    }
+    return p;
+  }
+
+  /** Starts a music use (looping or not, from a second, for a length), fading out what played before. */
+  async playMusic(use: string, opts: { loop?: boolean; from?: number; length?: number } = {}): Promise<void> {
+    const loop = opts.loop ?? true;
+    const from = opts.from ?? 0;
+    if (!this.ctx) {
+      this.wanted = { use, loop, from, ...(opts.length !== undefined ? { length: opts.length } : {}) };
+      return;
+    }
+    if (this.music?.use === use && loop) return;
+    this.stopMusic(0.4);
+    const buf = await this.buffer(use);
+    if (!buf || !this.ctx || !this.gains) return;
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = loop;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.3);
+    src.connect(gain).connect(this.gains.music);
+    if (opts.length !== undefined) {
+      const end = ctx.currentTime + opts.length;
+      gain.gain.setValueAtTime(1, Math.max(ctx.currentTime + 0.3, end - 0.6));
+      gain.gain.linearRampToValueAtTime(0, end);
+      src.start(0, from, opts.length);
+    } else src.start(0, from);
+    this.music = { use, src, gain };
+    src.onended = () => {
+      if (this.music?.src === src) this.music = null;
+    };
+  }
+
+  stopMusic(fade = 0.6): void {
+    this.wanted = null;
+    const m = this.music;
+    if (!m || !this.ctx) return;
+    this.music = null;
+    const t = this.ctx.currentTime;
+    m.gain.gain.cancelScheduledValues(t);
+    m.gain.gain.setValueAtTime(m.gain.gain.value, t);
+    m.gain.gain.linearRampToValueAtTime(0, t + fade);
+    try {
+      m.src.stop(t + fade + 0.05);
+    } catch {
+      /* already stopped */
+    }
+  }
+
+  /** Speaks a voice use; resolves when it ends, is cut, or has no file. A new line cuts the last one. */
+  async say(use: string | null): Promise<void> {
+    this.hush();
+    if (!use || !this.ctx) return;
+    const buf = await this.buffer(use);
+    if (!buf || !this.ctx || !this.gains || !this.duck) return;
+    this.hush();
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(this.gains.voice);
+    this.duck.gain.setTargetAtTime(DUCK, ctx.currentTime, 0.08);
+    this.voice = src;
+    await new Promise<void>((resolve) => {
+      this.voiceDone = resolve;
+      src.onended = () => {
+        if (this.voice === src) this.hush();
+        resolve();
+      };
+      src.start();
+    });
+  }
+
+  /** Cuts the line being spoken, and lets the music back up. */
+  hush(): void {
+    const v = this.voice;
+    this.voice = null;
+    if (v) {
+      try {
+        v.stop();
+      } catch {
+        /* already stopped */
+      }
+    }
+    if (this.ctx && this.duck) this.duck.gain.setTargetAtTime(1, this.ctx.currentTime, 0.25);
+    const done = this.voiceDone;
+    this.voiceDone = null;
+    done?.();
+  }
+
+  /** A one-shot effect. Silent without a file. */
+  sfx(use: string, rate = 1): void {
+    if (!this.ctx) return;
+    void this.buffer(use).then((buf) => {
+      if (!buf || !this.ctx || !this.gains) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rate;
+      src.connect(this.gains.sfx);
+      src.start();
+    });
+  }
+}
+
+export const audio = new Engine();
+
+let installed = false;
+/** Opens sound on the first key or click, and makes M toggle mute anywhere outside a text box. */
+export function installAudio(): void {
+  if (installed || typeof window === 'undefined') return;
+  installed = true;
+  const unlock = () => audio.unlock();
+  window.addEventListener('keydown', unlock, true);
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'm' && e.key !== 'M') return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    toggleMute();
+  });
+}
+
+export function toggleMute(): boolean {
+  const save = loadSave();
+  const next = setSetting(save, 'muted', !save.settings.muted);
+  writeSave(next);
+  audio.apply(next.settings);
+  return next.settings.muted;
+}

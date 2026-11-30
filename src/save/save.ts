@@ -27,7 +27,12 @@ export interface InProgress {
 }
 
 export interface Settings {
+  /** Master volume, 0 to 1. R7 adds a level for each of music, voices and effects under it, and mute (M). */
   volume: number;
+  music: number;
+  voice: number;
+  sfx: number;
+  muted: boolean;
   skipIntro: boolean;
   /** Count down to the next episode on the end card (R3.6). */
   autoplay: boolean;
@@ -39,7 +44,7 @@ export interface Settings {
 }
 
 export function defaultSettings(): Settings {
-  return { volume: 0.8, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true };
+  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true };
 }
 
 /** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */
@@ -79,6 +84,11 @@ export function parseSave(text: string | null): SaveData {
   if (typeof settings.volume === 'number' && settings.volume >= 0 && settings.volume <= 1) {
     save.settings.volume = settings.volume;
   }
+  for (const k of ['music', 'voice', 'sfx'] as const) {
+    const v = settings[k];
+    if (typeof v === 'number' && v >= 0 && v <= 1) save.settings[k] = v;
+  }
+  if (typeof settings.muted === 'boolean') save.settings.muted = settings.muted;
   if (typeof settings.skipIntro === 'boolean') save.settings.skipIntro = settings.skipIntro;
   if (typeof settings.autoplay === 'boolean') save.settings.autoplay = settings.autoplay;
   if (settings.speed === 1 || settings.speed === 2) save.settings.speed = settings.speed;

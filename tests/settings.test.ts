@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { defaultSettings, emptySave, parseSave, recordRun, resetProgress, setInProgress, setSetting } from '../src/save/save';
 
 describe('settings', () => {
-  it('default to autoplay on, intro shown, normal speed and text, timings on', () => {
-    expect(defaultSettings()).toEqual({ volume: 0.8, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true });
+  it('default to autoplay on, intro shown, normal speed and text, timings on, sound on (R7)', () => {
+    expect(defaultSettings()).toEqual({ volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true });
   });
 
   it('each setting survives a save, and bad values fall back to the default', () => {
@@ -14,6 +14,15 @@ describe('settings', () => {
     expect(parseSave(JSON.stringify(s)).settings).toMatchObject({ speed: 2, textSize: 'large', timings: false });
     const bad = JSON.stringify({ v: 2, settings: { speed: 5, textSize: 'huge', timings: 'no' }, episodes: {} });
     expect(parseSave(bad).settings).toEqual(defaultSettings());
+  });
+
+  it('R7: the sound levels and mute survive a save; a save from before R7 gets the defaults', () => {
+    let s = setSetting(setSetting(emptySave(), 'music', 0.2), 'muted', true);
+    expect(parseSave(JSON.stringify(s)).settings).toMatchObject({ music: 0.2, muted: true, voice: 1 });
+    const old = JSON.stringify({ v: 2, settings: { volume: 0.5 }, episodes: {} });
+    expect(parseSave(old).settings).toMatchObject({ volume: 0.5, music: 0.6, voice: 1, sfx: 0.8, muted: false });
+    s = setSetting(emptySave(), 'sfx', 3 as number);
+    expect(parseSave(JSON.stringify(s)).settings.sfx).toBe(0.8);
   });
 
   it('erasing progress keeps the settings', () => {
