@@ -1,3 +1,4 @@
+import { assetUrl } from './assets/assets';
 import { audio, HOME_LOOP_FROM } from './audio';
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW } from '../story';
@@ -20,6 +21,12 @@ const ART: Record<string, string> = {
   'series-finale': 'linear-gradient(115deg, #e6394688, #2f6fde88, #f4c43088, #2fa84f88, #ee6fb088), radial-gradient(circle at 50% 50%, #ffffff, #1b1b24 70%)',
 };
 
+/** R7.7: an episode's fal title card over its gradient when the card ships; the gradient alone otherwise (and while it loads). */
+function artFor(id: string): string {
+  const url = assetUrl(`card:${id}`);
+  const base = ART[id] ?? '#222';
+  return url ? `url("${url}") center / cover no-repeat, ${base}` : base;
+}
 
 export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promise<HomeChoice> {
   ensureStyles();
@@ -88,7 +95,7 @@ function topBar(choose: (c: HomeChoice) => void): HTMLElement {
 function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (t: Tile) => void): HTMLElement {
   const b = div('hc-banner');
   const { tile, verb } = model.feature;
-  b.style.setProperty('--art', ART[tile.ep.id] ?? '#222');
+  b.style.setProperty('--art', artFor(tile.ep.id));
   const info = div('hc-banner-info');
   info.append(
     text('hc-tag', `A ${SHOW.service} Original · Back by popular demand`),
@@ -133,7 +140,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
   el.dataset.row = String(continuing ? 2 : 3);
   el.dataset.episode = t.ep.id;
   const art = div('hc-art');
-  art.style.background = ART[t.ep.id] ?? '#222';
+  art.style.background = artFor(t.ep.id);
   art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
   if (t.state === 'unaired') art.appendChild(text('hc-badge', 'Coming next week'));
   else if (t.slot) art.appendChild(text('hc-badge slot', t.slot));
@@ -180,7 +187,7 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
   const shade = div('hc-detail');
   const card = div('hc-detail-card');
   const art = div('hc-art big');
-  art.style.background = ART[t.ep.id] ?? '#222';
+  art.style.background = artFor(t.ep.id);
   art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
   card.append(art, text('hc-show small', `Episode ${t.ep.number}: "${t.ep.title}"`), text('hc-blurb', t.state === 'unaired' ? t.ep.teaser : t.ep.synopsis));
   if (t.state !== 'unaired') {
