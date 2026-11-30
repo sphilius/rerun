@@ -22,7 +22,7 @@ const SIZES = [
 ];
 const FIRST_FRAME_BUDGET_MS = 10_000;
 const out = process.argv[2];
-const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 
 function loadPlaywright() {
   const req = createRequire(import.meta.url);

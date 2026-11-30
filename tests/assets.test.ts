@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain ESM script without type declarations
-import { assetIndex, indexSource, validate } from '../scripts/manifest-lib.mjs';
+import { assetIndex, indexSource, sizeProblems, validate } from '../scripts/manifest-lib.mjs';
 import { assetUrl } from '../src/app/assets/assets';
 import { SCRIPTS, spokenLines, voiceOf, voiceUse } from '../src/story';
 
@@ -19,6 +19,15 @@ describe('asset index (R7.1)', () => {
     const files = ['voice/dex-1.mp3', 'b.mp3'];
     expect(validate([{ ...entry, use: 'sound' }], files).some((p: string) => p.includes('"use"'))).toBe(true);
     expect(validate([{ ...entry, use: 'music:theme' }, { ...entry, file: 'b.mp3', use: 'music:theme' }], files).some((p: string) => p.includes('twice'))).toBe(true);
+  });
+});
+
+describe('asset sizes (R7.3)', () => {
+  it('a file over its kind cap fails, and so does the whole set over budget', () => {
+    const a = [{ ...entry, use: 'model:laugh-track', file: 'm.glb' }];
+    expect(sizeProblems(a, { 'm.glb': 400_000 })).toEqual([]);
+    expect(sizeProblems(a, { 'm.glb': 2_000_000 })).toEqual([expect.stringMatching(/over the model cap/)]);
+    expect(sizeProblems([], { 'x.bin': 40 * 1024 * 1024 })).toEqual([expect.stringMatching(/budget/)]);
   });
 });
 

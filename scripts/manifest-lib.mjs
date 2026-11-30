@@ -91,3 +91,20 @@ export function modelsUsed(assets) {
   }
   return [...counts.entries()].sort().map(([k, n]) => `${k} (${n} asset${n === 1 ? '' : 's'})`);
 }
+
+// R7: a cap per kind of use, so one heavy file cannot eat the build budget. Bytes.
+export const CAPS = { voice: 300_000, sfx: 200_000, music: 3_000_000, model: 1_500_000, card: 700_000, art: 700_000 };
+export const ASSETS_BUDGET = 30 * 1024 * 1024;
+
+/** Problems with file sizes: a use over its kind's cap, or all shipped assets over the budget. `sizes` maps file -> bytes. */
+export function sizeProblems(assets, sizes) {
+  const problems = [];
+  for (const a of assets) {
+    if (typeof a.use !== 'string' || !(a.file in sizes)) continue;
+    const cap = CAPS[a.use.split(':')[0]];
+    if (cap !== undefined && sizes[a.file] > cap) problems.push(`${a.file}: ${sizes[a.file]} bytes, over the ${a.use.split(':')[0]} cap of ${cap}`);
+  }
+  const total = Object.values(sizes).reduce((x, y) => x + y, 0);
+  if (total > ASSETS_BUDGET) problems.push(`shipped assets total ${total} bytes, over the ${ASSETS_BUDGET} budget`);
+  return problems;
+}

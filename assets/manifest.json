@@ -1,4 +1,16 @@
 {
   "note": "Every generated or third-party asset shipped in public/assets must have an entry here. See CLAUDE.md, Assets.",
-  "assets": []
+  "assets": [
+    {
+      "file": "models/laugh-track.glb",
+      "use": "model:laugh-track",
+      "provider": "meshy",
+      "model": "meshy text-to-3d (ai_model latest, standard)",
+      "prompt": "A full-body monster costume from a 2006 low-budget kids' tokusatsu TV show: foam latex and glossy painted plastic, bright studio light, cheap on purpose. A stocky purple comedy monster whose huge grinning mouth is a row of glowing APPLAUSE light-box signs, small googly eyes, a red velvet stage-curtain cape, big white gloved hands like a game-show host, standing in a neutral A-pose, toy-like proportions.",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "preview 01a22b32-70be-70ad-bad9-6a196043c64c, refine 01a22b33-9382-7780-b0aa-3602919b78a3",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    }
+  ]
 }

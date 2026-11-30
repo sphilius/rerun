@@ -5,6 +5,7 @@ import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
+import { firstMesh, modelCopy } from './models';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -242,6 +243,17 @@ export class Stage {
     this.world.add(group);
     this.monster = group;
     this.monsterBody = body;
+    void this.dressMonster(group, id, size * 2.4);
+  }
+
+  /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */
+  private async dressMonster(group: THREE.Group, id: string, height: number): Promise<void> {
+    const model = await modelCopy(`model:${id}`, height);
+    if (!model || this.monster !== group) return;
+    group.children.forEach((c) => (c.visible = false));
+    group.add(model);
+    const body = firstMesh(model);
+    if (body) this.monsterBody = body;
   }
 
   private buildExtras(): void {
@@ -256,6 +268,21 @@ export class Stage {
     this.world.add(group);
     this.monster = group;
     this.monsterBody = this.extras[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    void this.dressExtras(group);
+  }
+
+  /** R7.6: each Extra becomes the Meshy foot soldier, keeping the capsule as the thing the HP bar hides. */
+  private async dressExtras(group: THREE.Group): Promise<void> {
+    const extras = [...this.extras];
+    const models = await Promise.all(extras.map(() => modelCopy('model:extra', 1.5)));
+    if (this.monster !== group || models.some((m) => !m)) return;
+    extras.forEach((capsule, i) => {
+      const m = models[i]!;
+      m.position.set(0, -0.62, 0);
+      m.rotation.y = -Math.PI / 2 + (i % 3) * 0.15;
+      (capsule.material as THREE.Material).visible = false;
+      capsule.add(m);
+    });
   }
 
   // ---------- the giant fight ----------
