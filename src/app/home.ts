@@ -1,7 +1,7 @@
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
-import { seasonSummary } from './view/season';
+import { ENDING_NAMES, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
 import { reelLine } from './view/reel';
 
@@ -96,7 +96,14 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
   info.appendChild(buttons);
   const season = seasonSummary(loadSave());
   info.append(
-    text('hc-season', season.watched === 0 ? `Season 1 · ${season.aired} episodes streaming now` : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}${season.complete ? ' · every aired episode done' : ''}`),
+    text(
+      'hc-season',
+      season.watched === 0
+        ? `Season 1 · ${season.aired} episodes streaming now`
+        : season.complete
+          ? `Season 1 complete · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}${season.ending ? ` · ${ENDING_NAMES[season.ending]}` : ''}`
+          : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}`,
+    ),
     ...(season.watched > 0 ? [text('hc-garage', budgetLine(loadSave()))] : []),
   );
   b.appendChild(info);
@@ -121,6 +128,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
   art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
   if (t.state === 'unaired') art.appendChild(text('hc-badge', 'Coming next week'));
   else if (t.slot) art.appendChild(text('hc-badge slot', t.slot));
+  if (t.ending) art.appendChild(text('hc-badge ending', t.ending === 'end' ? 'The true ending' : 'Renewed'));
   el.appendChild(art);
   if (t.chapters.length) el.appendChild(chapterBar(t));
   el.append(
@@ -170,7 +178,8 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
     const list = div('hc-ch-list');
     t.chapters.forEach((c, i) => list.appendChild(text('hc-ch-item', `${i + 1}. ${c.label}`)));
     card.append(text('hc-row-title', 'Chapters'), list);
-    if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}`));
+    if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}${t.ending ? ` · ${ENDING_NAMES[t.ending]}` : ''}`));
+    if (t.endings.length === 1) card.appendChild(text('hc-tile-meta', 'There is another ending.'));
     if (t.reel) card.appendChild(text('hc-tile-dial', reelLine(t.reel)));
     if (t.dial) card.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name} (level ${t.dial.level} of 3${t.dial.measured ? `, from your ratings in "${t.dial.from}"` : ', a normal night until you finish the episode before'}). ${t.dial.effect}`));
   } else {
@@ -286,6 +295,7 @@ function ensureStyles(): void {
 .hc-art-num { font-weight: 900; font-size: clamp(40px, 4vw, 64px); line-height: 0.9; opacity: 0.9; text-shadow: 0 2px 10px #000; }
 .hc-art-mon { font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; text-shadow: 0 1px 6px #000; }
 .hc-badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 800; background: #000000aa; border: 1px solid #ffffff55; border-radius: 4px; padding: 2px 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+.hc-badge.ending { top: auto; bottom: 8px; background: #ffffffdd; color: #0b0a10; }
 .hc-badge.slot { background: #ffd27a; color: #0b0a10; border-color: #ffd27a; }
 .hc-chapters { display: flex; gap: 2px; height: 4px; margin: 0 !important; padding: 0 !important; }
 .hc-ch { background: #ffffff2a; position: relative; overflow: hidden; }

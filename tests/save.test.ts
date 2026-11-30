@@ -112,3 +112,26 @@ describe('save', () => {
     expect(loadSave(storage)).toEqual(save);
   });
 });
+
+describe('the finale\'s endings in the save (R6)', async () => {
+  const { emptySave, noteEnding, parseSave, recordRun } = await import('../src/save/save');
+  it('keeps the best run\'s ending and every ending seen, and reads them back', () => {
+    let s = recordRun(emptySave(), 'series-finale', 600, 'A');
+    s = noteEnding(s, 'series-finale', 'record', true);
+    expect(s.episodes['series-finale']).toMatchObject({ ending: 'record', endings: ['record'] });
+    s = recordRun(s, 'series-finale', 500, 'B');
+    s = noteEnding(s, 'series-finale', 'end', false);
+    expect(s.episodes['series-finale']).toMatchObject({ bestScore: 600, ending: 'record', endings: ['record', 'end'] });
+    s = noteEnding(s, 'series-finale', 'end', false);
+    expect(s.episodes['series-finale']!.endings).toEqual(['record', 'end']);
+    expect(parseSave(JSON.stringify(s)).episodes['series-finale']).toMatchObject({ ending: 'record', endings: ['record', 'end'] });
+    expect(noteEnding(emptySave(), 'series-finale', 'end', true)).toEqual(emptySave());
+  });
+
+  it('drops endings it does not know', () => {
+    const raw = { v: 2, settings: {}, episodes: { 'series-finale': { bestScore: 1, bestCode: 'X', ending: 'maybe', endings: ['end', 'nope', 'end'] } } };
+    const rec = parseSave(JSON.stringify(raw)).episodes['series-finale']!;
+    expect(rec.ending).toBeUndefined();
+    expect(rec.endings).toEqual(['end']);
+  });
+});

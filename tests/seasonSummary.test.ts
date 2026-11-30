@@ -28,3 +28,37 @@ describe('the season so far (R4.9)', () => {
     expect(sum.episodes[0]).toEqual({ number: 1, title: 'Pilot', best: 190, slot: 'Prime Time' });
   });
 });
+
+describe('the season complete (R6.6)', async () => {
+  const { noteEnding } = await import('../src/save/save');
+  const { homeModel } = await import('../src/app/view/home');
+  const { ENDING_NAMES, endingLine } = await import('../src/app/view/season');
+  const watched = ['pilot', 'previously-on', 'cliffhanger'].reduce((s, id) => recordRun(s, id, 100, 'C'), emptySave());
+
+  it('knows the ending the finale\'s best run took, and has none before the finale is watched', () => {
+    expect(seasonSummary(watched).ending).toBeNull();
+    const s = noteEnding(recordRun(watched, 'series-finale', 600, 'F'), 'series-finale', 'end', true);
+    expect(seasonSummary(s)).toMatchObject({ complete: true, watched: 4, score: 900, ending: 'end' });
+    expect(ENDING_NAMES.end).toBe('the true ending');
+  });
+
+  it('puts the ending on the finale\'s tile, with the endings seen', () => {
+    let s = noteEnding(recordRun(watched, 'series-finale', 600, 'F'), 'series-finale', 'record', true);
+    const tile = homeModel(s).tiles[3]!;
+    expect(tile).toMatchObject({ ending: 'record', endings: ['record'] });
+    s = noteEnding(s, 'series-finale', 'end', false);
+    expect(homeModel(s).tiles[3]!.endings).toEqual(['record', 'end']);
+    expect(homeModel(s).tiles[0]!.ending).toBeNull();
+  });
+
+  it('says on the end card which ending it was, and whether another is left', () => {
+    expect(endingLine('end', 0, 1)).toBe('You ended the broadcast: the true ending. Prism Squad! is off the air for good. There is another ending.');
+    expect(endingLine('record', 160, 2)).toBe('You went for record ratings: +160. Halcyon renewed the show, and something is coming back. You have seen both endings.');
+  });
+
+  it('after the finale, autoplay goes back to Halcyon with nothing upcoming', async () => {
+    const { autoplayPlan } = await import('../src/app/view/autoplay');
+    expect(autoplayPlan('series-finale', true, true)).toMatchObject({ primary: { kind: 'home' }, label: 'Back to Halcyon', upcoming: null });
+    expect(autoplayPlan('cliffhanger', true, true).primary).toEqual({ kind: 'play', id: 'series-finale' });
+  });
+});

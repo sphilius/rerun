@@ -14,6 +14,9 @@ export interface EpisodeRecord {
   slot?: string;
   /** Ratings of the last won run, best or not: what sets next week's audience (R4.4). */
   lastRatings?: number;
+  /** R6, the finale: the ending of the best run, and every ending a won run has taken. */
+  ending?: 'end' | 'record';
+  endings?: ('end' | 'record')[];
 }
 
 /** An episode left part way: its seed and inputs (as a share code) and the step of the running order it was on. */
@@ -85,6 +88,11 @@ export function parseSave(text: string | null): SaveData {
         save.episodes[id] = { bestScore: rec.bestScore as number, bestCode: rec.bestCode };
         if (typeof rec.slot === 'string') save.episodes[id]!.slot = rec.slot;
         if (Number.isFinite(rec.lastRatings)) save.episodes[id]!.lastRatings = rec.lastRatings as number;
+        if (rec.ending === 'end' || rec.ending === 'record') save.episodes[id]!.ending = rec.ending;
+        if (Array.isArray(rec.endings)) {
+          const seen = rec.endings.filter((x): x is 'end' | 'record' => x === 'end' || x === 'record');
+          if (seen.length) save.episodes[id]!.endings = [...new Set(seen)];
+        }
       }
     }
   }
@@ -113,6 +121,17 @@ export function noteRatings(save: SaveData, episode: string, ratings: number): S
   const rec = save.episodes[episode];
   if (!rec) return save;
   return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, lastRatings: ratings } } };
+}
+
+/**
+ * R6: notes the ending a won finale took: kept with the best run when it is the
+ * best (call after recordRun), and added to the endings seen either way.
+ */
+export function noteEnding(save: SaveData, episode: string, ending: 'end' | 'record', best: boolean): SaveData {
+  const rec = save.episodes[episode];
+  if (!rec) return save;
+  const endings = rec.endings?.includes(ending) ? rec.endings : [...(rec.endings ?? []), ending];
+  return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, endings, ...(best ? { ending } : {}) } } };
 }
 
 /** Changes one setting. */

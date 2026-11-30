@@ -1,5 +1,5 @@
 import { episodeCodec } from '../save/episodeCodec';
-import { loadSave, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
+import { loadSave, noteEnding, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type GiantDef } from '../sim/giant';
@@ -14,7 +14,7 @@ import { progressOf, type EpisodeStart } from './resume';
 import { autoplayPlan, type AfterEpisode } from './view/autoplay';
 import { reportRows } from './view/model';
 import { dialEffect } from './view/dial';
-import { isLastAired, seasonSummary } from './view/season';
+import { endingLine, isLastAired, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
 
 /**
@@ -102,7 +102,11 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     const slot = halcyonSlot(state.report, par, state.outcome === 'won');
     saveQuietly((s) => {
       const done = setInProgress(s, null);
-      return state.outcome === 'won' ? noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings) : done;
+      if (state.outcome !== 'won') return done;
+      const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
+      const kept = noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings);
+      // R6: the finale keeps the ending its best run took, and every ending seen.
+      return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
     });
     return { state, after: await endCard(root, ep, script, state, score, code, slot) };
   } finally {
@@ -274,6 +278,7 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     text('rr-t-show', won ? `"${script.title}": that's a wrap` : 'The network cut the feed'),
     text('rr-e-score', won ? `Score ${score}` : 'No score this time: the retakes ran out.'),
   );
+  if (won && state.report.ending) card.appendChild(text('rr-e-ending', endingLine(state.report.ending, state.report.recordBonus ?? 0, loadSave().episodes[ep.id]?.endings?.length ?? 1)));
   const slotBox = document.createElement('div');
   slotBox.className = 'rr-e-slot';
   slotBox.append(
@@ -311,7 +316,7 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     const box = document.createElement('div');
     box.className = 'rr-e-slot';
     box.append(
-      text('rr-label', season.complete ? `${SHOW.name}, the season so far: every aired episode watched` : `${SHOW.name}, the season so far: ${season.watched} of ${season.aired} episodes`),
+      text('rr-label', season.complete ? `${SHOW.name}, season 1 complete: every episode watched` : `${SHOW.name}, the season so far: ${season.watched} of ${season.aired} episodes`),
       text('rr-e-slotname', `Season score ${season.score}`),
       ...season.episodes.map((e) => text('rr-e-grades', `${e.number}. ${e.title}: ${e.best !== null ? `${e.best}${e.slot ? `, ${e.slot}` : ''}` : 'not watched yet'}`)),
     );
@@ -432,6 +437,7 @@ function ensureStyles(): void {
 .rr-e-slotname { font-weight: 900; font-size: clamp(20px, 2.2vw, 32px); color: #ffd27a; }
 .rr-e-grades { font-size: 13px; opacity: 0.85; }
 .rr-e-note { font-size: 12px; opacity: 0.65; font-style: italic; }
+.rr-e-ending { max-width: min(640px, 90vw); text-align: center; font-size: 16px; font-weight: 700; color: #ffd27a; }
 .rr-e-next { max-width: min(640px, 90vw); text-align: center; font-size: 14px; opacity: 0.8; }
 .rr-e-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .rr-e-buttons button { font: 700 15px system-ui, sans-serif; padding: 9px 18px; border-radius: 8px; cursor: pointer; }

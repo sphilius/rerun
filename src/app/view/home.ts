@@ -23,6 +23,9 @@ export interface Tile {
   dial: Dial | null;
   /** The Rerun's reel, for an aired episode with The Rerun in it (R6). */
   reel: ReelView | null;
+  /** R6, the finale: the ending of the best run, and every ending seen. */
+  ending: 'end' | 'record' | null;
+  endings: ('end' | 'record')[];
 }
 
 export interface HomeModel {
@@ -53,6 +56,8 @@ export function homeModel(save: SaveData): HomeModel {
       progress,
       dial: hasAired(ep.id) && EPISODES[ep.id] ? dialFor(EPISODES[ep.id]!, save) : null,
       reel: hasAired(ep.id) && EPISODES[ep.id] ? reelFor(EPISODES[ep.id]!, save) : null,
+      ending: rec?.ending ?? null,
+      endings: rec?.endings ?? [],
     };
   });
   const continuing = tiles.find((t) => t.progress !== null) ?? null;
