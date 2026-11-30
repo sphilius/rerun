@@ -16,6 +16,7 @@ import { reportRows } from './view/model';
 import { dialEffect } from './view/dial';
 import { endingLine, isLastAired, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
+import { shareLink } from '../director/link';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -299,13 +300,36 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
   if (won) {
     const share = document.createElement('div');
     share.className = 'rr-e-share';
-    share.append(text('rr-label', 'Share code (replays this exact episode)'), text('rr-e-code', code));
+    share.append(text('rr-label', 'Share code (replays this exact episode in the Director\'s Room)'), text('rr-e-code', code));
     const copy = document.createElement('button');
     copy.className = 'rr-s-skip';
     copy.textContent = 'Copy';
     copy.onclick = () => void navigator.clipboard?.writeText(code).then(() => (copy.textContent = 'Copied'), () => undefined);
     share.appendChild(copy);
-    card.appendChild(share);
+    // R6.7: a link that opens this run in the Director's Room, and its QR code, both made here with no server.
+    const link = shareLink(location.href, code);
+    const copyLink = document.createElement('button');
+    copyLink.className = 'rr-s-skip';
+    copyLink.textContent = 'Copy link';
+    copyLink.onclick = () => void navigator.clipboard?.writeText(link).then(() => (copyLink.textContent = 'Link copied'), () => undefined);
+    const qrBtn = document.createElement('button');
+    qrBtn.className = 'rr-s-skip';
+    qrBtn.textContent = 'QR code';
+    const qrBox = document.createElement('div');
+    qrBox.className = 'rr-e-qr';
+    qrBtn.onclick = () => {
+      if (qrBox.childElementCount) {
+        qrBox.innerHTML = '';
+        qrBtn.textContent = 'QR code';
+        return;
+      }
+      void import('../director/qr').then(({ qrSvg }) => {
+        qrBox.innerHTML = qrSvg(link);
+        qrBtn.textContent = 'Hide QR';
+      });
+    };
+    share.append(copyLink, qrBtn);
+    card.append(share, qrBox);
   }
   if (won && ep.dial) {
     const next = audienceLevel(state.report.ratings, SEASON.find((e) => e.id === ep.id)?.par ?? 1);
@@ -437,6 +461,9 @@ function ensureStyles(): void {
 .rr-e-slotname { font-weight: 900; font-size: clamp(20px, 2.2vw, 32px); color: #ffd27a; }
 .rr-e-grades { font-size: 13px; opacity: 0.85; }
 .rr-e-note { font-size: 12px; opacity: 0.65; font-style: italic; }
+.rr-e-qr { width: min(240px, 40vh); }
+.rr-e-qr:empty { display: none; }
+.rr-e-qr svg { width: 100%; height: auto; display: block; border-radius: 6px; }
 .rr-e-ending { max-width: min(640px, 90vw); text-align: center; font-size: 16px; font-weight: 700; color: #ffd27a; }
 .rr-e-next { max-width: min(640px, 90vw); text-align: center; font-size: 14px; opacity: 0.8; }
 .rr-e-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
