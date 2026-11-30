@@ -4,7 +4,8 @@ import type { EpisodeStart } from './resume';
 import { SHOW } from '../story';
 import { showHome, type HomeChoice } from './home';
 import { ExitToHome, startSession } from './pause';
-import { AUTO_BOT } from './autodrive';
+import { AUTO_BOT, startWatching, stopWatching } from './autodrive';
+import { codeFromHash } from '../director/link';
 import { applySettings, openSettings } from './settings';
 import { setTimingsEnabled } from './timings';
 
@@ -15,12 +16,20 @@ import { setTimingsEnabled } from './timings';
  */
 export async function startApp(root: HTMLElement): Promise<never> {
   applySettings();
-  let queued: HomeChoice | null = null;
+  // A share link (R6.7) opens straight into the Director's Room with its code.
+  let opened: string | undefined = codeFromHash(location.hash) ?? undefined;
+  if (opened) history.replaceState(null, '', location.pathname + location.search);
+  let queued: HomeChoice | null = opened ? { kind: 'room' } : null;
   for (;;) {
     const choice: HomeChoice = queued ?? (await showHome(root));
     queued = null;
     if (choice.kind === 'settings') {
       await openSettings(root);
+      continue;
+    }
+    if (choice.kind === 'room') {
+      if (await directorsRoom(root, opened)) queued = { kind: 'room' };
+      opened = undefined;
       continue;
     }
     const [f, e, s, r, d, rl] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('./view/dial'), import('./view/reel')]);
@@ -47,4 +56,30 @@ export async function startApp(root: HTMLElement): Promise<never> {
       session.end();
     }
   }
+}
+
+/**
+ * The Director's Room (R6.8). Watch replays a checked run from its own seed
+ * with its recorded inputs, saves nothing, and comes back to the room; returns
+ * true when the room should open again.
+ */
+async function directorsRoom(root: HTMLElement, opened?: string): Promise<boolean> {
+  const { openRoom } = await import('./director');
+  const pick = await openRoom(root, opened);
+  if (pick.kind !== 'watch') return false;
+  const [f, s, r] = await Promise.all([import('./episodeFlow'), import('../story'), import('./resume')]);
+  const script = s.SCRIPTS[pick.run.episode.id];
+  if (!script) return true;
+  setTimingsEnabled(false);
+  startWatching(pick.run.inputs);
+  const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });
+  try {
+    await f.playEpisode(root, pick.run.episode, script, r.freshStart(pick.run.episode, pick.run.seed), session);
+  } catch (err) {
+    if (!(err instanceof ExitToHome)) throw err;
+  } finally {
+    stopWatching();
+    session.end();
+  }
+  return true;
 }

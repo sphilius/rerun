@@ -6,7 +6,7 @@ import { needsFit, type GiantDef } from '../sim/giant';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
-import { AUTO_BOT, AUTO_ENDING } from './autodrive';
+import { AUTO_BOT, AUTO_ENDING, autoActive, autoInput, autoLineMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
 import { playOpening } from './opening';
 import { onAbort, ExitToHome, type Session } from './pause';
@@ -31,15 +31,17 @@ export function freshSeed(): number {
 }
 
 export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, start: EpisodeStart, session?: Session): Promise<{ state: EpisodeState; after: AfterEpisode }> {
-  await playOpening(root, script, start.resumed || AUTO_BOT !== null || loadSave().settings.skipIntro, session);
-  const whole = start.resumed ? () => undefined : stopwatch('episode');
+  const watching = isWatching();
+  await playOpening(root, script, start.resumed || autoActive() || loadSave().settings.skipIntro, session);
+  const whole = start.resumed || watching ? () => undefined : stopwatch('episode');
   const rules = episodeRules(ep);
   const { seed } = start;
   let state = start.state;
   const inputs: EpisodeInput[] = [...start.inputs];
   let screen: PhaseScreen | null = null;
   let at = start.step;
-  const keep = () => saveQuietly((s) => setInProgress(s, progressOf(ep, seed, inputs, at)));
+  // Watching a share code (R6.8) saves nothing: it is someone's run, not yours.
+  const keep = () => (watching ? undefined : saveQuietly((s) => setInProgress(s, progressOf(ep, seed, inputs, at))));
   const apply = (input: EpisodeInput) => {
     inputs.push(input);
     state = rules.step(state, input);
@@ -49,7 +51,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   const fitIfNeeded = async () => {
     const phase = phaseOf(ep, state);
     if (phase.kind !== 'giant' || !state.giant || !needsFit(phase.giant, state.giant)) return;
-    apply({ titan: 'fit', loadout: await chooseLoadout(root, phase.giant, session) });
+    apply(watching ? await autoInput(ep, state) : { titan: 'fit', loadout: await chooseLoadout(root, phase.giant, session) });
   };
 
   try {
@@ -66,7 +68,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       if ('choice' in step) {
         screen?.dispose();
         screen = null;
-        if (awaitingChoice(state)) apply({ ending: await chooseEnding(root, ep, script, state, step.prompt, session) });
+        if (awaitingChoice(state)) apply(watching ? await autoInput(ep, state) : { ending: await chooseEnding(root, ep, script, state, step.prompt, session) });
         continue;
       }
       await fitIfNeeded();
@@ -101,7 +103,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     const score = rules.score(state);
     const par = SEASON.find((e) => e.id === ep.id)?.par ?? 1;
     const slot = halcyonSlot(state.report, par, state.outcome === 'won');
-    saveQuietly((s) => {
+    if (!watching) saveQuietly((s) => {
       const done = setInProgress(s, null);
       if (state.outcome !== 'won') return done;
       const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
@@ -109,7 +111,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       // R6: the finale keeps the ending its best run took, and every ending seen.
       return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
     });
-    return { state, after: await endCard(root, ep, script, state, score, code, slot) };
+    return { state, after: await endCard(root, ep, script, state, score, code, slot, watching) };
   } finally {
     screen?.dispose();
   }
@@ -260,8 +262,8 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
     box.onclick = next;
     window.addEventListener('keydown', onKey);
     show();
-    if (AUTO_BOT) {
-      const tick = window.setInterval(() => (card.isConnected ? (i += 1, show()) : clearInterval(tick)), 40);
+    if (autoActive()) {
+      const tick = window.setInterval(() => (card.isConnected ? (i += 1, show()) : clearInterval(tick)), autoLineMs());
     }
   });
 }
@@ -271,15 +273,22 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
  * autoplay on, a won episode counts down to the next one (or back to Halcyon
  * with the next episode's teaser until it airs); Esc cancels the countdown.
  */
-function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string, slot: SlotResult): Promise<AfterEpisode> {
+function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string, slot: SlotResult, watching = false): Promise<AfterEpisode> {
   const card = panel(root, 'rr-end');
   const won = state.outcome === 'won';
-  const plan = autoplayPlan(ep.id, won, loadSave().settings.autoplay);
+  // A replay from the Director's Room counts down to nothing and goes back to the room.
+  const plan: ReturnType<typeof autoplayPlan> = watching
+    ? { primary: { kind: 'home' }, label: "Back to the Director's Room", countdown: null, upcoming: null }
+    : autoplayPlan(ep.id, won, loadSave().settings.autoplay);
+  if (watching) card.appendChild(text('rr-label', "Director's Room: a replay, re-run from its share code"));
   card.append(
     text('rr-t-show', won ? `"${script.title}": that's a wrap` : 'The network cut the feed'),
     text('rr-e-score', won ? `Score ${score}` : 'No score this time: the retakes ran out.'),
   );
-  if (won && state.report.ending) card.appendChild(text('rr-e-ending', endingLine(state.report.ending, state.report.recordBonus ?? 0, loadSave().episodes[ep.id]?.endings?.length ?? 1)));
+  if (won && state.report.ending) {
+    const line = endingLine(state.report.ending, state.report.recordBonus ?? 0, loadSave().episodes[ep.id]?.endings?.length ?? 1);
+    card.appendChild(text('rr-e-ending', watching ? line.replace(/^You /, 'They ').replace(/ (There is another ending|You have seen both endings)\.$/, '') : line));
+  }
   const slotBox = document.createElement('div');
   slotBox.className = 'rr-e-slot';
   slotBox.append(
@@ -331,12 +340,12 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     share.append(copyLink, qrBtn);
     card.append(share, qrBox);
   }
-  if (won && ep.dial) {
+  if (won && ep.dial && !watching) {
     const next = audienceLevel(state.report.ratings, SEASON.find((e) => e.id === ep.id)?.par ?? 1);
     card.appendChild(text('rr-e-next', `Tonight's ${state.report.ratings} ratings set next week's audience: ${AUDIENCE_NAMES[next]} (${next} of 3). ${dialEffect(next)}`));
   }
   const season = seasonSummary(loadSave());
-  if (won && isLastAired(ep.id)) {
+  if (won && isLastAired(ep.id) && !watching) {
     const box = document.createElement('div');
     box.className = 'rr-e-slot';
     box.append(
@@ -347,7 +356,7 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     card.appendChild(box);
   }
   // R5.7: tonight's ratings may have raised the season's best, and with it the Garage budget.
-  if (won) card.appendChild(text('rr-e-next', budgetLine(loadSave())));
+  if (won && !watching) card.appendChild(text('rr-e-next', budgetLine(loadSave())));
   if (plan.upcoming) {
     card.appendChild(text('rr-e-next', `Next on ${SHOW.service}: Episode ${plan.upcoming.number}, "${plan.upcoming.title}". Coming next week. ${plan.upcoming.teaser}`));
   }
@@ -379,7 +388,7 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
       return b;
     };
     const main = button(`${plan.label} (Enter)`, 'rr-e-main', () => finish(plan.primary));
-    if (plan.primary.kind !== 'again') button('Play again', 'rr-e-alt', () => finish({ kind: 'again' }));
+    if (plan.primary.kind !== 'again' && !watching) button('Play again', 'rr-e-alt', () => finish({ kind: 'again' }));
     if (plan.primary.kind !== 'home') button('Back to Halcyon', 'rr-e-alt', () => finish({ kind: 'home' }));
     const cancelBtn = button('Cancel autoplay (Esc)', 'rr-e-alt', cancel);
     const tick = () => {

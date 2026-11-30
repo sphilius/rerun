@@ -10,7 +10,7 @@ import { reelLine } from './view/reel';
  * show now streams it. The home screen is plain DOM, so its first frame draws
  * at once with no network; the episode code loads behind it.
  */
-export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' };
+export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' };
 
 const ART: Record<string, string> = {
   pilot: 'radial-gradient(circle at 70% 35%, #b45be0 0, #4a1f66 38%, #0d0a14 75%)',
@@ -72,7 +72,11 @@ function topBar(choose: (c: HomeChoice) => void): HTMLElement {
   nav.append(text('hc-nav-on', 'Home'), text('hc-nav-dim', 'Originals'), text('hc-nav-dim', 'Live now'));
   const gear = btn('hc-gear', 'Settings', () => choose({ kind: 'settings' }));
   gear.dataset.row = '0';
-  bar.append(brand, nav, gear);
+  const room = btn('hc-gear', "Director's Room", () => choose({ kind: 'room' }));
+  room.dataset.row = '0';
+  const right = div('hc-top-right');
+  right.append(room, gear);
+  bar.append(brand, nav, right);
   return bar;
 }
 
@@ -270,6 +274,7 @@ function ensureStyles(): void {
 .hc-nav { display: flex; gap: 18px; font-size: 14px; flex: 1; }
 .hc-nav-on { font-weight: 700; }
 .hc-nav-dim { opacity: 0.45; }
+.hc-top-right { display: flex; gap: 8px; }
 .hc-gear { border: 1px solid #ffffff44; background: #ffffff10; border-radius: 8px; padding: 6px 12px; }
 .hc-banner { position: relative; min-height: clamp(300px, 52vh, 620px); display: flex; align-items: flex-end; padding: 0 clamp(16px, 4vw, 56px) 36px; background: linear-gradient(90deg, #0b0a10 0, #0b0a10cc 35%, transparent 70%), linear-gradient(0deg, #0b0a10 0, transparent 40%), var(--art); }
 .hc-banner-info { max-width: min(640px, 92vw); display: flex; flex-direction: column; gap: 10px; }

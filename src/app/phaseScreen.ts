@@ -2,7 +2,7 @@ import type { BattleState, FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
 import { CAST, SHOW, speakerName, type EpisodeScript, type Line } from '../story';
-import { AUTO_BOT, autoInput } from './autodrive';
+import { AUTO_BOT, autoActive, autoInput, autoLineMs, autoPickMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
 import { describeEvent } from './battleText';
 import { loadSave } from '../save/save';
@@ -79,6 +79,7 @@ export class PhaseScreen {
     window.addEventListener('keyup', this.fast);
     this.stage.speed = this.baseSpeed;
     if (AUTO_BOT) this.stage.speed = 8;
+    if (isWatching()) this.stage.speed = Math.max(2, this.baseSpeed);
   }
 
   dispose(): void {
@@ -121,14 +122,20 @@ export class PhaseScreen {
         this.menu.innerHTML = '';
         resolve(input);
       };
-      if (awaitingNext(state) || awaitingRetry(this.ep, state)) {
+      const between = awaitingNext(state) || awaitingRetry(this.ep, state);
+      if (isWatching()) {
+        // A replay plays its recorded inputs only, the go-on and the retake too: no menu, so no key can change what happened.
+        auto = window.setTimeout(() => void autoInput(this.ep, state).then(done), between ? 900 / this.stage.speed : autoPickMs());
+        return;
+      }
+      if (between) {
         // A beat to see how the phase ended before the story moves on.
         auto = window.setTimeout(() => done(episodeInputs(this.ep, state)[0]!), 900 / this.stage.speed);
         return;
       }
       if (phase.kind === 'giant') this.chooseGiant(phase.giant, state.giant!, state, done);
       else this.chooseBattle(phase.fight, state.battle!, state, done);
-      if (AUTO_BOT) auto = window.setTimeout(() => void autoInput(this.ep, state).then(done), 60);
+      if (autoActive()) auto = window.setTimeout(() => void autoInput(this.ep, state).then(done), autoPickMs());
     });
   }
 
@@ -200,8 +207,8 @@ export class PhaseScreen {
         show();
       };
       this.speech.onclick = advance;
-      if (AUTO_BOT) {
-        const tick = window.setInterval(() => (i >= lines.length ? clearInterval(tick) : advance()), 40);
+      if (autoActive()) {
+        const tick = window.setInterval(() => (i >= lines.length ? clearInterval(tick) : advance()), autoLineMs());
       }
       this.setKeys((e) => {
         if (e.key === 'Enter' || e.key === ' ') {
