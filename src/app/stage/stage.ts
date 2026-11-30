@@ -3,6 +3,8 @@ import { COLOURS, type BattleState, type FightDef } from '../../sim/battle';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
+import { partsOf } from '../../sim/garage';
+import { BrickBuilding } from './bricks';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -45,6 +47,16 @@ export class Stage {
   private building: THREE.Group | null = null;
   private buildingBody: THREE.Mesh | null = null;
   private aimMarker: THREE.Mesh | null = null;
+  /** R5.6: the building in the way, in bricks; the condemned block behind the monster; scaffolding when braced. */
+  private bricks: BrickBuilding | null = null;
+  private buildingSign: THREE.Mesh | null = null;
+  private intact = 1;
+  private buildingMax = 1;
+  private block: BrickBuilding | null = null;
+  private scaffold: THREE.LineSegments | null = null;
+  private lamp: THREE.Mesh | null = null;
+  private blockSign: THREE.Mesh | null = null;
+  private lastT = 0;
   private mode: 'battle' | 'giant' | 'none' = 'none';
   /** Animation speed: 1 normal, higher while the player holds the fast-forward key. */
   speed = 1;
@@ -112,6 +124,15 @@ export class Stage {
     this.building = null;
     this.buildingBody = null;
     this.aimMarker = null;
+    this.bricks?.dispose();
+    this.block?.dispose();
+    this.bricks = null;
+    this.block = null;
+    this.buildingSign = null;
+    this.scaffold = null;
+    this.lamp = null;
+    this.blockSign = null;
+    this.intact = 1;
   }
 
   // ---------- the battle ----------
@@ -254,10 +275,13 @@ export class Stage {
       block.position.set(-26 + i * 2.1, h / 2, -10 - ((i * 5) % 7));
       this.world.add(block);
     }
-    this.buildTitan(new THREE.Vector3(-4.5, 0, 0));
+    this.buildTitan(def, new THREE.Vector3(-4.5, 0, 0));
     this.buildMonster(2.6, def.monster.id);
     this.monster!.position.set(5, 0, 0);
     this.buildBuilding(def, new THREE.Vector3(0.6, 0, -3.5));
+    if (def.block) this.buildBlock(new THREE.Vector3(10.5, 0, -1.5));
+    this.buildingMax = Math.max(1, state.building.maxHp);
+    this.intact = state.building.hp / this.buildingMax;
     const marker = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), new THREE.MeshStandardMaterial({ color: 0xff2a2a, emissive: 0x991111 }));
     marker.rotation.x = Math.PI;
     this.world.add(marker);
@@ -266,40 +290,67 @@ export class Stage {
   }
 
   syncGiant(state: GiantState): void {
-    if (this.buildingBody && this.building) {
-      const k = Math.max(0.08, state.building.hp / state.building.maxHp);
-      this.building.scale.y = 0.35 + 0.65 * k;
-      (this.buildingBody.material as THREE.MeshStandardMaterial).color.set(state.building.hp > 0 ? 0xd9d6cf : 0x55524c);
-    }
+    const k = state.building.hp / Math.max(1, state.building.maxHp);
+    if (this.bricks && k < this.intact) this.crumble(k);
+    this.intact = Math.min(this.intact, k);
     if (this.aimMarker) {
       const onBuilding = state.aim === 'building' && state.building.hp > 0;
       const target = onBuilding ? this.building! : this.titan!;
       this.aimMarker.visible = state.outcome === 'ongoing';
-      this.aimMarker.position.set(target.position.x, onBuilding ? 8.6 * this.building!.scale.y + 1.6 : 9.4, target.position.z);
+      this.aimMarker.position.set(target.position.x, onBuilding ? (this.bricks?.top() ?? 8.6) + 1.6 : 9.4, target.position.z);
     }
     if (this.sword) this.sword.visible = !state.finisherUsed && state.titan.hp * 100 <= state.titan.maxHp * 40;
     if (this.monster) this.monster.visible = state.monster.hp > 0;
     if (this.titan) this.titan.rotation.z = state.titan.hp <= 0 ? -1.2 : 0;
   }
 
-  private buildTitan(at: THREE.Vector3): void {
+  /**
+   * The Prism Titan, drawn from what the Garage fitted (R5.6): foam parts in
+   * the prop's pastels with seams, steel in grey metal, the wrecking arm in
+   * crane yellow with a hook, the bounce core as an inflatable, the studio
+   * spotlight on a shoulder. A Titan with nothing fitted is the foam prop.
+   */
+  private buildTitan(def: GiantDef, at: THREE.Vector3): void {
     const group = new THREE.Group();
-    const part = (geo: THREE.BufferGeometry, colour: number, x: number, y: number, z = 0) => {
-      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colour, roughness: 0.95 }));
+    const [arms, body, rig] = def.fitted !== undefined ? partsOf(def.fitted).map((p) => p.id) : ['foam-arms', 'foam-body', 'foam-sword'];
+    const look = (id: string, foam: number): { colour: number; metal: number; seam: number } =>
+      id.startsWith('steel') ? { colour: 0x9aa0aa, metal: 0.75, seam: 0x30343a } : id === 'wrecking-arm' ? { colour: 0xf2b705, metal: 0.4, seam: 0x3a2c00 } : id === 'bounce-core' ? { colour: 0xff5a5f, metal: 0, seam: 0xfff3a0 } : { colour: foam, metal: 0, seam: 0x5a4a44 };
+    const part = (geo: THREE.BufferGeometry, l: { colour: number; metal: number; seam: number }, x: number, y: number, z = 0) => {
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: l.colour, roughness: l.metal ? 0.35 : 0.95, metalness: l.metal }));
       m.position.set(x, y, z);
-      const seams = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x5a4a44 }));
+      const seams = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: l.seam }));
       m.add(seams);
       group.add(m);
       this.titanParts.push(m);
       return m;
     };
-    part(new THREE.BoxGeometry(1, 3, 1.1), FOAM[3]!, -0.7, 1.5);
-    part(new THREE.BoxGeometry(1, 3, 1.1), FOAM[3]!, 0.7, 1.5);
-    part(new THREE.BoxGeometry(2.8, 3.2, 1.6), FOAM[0]!, 0, 4.6);
-    part(new THREE.BoxGeometry(1.3, 1.2, 1.2), FOAM[2]!, 0, 6.85);
-    part(new THREE.BoxGeometry(0.9, 2.6, 0.9), FOAM[1]!, -1.9, 4.5);
-    const arm = part(new THREE.BoxGeometry(0.9, 2.6, 0.9), FOAM[1]!, 1.9, 4.5);
-    part(new THREE.BoxGeometry(1.0, 0.3, 0.2), 0x222233, 0, 6.95, 0.62);
+    const legs = look(body!, FOAM[3]!);
+    part(new THREE.BoxGeometry(1, 3, 1.1), legs, -0.7, 1.5);
+    part(new THREE.BoxGeometry(1, 3, 1.1), legs, 0.7, 1.5);
+    if (body === 'bounce-core') {
+      const torso = part(new THREE.SphereGeometry(1.7, 16, 12), look(body, FOAM[0]!), 0, 4.7);
+      torso.scale.set(1, 1.05, 0.62);
+    } else {
+      part(new THREE.BoxGeometry(2.8, 3.2, 1.6), look(body!, FOAM[0]!), 0, 4.6);
+    }
+    part(new THREE.BoxGeometry(1.3, 1.2, 1.2), look('foam', FOAM[2]!), 0, 6.85);
+    const armLook = look(arms!, FOAM[1]!);
+    part(new THREE.BoxGeometry(0.9, 2.6, 0.9), arms === 'wrecking-arm' ? look('foam', FOAM[1]!) : armLook, -1.9, 4.5);
+    const arm = part(new THREE.BoxGeometry(0.9, 2.6, 0.9), armLook, 1.9, 4.5);
+    if (arms === 'steel-fist') part(new THREE.BoxGeometry(1.2, 1, 1.2), armLook, 1.9, 2.9);
+    if (arms === 'wrecking-arm') {
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.16, 8, 16, Math.PI * 1.4), new THREE.MeshStandardMaterial({ color: 0x5a5e66, metalness: 0.8, roughness: 0.4 }));
+      hook.position.set(0, -1.9, 0);
+      arm.add(hook);
+    }
+    if (rig === 'spotlight') {
+      const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.3, 0.8, 12), new THREE.MeshStandardMaterial({ color: 0x222226, emissive: 0xfff2c0, emissiveIntensity: 0.6 }));
+      lamp.rotation.z = Math.PI / 2.4;
+      lamp.position.set(-1.6, 6.5, 0.2);
+      group.add(lamp);
+      this.lamp = lamp;
+    }
+    part(new THREE.BoxGeometry(1.0, 0.3, 0.2), { colour: 0x222233, metal: 0, seam: 0x222233 }, 0, 6.95, 0.62);
     const sword = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.2, 0.12), new THREE.MeshStandardMaterial({ color: 0xf1f1f1, emissive: 0x333333 }));
     sword.position.set(0, -2.2, 0.3);
     arm.add(sword);
@@ -308,26 +359,65 @@ export class Stage {
     group.rotation.y = 0.45;
     this.world.add(group);
     this.titan = group;
+    if (rig === 'scaffold-brace') this.braceNextBuilding = true;
   }
 
-  private buildBuilding(_def: GiantDef, at: THREE.Vector3): void {
+  private braceNextBuilding = false;
+
+  /** The building in the way, in bricks (R5.6), with its sign; scaffolding round it when the Titan has the scaffold brace. */
+  private buildBuilding(def: GiantDef, at: THREE.Vector3): void {
     const group = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(3, 8.6, 2.6), new THREE.MeshStandardMaterial({ color: 0xd9d6cf }));
-    body.position.y = 4.3;
-    group.add(body);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), new THREE.MeshBasicMaterial({ map: textTexture('HOSPITAL', '#ffffff', '#2463c9') }));
-    sign.position.set(0, 7.6, 1.31);
+    const bricks = new BrickBuilding({ width: 3, height: 8.6, depth: 2.6, cols: 6, rows: 22, layers: 5, colour: 0xd9d6cf, accent: 0xb9b3a8 });
+    group.add(bricks.group);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), new THREE.MeshBasicMaterial({ map: textTexture(signFor(def.building.name), '#ffffff', '#2463c9') }));
+    sign.position.set(0, 7.6, 1.36);
     group.add(sign);
+    if (this.braceNextBuilding) {
+      const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6, 9, 3.2, 3, 6, 3)), new THREE.LineBasicMaterial({ color: 0xc8a050 }));
+      frame.position.y = 4.5;
+      group.add(frame);
+      this.scaffold = frame;
+      this.braceNextBuilding = false;
+    }
     group.position.copy(at);
     this.world.add(group);
     this.building = group;
-    this.buildingBody = body;
+    this.bricks = bricks;
+    this.buildingSign = sign;
+  }
+
+  /** The condemned block behind the monster (R5.6): empty, boarded up, and in the way of a wrecking arm. */
+  private buildBlock(at: THREE.Vector3): void {
+    const block = new BrickBuilding({ width: 4, height: 6, depth: 3, cols: 8, rows: 15, layers: 5, colour: 0x6b4a3a, accent: 0x4a4038 });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), new THREE.MeshBasicMaterial({ map: textTexture('CONDEMNED', '#111111', '#f2b705') }));
+    sign.position.set(0, 4.6, 1.56);
+    block.group.add(sign);
+    this.blockSign = sign;
+    block.group.position.copy(at);
+    this.world.add(block.group);
+    this.block = block;
+  }
+
+  /** Bricks come off the building down to a fraction of its HP; the last of them only when it falls. */
+  private crumble(k: number): void {
+    if (!this.bricks) return;
+    const now = performance.now();
+    if (k <= 0) {
+      this.bricks.collapse(now);
+      if (this.buildingSign) this.buildingSign.visible = false;
+      if (this.scaffold) this.scaffold.visible = false;
+    } else this.bricks.crumbleTo(0.45 + 0.55 * k, now, 1);
+    this.intact = k;
   }
 
   // ---------- animation ----------
 
   private update(t: number): void {
     const now = t;
+    const dt = Math.min(0.05, Math.max(0, (t - this.lastT) / 1000)) * this.speed;
+    this.lastT = t;
+    this.bricks?.update(performance.now(), dt);
+    this.block?.update(performance.now(), dt);
     this.tweens = this.tweens.filter((tw) => {
       const k = Math.min(1, (now - tw.t0) / tw.dur);
       tw.step(k);
@@ -592,6 +682,7 @@ export class Stage {
       case 'titan-finisher': {
         if (!this.titan || !this.monster || !this.sword) return;
         this.sword.visible = true;
+        if (this.lamp) void this.beam(this.titan.position.clone().add(new THREE.Vector3(-1, 7, 0)), this.monsterTop(), 0xfff2c0, 900);
         this.flashScreen('#ffffffaa');
         const t = this.titan;
         await Promise.all([this.tween(700, (k) => (t.rotation.z = -Math.sin(k * Math.PI) * 0.5)), this.wait(350).then(() => this.shake(this.monster!, 500))]);
@@ -607,19 +698,52 @@ export class Stage {
         await Promise.all([this.lunge(this.monster, to, 520), this.wait(260).then(() => this.shake(target))]);
         const top = target.position.clone().add(new THREE.Vector3(0, cue.target === 'building' ? 7 : 8, 0));
         this.float(top, `-${cue.dmg}`, '#ff6b6b');
+        if (cue.target === 'building' && cue.dmg > 0) this.crumble(Math.max(0.001, this.intact - cue.dmg / this.buildingMax));
         return;
       }
       case 'building-falls': {
-        if (!this.building) return;
-        const b = this.building;
-        const s = b.scale.y;
-        await this.tween(800, (k) => (b.scale.y = s - (s - 0.08) * k));
+        this.crumble(0);
+        this.flashScreen('#d9d6cf55');
+        await this.wait(1100);
         return;
       }
+      case 'knock-through': {
+        // Trailer shot 3: the wrecking arm throws the monster through the condemned block.
+        if (!this.monster || !this.block) return;
+        const m = this.monster;
+        const home = m.position.clone();
+        const far = this.block.group.position.clone().add(new THREE.Vector3(3.5, 0, 0));
+        this.flashScreen('#f2b70566');
+        await this.tween(380, (k) => {
+          m.position.lerpVectors(home, far, k);
+          m.rotation.z = -k * 0.9;
+        });
+        this.block.blast(performance.now(), 1);
+        if (this.blockSign) this.blockSign.visible = false;
+        this.float(far.clone().add(new THREE.Vector3(0, 6, 0)), `-${cue.dmg}`, '#f2b705');
+        await this.wait(700);
+        await this.tween(500, (k) => {
+          m.position.lerpVectors(far, home, k);
+          m.rotation.z = -(1 - k) * 0.9;
+        });
+        return;
+      }
+      case 'brace':
+        if (this.scaffold) {
+          const mat = this.scaffold.material as THREE.LineBasicMaterial;
+          await this.tween(400, (k) => mat.color.setHex(k < 1 ? 0xffe08a : 0xc8a050));
+        }
+        return;
       case 'aim':
         return;
     }
   }
+}
+
+/** The word on the building's sign: HOSPITAL for St. Lumen's, else the name's first word. */
+function signFor(name: string): string {
+  if (/hospital/i.test(name)) return 'HOSPITAL';
+  return (name.split(/\s+/)[0] ?? name).replace(/[^A-Za-z]/g, '').toUpperCase();
 }
 
 function textTexture(text: string, fg: string, bg: string): THREE.CanvasTexture {
