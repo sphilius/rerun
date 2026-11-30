@@ -3,7 +3,7 @@ import type { FightDef, MonsterDef } from './types';
 /** The R1 placeholder monster, the Pilot's: it heals when a dull round makes the audience laugh. */
 export const laughTrack = (hp: number, attacks = 1): MonsterDef => ({
   id: 'laugh-track',
-  name: 'Laugh Track',
+  name: 'Solvent',
   hp,
   hit: [6, 11],
   attacks,
@@ -12,7 +12,7 @@ export const laughTrack = (hp: number, attacks = 1): MonsterDef => ({
 /** Beat 3's foot soldiers: the faceless crowd from scripts never filmed. One group, one HP bar, no gimmick; they hit softly. */
 export const extras = (hp: number): MonsterDef => ({
   id: 'extras',
-  name: 'The Extras',
+  name: 'The Greylings',
   hp,
   hit: [2, 4],
   attacks: 1,
@@ -21,7 +21,7 @@ export const extras = (hp: number): MonsterDef => ({
 /** Episode 2's monster: born from a clip show that was never aired. Every third round, "Previously on..." and the suits come off. */
 export const theRecap = (hp: number, attacks = 1): MonsterDef => ({
   id: 'recap',
-  name: 'The Recap',
+  name: 'Gargolem',
   hp,
   hit: [4, 7],
   attacks,
@@ -31,7 +31,7 @@ export const theRecap = (hp: number, attacks = 1): MonsterDef => ({
 /** Episode 3's monster: the noise between channels, grown loud on thirty million viewers. Every third round it retunes the suits. */
 export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
   id: 'static',
-  name: 'Static',
+  name: 'Inklash',
   hp,
   hit: [3, 5],
   attacks,
@@ -41,7 +41,7 @@ export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
 /** Episode 4's monster (R6): born from every episode ever aired, it knows the moves you made this season and plays them back at you. */
 export const theRerun = (hp: number, attacks = 3): MonsterDef => ({
   id: 'rerun',
-  name: 'The Rerun',
+  name: 'Loopwyrm',
   hp,
   hit: [3, 6],
   attacks,
@@ -68,7 +68,7 @@ const fight = (
 export const MAX_ROUNDS = 10;
 
 /** The Pilot's wave: enough HP that Cal morphs, then needs two or so suited strikes. */
-/** A wave's round cap: the Extras are a short scene, so posing through it cannot farm ratings. */
+/** A wave's round cap: the Greylings are a short scene, so posing through it cannot farm ratings. */
 export const WAVE_ROUNDS = 4;
 
 export const EXTRAS_HP = 14;
@@ -92,9 +92,9 @@ export const FIGHTS: Record<string, FightDef> = {
  */
 export const WAVES: Record<string, FightDef> = {
   'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS),
-  /** Episode 2: Dolly alone at a birthday party when the Extras crash it. */
+  /** Episode 2: Dolly alone at a birthday party when the Greylings crash it. */
   'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS),
-  /** Episode 3: the three in Evermore's lobby, a bigger crowd of Extras. */
+  /** Episode 3: the three in Evermore's lobby, a bigger crowd of Greylings. */
   'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(20), WAVE_ROUNDS),
   /** Episode 4 (R6): the four on Stage 4, before Keisha makes up her mind. */
   'studio-wave': fight('studio-wave', ['red', 'blue', 'yellow', 'green'], extras(20), WAVE_ROUNDS),

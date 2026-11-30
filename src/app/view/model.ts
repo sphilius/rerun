@@ -41,7 +41,7 @@ export interface HeroCard {
   acted: boolean;
   ready: boolean;
   key: string;
-  /** The colour of the suit worn now: their own unless Static retuned it. */
+  /** The colour of the suit worn now: their own unless Inklash retuned it. */
   suit: number;
   suitName: string;
   suitHex: string;
@@ -157,10 +157,10 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
     const air = fresh.length ? `Booed off: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen boos it off.';
     return `Rerun of ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
   }
-  return `Static retunes the suits ${when}: new colours, new mixes.`;
+  return `Inklash retunes the suits ${when}: new colours, new mixes.`;
 }
 
-/** Laugh Track watches every round: under this many ratings, the audience laughs and it heals. */
+/** Solvent watches every round: under this many ratings, the audience laughs and it heals. */
 export function laughLine(state: BattleState): { earned: number; needed: number } | null {
   if (state.monster.id !== 'laugh-track') return null;
   return { earned: state.roundRatings, needed: LAUGH.ratingsPerHero * state.heroes.length };

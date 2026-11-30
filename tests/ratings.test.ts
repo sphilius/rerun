@@ -91,7 +91,7 @@ describe('ratings', () => {
   });
 });
 
-describe('the Laugh Track', () => {
+describe('Solvent', () => {
   it('heals when a round is dull', () => {
     const rules = battleRules(quiet(100));
     let s = rules.init(1);

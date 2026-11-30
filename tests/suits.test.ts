@@ -3,7 +3,7 @@ import { FIGHTS, battleRules, laughTrack, mixOf, suitOf, type BattleState, type 
 import { hashState } from '../src/sim/hash';
 import { heroCards } from '../src/app/view/model';
 
-/** R4.1: a hero can wear a suit of another colour (Static retunes them), and a mix is made from the two suits. */
+/** R4.1: a hero can wear a suit of another colour (Inklash retunes them), and a mix is made from the two suits. */
 const def: FightDef = { ...FIGHTS.trio!, monster: { ...laughTrack(500), hit: [1, 1] } };
 const rules = battleRules(def);
 

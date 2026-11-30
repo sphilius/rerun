@@ -6,7 +6,7 @@ import { encodeShareCode } from '../src/save/shareCode';
 import { emptySave, recordRun, type SaveData } from '../src/save/save';
 import { mixUses, reelFor, reelLine } from '../src/app/view/reel';
 
-/** R6: The Rerun's reel, from the saved best runs of episodes 1 to 3. */
+/** R6: Loopwyrm's reel, from the saved best runs of episodes 1 to 3. */
 const finale = EPISODES['series-finale']!;
 const codeOf = (ep: EpisodeDef, bot: number, seed: number) => {
   const run = runEpisodeBot(ep, EPISODE_BOTS[bot]!, seed);
@@ -24,7 +24,7 @@ const counted = (ep: EpisodeDef, bot: number, seed: number) => {
   return uses;
 };
 
-describe("The Rerun's reel from your replays (R6)", () => {
+describe("Loopwyrm's reel from your replays (R6)", () => {
   const pilot = codeOf(EPISODES.pilot!, 2, 4);
   const ep2 = codeOf(EPISODES['previously-on']!, 2, 5);
   const ep3 = codeOf(withAudience(EPISODES.cliffhanger!, 2), 2, 6);
@@ -67,7 +67,7 @@ describe("The Rerun's reel from your replays (R6)", () => {
     expect(reelFor(finale, save)).toEqual(reelFor(finale, save));
   });
 
-  it('is only for an episode with The Rerun', () => {
+  it('is only for an episode with Loopwyrm', () => {
     expect(reelFor(EPISODES.cliffhanger!, save)).toBeNull();
   });
 });

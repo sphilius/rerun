@@ -25,7 +25,7 @@ export interface EpisodeDef {
    * which adds `recordPct` % of the episode's ratings.
    */
   choice?: { recordPct: number };
-  /** R6: The Rerun's reel this episode was built with (`withReel`); part of the rules id. Absent on an episode as written. */
+  /** R6: Loopwyrm's reel this episode was built with (`withReel`); part of the rules id. Absent on an episode as written. */
   reel?: readonly MixId[];
 }
 

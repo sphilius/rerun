@@ -31,7 +31,7 @@ interface HeroRig {
 }
 
 
-/** Each monster's placeholder colour (R4): Laugh Track purple, The Recap grey-blue, Static white noise. */
+/** Each monster's placeholder colour (R4): Solvent purple, Gargolem grey-blue, Inklash white noise. */
 const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0 };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -273,7 +273,7 @@ export class Stage {
     void this.dressExtras(group);
   }
 
-  /** R7.6: each Extra becomes the Meshy foot soldier, keeping the capsule as the thing the HP bar hides. */
+  /** R7.6: each Greyling becomes the Meshy foot soldier, keeping the capsule as the thing the HP bar hides. */
   private async dressExtras(group: THREE.Group): Promise<void> {
     const extras = [...this.extras];
     const models = await Promise.all(extras.map(() => modelCopy('model:extra', 1.5)));
@@ -673,7 +673,7 @@ export class Stage {
         await this.wait(450);
         return;
       case 'clip':
-        // R6: The Rerun airs your own mix back at you, in its colour; booed off, it flashes white and fizzles.
+        // R6: Loopwyrm airs your own mix back at you, in its colour; booed off, it flashes white and fizzles.
         this.flashScreen(cue.booed ? '#ffffffaa' : cue.hex + '88');
         if (cue.booed) this.float(this.monsterTop(), 'BOOED', '#ffffff');
         else if (this.monster) await this.shake(this.monster, 250);

@@ -22,7 +22,7 @@ describe('checking a code (R6.8)', () => {
     expect(r).toMatchObject({ number: 4, title: 'Series Finale', won: true, score: run.score, ending: 'record', audience: 'Must-see TV', reel: ['Violet Lance', 'Lime Spark'] });
     expect(r.inputs).toEqual(run.inputs);
     expect(runLine(r)).toContain(`Score ${run.score}`);
-    expect(runLine(r)).toContain("The Rerun's reel: Violet Lance, Lime Spark");
+    expect(runLine(r)).toContain("Loopwyrm's reel: Violet Lance, Lime Spark");
     expect(checkCode(code.toLowerCase().replace(/-/g, ' '))).toMatchObject({ ok: true, code });
   });
 

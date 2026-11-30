@@ -20,7 +20,7 @@ export const SPEAKERS: Record<SpeakerId, string> = {
   bea: 'Keisha',
   vance: 'Royce Myers',
   director: 'Director',
-  monster: 'Laugh Track',
+  monster: 'Solvent',
   announcer: 'Announcer',
   guest: 'Guest',
 };

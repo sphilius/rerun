@@ -153,7 +153,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
     text('hc-tile-meta', t.state === 'unaired' ? 'Not aired yet' : t.best !== null ? `Your best: ${t.best} ratings` : 'New episode'),
   );
   if (t.dial) el.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name}`));
-  if (t.reel) el.appendChild(text('hc-tile-dial', t.reel.runs ? `The Rerun has seen ${t.reel.reel.length} of your mixes` : 'The Rerun has the 2006 reel'));
+  if (t.reel) el.appendChild(text('hc-tile-dial', t.reel.runs ? `Loopwyrm has seen ${t.reel.reel.length} of your mixes` : 'Loopwyrm has the 2006 reel'));
   el.onclick = () => open(t);
   return el;
 }

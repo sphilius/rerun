@@ -9,7 +9,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
   episode: 'previously-on',
   number: 2,
   title: 'Previously On',
-  speakers: { monster: 'The Recap', guest: 'Birthday kid' },
+  speakers: { monster: 'Gargolem', guest: 'Birthday kid' },
   scenes: [
     {
       id: 'party',
@@ -28,7 +28,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       art: 'previously',
       lines: [
         { who: 'announcer', text: '"Previously on Chroma Crew!"' },
-        { who: 'caption', text: 'The TV plays a recap of an episode nobody ever filmed. The Extras step out of it, into the bouncy castle.' },
+        { who: 'caption', text: 'The TV plays a recap of an episode nobody ever filmed. The Greylings step out of it, into the bouncy castle.' },
         { who: 'sunny', text: 'Everyone behind the cake table. Now, please.' },
       ],
     },
@@ -49,7 +49,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 5,
       art: 'grow',
       lines: [
-        { who: 'caption', text: 'The live chat scrolls too fast to read. The Recap replays itself bigger, and bigger, until it is looking down at Funland\'s roof.' },
+        { who: 'caption', text: 'The live chat scrolls too fast to read. Gargolem copies itself bigger, and bigger, until it is looking down at Funland\'s roof.' },
       ],
     },
     {
@@ -101,7 +101,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 3,
       chapter: 'The party crashers',
       intro: [
-        { who: 'caption', text: 'Dolly is alone with the Extras, a bad knee and a morpher covered in icing.' },
+        { who: 'caption', text: 'Dolly is alone with the Greylings, a bad knee and a morpher covered in icing.' },
         { who: 'sunny', text: 'Fine. For the kids. Shine out!' },
       ],
     },
@@ -109,9 +109,9 @@ export const PREVIOUSLY_ON: EpisodeScript = {
     {
       phase: 1,
       beat: 4,
-      chapter: 'The Recap',
+      chapter: 'Gargolem',
       intro: [
-        { who: 'caption', text: 'Every fourth round, The Recap cuts to "Previously on..." and every suit comes off. Suit up after it, not before.' },
+        { who: 'caption', text: 'Every fourth round, Gargolem cuts to "Previously on..." and every suit comes off. Suit up after it, not before.' },
         { who: 'priya', text: 'It only replays what it saw. Give it combos and poses, or the viewers change the channel.' },
       ],
     },
@@ -121,7 +121,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       phase: 2,
       beat: 7,
       intro: [
-        { who: 'caption', text: 'The kids are still inside Funland. Watch where The Recap looks before you swing.' },
+        { who: 'caption', text: 'The kids are still inside Funland. Watch where Gargolem looks before you swing.' },
         { who: 'sunny', text: 'Whatever we bolted on, let us make it count.' },
       ],
     },

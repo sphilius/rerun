@@ -10,7 +10,7 @@ export const CLIFFHANGER: EpisodeScript = {
   episode: 'cliffhanger',
   number: 3,
   title: 'Cliffhanger',
-  speakers: { monster: 'Static', guest: 'Evermore lawyer' },
+  speakers: { monster: 'Inklash', guest: 'Evermore lawyer' },
   scenes: [
     {
       id: 'deposition',
@@ -27,7 +27,7 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 2,
       art: 'static',
       lines: [
-        { who: 'caption', text: 'Downstairs, every screen in the lobby turns to snow at once. The Extras walk out of the white noise.' },
+        { who: 'caption', text: 'Downstairs, every screen in the lobby turns to snow at once. The Greylings walk out of the white noise.' },
         { who: 'caption', text: 'Cal, Ingrid and Dolly arrive with an Evermore camera crew already filming them.' },
         { who: 'sunny', text: 'Is that Leon on the mezzanine?' },
         { who: 'theo', text: 'I am not here. I am billing by the hour.' },
@@ -48,7 +48,7 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 5,
       art: 'grow',
       lines: [
-        { who: 'caption', text: 'Static swells through the atrium roof. Ingrid stares at the live viewer count in the corner of the crew\'s monitor.' },
+        { who: 'caption', text: 'Inklash swells through the atrium roof. Ingrid stares at the live viewer count in the corner of the crew\'s monitor.' },
         { who: 'priya', text: 'Twelve million, the first one was this big. Thirty million, the second one was bigger. Tonight we have more.' },
         { who: 'priya', text: 'They are not coming out of the screens. They are coming out of the audience. The more people watch, the bigger they get.' },
         { who: 'dex', text: 'So the ratings are the monster.' },
@@ -104,7 +104,7 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 3,
       chapter: 'The lobby',
       intro: [
-        { who: 'caption', text: 'Three of them against a lobby full of Extras. Leon watches from the mezzanine.' },
+        { who: 'caption', text: 'Three of them against a lobby full of Greylings. Leon watches from the mezzanine.' },
         { who: 'dex', text: 'Together, then. Shine out!' },
       ],
     },
@@ -112,10 +112,10 @@ export const CLIFFHANGER: EpisodeScript = {
     {
       phase: 1,
       beat: 4,
-      chapter: 'Static',
+      chapter: 'Inklash',
       intro: [
-        { who: 'caption', text: 'Every third round, Static retunes the suits: each hero gets a new colour, so the mixes change. Read the cards before you mix.' },
-        { who: 'caption', text: 'Last week\'s ratings set tonight\'s audience. The bigger the audience, the stronger Static, and the more a showy finish pays.' },
+        { who: 'caption', text: 'Every third round, Inklash retunes the suits: each hero gets a new colour, so the mixes change. Read the cards before you mix.' },
+        { who: 'caption', text: 'Last week\'s ratings set tonight\'s audience. The bigger the audience, the stronger Inklash, and the more a showy finish pays.' },
       ],
     },
     { scene: 'maths' },

@@ -5,7 +5,7 @@ import { COLOURS, type BattleState, type FightDef, type MixId } from './types';
 
 /**
  * The monsters' gimmicks that act between rounds, after the monster's turn
- * (R4.2, R4.3). The Laugh Track's lives in ratings.ts, as in R1.
+ * (R4.2, R4.3). Solvent's lives in ratings.ts, as in R1.
  */
 export function roundEndGimmick(fight: FightDef, s: BattleState): void {
   if (fight.monster.gimmick === 'recap' && s.round % RECAP.every === 0) recap(s);
@@ -13,11 +13,11 @@ export function roundEndGimmick(fight: FightDef, s: BattleState): void {
   if (fight.monster.gimmick === 'rerun' && s.round % RERUN.every === 0) airClip(s);
 }
 
-/** Whether The Rerun has this mix on its reel: the audience has seen it (R6). */
+/** Whether Loopwyrm has this mix on its reel: the audience has seen it (R6). */
 export const onReel = (s: BattleState, id: MixId): boolean => s.reel?.includes(id) ?? false;
 
 /**
- * The Rerun airs the next clip on its reel: your own combo, played back at the
+ * Loopwyrm airs the next clip on its reel: your own combo, played back at the
  * team, a hit on every standing hero. A fresh mix shown since its last clip
  * upstages it: the clip is booed off, the crowd pays, and the reel learns the
  * fresh mixes. With nothing on its reel it has nothing to air yet.
@@ -96,7 +96,7 @@ function recap(s: BattleState): void {
   }
 }
 
-/** Static retunes the suits: a shuffle of the five colours, one to each hero present, in colour order. */
+/** Inklash retunes the suits: a shuffle of the five colours, one to each hero present, in colour order. */
 function retune(s: BattleState): void {
   const pool = COLOURS.map((_, c) => c);
   for (let i = pool.length - 1; i > 0; i--) {

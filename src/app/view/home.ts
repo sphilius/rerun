@@ -21,7 +21,7 @@ export interface Tile {
   progress: number | null;
   /** Tonight's audience, for an aired episode on the ratings-feed dial (R4.8). */
   dial: Dial | null;
-  /** The Rerun's reel, for an aired episode with The Rerun in it (R6). */
+  /** Loopwyrm's reel, for an aired episode with Loopwyrm in it (R6). */
   reel: ReelView | null;
   /** R6, the finale: the ending of the best run, and every ending seen. */
   ending: 'end' | 'record' | null;

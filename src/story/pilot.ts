@@ -26,7 +26,7 @@ export const PILOT: EpisodeScript = {
       beat: 2,
       art: 'monitor-cracks',
       lines: [
-        { who: 'caption', text: 'The monitor cracks. Laughter pours out of it, and so do the Extras: the faceless crowd from scripts that were never filmed.' },
+        { who: 'caption', text: 'The monitor cracks. Laughter pours out of it, and so do the Greylings: grey imps in cracked porcelain masks, from scripts that were never filmed.' },
         { who: 'dex', text: 'Those were cut in 2006.' },
         { who: 'caption', text: 'Cal still has the morpher. It was never a prop.' },
       ],
@@ -36,7 +36,7 @@ export const PILOT: EpisodeScript = {
       beat: 4,
       art: 'laugh-track',
       lines: [
-        { who: 'caption', text: 'The last Extra falls. Something bigger steps out of the screen, wearing a grin made of applause signs.' },
+        { who: 'caption', text: 'The last Greyling falls. Something bigger steps out of the screen, a gecko-man melting like wax, a dark crystal glowing at the tip of its tail.' },
         { who: 'monster', text: 'You were funnier in 2006.' },
         { who: 'dex', text: 'Everyone was.' },
       ],
@@ -46,7 +46,7 @@ export const PILOT: EpisodeScript = {
       beat: 5,
       art: 'grow',
       lines: [
-        { who: 'caption', text: 'Somewhere a phone is filming. The laughter swells, and Laugh Track swells with it, up past the lighting rig and through the roof.' },
+        { who: 'caption', text: 'Somewhere a phone is filming. The laughter swells, and Solvent swells with it, up past the lighting rig and through the roof.' },
       ],
     },
     {
@@ -97,7 +97,7 @@ export const PILOT: EpisodeScript = {
     {
       phase: 0,
       beat: 3,
-      chapter: 'The Extras',
+      chapter: 'The Greylings',
       intro: [
         { who: 'caption', text: 'Cal is alone, and the suit is tight in places it never used to be.' },
         { who: 'dex', text: 'Twenty years. Fine. Shine out!' },
@@ -107,8 +107,8 @@ export const PILOT: EpisodeScript = {
     {
       phase: 1,
       beat: 4,
-      chapter: 'Laugh Track',
-      intro: [{ who: 'caption', text: 'Laugh Track feeds on a dull scene. Keep the cameras busy.' }],
+      chapter: 'Solvent',
+      intro: [{ who: 'caption', text: 'Solvent feeds on a dull scene. Keep the cameras busy.' }],
     },
     { scene: 'grow' },
     { scene: 'combine' },
@@ -116,7 +116,7 @@ export const PILOT: EpisodeScript = {
       phase: 2,
       beat: 7,
       intro: [
-        { who: 'caption', text: "St. Lumen's Hospital is two blocks east. Watch where Laugh Track looks before you swing." },
+        { who: 'caption', text: "St. Lumen's Hospital is two blocks east. Watch where Solvent looks before you swing." },
         { who: 'priya', text: 'The sword is foam too. It will work once. Maybe.' },
       ],
     },

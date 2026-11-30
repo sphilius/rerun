@@ -44,7 +44,7 @@ describe('battle screen model', () => {
     expect(menu.map((o) => o.key)).toEqual(menu.map((_, i) => String(i + 1)));
   });
 
-  it('tells the player how many ratings the round needs to keep Laugh Track from healing', () => {
+  it('tells the player how many ratings the round needs to keep Solvent from healing', () => {
     const s = rules.init(1);
     expect(laughLine(s)).toEqual({ earned: 0, needed: 15 });
   });
@@ -76,7 +76,7 @@ describe('end card', () => {
   });
 });
 
-describe('The Rerun on the HUD (R6)', async () => {
+describe('Loopwyrm on the HUD (R6)', async () => {
   const { gimmickLine } = await import('../src/app/view/model');
   const { FIGHTS, battleRules } = await import('../src/sim/battle');
   const fight = { ...FIGHTS.rerun!, reel: ['violet', 'teal'] as const };

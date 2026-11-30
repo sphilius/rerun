@@ -45,9 +45,9 @@ function describe(e: BattleEvent): string {
     case 'ratings':
       return `+${e.points} ratings (${e.why}).`;
     case 'laugh':
-      return `The audience laughs. Laugh Track heals ${e.heal}.`;
+      return `The audience laughs. Solvent heals ${e.heal}.`;
     case 'retune':
-      return `Static retunes the suits: ${e.heroes.map((h, i) => `${name(h)} in ${HERO_NAMES[e.suits[i]!]}`).join(', ')}. New colours, new mixes.`;
+      return `Inklash retunes the suits: ${e.heroes.map((h, i) => `${name(h)} in ${HERO_NAMES[e.suits[i]!]}`).join(', ')}. New colours, new mixes.`;
     case 'recap':
       return `"Previously on Chroma Crew!" ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} come off.` : 'Nobody was suited.'}${e.mixes ? ` The recap shows ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}.` : ''}`;
     case 'clip':

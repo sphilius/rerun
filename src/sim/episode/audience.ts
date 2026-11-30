@@ -6,7 +6,7 @@ import type { EpisodeDef, PhaseDef } from './types';
  * The ratings-feed dial (R4.4): the episode-3 reveal that the monsters feed on
  * being watched. Last week's ratings against last week's par set this week's
  * audience, 0 to 3. Each level makes the episode's monster tougher (in the fight
- * it also hits harder; the warm-up wave of Extras is left alone), and a showy
+ * it also hits harder; the warm-up wave of Greylings is left alone), and a showy
  * final blow pay more. The level is built into the episode before it starts and
  * named in its rules id, so the simulation stays pure and a share code replays
  * the same monsters.
@@ -32,7 +32,7 @@ export function withAudience(ep: EpisodeDef, level: number): EpisodeDef {
   if (!ep.dial || a === 0) return ep;
   const phase = (p: PhaseDef): PhaseDef => {
     if (p.kind === 'battle') {
-      // The Extras are the crowd, not the monster: a warm-up wave is played as written.
+      // The Greylings are the crowd, not the monster: a warm-up wave is played as written.
       if (p.fight.monster.id === 'extras') return p;
       const fight: FightDef = { ...p.fight, audience: a, monster: { ...p.fight.monster, hp: tougher(p.fight.monster.hp, a), hit: harder(p.fight.monster.hit, a) } };
       return { kind: 'battle', fight };

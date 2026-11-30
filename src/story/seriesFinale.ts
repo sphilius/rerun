@@ -3,7 +3,7 @@ import type { EpisodeScript } from './types';
 /**
  * Episode 4, "Series Finale", on the owner's ten classic beats. A placeholder
  * draft: every line is for the owner to rewrite. Keisha chooses the team and goes
- * off-script live; The Rerun knows every move the team made this season; Leon
+ * off-script live; Loopwyrm knows every move the team made this season; Leon
  * gives up his cut; the five morph together for the first time; and the
  * finale's choice ends the broadcast or keeps it on air for record ratings.
  */
@@ -11,7 +11,7 @@ export const SERIES_FINALE: EpisodeScript = {
   episode: 'series-finale',
   number: 4,
   title: 'Series Finale',
-  speakers: { monster: 'The Rerun' },
+  speakers: { monster: 'Loopwyrm' },
   scenes: [
     {
       id: 'countdown',
@@ -31,7 +31,7 @@ export const SERIES_FINALE: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot is playing Chroma Crew! at once: the Pilot, the party, the lobby, over and over.' },
         { who: 'theo', text: 'Evermore is running the whole season back to back. No royalties, naturally.' },
-        { who: 'caption', text: 'The Extras walk out of the reruns. Four of them this time. Keisha is not answering her phone.' },
+        { who: 'caption', text: 'The Greylings walk out of the reruns. Four of them this time. Keisha is not answering her phone.' },
       ],
     },
     {
@@ -50,7 +50,7 @@ export const SERIES_FINALE: EpisodeScript = {
       beat: 5,
       art: 'mast',
       lines: [
-        { who: 'caption', text: 'The Rerun climbs the Evermore broadcast mast, the one that sends the show to every screen in the city, and it grows with every viewer that tunes in.' },
+        { who: 'caption', text: 'Loopwyrm climbs the Evermore broadcast mast, the one that sends the show to every screen in the city, and it grows with every viewer that tunes in.' },
         { who: 'monster', text: 'Stay tuned.' },
       ],
     },
@@ -70,7 +70,7 @@ export const SERIES_FINALE: EpisodeScript = {
       beat: 9,
       art: 'mast',
       lines: [
-        { who: 'caption', text: 'The Rerun is down. The mast is still broadcasting, and the viewer count is still climbing.' },
+        { who: 'caption', text: 'Loopwyrm is down. The mast is still broadcasting, and the viewer count is still climbing.' },
         { who: 'vance', text: 'Keisha, this is the biggest night television has ever had. Keep it on air and Evermore renews the show. All of you, for as long as you want.' },
         { who: 'priya', text: 'Every viewer makes the next one bigger. If it stays on, they keep coming.' },
         { who: 'bea', text: 'It is your call too. All five of us.' },
@@ -131,7 +131,7 @@ export const SERIES_FINALE: EpisodeScript = {
       beat: 3,
       chapter: 'Stage 4',
       intro: [
-        { who: 'caption', text: 'Four of them against a stage full of Extras. A fifth suit hangs on the rail, unclaimed.' },
+        { who: 'caption', text: 'Four of them against a stage full of Greylings. A fifth suit hangs on the rail, unclaimed.' },
         { who: 'dex', text: 'Shine out!' },
       ],
     },
@@ -139,9 +139,9 @@ export const SERIES_FINALE: EpisodeScript = {
     {
       phase: 1,
       beat: 4,
-      chapter: 'The Rerun',
+      chapter: 'Loopwyrm',
       intro: [
-        { who: 'caption', text: 'The Rerun has your best runs from episodes 1 to 3 on its reel. A mix on its reel is a rerun: half ratings, and no flair as the final blow.' },
+        { who: 'caption', text: 'Loopwyrm has your best runs from episodes 1 to 3 on its reel. A mix on its reel is a rerun: half ratings, and no flair as the final blow.' },
         { who: 'caption', text: 'Every third round it airs a clip of one back at the whole team. Show it a mix it has not seen first, and the crowd boos the clip off. Then it learns that one too.' },
       ],
     },

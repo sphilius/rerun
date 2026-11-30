@@ -6,7 +6,7 @@ import { EPISODE_VERSION, cleanReel, episodeFromRulesId, episodeRules, takesReel
 import { SEASON } from '../../story';
 
 /**
- * The Rerun is built from your replays (R6): the saved best run of every
+ * Loopwyrm is built from your replays (R6): the saved best run of every
  * episode before the finale is re-run from its share code, and every colour
  * mix it used is counted. The most used, up to five, are its reel. Pure: it
  * reads the save and runs the deterministic sim, nothing else.
@@ -45,7 +45,7 @@ export function mixUses(code: string): Map<MixId, number> | null {
   }
 }
 
-/** The Rerun's reel for an episode from the save, or null for an episode without The Rerun. */
+/** Loopwyrm's reel for an episode from the save, or null for an episode without Loopwyrm. */
 export function reelFor(ep: EpisodeDef, save: SaveData): ReelView | null {
   if (!takesReel(ep)) return null;
   const before = SEASON.slice(0, Math.max(0, SEASON.findIndex((e) => e.id === ep.id)));
@@ -77,10 +77,10 @@ function writtenReel(ep: EpisodeDef): MixId[] {
 
 const nameOf = (id: MixId): string => MIXES.find((m) => m.id === id)?.name ?? id;
 
-/** One line for the screen: what The Rerun has on its reel, and where it got it. */
+/** One line for the screen: what Loopwyrm has on its reel, and where it got it. */
 export function reelLine(view: ReelView): string {
-  if (view.runs === 0) return `The Rerun has the 2006 show's best-known mixes on its reel: ${view.uses.map((u) => u.name).join(', ')}. Watch episodes 1 to 3 and it learns yours instead.`;
-  if (view.reel.length === 0) return 'The Rerun has watched your episodes and found no mixes to air. Nothing on its reel yet.';
+  if (view.runs === 0) return `Loopwyrm has the 2006 show's best-known mixes on its reel: ${view.uses.map((u) => u.name).join(', ')}. Watch episodes 1 to 3 and it learns yours instead.`;
+  if (view.reel.length === 0) return 'Loopwyrm has watched your episodes and found no mixes to air. Nothing on its reel yet.';
   const shown = view.uses.slice(0, view.reel.length).map((u) => `${u.name} (${u.uses}x)`);
-  return `The Rerun has watched your best runs and put your favourite mixes on its reel: ${shown.join(', ')}. Mixes on its reel pay half, and it airs them back at you.`;
+  return `Loopwyrm has watched your best runs and put your favourite mixes on its reel: ${shown.join(', ')}. Mixes on its reel pay half, and it airs them back at you.`;
 }

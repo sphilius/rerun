@@ -134,7 +134,7 @@ describe('the whole Pilot episode (wave, fight, giant fight, retakes)', () => {
 
 /**
  * R4: every later episode meets the Pilot's whole-episode budgets, at the audience level it is played at (all four for an episode with the dial).
- * R6: an episode with The Rerun meets them with an empty reel, the 2006 show's reel and a long one, since every player brings their own.
+ * R6: an episode with Loopwyrm meets them with an empty reel, the 2006 show's reel and a long one, since every player brings their own.
  */
 const REELS: Record<string, string[] | null> = { 'as written': null, empty: [], long: ['violet', 'sunburst', 'amber', 'lime', 'seafoam'] };
 describe.each(Object.keys(EPISODES).filter((id) => id !== 'pilot'))('the whole episode: %s', (id) => {
