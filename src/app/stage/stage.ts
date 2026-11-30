@@ -6,6 +6,8 @@ import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { firstMesh, modelCopy } from './models';
+import { cueSound } from '../view/sounds';
+import { audio } from '../audio';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -546,6 +548,11 @@ export class Stage {
 
   private async playOne(cue: Cue): Promise<void> {
     const hero = (c: number) => this.heroes[c] ?? null;
+    const sound = cueSound(cue);
+    if (sound) {
+      if (sound.delayMs) void this.wait(sound.delayMs).then(() => audio.sfx(sound.use));
+      else audio.sfx(sound.use);
+    }
     switch (cue.kind) {
       case 'hero-strike': {
         const rig = hero(cue.hero);

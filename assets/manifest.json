@@ -11,6 +11,146 @@
       "ownAccount": true,
       "task": "preview 01a22b32-70be-70ad-bad9-6a196043c64c, refine 01a22b33-9382-7780-b0aa-3602919b78a3",
       "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "sfx/strike.mp3",
+      "use": "sfx:strike",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Cartoon kids' TV punch impact, foam glove hitting a rubber monster costume, short punchy whump with a tiny slap, dry studio",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/morph.mp3",
+      "use": "sfx:morph",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Retro 2000s kids' superhero transformation sound: rising shimmering synth sweep, crystal chime sparkle, ending in a bright whoosh and a short power chord sting, about 1.5 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/pose.mp3",
+      "use": "sfx:pose",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Small TV studio audience going \"ooooh!\" impressed, with a couple of camera flash pops, short, about 1.5 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/mix.mp3",
+      "use": "sfx:mix",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Two-colour combo special attack for a kids' sentai show: two rising synth tones merge into a sparkling chord, then a big bright energy blast, about 2 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/monster-hit.mp3",
+      "use": "sfx:monster-hit",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Rubber-suit monster swipes and hits a hero: heavy whoosh into a meaty thud and a grunt-free body fall onto a stage floor, short",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/laugh.mp3",
+      "use": "sfx:laugh",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Canned sitcom laugh track, a cheesy recorded studio audience laughing, slightly too long and a little eerie at the tail, about 2.5 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/cheer.mp3",
+      "use": "sfx:cheer",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Studio audience cheering and applauding with whistles, enthusiastic, about 2 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/boo.mp3",
+      "use": "sfx:boo",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Studio audience booing and jeering at a rerun, playful pantomime boos, about 2 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/titan-punch.mp3",
+      "use": "sfx:titan-punch",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant robot punch made of foam and steel hitting a giant monster: huge hollow whump, creaking servo, deep boom with a city rumble tail, about 2 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/guard.mp3",
+      "use": "sfx:guard",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant robot blocking a blow with its forearm: heavy metallic clang with a deep thud and a hydraulic hiss, short",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/collapse.mp3",
+      "use": "sfx:collapse",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "A miniature model building collapsing on a toy city set: cracking plaster, tumbling small bricks, glass tinkle and a dust rumble, about 2.5 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/finisher.mp3",
+      "use": "sfx:finisher",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Giant robot finishing move: sword energy charging up with a rising electric whine, a heroic brass stab, then a massive slash and explosion, about 3 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/ko.mp3",
+      "use": "sfx:ko",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Old CRT television switching off: a burst of white-noise static that collapses into a thin high whine and a click, about 1.5 seconds",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+    },
+    {
+      "file": "sfx/ui.mp3",
+      "use": "sfx:ui",
+      "provider": "elevenlabs",
+      "model": "eleven_text_to_sound_v3",
+      "prompt": "Soft friendly user interface select blip, a short rounded synth tick for a streaming app menu, very short",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     }
   ]
 }

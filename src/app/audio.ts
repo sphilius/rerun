@@ -192,6 +192,9 @@ export function installAudio(): void {
   const unlock = () => audio.unlock();
   window.addEventListener('keydown', unlock, true);
   window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement | null)?.closest?.('button')) audio.sfx('sfx:ui');
+  });
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'm' && e.key !== 'M') return;
     const t = e.target as HTMLElement | null;
