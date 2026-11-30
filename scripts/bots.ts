@@ -44,6 +44,20 @@ for (const giant of Object.values(GIANTS)) {
   console.log('');
 }
 
+// R5: the style bot in every loadout of every Garage giant (`--fight garage`).
+if (!only || only === 'garage') {
+  const { LOADOUTS, partsOf } = await import('../src/sim/garage');
+  const { styleGiant } = await import('../src/bots/giantBots');
+  for (const giant of Object.values(GIANTS).filter((g) => g.garage)) {
+    console.log(`giant-${giant.id} in the Garage: the style bot in each loadout (win, standing, score median)`);
+    for (let l = 0; l < LOADOUTS; l++) {
+      const r = giantPlaytest(giant, { ...styleGiant, fit: (_d, rng) => [l, rng] }, seeds);
+      console.log(`  ${String(l).padStart(2)} ${partsOf(l).map((p) => p.short).join(', ').padEnd(44)} ${(r.winRate * 100).toFixed(0).padStart(3)} %  ${(r.standingRate * 100).toFixed(0).padStart(3)} %  ${r.score.median}`);
+    }
+    console.log('');
+  }
+}
+
 if (!only || only.startsWith('ep-')) {
   const { EPISODES } = await import('../src/sim/episode');
   const { EPISODE_BOTS, SECONDS_PER_LINE, episodePlaytest } = await import('../src/bots/episodeBots');

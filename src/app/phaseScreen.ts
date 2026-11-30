@@ -1,6 +1,6 @@
 import type { BattleState, FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
-import type { GiantDef, GiantState } from '../sim/giant';
+import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
 import { CAST, SHOW, speakerName, type EpisodeScript, type Line } from '../story';
 import { AUTO_BOT, autoInput } from './autodrive';
 import { stopwatch } from './timings';
@@ -96,7 +96,7 @@ export class PhaseScreen {
     this.shownAttempt = state.attempt;
     this.log.innerHTML = '';
     const phase = phaseOf(this.ep, state);
-    if (phase.kind === 'giant') this.stage.setGiant(phase.giant, state.giant!);
+    if (phase.kind === 'giant') this.stage.setGiant(giantDefFor(phase.giant, state.giant!), state.giant!);
     else this.stage.setBattle(phase.fight, state.battle!);
     this.render(state, -1);
   }
@@ -145,7 +145,7 @@ export class PhaseScreen {
     const phase = phaseOf(this.ep, next);
     if (phase.kind === 'giant' && next.giant) {
       for (const e of next.giant.events) {
-        const line = describeGiantEvent(phase.giant, e);
+        const line = describeGiantEvent(giantDefFor(phase.giant, next.giant), e);
         if (line) this.addLog(line);
       }
       await this.stage.play(giantCues(next.giant.events));
@@ -278,7 +278,7 @@ export class PhaseScreen {
   private chooseGiant(def: GiantDef, g: GiantState, state: EpisodeState, done: (i: EpisodeInput) => void): void {
     this.render(state, -1);
     this.menu.innerHTML = '';
-    this.menu.appendChild(span('rr-menu-title', `${def.titan.name}`));
+    this.menu.appendChild(span('rr-menu-title', `${giantDefFor(def, g).titan.name}`));
     const options = giantActions(def, g);
     for (const o of options) this.menu.appendChild(button(o.key, o.label, o.detail, () => done(o.input!)));
     this.setKeys((e) => {
@@ -302,7 +302,7 @@ export class PhaseScreen {
     const rate = div('rr-ratings');
     if (phase.kind === 'giant' && state.giant) {
       const g = state.giant;
-      const def = phase.giant;
+      const def = giantDefFor(phase.giant, g);
       rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + g.ratings)));
       this.top.appendChild(rate);
       this.foe.innerHTML = '';

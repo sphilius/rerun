@@ -1,8 +1,8 @@
 import { LINE_SECONDS } from '../story/season';
 import { seedRng, type RngState } from '../sim/rng';
-import { episodeInputs, episodeRules, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { episodeInputs, episodeRules, isGiantInput, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { greedyBot, randomBot, secondsFor, spread, styleBot, type Bot, type Spread } from './bots';
-import { greedyGiant, randomGiant, styleGiant, type GiantBot } from './giantBots';
+import { chooseGiant, greedyGiant, randomGiant, styleGiant, type GiantBot } from './giantBots';
 
 /** A whole-episode player: one battle bot and one giant bot, going on after a won phase and retrying a lost one whenever it may. */
 export interface EpisodeBot {
@@ -22,7 +22,7 @@ export function chooseEpisodeInput(ep: EpisodeDef, state: EpisodeState, bot: Epi
   const between = legal.find((i) => isRetry(i) || isNext(i));
   if (between) return [between, rng];
   const phase = phaseOf(ep, state);
-  if (phase.kind === 'giant') return bot.giant.choose(state.giant!, phase.giant, rng);
+  if (phase.kind === 'giant') return chooseGiant(bot.giant, state.giant!, phase.giant, rng);
   return bot.battle.choose(state.battle!, phase.fight, rng);
 }
 
@@ -66,7 +66,8 @@ export function phaseTimes(ep: EpisodeDef, run: EpisodeRun, seed: number): Phase
   for (const input of run.inputs) {
     const at = state.phase;
     state = rules.step(state, input);
-    if (isNext(input) || isRetry(input)) continue;
+    // Moves only: the Garage's fit is a menu, timed apart (R5).
+    if (isNext(input) || isRetry(input) || (isGiantInput(input) && input.titan === 'fit')) continue;
     const t = out[at]!;
     t.inputs += 1;
     t.monsterAttacks +=

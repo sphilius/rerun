@@ -1,7 +1,8 @@
 import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
-import { AUDIENCE_NAMES, EPISODE_VERSION, audienceLevel, episodeRules, isNext, isRetry, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { AUDIENCE_NAMES, EPISODE_VERSION, audienceLevel, episodeRules, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { needsFit, type GiantDef } from '../sim/giant';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
@@ -14,6 +15,7 @@ import { autoplayPlan, type AfterEpisode } from './view/autoplay';
 import { reportRows } from './view/model';
 import { dialEffect } from './view/dial';
 import { isLastAired, seasonSummary } from './view/season';
+import { budgetLine } from './view/garage';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -42,6 +44,12 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     state = rules.step(state, input);
     keep();
   };
+  // R5: a Garage giant takes its parts before the fight, and again on a retake.
+  const fitIfNeeded = async () => {
+    const phase = phaseOf(ep, state);
+    if (phase.kind !== 'giant' || !state.giant || !needsFit(phase.giant, state.giant)) return;
+    apply({ titan: 'fit', loadout: await chooseLoadout(root, phase.giant, session) });
+  };
 
   try {
     for (; at < script.order.length; at++) {
@@ -52,6 +60,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         await playScene(root, scene, session, script);
         continue;
       }
+      await fitIfNeeded();
       screen ??= new PhaseScreen(root, ep, script, session);
       screen.enter(state);
       // A resumed phase picks up where it was, without its intro again.
@@ -65,6 +74,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         if (isRetry(input)) {
           await screen.say(script.retake);
           apply(input);
+          await fitIfNeeded();
           screen.enter(state);
           await screen.say(step.intro);
           continue;
@@ -90,6 +100,12 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   } finally {
     screen?.dispose();
   }
+}
+
+/** The Garage's parts for a Garage giant (R5.5): the Garage screen, loaded when an episode first needs it. */
+async function chooseLoadout(root: HTMLElement, def: GiantDef, session?: Session): Promise<number> {
+  const { openGarage } = await import('./garage');
+  return openGarage(root, def, session);
 }
 
 /** Saving is a convenience; the game runs without it. */
@@ -238,6 +254,8 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     );
     card.appendChild(box);
   }
+  // R5.7: tonight's ratings may have raised the season's best, and with it the Garage budget.
+  if (won) card.appendChild(text('rr-e-next', budgetLine(loadSave())));
   if (plan.upcoming) {
     card.appendChild(text('rr-e-next', `Next on ${SHOW.service}: Episode ${plan.upcoming.number}, "${plan.upcoming.title}". Coming next week. ${plan.upcoming.teaser}`));
   }

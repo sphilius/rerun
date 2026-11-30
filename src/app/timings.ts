@@ -6,9 +6,9 @@
  * simulation. Kept in this browser only, under its own key; Settings shows a
  * summary to copy. Off when the setting is off or a bot is playing.
  */
-export type TimingKind = 'hero' | 'giant' | 'playback' | 'playback-monster' | 'line' | 'episode';
+export type TimingKind = 'hero' | 'giant' | 'playback' | 'playback-monster' | 'line' | 'episode' | 'garage';
 
-export const TIMING_KINDS: readonly TimingKind[] = ['hero', 'giant', 'playback', 'playback-monster', 'line', 'episode'];
+export const TIMING_KINDS: readonly TimingKind[] = ['hero', 'giant', 'playback', 'playback-monster', 'line', 'episode', 'garage'];
 
 export const TIMING_LABELS: Record<TimingKind, string> = {
   hero: 'Choosing a hero move',
@@ -17,6 +17,7 @@ export const TIMING_LABELS: Record<TimingKind, string> = {
   'playback-monster': 'A move playing out, with monster attacks',
   line: 'Reading a story line',
   episode: 'A whole episode (minutes)',
+  garage: 'Building the Titan in the Garage (R5)',
 };
 
 /** Samples longer than this are someone away from the keyboard, not thinking, and are dropped (whole episodes excepted). */
@@ -27,7 +28,7 @@ const KEY = 'rerun.timings';
 export type Timings = Record<TimingKind, number[]>;
 
 export function emptyTimings(): Timings {
-  return { hero: [], giant: [], playback: [], 'playback-monster': [], line: [], episode: [] };
+  return { hero: [], giant: [], playback: [], 'playback-monster': [], line: [], episode: [], garage: [] };
 }
 
 /** Adds one sample, dropping away-from-keyboard ones and keeping the newest MAX_SAMPLES. */

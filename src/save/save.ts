@@ -39,15 +39,23 @@ export function defaultSettings(): Settings {
   return { volume: 0.8, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true };
 }
 
+/** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */
+export interface GarageSave {
+  owned: string[];
+  /** A loadout code, 0 to 26 (src/sim/garage). */
+  fitted: number;
+}
+
 export interface SaveData {
   v: typeof SAVE_VERSION;
   settings: Settings;
   episodes: Record<string, EpisodeRecord>;
   inProgress: InProgress | null;
+  garage: GarageSave;
 }
 
 export function emptySave(): SaveData {
-  return { v: SAVE_VERSION, settings: defaultSettings(), episodes: {}, inProgress: null };
+  return { v: SAVE_VERSION, settings: defaultSettings(), episodes: {}, inProgress: null, garage: { owned: [], fitted: 0 } };
 }
 
 /** Parses stored text. Anything unreadable or from an unknown version falls back to an empty save. */
@@ -80,6 +88,12 @@ export function parseSave(text: string | null): SaveData {
       }
     }
   }
+  // R5 added the Garage to version 2: a save without it has nothing bought.
+  const g = raw.garage;
+  if (isRecord(g)) {
+    if (Array.isArray(g.owned)) save.garage.owned = [...new Set(g.owned.filter((id): id is string => typeof id === 'string'))];
+    if (Number.isInteger(g.fitted) && (g.fitted as number) >= 0 && (g.fitted as number) < 27) save.garage.fitted = g.fitted as number;
+  }
   const ip = raw.inProgress;
   if (isRecord(ip) && typeof ip.episode === 'string' && typeof ip.code === 'string' && Number.isInteger(ip.step) && (ip.step as number) >= 0) {
     save.inProgress = { episode: ip.episode, code: ip.code, step: ip.step as number };
@@ -104,6 +118,17 @@ export function noteRatings(save: SaveData, episode: string, ratings: number): S
 /** Changes one setting. */
 export function setSetting<K extends keyof Settings>(save: SaveData, key: K, value: Settings[K]): SaveData {
   return { ...save, settings: { ...save.settings, [key]: value } };
+}
+
+/** Notes a bought part (R5). The budget check is the Garage's (src/app/view/garage.ts). */
+export function ownPart(save: SaveData, id: string): SaveData {
+  if (save.garage.owned.includes(id)) return save;
+  return { ...save, garage: { ...save.garage, owned: [...save.garage.owned, id] } };
+}
+
+/** Notes the loadout fitted last, to offer it first next time (R5). */
+export function setFitted(save: SaveData, loadout: number): SaveData {
+  return { ...save, garage: { ...save.garage, fitted: loadout } };
 }
 
 /** Erases progress and records but keeps the settings. */

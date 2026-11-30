@@ -1,4 +1,4 @@
 export * from './types';
-export { GIANT_RATINGS, GIANT_VERSION } from './tuning';
+export { GIANT_RATINGS, GIANT_VERSION, KNOCK_THROUGH } from './tuning';
 export { GIANTS } from './giants';
-export { GIANT_ACTIONS, finisherOpen, giantInputs, giantRules, initGiant } from './rules';
+export { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, giantRules, initGiant, isFit, needsFit } from './rules';

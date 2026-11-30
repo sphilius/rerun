@@ -1,8 +1,9 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
-import { GIANT_RATINGS, GIANT_VERSION } from './tuning';
+import { GIANT_RATINGS, GIANT_VERSION, KNOCK_THROUGH } from './tuning';
+import { LOADOUTS, isLoadout, titanFor } from '../garage/parts';
 import { AUDIENCE_FLAIR_BONUS } from '../battle/tuning';
-import type { GiantAction, GiantDef, GiantEvent, GiantInput, GiantRatingReason, GiantState } from './types';
+import type { FitInput, GiantAction, GiantDef, GiantEvent, GiantInput, GiantRatingReason, GiantState } from './types';
 
 export const GIANT_ACTIONS: readonly GiantAction[] = ['punch', 'guard', 'charge', 'finisher'];
 
@@ -36,26 +37,38 @@ export function initGiant(def: GiantDef, seed: number): GiantState {
   return s;
 }
 
+/** R5: whether a Garage giant is waiting for its parts. */
+export const needsFit = (def: GiantDef, s: GiantState): boolean => def.garage === true && s.loadout === undefined && s.outcome === 'ongoing';
+
+/** The fight as it is being played: a Garage giant with its fitted Titan, any other giant as written. */
+export const giantDefFor = (def: GiantDef, s: GiantState): GiantDef => (def.garage && s.loadout !== undefined ? titanFor(def, s.loadout) : def);
+
+export const isFit = (input: GiantInput): input is FitInput => input.titan === 'fit';
+
 /** Whether the one-use finisher is open: the Titan is low enough and has not used it. */
 export function finisherOpen(def: GiantDef, s: GiantState): boolean {
-  return !s.finisherUsed && s.titan.hp * 100 <= s.titan.maxHp * def.finisherBelowPct;
+  if (needsFit(def, s)) return false;
+  return !s.finisherUsed && s.titan.hp * 100 <= s.titan.maxHp * giantDefFor(def, s).finisherBelowPct;
 }
 
-/** Every input the player may make now. */
+/** Every input the player may make now: in a Garage giant, first every loadout; then the moves. */
 export function giantInputs(def: GiantDef, s: GiantState): GiantInput[] {
   if (s.outcome !== 'ongoing') return [];
+  if (needsFit(def, s)) return Array.from({ length: LOADOUTS }, (_, loadout): GiantInput => ({ titan: 'fit', loadout }));
   const out: GiantInput[] = [{ titan: 'punch' }, { titan: 'guard' }];
   if (!s.titan.charged) out.push({ titan: 'charge' });
   if (finisherOpen(def, s)) out.push({ titan: 'finisher' });
   return out;
 }
 
-function stepGiant(def: GiantDef, prev: GiantState, input: GiantInput): GiantState {
+function stepGiant(written: GiantDef, prev: GiantState, input: GiantInput): GiantState {
   if (prev.outcome !== 'ongoing') throw new IllegalInput('the giant fight is over');
   if (typeof input !== 'object' || input === null) throw new IllegalInput(`input is not an action: ${String(input)}`);
-  if (!giantInputs(def, prev).some((i) => i.titan === input.titan)) {
+  if (isFit(input)) return fit(written, prev, input);
+  if (!giantInputs(written, prev).some((i) => i.titan === input.titan)) {
     throw new IllegalInput(`illegal giant input ${JSON.stringify(input)} in round ${prev.round}`);
   }
+  const def = giantDefFor(written, prev);
   const s: GiantState = {
     ...prev,
     titan: { ...prev.titan },
@@ -73,11 +86,19 @@ function stepGiant(def: GiantDef, prev: GiantState, input: GiantInput): GiantSta
       hit(s, dmg);
       s.events.push({ e: 'punch', dmg, charged });
       rate(s, charged ? GIANT_RATINGS.charged : GIANT_RATINGS.punch, charged ? 'charged' : 'punch');
+      if (charged && def.titan.knockThrough && !s.knocked && s.monster.hp > 0) {
+        s.knocked = true;
+        hit(s, KNOCK_THROUGH.dmg);
+        s.cityDamage += KNOCK_THROUGH.city;
+        s.events.push({ e: 'knock-through', dmg: KNOCK_THROUGH.dmg, city: KNOCK_THROUGH.city });
+        rate(s, GIANT_RATINGS.smash, 'smash');
+      }
       break;
     }
     case 'guard': {
       guarding = true;
-      const dmg = roll(s, def.titan.punch[0], def.titan.punch[1]) >> 1;
+      const shove = roll(s, def.titan.punch[0], def.titan.punch[1]);
+      const dmg = def.titan.fullShove ? shove : shove >> 1;
       hit(s, dmg);
       s.events.push({ e: 'guard', dmg });
       break;
@@ -96,7 +117,7 @@ function stepGiant(def: GiantDef, prev: GiantState, input: GiantInput): GiantSta
       break;
   }
   if (s.monster.hp <= 0) {
-    if (finalBlow === 'finisher') rate(s, GIANT_RATINGS.flair + AUDIENCE_FLAIR_BONUS * (def.audience ?? 0), 'flair');
+    if (finalBlow === 'finisher') rate(s, GIANT_RATINGS.flair + (def.flairBonus ?? 0) + AUDIENCE_FLAIR_BONUS * (def.audience ?? 0), 'flair');
     if (s.building.hp > 0) rate(s, GIANT_RATINGS.standing, 'standing');
     rate(s, GIANT_RATINGS.win, 'win');
     s.outcome = 'won';
@@ -106,6 +127,7 @@ function stepGiant(def: GiantDef, prev: GiantState, input: GiantInput): GiantSta
   if (guarding) {
     const saved = s.aim === 'building' && s.building.hp > 0;
     rate(s, saved ? GIANT_RATINGS.save : GIANT_RATINGS.guard, saved ? 'save' : 'guard');
+    if (def.titan.guardCharges && !s.titan.charged) s.titan.charged = true;
   }
   monsterTurn(def, s, guarding);
   if (s.outcome !== 'ongoing') return s;
@@ -124,7 +146,7 @@ function stepGiant(def: GiantDef, prev: GiantState, input: GiantInput): GiantSta
 function monsterTurn(def: GiantDef, s: GiantState, guarding: boolean): void {
   const dmg = roll(s, def.monster.hit[0], def.monster.hit[1]);
   if (guarding || s.aim === 'titan' || s.building.hp <= 0) {
-    const d = guarding ? dmg >> 1 : dmg;
+    const d = guarding ? dmg >> (def.titan.guardShift ?? 1) : dmg;
     s.titan.hp = Math.max(0, s.titan.hp - d);
     s.events.push({ e: 'giant-hit', target: 'titan', dmg: d, guarded: guarding });
     if (s.titan.hp <= 0) {
@@ -133,7 +155,9 @@ function monsterTurn(def: GiantDef, s: GiantState, guarding: boolean): void {
     }
     return;
   }
-  const d = Math.min(dmg, s.building.hp);
+  const held = def.titan.brace ? dmg - (dmg >> 1) : 0;
+  if (held) s.events.push({ e: 'brace', held });
+  const d = Math.min(dmg - held, s.building.hp);
   s.building.hp -= d;
   s.cityDamage += d;
   s.events.push({ e: 'giant-hit', target: 'building', dmg: d, guarded: false });
@@ -143,6 +167,16 @@ function monsterTurn(def: GiantDef, s: GiantState, guarding: boolean): void {
     s.ratings -= loss;
     s.events.push({ e: 'ratings', amount: -loss, why: 'collapse' });
   }
+}
+
+/** R5: the parts go on before the first move; the Titan stands up with their HP. No round passes. */
+function fit(def: GiantDef, prev: GiantState, input: FitInput): GiantState {
+  if (!needsFit(def, prev)) throw new IllegalInput(def.garage ? 'the parts are already fitted' : 'this Titan has no Garage');
+  if (!isLoadout(input.loadout)) throw new IllegalInput(`no loadout ${JSON.stringify(input.loadout)}`);
+  const built = titanFor(def, input.loadout);
+  const s: GiantState = { ...prev, titan: { ...prev.titan, hp: built.titan.hp, maxHp: built.titan.hp }, loadout: input.loadout, events: [] };
+  s.events.push({ e: 'fit', loadout: input.loadout, hp: built.titan.hp });
+  return s;
 }
 
 function rollAim(def: GiantDef, s: GiantState): void {
