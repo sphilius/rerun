@@ -2,17 +2,6 @@
   "note": "Every generated or third-party asset shipped in public/assets must have an entry here. See CLAUDE.md, Assets.",
   "assets": [
     {
-      "file": "models/laugh-track.glb",
-      "use": "model:laugh-track",
-      "provider": "meshy",
-      "model": "meshy text-to-3d (ai_model latest, standard)",
-      "prompt": "A full-body monster costume from a 2006 low-budget kids' tokusatsu TV show: foam latex and glossy painted plastic, bright studio light, cheap on purpose. A stocky purple comedy monster whose huge grinning mouth is a row of glowing APPLAUSE light-box signs, small googly eyes, a red velvet stage-curtain cape, big white gloved hands like a game-show host, standing in a neutral A-pose, toy-like proportions.",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "task": "preview 01a22b32-70be-70ad-bad9-6a196043c64c, refine 01a22b33-9382-7780-b0aa-3602919b78a3",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
-    },
-    {
       "file": "sfx/strike.mp3",
       "use": "sfx:strike",
       "provider": "elevenlabs",
@@ -1345,6 +1334,61 @@
       "flow": "R1FwhfPD2qTen5OAaBA6",
       "generation": "qdbe9jJ7n07S9NtFfjeP",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "models/laugh-track.glb",
+      "use": "model:laugh-track",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Solvent: lanky green gecko-man melting like wax, violet crystal on the tail tip. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation VOSDZpQ6FJCFAOv5vQMj, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bd6-bf68-77a3-8605-5ba2303f385d",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/recap.glb",
+      "use": "model:recap",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Gargolem: mossy stone golem man, violet crystal in the chest. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation SIcnbMH6b1k2s4zsbyLT, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bd8-58b2-756b-8da5-61eb2fba7df3",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/static.glb",
+      "use": "model:static",
+      "provider": "meshy",
+      "model": "meshy multi-image-to-3d (front, side, back) (ai_model latest, textured)",
+      "prompt": "Inklash: navy squid-headed man, violet crystal on the forehead. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation xLExRCMEB0mSjTci1W2B, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bd8-6c2b-747f-8470-775a83f53f40",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/rerun.glb",
+      "use": "model:rerun",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Loopwyrm: cobra-headed serpent-man with two trailing tails, violet chest crystal. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation p2h8TQNNE4QHZaIYL0p1, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bd8-7812-7063-bee3-76943fb3a2bd",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/extra.glb",
+      "use": "model:extra",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "A Greyling: hooded grey imp with a white porcelain mask and violet eyes. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation mQhrp8AQN2mX12tUfj4C, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bd8-6156-7272-8b24-6fd2a1191d50",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
     }
   ]
 }
