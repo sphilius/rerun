@@ -4,7 +4,8 @@ import { encodeShareCode } from '../save/shareCode';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type GiantDef } from '../sim/giant';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
-import { SEASON, SHOW, speakerName, type EpisodeScript, type Scene } from '../story';
+import { SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
+import { audio } from './audio';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT, AUTO_ENDING, autoActive, autoInput, autoLineMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
@@ -221,6 +222,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
     let i = 0;
     const cleanup = () => {
       window.removeEventListener('keydown', onKey);
+      audio.hush();
       card.remove();
     };
     const off = onAbort(session?.signal, () => {
@@ -239,6 +241,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       if (line.who !== 'caption') box.appendChild(text('rr-who', speakerName(script, line.who)));
       box.appendChild(text(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
       box.appendChild(text('rr-more', 'Enter'));
+      if (script) void audio.say(voiceUse(script.episode, line));
     };
     let line = stopwatch('line');
     const next = () => {

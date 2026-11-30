@@ -1,7 +1,8 @@
 import type { BattleState, FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
-import { CAST, SHOW, speakerName, type EpisodeScript, type Line } from '../story';
+import { CAST, SHOW, speakerName, voiceUse, type EpisodeScript, type Line } from '../story';
+import { audio } from './audio';
 import { AUTO_BOT, autoActive, autoInput, autoLineMs, autoPickMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
 import { describeEvent } from './battleText';
@@ -176,6 +177,7 @@ export class PhaseScreen {
     return new Promise((resolve, reject) => {
       let i = 0;
       const clear = () => {
+        audio.hush();
         this.speech.classList.remove('on');
         this.speech.innerHTML = '';
         this.setKeys(null);
@@ -198,6 +200,7 @@ export class PhaseScreen {
         this.speech.appendChild(span(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
         this.speech.appendChild(span('rr-more', 'Enter'));
         this.speech.classList.add('on');
+        void audio.say(voiceUse(this.script.episode, line));
       };
       let line = stopwatch('line');
       const advance = () => {
