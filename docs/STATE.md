@@ -140,6 +140,15 @@ Plan: `second-game/r6-plan.md` in the project files. Built on its suggested answ
 | R6 result | Season full: four episodes, The Rerun from your replays, two endings (record ratings +25 %, owner's card), share codes, links and QR, and the Director's Room. 510 tests; every episode, audience and reel replays from its code, link and QR to the same state hash; browser season 1592 and a shared finale link watched to the same score. Finale runs about 10.6 min by the length rule (retune with the R3 thread). Merged into `main` and pushed on the owner's card tap (30 Nov 2026). | Done |
 <!-- r6-rows -->
 
+## Batch R7: assets and voice (branch `r7-assets`, cut from `main` at 5601068, started 2026-11-30)
+
+Plan: `second-game/r7-plan.md` in the project files. Built on its suggested answers while the owner reads it (whether to keep the names before voicing is on a card). Generated files reach the repo through the owner's PC (the cloud cannot download from the generators).
+
+| Item | What | Status |
+| --- | --- | --- |
+| R7.1 | Asset index and loader: a manifest entry may carry a `use` (`voice:`, `music:`, `sfx:`, `model:`, `card:`, `art:` plus a name, once each); `npm run assets:index` writes `src/app/assets/index.gen.ts` and `check:assets` fails when it is out of date. `src/app/assets/assets.ts` finds a use's file under `./assets/` and fetches it once, null when missing or failing, so every use keeps a code fallback. Voice keys (`src/story/voices.ts`): each spoken line's key is its voice plus a hash of its exact words (the monster and guest change voice with the episode, captions have none), so a rewritten line falls silent instead of saying the old words; `spokenLines` lists a script's lines once. Tests | Done |
+<!-- r7-rows -->
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.
