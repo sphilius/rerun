@@ -5,7 +5,7 @@ import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
-import { firstMesh, modelCopy, stepWalks } from './models';
+import { act, firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
 import { cueSound } from '../view/sounds';
 import { audio } from '../audio';
@@ -539,7 +539,9 @@ export class Stage {
     });
   }
 
+  /** Rattles `obj` on its mark; a rigged model in it also flinches. */
   private shake(obj: THREE.Object3D, ms = 300): Promise<void> {
+    act(obj, 'hit', Math.max(0.6, ms / 1000));
     const x = obj.position.x;
     return this.tween(ms, (k) => {
       obj.position.x = x + Math.sin(k * 40) * 0.12 * (1 - k);
@@ -593,6 +595,7 @@ export class Stage {
         const rig = hero(cue.hero);
         if (!rig || !this.monster) return;
         const to = this.monster.position.clone().add(new THREE.Vector3(-1.3, 0, 0.3));
+        act(rig.group, 'attack', 0.6);
         await Promise.all([this.lunge(rig.group, to), this.wait(220).then(() => this.shake(this.monster!))]);
         this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
         return;
@@ -612,6 +615,7 @@ export class Stage {
         if (!rig) return;
         const y = rig.group.position.y;
         const r = rig.group.rotation.y;
+        act(rig.group, 'cheer', 0.9);
         await this.tween(600, (k) => {
           rig.group.position.y = y + Math.sin(k * Math.PI) * 0.6;
           rig.group.rotation.y = r + k * Math.PI * 2;
@@ -663,7 +667,14 @@ export class Stage {
         const rig = hero(cue.target);
         if (!rig || !this.monster) return;
         const to = rig.group.position.clone().add(new THREE.Vector3(1.4, 0, 0));
-        await Promise.all([this.lunge(this.monster, to, 460), this.wait(230).then(() => this.pulse(rig.body, 0xff2222, 300))]);
+        act(this.monster, 'attack', 0.7);
+        await Promise.all([
+          this.lunge(this.monster, to, 460),
+          this.wait(230).then(() => {
+            act(rig.group, 'hit', 0.6);
+            return this.pulse(rig.body, 0xff2222, 300);
+          }),
+        ]);
         this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
         return;
       }
@@ -695,6 +706,7 @@ export class Stage {
       case 'monster-heal': {
         if (!this.monster || !this.monsterBody) return;
         const s = this.monster.scale.x;
+        act(this.monster, 'cheer', 1.2);
         await Promise.all([this.tween(450, (k) => this.monster!.scale.setScalar(s * (1 + Math.sin(k * Math.PI) * 0.12))), this.pulse(this.monsterBody, 0x33ff66)]);
         this.float(this.monsterTop(), `+${cue.amount}`, '#7dff9e');
         return;
@@ -771,6 +783,7 @@ export class Stage {
         const target = cue.target === 'building' ? this.building : this.titan;
         if (!target) return;
         const to = target.position.clone().add(new THREE.Vector3(3, 0, cue.target === 'building' ? 2 : 0));
+        act(this.monster, 'attack', 0.8);
         await Promise.all([this.lunge(this.monster, to, 520), this.wait(260).then(() => this.shake(target))]);
         const top = target.position.clone().add(new THREE.Vector3(0, cue.target === 'building' ? 7 : 8, 0));
         this.float(top, `-${cue.dmg}`, '#ff6b6b');
