@@ -119,6 +119,8 @@ Plan: `second-game/r5-plan.md` in the project files. The nine plan answers run o
 | R5.8 | Browser check through the Garage (`npm run check:browser`): the five window sizes as before, then the style bot plays the three aired episodes in a row from Halcyon and the check now also counts the Garage opening (twice: episodes 2 and 3), reads the parts bought from the save and the Garage line on Halcyon. Run: Pilot 190, Previously On 346 (Prime Time), Cliffhanger 421 (Late Night), season 957; bought wrecking arm, steel frame, studio spotlight; Halcyon "Garage: 507 ratings to spend, enough for the Steel fist (90)." No console errors, no requests outside the build. Upload zip 0.18 MB, 16 files (`second-game/rerun-r5-upload.zip`) | Done |
 <!-- r5-rows -->
 
+**R5 result (2026-11-30):** verify green, 351 tests. Done when: part choices change the giant fight (`tests/garageBalance.test.ts`, at every audience level). The Garage opens at beat 6 of episodes 2 and 3, parts are bought with the season's ratings, and buildings come down brick by brick. The browser check passes at all five window sizes with no network, and the style bot plays the season through the Garage (season score 957). Upload zip 0.18 MB (`second-game/rerun-r5-upload.zip`). Playable build for the owner: a private artifact. Not merged or pushed until the owner says so.
+
 ## Open with the owner
 - Names (show, transformation word, cast, Halcyon, Vance): placeholders until approved.
 - Art direction in one line.
