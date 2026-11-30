@@ -1,12 +1,12 @@
 import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
-import { AUDIENCE_NAMES, EPISODE_VERSION, audienceLevel, episodeRules, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type GiantDef } from '../sim/giant';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, type EpisodeScript, type Scene } from '../story';
 import { PhaseScreen } from './phaseScreen';
-import { AUTO_BOT } from './autodrive';
+import { AUTO_BOT, AUTO_ENDING } from './autodrive';
 import { stopwatch } from './timings';
 import { playOpening } from './opening';
 import { onAbort, ExitToHome, type Session } from './pause';
@@ -57,7 +57,15 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       keep();
       if ('scene' in step) {
         const scene = script.scenes.find((s) => s.id === step.scene)!;
+        // R6: an ending's scenes play only after that ending was chosen.
+        if (scene.ending && scene.ending !== state.report.ending) continue;
         await playScene(root, scene, session, script);
+        continue;
+      }
+      if ('choice' in step) {
+        screen?.dispose();
+        screen = null;
+        if (awaitingChoice(state)) apply({ ending: await chooseEnding(root, ep, script, state, step.prompt, session) });
         continue;
       }
       await fitIfNeeded();
@@ -81,7 +89,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         }
         apply(input);
         await screen.play(state);
-        if (rules.isOver(state)) break;
+        if (rules.isOver(state) || awaitingChoice(state)) break;
       }
       if (state.outcome === 'lost') break;
     }
@@ -100,6 +108,55 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   } finally {
     screen?.dispose();
   }
+}
+
+/**
+ * The finale's choice (R6, beat 9): end the broadcast (the true ending) or go
+ * for record ratings (a bonus, and the sequel tease). 1 or 2, or a click; under
+ * `?bot=` the bot plays for the score.
+ */
+function chooseEnding(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, prompt: readonly { who: string; text: string }[], session?: Session): Promise<Ending> {
+  const card = panel(root, 'rr-choice');
+  card.style.background = 'radial-gradient(circle at 50% 30%, #2a2a44, #07070c 75%)';
+  card.append(text('rr-t-show', script.title), ...prompt.map((l) => text('rr-c-prompt', l.text)));
+  const bonus = recordBonus(ep, state.report.ratings);
+  const row = document.createElement('div');
+  row.className = 'rr-c-row';
+  card.appendChild(row);
+  const option = (key: string, label: string, detail: string) => {
+    const b = document.createElement('button');
+    b.className = 'rr-c-opt';
+    b.append(text('rr-c-label', `${key}. ${label}`), text('rr-c-detail', detail));
+    row.appendChild(b);
+    return b;
+  };
+  const end = option('1', 'End the broadcast', 'Pull the feed. The true ending: the show ends, and no bonus.');
+  const record = option('2', 'Go for record ratings', `Keep the mast on air: +${bonus} ratings (a quarter of tonight's ${state.report.ratings}), and the monsters keep coming.`);
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      window.removeEventListener('keydown', onKey);
+      card.remove();
+    };
+    const off = onAbort(session?.signal, () => {
+      cleanup();
+      reject(new ExitToHome());
+    });
+    const done = (e: Ending) => {
+      off();
+      cleanup();
+      resolve(e);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '1') done('end');
+      else if (e.key === '2') done('record');
+      else if (e.key === 'Escape') session?.pause();
+    };
+    end.onclick = () => done('end');
+    record.onclick = () => done('record');
+    window.addEventListener('keydown', onKey);
+    end.focus();
+    if (AUTO_BOT) window.setTimeout(() => done(AUTO_ENDING), 200);
+  });
 }
 
 /** The Garage's parts for a Garage giant (R5.5): the Garage screen, loaded when an episode first needs it. */
@@ -132,6 +189,12 @@ const ART: Record<string, [string, string]> = {
   deposition: ['Halcyon tower, the forty-first floor', 'linear-gradient(160deg,#1c2430,#3a4656)'],
   static: ['The Halcyon lobby', 'repeating-linear-gradient(45deg,#ffffff18 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#ffffff10 0 1px,transparent 1px 4px),#20232a'],
   'tower-window': ['The plaza, under Halcyon Tower', 'linear-gradient(0deg,#0b0b12,#2a3a5a 60%,#ffd27a33)'],
+  'stage4-reruns': ['Stage 4, the Halcyon lot', 'repeating-linear-gradient(0deg,#ffffff10 0 2px,transparent 2px 5px),linear-gradient(160deg,#1d2230,#5a3a6a)'],
+  rerun: ['The Rerun', 'repeating-linear-gradient(90deg,#e6394622 0 6px,#2f6fde22 6px 12px,#f4c43022 12px 18px,#2fa84f22 18px 24px),radial-gradient(circle at 50% 45%,#d8c8a0,#0b0b12 70%)'],
+  mast: ['The Halcyon broadcast mast', 'linear-gradient(0deg,#0b0b12,#2a2a4a 55%,#ff4d4d33)'],
+  'garage-five': ['The garage', 'linear-gradient(160deg,#3a3326,#ee6fb055)'],
+  'dark-city': ['The city, screens off', 'radial-gradient(circle at 50% 20%,#1a1a26,#000 70%)'],
+  renewal: ['Every screen in the city', 'linear-gradient(90deg,#e6394666,#2f6fde66,#f4c43066,#2fa84f66,#ee6fb066),#0b0b12'],
   'next-time': ['Next time on Prism Squad!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
@@ -376,6 +439,13 @@ function ensureStyles(): void {
 .rr-e-alt { background: #ffffff14; color: #f4f1ea; border: 1px solid #ffffff55; }
 .rr-e-buttons button:focus { outline: 3px solid #f4f1ea; outline-offset: 2px; }
 .rr-e-count { font-size: 13px; opacity: 0.75; min-height: 1em; }
+.rr-choice { gap: 18px; }
+.rr-c-prompt { font-size: clamp(18px, 2vw, 28px); text-align: center; max-width: min(760px, 90vw); }
+.rr-c-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.rr-c-opt { width: min(360px, 42vw); min-width: 240px; padding: 16px 18px; border-radius: 12px; border: 1px solid #ffffff55; background: #ffffff12; color: #f4f1ea; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font: inherit; }
+.rr-c-opt:hover, .rr-c-opt:focus { background: #ffffff26; outline: 3px solid #f4f1ea; outline-offset: 2px; }
+.rr-c-label { font-weight: 800; font-size: 18px; }
+.rr-c-detail { font-size: 14px; opacity: 0.85; }
 .rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
 `;
   document.head.appendChild(s);

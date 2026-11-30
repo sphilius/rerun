@@ -9,6 +9,9 @@ import type { RngState } from '../sim/rng';
  */
 export const AUTO_BOT: string | null = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('bot');
 
+/** R6: the finale's choice under `?bot=`: record ratings (the score), or `&ending=end` for the true ending. */
+export const AUTO_ENDING: 'end' | 'record' = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ending') === 'end' ? 'end' : 'record';
+
 let rng: RngState | null = null;
 
 export async function autoInput(ep: EpisodeDef, state: EpisodeState): Promise<EpisodeInput> {

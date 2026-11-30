@@ -100,7 +100,7 @@ for (const [w, h] of SIZES) {
   await p.goto('http://rerun.local/?bot=style');
   await p.waitForSelector('.hc-play');
   await p.click('.hc-play');
-  const names = ['Pilot', 'Previously On', 'Cliffhanger'];
+  const names = ['Pilot', 'Previously On', 'Cliffhanger', 'Series Finale'];
   for (let i = 0; i < names.length; i++) {
     const t0 = Date.now();
     const end = await p.waitForSelector('.rr-end', { timeout: 180_000 }).catch(() => null);
@@ -118,13 +118,13 @@ for (const [w, h] of SIZES) {
   }
   const season = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
   console.log(`Back on Halcyon: ${season ?? 'NO SEASON LINE'}`);
-  if (!season || !season.includes('3 of 3')) failures.push('season line');
+  if (!season || !season.includes(`${names.length} of ${names.length}`)) failures.push('season line');
   // R5.8: the Garage opened in episodes 2 and 3 (at least once each), parts were bought, and Halcyon shows the budget.
   const garages = await p.evaluate(() => window.__garages);
   const owned = await p.evaluate(() => JSON.parse(localStorage.getItem('rerun.save') ?? '{}').garage?.owned ?? []);
   const garageLine = await p.evaluate(() => document.querySelector('.hc-garage')?.textContent ?? null);
   console.log(`Garage: opened ${garages} times, parts bought: ${owned.join(', ') || 'none'}; Halcyon: ${garageLine ?? 'NO GARAGE LINE'}`);
-  if (garages < 2 || owned.length === 0 || !garageLine) failures.push('garage');
+  if (garages < names.length - 1 || owned.length === 0 || !garageLine) failures.push('garage');
   if (out) await p.screenshot({ path: join(out, `home-after-season-${w}x${h}.png`) });
   await p.close();
 }

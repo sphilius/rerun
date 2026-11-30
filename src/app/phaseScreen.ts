@@ -438,7 +438,7 @@ function styles(): HTMLStyleElement {
 .rr-show { display: flex; flex-direction: column; }
 .rr-logo { font-weight: 900; font-size: clamp(18px, 2.2vw, 30px); letter-spacing: 0.04em; background: linear-gradient(90deg,#e63946,#2f6fde,#f4c430,#2fa84f,#ee6fb0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .rr-ep { font-size: clamp(12px, 1.1vw, 16px); opacity: 0.8; }
-.rr-dial { font-size: clamp(11px, 1vw, 14px); color: #ffd27a; max-width: 34vw; }
+.rr-dial { font-size: clamp(11px, 1vw, 14px); color: #ffd27a; max-width: calc(50vw - min(22vw, 280px) - 28px); }
 .rr-ratings { text-align: right; display: flex; flex-direction: column; }
 .rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
 .rr-big { font-size: clamp(28px, 3.4vw, 52px); font-weight: 900; line-height: 1; }

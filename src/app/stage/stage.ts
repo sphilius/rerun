@@ -29,7 +29,7 @@ interface HeroRig {
 
 
 /** Each monster's placeholder colour (R4): Laugh Track purple, The Recap grey-blue, Static white noise. */
-const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4 };
+const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0 };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -638,6 +638,13 @@ export class Stage {
         this.flashScreen('#f4f1ea');
         await this.wait(450);
         return;
+      case 'clip':
+        // R6: The Rerun airs your own mix back at you, in its colour; booed off, it flashes white and fizzles.
+        this.flashScreen(cue.booed ? '#ffffffaa' : cue.hex + '88');
+        if (cue.booed) this.float(this.monsterTop(), 'BOOED', '#ffffff');
+        else if (this.monster) await this.shake(this.monster, 250);
+        await this.wait(450);
+        return;
       case 'monster-burn':
         if (this.monster) {
           await this.shake(this.monster, 250);
@@ -743,6 +750,7 @@ export class Stage {
 /** The word on the building's sign: HOSPITAL for St. Lumen's, else the name's first word. */
 function signFor(name: string): string {
   if (/hospital/i.test(name)) return 'HOSPITAL';
+  if (/mast/i.test(name)) return 'ON AIR';
   return (name.split(/\s+/)[0] ?? name).replace(/[^A-Za-z]/g, '').toUpperCase();
 }
 
