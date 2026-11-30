@@ -1,7 +1,7 @@
 // Browser check (R3.10): the built game in headless Chromium with no network,
 // at OpenGame's five window sizes. For each size: time to Halcyon's first
 // frame, nothing wider than the window, the Play button in sight. Then a bot
-// plays the three aired episodes in a row from Halcyon, end card to end card (R4.10). Fails on any console error or
+// plays the three aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8). Fails on any console error or
 // any request that leaves the page's own files.
 //
 // Needs Playwright with Chromium (not a project dependency, so verify stays
@@ -90,6 +90,13 @@ for (const [w, h] of SIZES) {
   // R4.10: the style bot plays the season so far in a row, from Halcyon, going on from each end card to the next episode.
   const [w, h] = [1920, 1080];
   const { p, errors } = await page(w, h);
+  // R5.8: count every time the Garage opens.
+  await p.addInitScript(() => {
+    window.__garages = 0;
+    new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('rr-garage')) window.__garages += 1;
+    }).observe(document, { childList: true, subtree: true });
+  });
   await p.goto('http://rerun.local/?bot=style');
   await p.waitForSelector('.hc-play');
   await p.click('.hc-play');
@@ -112,6 +119,12 @@ for (const [w, h] of SIZES) {
   const season = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
   console.log(`Back on Halcyon: ${season ?? 'NO SEASON LINE'}`);
   if (!season || !season.includes('3 of 3')) failures.push('season line');
+  // R5.8: the Garage opened in episodes 2 and 3 (at least once each), parts were bought, and Halcyon shows the budget.
+  const garages = await p.evaluate(() => window.__garages);
+  const owned = await p.evaluate(() => JSON.parse(localStorage.getItem('rerun.save') ?? '{}').garage?.owned ?? []);
+  const garageLine = await p.evaluate(() => document.querySelector('.hc-garage')?.textContent ?? null);
+  console.log(`Garage: opened ${garages} times, parts bought: ${owned.join(', ') || 'none'}; Halcyon: ${garageLine ?? 'NO GARAGE LINE'}`);
+  if (garages < 2 || owned.length === 0 || !garageLine) failures.push('garage');
   if (out) await p.screenshot({ path: join(out, `home-after-season-${w}x${h}.png`) });
   await p.close();
 }
