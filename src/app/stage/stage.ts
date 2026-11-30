@@ -5,7 +5,7 @@ import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
-import { firstMesh, modelCopy } from './models';
+import { firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
 import { cueSound } from '../view/sounds';
 import { audio } from '../audio';
@@ -481,6 +481,7 @@ export class Stage {
     this.lastT = t;
     this.bricks?.update(performance.now(), dt);
     this.block?.update(performance.now(), dt);
+    stepWalks(this.world, dt);
     this.tweens = this.tweens.filter((tw) => {
       const k = Math.min(1, (now - tw.t0) / tw.dur);
       tw.step(k);
