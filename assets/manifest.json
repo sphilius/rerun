@@ -1389,6 +1389,61 @@
       "ownAccount": true,
       "task": "01a22bd8-6156-7272-8b24-6fd2a1191d50, rigging 01a22be9-e3e6-7460-9923-327c713124f1, animation 01a22bf9-438d-70be-8c18-d51cf1cca013",
       "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+    },
+    {
+      "file": "models/hero-red.glb",
+      "use": "model:hero-red",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "prompt": "Chroma Crew! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bf3-0d0e-72f3-85e4-d12bd1e50e6b, rigging 01a22bf8-0b14-75fd-9a90-9cc0375b7524, animation 01a22bfa-a35c-7698-af61-d2ce7fc1a573",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+    },
+    {
+      "file": "models/hero-blue.glb",
+      "use": "model:hero-blue",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "prompt": "Chroma Crew! blue suit: the owner-locked hero suit (Blend A body, Blend C visor) in blue. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bf3-196c-7716-9583-abac6e75c763, rigging 01a22bf8-1e60-7758-a3a7-3397872c120b, animation 01a22bfa-a7a3-7455-a3bc-2870f84d01da",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+    },
+    {
+      "file": "models/hero-yellow.glb",
+      "use": "model:hero-yellow",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "prompt": "Chroma Crew! yellow suit: the owner-locked hero suit (Blend A body, Blend C visor) in yellow. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bf3-32da-70b8-acae-b321ff933034, rigging 01a22bf8-306e-70ef-9741-ecdf39afc514, animation 01a22bfa-a96b-7640-ba60-704cf7b7c922",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+    },
+    {
+      "file": "models/hero-green.glb",
+      "use": "model:hero-green",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "prompt": "Chroma Crew! green suit: the owner-locked hero suit (Blend A body, Blend C visor) in green. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bf3-54a7-70dd-82e2-fdacd6055b5e, rigging 01a22bf8-4159-7246-809d-210c9dcf6d21, animation 01a22bfa-ab73-71d0-91b2-ff5431e57c7b",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+    },
+    {
+      "file": "models/hero-pink.glb",
+      "use": "model:hero-pink",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "prompt": "Chroma Crew! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22bf3-61bc-7705-80c1-89aa18dec95f, rigging 01a22bf8-552a-73b0-a263-a43349eeca7d, animation 01a22bfa-ad42-767b-ab67-3a9ad9aa5185",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
     }
   ]
 }

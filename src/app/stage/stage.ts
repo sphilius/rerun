@@ -7,6 +7,7 @@ import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { act, firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
+import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { audio } from '../audio';
 
@@ -29,6 +30,10 @@ interface HeroRig {
   visor: THREE.Mesh;
   sash: THREE.Mesh;
   home: THREE.Vector3;
+  /** R7.16: the suit colour the hero last wore, and the suit models loaded for it (null while loading or missing). */
+  colour: number;
+  morphed: boolean;
+  wardrobe: Wardrobe;
 }
 
 
@@ -204,6 +209,9 @@ export class Stage {
       rig.group.rotation.z = h.down ? Math.PI / 2 : 0;
       rig.group.position.y = h.down ? 0.35 : 0;
       rig.group.scale.setScalar(h.acted && !h.down ? 0.94 : 1);
+      rig.colour = h.suit ?? c;
+      rig.morphed = h.morphed;
+      this.dressSuit(rig, h.morphed ? rig.colour : null);
     });
     if (state.monster.id === 'extras') {
       const left = Math.ceil((state.monster.hp / state.monster.maxHp) * this.extras.length);
@@ -251,7 +259,25 @@ export class Stage {
     group.position.copy(home);
     group.rotation.y = 0.35;
     this.world.add(group);
-    return { group, body, head, visor, sash, home: home.clone() };
+    return { group, body, head, visor, sash, home: home.clone(), colour: c, morphed: false, wardrobe: { capsule: [body, head], trim: [visor, sash], suits: new Map(), suit: null } };
+  }
+
+  /** R7.16: puts the hero in the Meshy suit of `colour` (null: street clothes), loading it the first time. */
+  private dressSuit(rig: HeroRig, colour: number | null): void {
+    if (!wear(rig.wardrobe, colour) || colour === null) return;
+    void modelCopy(`model:hero-${COLOURS[colour]}`, 1.85).then((m) => {
+      if (!m || !this.heroes.includes(rig)) return;
+      m.rotation.y = 0.65;
+      m.visible = false;
+      rig.group.add(m);
+      rig.wardrobe.suits.set(colour, m);
+      if (rig.morphed && rig.colour === colour) this.dressSuit(rig, colour);
+    });
+  }
+
+  /** The mesh a flash on this hero lights: the suit when worn, else the capsule. */
+  private skin(rig: HeroRig): THREE.Mesh {
+    return (rig.wardrobe.suit && firstMesh(rig.wardrobe.suit)) ?? rig.body;
   }
 
   private buildMonster(size: number, id: string): void {
@@ -605,9 +631,11 @@ export class Stage {
         if (!rig) return;
         this.flashScreen(HERO_HEX[cue.hero]! + '55');
         await this.tween(450, (k) => rig.group.scale.set(1, 1 + Math.sin(k * Math.PI) * 0.25, 1));
-        rig.body.material.color.set(HERO_HEX[cue.hero]!);
+        rig.body.material.color.set(HERO_HEX[rig.colour]!);
         rig.visor.visible = true;
         rig.sash.visible = false;
+        rig.morphed = true;
+        this.dressSuit(rig, rig.colour);
         return;
       }
       case 'hero-pose': {
@@ -626,7 +654,7 @@ export class Stage {
       case 'hero-heal': {
         const rig = hero(cue.target);
         if (!rig) return;
-        await this.pulse(rig.body, 0x33ff88, 450);
+        await this.pulse(this.skin(rig), 0x33ff88, 450);
         this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), '+HP', '#7dff9e');
         return;
       }
@@ -646,8 +674,8 @@ export class Stage {
             a.group.position.y = Math.sin(k * Math.PI) * 0.8;
             b.group.position.y = Math.sin(k * Math.PI) * 0.8;
           }),
-          this.pulse(a.body, colour, 350),
-          this.pulse(b.body, colour, 350),
+          this.pulse(this.skin(a), colour, 350),
+          this.pulse(this.skin(b), colour, 350),
         ]);
         const from = a.group.position.clone().lerp(b.group.position, 0.5).add(new THREE.Vector3(0, 1.2, 0));
         this.flashScreen(cue.hex + '44');
@@ -672,7 +700,7 @@ export class Stage {
           this.lunge(this.monster, to, 460),
           this.wait(230).then(() => {
             act(rig.group, 'hit', 0.6);
-            return this.pulse(rig.body, 0xff2222, 300);
+            return this.pulse(this.skin(rig), 0xff2222, 300);
           }),
         ]);
         this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
@@ -685,6 +713,8 @@ export class Stage {
         rig.body.material.color.set(STREET);
         rig.visor.visible = false;
         rig.sash.visible = true;
+        rig.morphed = false;
+        this.dressSuit(rig, null);
         await this.shake(rig.group, 300);
         return;
       }
