@@ -1488,6 +1488,18 @@
       "ownAccount": true,
       "task": "01a22c10-5fee-79e3-9624-c0786776d975",
       "post": "Pillow: 2048x1152 PNG to 1600x900 WebP, quality 80"
+    },
+    {
+      "file": "music/theme-song.mp3",
+      "use": "music:theme-song",
+      "provider": "elevenlabs",
+      "model": "eleven_music_v2_5",
+      "prompt": "2000s Saturday-morning kids' superhero TV theme song, about 60 seconds: fast driving action rock at about 160 bpm with crunchy power chords, bright synth stabs, a heroic brass section and punchy live drums, a bright clear lead singer with a big shouted gang chorus, half-time bridge, and a final shout on the last hit. Original song, no resemblance to any existing theme. Lyrics: the owner-approved draft in second-game/r7/theme-lyrics.md (30 Nov), sung in full.",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "generation": "mxXjlg3Pb4ESmmYCGxMK",
+      "post": "ffmpeg: 0.7 s fade out, 128 kbps stereo; words checked with eleven_scribe_v1 (generation zIySl4TxO5PR0WA10bhe)"
     }
   ]
 }

@@ -2,10 +2,15 @@ import { CAST, SHOW, type EpisodeScript } from '../story';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { startTitleCard } from './titleCard';
 import { audio } from './audio';
-import { assetUrl } from './assets/assets';
+import { assetUrl, hasAsset } from './assets/assets';
 
 /** Seconds the opening titles run when not skipped. */
 export const OPENING_SECONDS = 8.5;
+
+/** R7.18: the opening titles play the sung theme's first bars when it ships, else the instrumental. */
+export function openingTheme(has: (use: string) => boolean = hasAsset): string {
+  return has('music:theme-song') ? 'music:theme-song' : 'music:theme';
+}
 
 /**
  * The show's opening titles, streaming style: the logo, the original cast
@@ -58,7 +63,7 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
     };
     window.addEventListener('keydown', onKey);
     button.onclick = done;
-    void audio.playMusic('music:theme', { loop: false, from: 0, length: OPENING_SECONDS + 0.5 });
+    void audio.playMusic(openingTheme(), { loop: false, from: 0, length: OPENING_SECONDS + 0.5 });
     at(0.6, () => button.classList.add('on'));
     at(0.2, () => logo.classList.add('on'));
     CAST.forEach((c, i) => {
