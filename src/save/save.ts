@@ -41,10 +41,12 @@ export interface Settings {
   textSize: 'normal' | 'large';
   /** Record how long each input and line takes, in this browser only (R3.9). */
   timings: boolean;
+  /** R7.13: fights drawn on held frames with a hand-set wobble, like stop-motion; off draws every frame. */
+  stopMotion: boolean;
 }
 
 export function defaultSettings(): Settings {
-  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true };
+  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: true };
 }
 
 /** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */
@@ -94,6 +96,7 @@ export function parseSave(text: string | null): SaveData {
   if (settings.speed === 1 || settings.speed === 2) save.settings.speed = settings.speed;
   if (settings.textSize === 'normal' || settings.textSize === 'large') save.settings.textSize = settings.textSize;
   if (typeof settings.timings === 'boolean') save.settings.timings = settings.timings;
+  if (typeof settings.stopMotion === 'boolean') save.settings.stopMotion = settings.stopMotion;
   if (isRecord(raw.episodes)) {
     for (const [id, rec] of Object.entries(raw.episodes)) {
       if (isRecord(rec) && Number.isFinite(rec.bestScore) && typeof rec.bestCode === 'string') {

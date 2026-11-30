@@ -3,7 +3,7 @@ import { defaultSettings, emptySave, parseSave, recordRun, resetProgress, setInP
 
 describe('settings', () => {
   it('default to autoplay on, intro shown, normal speed and text, timings on, sound on (R7)', () => {
-    expect(defaultSettings()).toEqual({ volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true });
+    expect(defaultSettings()).toEqual({ volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: true });
   });
 
   it('each setting survives a save, and bad values fall back to the default', () => {

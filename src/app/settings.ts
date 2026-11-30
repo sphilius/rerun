@@ -43,6 +43,7 @@ export function openSettings(root: HTMLElement): Promise<void> {
         toggle('Autoplay next episode', 'A 10 second countdown on the end card.', s.autoplay, (v) => commit(setSetting(save, 'autoplay', v))),
         toggle('Always skip intro', 'Go straight from Evermore to the cold open.', s.skipIntro, (v) => commit(setSetting(save, 'skipIntro', v))),
         choice('Animation speed', 'Hold Space in a fight to go faster still.', [['1', 'Normal'], ['2', 'Fast']], String(s.speed), (v) => commit(setSetting(save, 'speed', v === '2' ? 2 : 1))),
+        toggle('Stop-motion look', 'Fights drawn on held frames, like puppets set by hand. Off is smooth.', s.stopMotion, (v) => commit(setSetting(save, 'stopMotion', v))),
         choice('Text size', '', [['normal', 'Normal'], ['large', 'Large']], s.textSize, (v) => commit(setSetting(save, 'textSize', v === 'large' ? 'large' : 'normal'))),
         slider('Volume', 'M mutes or unmutes anywhere.', s.volume, (v) => commit(setSetting(save, 'volume', v))),
         slider('Music', '', s.music, (v) => commit(setSetting(save, 'music', v))),

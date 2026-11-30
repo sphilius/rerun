@@ -79,6 +79,7 @@ export class PhaseScreen {
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
     this.stage.speed = this.baseSpeed;
+    this.stage.stopMotion = loadSave().settings.stopMotion;
     if (AUTO_BOT) this.stage.speed = 8;
     if (isWatching()) this.stage.speed = Math.max(2, this.baseSpeed);
   }

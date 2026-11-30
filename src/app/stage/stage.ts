@@ -6,6 +6,7 @@ import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { firstMesh, modelCopy } from './models';
+import { boil, heldFrame } from './stopMotion';
 import { cueSound } from '../view/sounds';
 import { audio } from '../audio';
 
@@ -63,6 +64,9 @@ export class Stage {
   private mode: 'battle' | 'giant' | 'none' = 'none';
   /** Animation speed: 1 normal, higher while the player holds the fast-forward key. */
   speed = 1;
+  /** R7.13: show held frames with a hand-set wobble (the Stop-motion look setting). */
+  stopMotion = true;
+  private shownFrame = -1;
   private readonly onResize = () => this.resize();
 
   constructor(
@@ -85,10 +89,36 @@ export class Stage {
     this.resize();
     const tick = (t: number) => {
       this.update(t);
-      this.renderer.render(this.scene, this.camera);
+      this.draw(t);
       this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
+  }
+
+  /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
+  private draw(t: number): void {
+    if (!this.stopMotion) {
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
+    const f = heldFrame(t);
+    if (f === this.shownFrame) return;
+    this.shownFrame = f;
+    const puppets = this.world.children.filter((o) => o.userData.puppet === true);
+    const kept = puppets.map((o) => ({ x: o.position.x, z: o.position.z, ry: o.rotation.y }));
+    puppets.forEach((o, i) => {
+      const b = boil(f, i);
+      o.position.x += b.x;
+      o.position.z += b.z;
+      o.rotation.y += b.ry;
+    });
+    this.renderer.render(this.scene, this.camera);
+    puppets.forEach((o, i) => {
+      const k = kept[i]!;
+      o.position.x = k.x;
+      o.position.z = k.z;
+      o.rotation.y = k.ry;
+    });
   }
 
   dispose(): void {
@@ -217,6 +247,7 @@ export class Stage {
     sash.position.y = 0.95;
     sash.rotation.x = Math.PI / 2;
     group.add(body, head, visor, sash);
+    group.userData.puppet = true;
     group.position.copy(home);
     group.rotation.y = 0.35;
     this.world.add(group);
@@ -242,6 +273,7 @@ export class Stage {
     }
     group.position.set(2.6, 0, 0);
     group.rotation.y = -0.4;
+    group.userData.puppet = true;
     this.world.add(group);
     this.monster = group;
     this.monsterBody = body;
@@ -267,6 +299,7 @@ export class Stage {
       this.extras.push(m);
     }
     group.position.set(1.8, 0, 0);
+    group.userData.puppet = true;
     this.world.add(group);
     this.monster = group;
     this.monsterBody = this.extras[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
@@ -386,6 +419,7 @@ export class Stage {
     this.sword = sword;
     group.position.copy(at);
     group.rotation.y = 0.45;
+    group.userData.puppet = true;
     this.world.add(group);
     this.titan = group;
     if (rig === 'scaffold-brace') this.braceNextBuilding = true;
