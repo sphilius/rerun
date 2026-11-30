@@ -103,3 +103,19 @@ export const RECAP = {
 export const STATIC = {
   every: 3,
 } as const;
+
+/**
+ * The Rerun (episode 4, R6): its reel is the mixes you used most this season.
+ * A mix on the reel pays half, earns no first-use bonus and no flair as the final
+ * blow. Every `every` rounds, at the end of the round, it airs the next clip on
+ * its reel back at the team: each standing hero takes a hit of `hit` (halved in
+ * a suit). A fresh mix shown since the last clip boos the clip off for
+ * `booRatings`, and the fresh mixes go on the reel. The reel holds at most
+ * `reelMax` mixes when the episode is built.
+ */
+export const RERUN = {
+  every: 3,
+  hit: [4, 7] as const,
+  booRatings: 10,
+  reelMax: 5,
+} as const;

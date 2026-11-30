@@ -128,6 +128,7 @@ Plan: `second-game/r6-plan.md` in the project files. Built on its suggested answ
 | Item | What | Status |
 | --- | --- | --- |
 | R6.1 | The finale choice in the sim: an episode with `choice` waits after its last phase is won (`awaitingChoice`) for one of two inputs, end the broadcast (the true ending, no bonus) or record ratings (+`recordPct` % of the episode's ratings, 25 for now), share-code bytes 242 and 243. The report card keeps the ending and the bonus (absent keys elsewhere, so every earlier golden hash is unchanged). `awaitingNext` now needs a next phase. Bots play for the score (record ratings) unless told otherwise | Done |
+| R6.2 | The Rerun's gimmick in the battle (`gimmick: 'rerun'`, `FightDef.reel`, `RERUN` in tuning): the fight starts with the reel it is built with; a mix on the reel is a rerun (`isRerun` now covers it): half pay, no first-use bonus, no flair as the final blow. Every third round, at the end of the round, it airs the next clip on its reel: every standing hero takes 4 to 7 (halved in a suit), and a clip that downs the whole team loses the fight. A fresh mix (not on the reel) shown since its last clip boos the clip off: no hits, +10 ratings, and the reel learns the fresh mixes. An empty reel airs nothing until it has seen a mix. Fights without it keep no reel in their state, so every golden hash is unchanged. The style bot already avoids reruns, so it now avoids reel mixes too and values booing a clip off. Tests | Done |
 <!-- r6-rows -->
 
 ## Open with the owner

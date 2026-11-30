@@ -10,6 +10,8 @@ import {
   legalInputs,
   mixFor,
   mixOf,
+  onReel,
+  RERUN,
   roundsToGimmick,
   suitOf,
   type BattleInput,
@@ -143,7 +145,9 @@ export const greedyBot: Bot = {
 /** What a mix is worth to the showboat beyond its damage: the ratings it pays and the trouble it saves. */
 function mixShowValue(state: BattleState, id: MixId): number {
   let v = isRerun(state, id) ? RATINGS.mix >> 1 : RATINGS.mix;
-  if (!state.mixesUsed.includes(id)) v += RATINGS.newMix;
+  if (!state.mixesUsed.includes(id) && !onReel(state, id)) v += RATINGS.newMix;
+  // The Rerun: a fresh mix since its last clip boos the clip off (R6).
+  if (state.freshMixes && !onReel(state, id) && state.freshMixes.length === 0) v += RERUN.booRatings;
   const hurt = state.heroes.filter((h) => !h.down && h.hp * 2 < h.maxHp).length;
   const unmorphed = state.heroes.filter((h) => !h.down && !h.morphed).length;
   if (id === 'coral') v += MIX.coralRatings;

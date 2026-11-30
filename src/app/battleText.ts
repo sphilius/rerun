@@ -50,6 +50,10 @@ function describe(e: BattleEvent): string {
       return `Static retunes the suits: ${e.heroes.map((h, i) => `${name(h)} in ${HERO_NAMES[e.suits[i]!]}`).join(', ')}. New colours, new mixes.`;
     case 'recap':
       return `"Previously on Prism Squad!" ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} come off.` : 'Nobody was suited.'}${e.mixes ? ` The recap shows ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}.` : ''}`;
+    case 'clip':
+      return e.booed
+        ? `${FOE} tries to air a rerun of ${mixName(e.mix)}, and the crowd boos it off! It learned ${e.learned.map(mixName).join(' and ')}.`
+        : `${FOE} airs a rerun of ${mixName(e.mix)} at the whole team!`;
     case 'mix':
       return `${name(e.hero)} + ${name(e.partner)}: ${mixName(e.mix)}!${e.dmg ? ` ${e.dmg} damage.` : ''}`;
     case 'finale':

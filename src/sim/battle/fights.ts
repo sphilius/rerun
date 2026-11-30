@@ -38,6 +38,16 @@ export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
   gimmick: 'static',
 });
 
+/** Episode 4's monster (R6): born from every episode ever aired, it knows the moves you made this season and plays them back at you. */
+export const theRerun = (hp: number, attacks = 3): MonsterDef => ({
+  id: 'rerun',
+  name: 'The Rerun',
+  hp,
+  hit: [3, 5],
+  attacks,
+  gimmick: 'rerun',
+});
+
 const fight = (
   id: string,
   heroes: FightDef['heroes'],

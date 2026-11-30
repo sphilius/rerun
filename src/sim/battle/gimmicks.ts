@@ -1,7 +1,7 @@
 import { nextInt } from '../rng';
 import { addRatings } from './ratings';
-import { RECAP, STATIC, TUNING } from './tuning';
-import { COLOURS, type BattleState, type FightDef } from './types';
+import { RECAP, RERUN, STATIC, TUNING } from './tuning';
+import { COLOURS, type BattleState, type FightDef, type MixId } from './types';
 
 /**
  * The monsters' gimmicks that act between rounds, after the monster's turn
@@ -10,11 +10,63 @@ import { COLOURS, type BattleState, type FightDef } from './types';
 export function roundEndGimmick(fight: FightDef, s: BattleState): void {
   if (fight.monster.gimmick === 'recap' && s.round % RECAP.every === 0) recap(s);
   if (fight.monster.gimmick === 'static' && s.round % STATIC.every === 0) retune(s);
+  if (fight.monster.gimmick === 'rerun' && s.round % RERUN.every === 0) airClip(s);
+}
+
+/** Whether The Rerun has this mix on its reel: the audience has seen it (R6). */
+export const onReel = (s: BattleState, id: MixId): boolean => s.reel?.includes(id) ?? false;
+
+/**
+ * The Rerun airs the next clip on its reel: your own combo, played back at the
+ * team, a hit on every standing hero. A fresh mix shown since its last clip
+ * upstages it: the clip is booed off, the crowd pays, and the reel learns the
+ * fresh mixes. With nothing on its reel it has nothing to air yet.
+ */
+function airClip(s: BattleState): void {
+  const reel = s.reel ?? [];
+  const fresh = s.freshMixes ?? [];
+  s.freshMixes = [];
+  if (reel.length === 0 && fresh.length === 0) return;
+  const clips = s.clips ?? 0;
+  s.clips = clips + 1;
+  const mix = reel.length > 0 ? reel[clips % reel.length]! : fresh[0]!;
+  if (fresh.length > 0) {
+    s.reel = [...reel, ...fresh];
+    s.events.push({ e: 'clip', mix, booed: true, learned: [...fresh] });
+    addRatings(s, RERUN.booRatings, 'booed');
+    return;
+  }
+  s.events.push({ e: 'clip', mix, booed: false, learned: [] });
+  for (const h of s.heroes) {
+    if (h.down) continue;
+    const [v, rng] = nextInt(s.rng, RERUN.hit[1] - RERUN.hit[0] + 1);
+    s.rng = rng;
+    const raw = RERUN.hit[0] + v;
+    hurtHero(s, h, h.morphed ? Math.max(1, raw >> 1) : raw);
+  }
+}
+
+/** A hit on a hero outside the monster's attack, with the same suit-break and down rules (rules.ts). */
+function hurtHero(s: BattleState, hero: BattleState['heroes'][number], dmg: number): void {
+  const c = COLOURS.indexOf(hero.colour);
+  hero.hp -= dmg;
+  s.events.push({ e: 'monster-hit', target: c, dmg });
+  if (hero.hp > 0) return;
+  if (hero.morphed) {
+    hero.morphed = false;
+    hero.hp = TUNING.suitBreakHp;
+    s.events.push({ e: 'suit-break', hero: c });
+  } else {
+    hero.hp = 0;
+    hero.down = true;
+    s.events.push({ e: 'down', hero: c });
+  }
 }
 
 /** Rounds until the gimmick next fires (1 means at the end of this round), or null for a monster without one. */
 export function roundsToGimmick(fight: FightDef, round: number): number | null {
-  const every = fight.monster.gimmick === 'recap' ? RECAP.every : fight.monster.gimmick === 'static' ? STATIC.every : 0;
+  const g = fight.monster.gimmick;
+  const every = g === 'recap' ? RECAP.every : g === 'static' ? STATIC.every : g === 'rerun' ? RERUN.every : 0;
   if (!every) return null;
   return every - ((round - 1) % every);
 }

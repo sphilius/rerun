@@ -21,6 +21,8 @@ export interface FightDef {
   maxRounds: number;
   audience: number;
   parts: readonly string[];
+  /** R6, The Rerun: the mixes it has seen you use this season, most used first. Its reel at the start of the fight. */
+  reel?: readonly MixId[];
 }
 
 export interface MonsterDef {
@@ -36,8 +38,9 @@ export interface MonsterDef {
    * keyed on its id, as in R1; later monsters name theirs here.
    * `recap`: every few rounds "Previously on..." and every suit comes off.
    * `static`: every few rounds the suits are retuned to new colours.
+   * `rerun` (R6): mixes on its reel are reruns, and every few rounds it airs one back at the team.
    */
-  gimmick?: 'recap' | 'static';
+  gimmick?: 'recap' | 'static' | 'rerun';
 }
 
 export interface HeroState {
@@ -102,10 +105,12 @@ export type BattleEvent =
   | { e: 'recap'; unsuited: number; mixes: number; poses: number; dull: boolean }
   /** Static retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
   | { e: 'retune'; heroes: number[]; suits: number[] }
+  /** R6: The Rerun airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
+  | { e: 'clip'; mix: MixId; booed: boolean; learned: MixId[] }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
@@ -129,6 +134,12 @@ export interface BattleState {
   recapReel?: MixId[];
   /** Poses struck since the last recap, which it shows too (The Recap only). */
   recapPoses?: number;
+  /** R6, The Rerun only: its reel (mixes the audience has seen), which grows with every fresh mix it is shown. */
+  reel?: MixId[];
+  /** R6: fresh mixes (not on the reel) shown since its last clip; they boo the next clip off, and it learns them. */
+  freshMixes?: MixId[];
+  /** R6: how many clips it has aired or tried to, which picks the next clip from the reel. */
+  clips?: number;
   heroes: HeroState[];
   monster: MonsterState;
   outcome: Outcome;

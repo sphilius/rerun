@@ -1,6 +1,6 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
-import { roundEndGimmick } from './gimmicks';
+import { onReel, roundEndGimmick } from './gimmicks';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
 import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, MIX, RATINGS, TUNING } from './tuning';
@@ -13,6 +13,7 @@ import {
   type Colour,
   type FightDef,
   type HeroState,
+  type MixId,
 } from './types';
 
 /**
@@ -43,6 +44,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     lastMix: '',
     lastMixRound: 0,
     ...(fight.monster.gimmick === 'recap' ? { recapReel: [], recapPoses: 0 } : {}),
+    ...(fight.monster.gimmick === 'rerun' ? { reel: [...(fight.reel ?? [])], freshMixes: [], clips: 0 } : {}),
     heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map(newHero),
     monster: {
       id: fight.monster.id,
@@ -206,6 +208,7 @@ function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
   const first = !s.mixesUsed.includes(mix.id);
   const rerun = isRerun(s, mix.id);
   if (first) s.mixesUsed.push(mix.id);
+  if (s.freshMixes && !onReel(s, mix.id) && !s.freshMixes.includes(mix.id)) s.freshMixes.push(mix.id);
   if (s.recapReel && !s.recapReel.includes(mix.id)) s.recapReel.push(mix.id);
   s.lastMix = mix.id;
   s.lastMixRound = s.round;
@@ -263,12 +266,13 @@ function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
   s.events.push({ e: 'mix', mix: mix.id, hero: colourIndex(a), partner: colourIndex(b), dmg });
   const hurtest = a.hp * b.maxHp <= b.hp * a.maxHp ? a : b;
   rateAction(s, hurtest, (rerun ? RATINGS.mix >> 1 : RATINGS.mix) + bonus);
-  if (first) addRatings(s, RATINGS.newMix, 'new-mix');
+  // A mix The Rerun has on its reel is not new to anyone (R6).
+  if (first && !onReel(s, mix.id)) addRatings(s, RATINGS.newMix, 'new-mix');
   return rerun;
 }
 
-/** The same mix this round or the round before: the audience has seen it, so it pays half. */
-export const isRerun = (s: BattleState, id: string): boolean => s.lastMix === id && s.round - s.lastMixRound <= 1;
+/** The same mix this round or the round before, or one on The Rerun's reel (R6): the audience has seen it, so it pays half. */
+export const isRerun = (s: BattleState, id: MixId): boolean => (s.lastMix === id && s.round - s.lastMixRound <= 1) || onReel(s, id);
 
 /** The monster's turn, then the next round begins (or the fight ends). */
 function endRound(fight: FightDef, s: BattleState): void {
@@ -302,6 +306,12 @@ function endRound(fight: FightDef, s: BattleState): void {
     return;
   }
   roundEndGimmick(fight, s);
+  // The Rerun's clip hits the whole team, so it can end the fight (R6).
+  if (s.heroes.every((h) => h.down)) {
+    s.outcome = 'lost';
+    s.events.push({ e: 'lost', why: 'wiped' });
+    return;
+  }
   s.round += 1;
   s.roundRatings = 0;
   s.meter = Math.min(TUNING.meterMax, s.meter + TUNING.meterPerRound);
@@ -393,6 +403,8 @@ function clone(s: BattleState): BattleState {
     ...s,
     mixesUsed: [...s.mixesUsed],
     ...(s.recapReel ? { recapReel: [...s.recapReel] } : {}),
+    ...(s.reel ? { reel: [...s.reel] } : {}),
+    ...(s.freshMixes ? { freshMixes: [...s.freshMixes] } : {}),
     heroes: s.heroes.map((h) => ({ ...h })),
     monster: { ...s.monster },
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
