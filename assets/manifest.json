@@ -1444,6 +1444,50 @@
       "ownAccount": true,
       "task": "01a22bf3-61bc-7705-80c1-89aa18dec95f, rigging 01a22bf8-552a-73b0-a263-a43349eeca7d, animation 01a22bfa-ad42-767b-ab67-3a9ad9aa5185",
       "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+    },
+    {
+      "file": "cards/pilot.webp",
+      "use": "card:pilot",
+      "provider": "fal",
+      "model": "blackforestlabs/flux-3/text-to-image",
+      "prompt": "Episode title card. Collector toy render: premium glossy vinyl and painted resin action figures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, shallow depth of field, crisp sculpted detail, faint sculpt seams, cinematic 16:9 composition, the figures on the right two thirds, generous calm dark space on the left third for a title, no text, no letters, no logos, no packaging. Scene: a miniature city street at night with wet asphalt, Solvent, a lanky green gecko-man monster figure melting like dripping wax with a glowing violet crystal at the tip of its tail, looms over a hero action figure in a glossy bodysuit with a flame print, pearl-white iridescent chest and shoulder armour, white belt, gloves and boots, and a rounded red helmet with a black visor, who stands braced in a fighting pose; puddles of green goo, tiny street lamps, a toy TV studio camera on a tripod at the edge of the set.",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22c0e-159a-7ba1-b2fa-a354c673e144",
+      "post": "Pillow: 2048x1152 PNG to 1600x900 WebP, quality 80"
+    },
+    {
+      "file": "cards/previously-on.webp",
+      "use": "card:previously-on",
+      "provider": "fal",
+      "model": "blackforestlabs/flux-3/text-to-image",
+      "prompt": "Episode title card. Collector toy render: premium glossy vinyl and painted resin action figures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, shallow depth of field, crisp sculpted detail, faint sculpt seams, cinematic 16:9 composition, the figures on the right two thirds, generous calm dark space on the left third for a title, no text, no letters, no logos, no packaging. Scene: a miniature city park diorama with model trees, Gargolem, a hulking mossy stone golem monster figure with a glowing violet crystal set in its chest, strides forward cracking the paving, while a hero action figure in a glossy bodysuit with a ocean wave print, pearl-white iridescent chest and shoulder armour, white belt, gloves and boots, and a rounded blue helmet with a black visor braces in front and a hero action figure in a glossy bodysuit with a lightning bolt print, pearl-white iridescent chest and shoulder armour, white belt, gloves and boots, and a rounded yellow helmet with a black visor leaps in from the side; cool overcast light with a warm rim.",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22c0e-9e45-76f3-b408-ca1a80ff1632",
+      "post": "Pillow: 2048x1152 PNG to 1600x900 WebP, quality 80"
+    },
+    {
+      "file": "cards/cliffhanger.webp",
+      "use": "card:cliffhanger",
+      "provider": "fal",
+      "model": "blackforestlabs/flux-3/text-to-image",
+      "prompt": "Episode title card. Collector toy render: premium glossy vinyl and painted resin action figures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, shallow depth of field, crisp sculpted detail, faint sculpt seams, cinematic 16:9 composition, the figures on the right two thirds, generous calm dark space on the left third for a title, no text, no letters, no logos, no packaging. Scene: a miniature rooftop at dusk with water towers and an orange sunset backdrop, Inklash, a navy-blue squid-headed man monster figure with face tentacles and a small glowing violet crystal in the middle of its forehead, sprays an arc of glossy black ink, while a hero action figure in a glossy bodysuit with a leaf print, pearl-white iridescent chest and shoulder armour, white belt, gloves and boots, and a rounded green helmet with a black visor and a hero action figure in a glossy bodysuit with a aurora ribbon print, pearl-white iridescent chest and shoulder armour, white belt, gloves and boots, and a rounded pink helmet with a black visor dodge in mid-air on clear acrylic flight stands.",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22c0f-256b-7953-ba3d-13e717e4bb4a",
+      "post": "Pillow: 2048x1152 PNG to 1600x900 WebP, quality 80"
+    },
+    {
+      "file": "cards/series-finale.webp",
+      "use": "card:series-finale",
+      "provider": "fal",
+      "model": "blackforestlabs/flux-3/text-to-image",
+      "prompt": "Episode title card. Collector toy render: premium glossy vinyl and painted resin action figures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, shallow depth of field, crisp sculpted detail, faint sculpt seams, cinematic 16:9 composition, the figures on the right two thirds, generous calm dark space on the left third for a title, no text, no letters, no logos, no packaging. Scene: a miniature skyscraper roof at night below a tall red-lit broadcast mast, Loopwyrm, a cobra-headed serpent-man monster figure with two long trailing tails and a glowing violet chest crystal, rears up in the centre, five hero action figures in glossy bodysuits with pearl-white iridescent armour and rounded helmets with black visors, one each in red, blue, yellow, green and pink, stand in a line facing it, and high on the mast a regal purple-robed sorcerer figure with a cracked white porcelain mask and a hooked crystal staff watches; five beams of coloured light cross the sky.",
+      "date": "2026-11-30",
+      "ownAccount": true,
+      "task": "01a22c10-5fee-79e3-9624-c0786776d975",
+      "post": "Pillow: 2048x1152 PNG to 1600x900 WebP, quality 80"
     }
   ]
 }
