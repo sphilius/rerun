@@ -2,23 +2,23 @@ import type { EpisodeScript } from './types';
 
 /**
  * Episode 3, "Cliffhanger", on the owner's ten classic beats. A placeholder
- * draft: every line is for the owner to rewrite. Theo joins for a cut; Priya
+ * draft: every line is for the owner to rewrite. Leon joins for a cut; Ingrid
  * works out that the monsters grow with the audience (the ratings-feed dial);
- * Bea is caught on camera at Halcyon, and the episode ends on her.
+ * Keisha is caught on camera at Evermore, and the episode ends on her.
  */
 export const CLIFFHANGER: EpisodeScript = {
   episode: 'cliffhanger',
   number: 3,
   title: 'Cliffhanger',
-  speakers: { monster: 'Static', guest: 'Halcyon lawyer' },
+  speakers: { monster: 'Static', guest: 'Evermore lawyer' },
   scenes: [
     {
       id: 'deposition',
       beat: 1,
       art: 'deposition',
       lines: [
-        { who: 'caption', text: 'Halcyon tower, the forty-first floor. Theo Park is fifteen years into suing Halcyon over royalties, and on his ninth lawyer.' },
-        { who: 'guest', text: 'Mr. Park, the network owes you nothing. The show was cancelled.' },
+        { who: 'caption', text: 'Evermore tower, the forty-first floor. Leon Thompson is fifteen years into suing Evermore over royalties, and on his ninth lawyer.' },
+        { who: 'guest', text: 'Mr. Thompson, the network owes you nothing. The show was cancelled.' },
         { who: 'theo', text: 'Then why is it on every screen in this building?' },
       ],
     },
@@ -28,8 +28,8 @@ export const CLIFFHANGER: EpisodeScript = {
       art: 'static',
       lines: [
         { who: 'caption', text: 'Downstairs, every screen in the lobby turns to snow at once. The Extras walk out of the white noise.' },
-        { who: 'caption', text: 'Dex, Priya and Sunny arrive with a Halcyon camera crew already filming them.' },
-        { who: 'sunny', text: 'Is that Theo on the mezzanine?' },
+        { who: 'caption', text: 'Cal, Ingrid and Dolly arrive with an Evermore camera crew already filming them.' },
+        { who: 'sunny', text: 'Is that Leon on the mezzanine?' },
         { who: 'theo', text: 'I am not here. I am billing by the hour.' },
       ],
     },
@@ -48,7 +48,7 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 5,
       art: 'grow',
       lines: [
-        { who: 'caption', text: 'Static swells through the atrium roof. Priya stares at the live viewer count in the corner of the crew\'s monitor.' },
+        { who: 'caption', text: 'Static swells through the atrium roof. Ingrid stares at the live viewer count in the corner of the crew\'s monitor.' },
         { who: 'priya', text: 'Twelve million, the first one was this big. Thirty million, the second one was bigger. Tonight we have more.' },
         { who: 'priya', text: 'They are not coming out of the screens. They are coming out of the audience. The more people watch, the bigger they get.' },
         { who: 'dex', text: 'So the ratings are the monster.' },
@@ -59,8 +59,8 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 6,
       art: 'titan-fist',
       lines: [
-        { who: 'theo', text: 'Fine. I am in. Fifteen percent of whatever Halcyon pays for this.' },
-        { who: 'sunny', text: 'Theo.' },
+        { who: 'theo', text: 'Fine. I am in. Fifteen percent of whatever Evermore pays for this.' },
+        { who: 'sunny', text: 'Leon.' },
         { who: 'theo', text: 'Twenty. Have you seen what this robot is made of? I am risking my life.' },
         { who: 'caption', text: 'Back to the garage first, with last week\'s money. Then four of them squeeze into a cockpit built for five.' },
       ],
@@ -70,9 +70,9 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 9,
       art: 'tower-window',
       lines: [
-        { who: 'caption', text: 'After. Theo signs the revenue form on the Titan\'s knee. Sunny is looking up at the tower.' },
-        { who: 'sunny', text: 'Top floor. Is that Bea?' },
-        { who: 'caption', text: 'In Vance\'s window, Bea Lindqvist, the youngest of the old cast, now a Halcyon programming executive, watches the plaza. A camera drone catches her face. Live.' },
+        { who: 'caption', text: 'After. Leon signs the revenue form on the Colossus\'s knee. Dolly is looking up at the tower.' },
+        { who: 'sunny', text: 'Top floor. Is that Keisha?' },
+        { who: 'caption', text: 'In Myers\'s window, Keisha Moore, the youngest of the old cast, now an Evermore programming executive, watches the plaza. A camera drone catches her face. Live.' },
       ],
     },
     {
@@ -80,8 +80,8 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 10,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Vance\'s office. The overnight numbers are the highest Halcyon has ever had.' },
-        { who: 'vance', text: 'They are asking who you are, Bea. Tell them. Tell them you greenlit the broadcasts.' },
+        { who: 'caption', text: 'Myers\'s office. The overnight numbers are the highest Evermore has ever had.' },
+        { who: 'vance', text: 'They are asking who you are, Keisha. Tell them. Tell them you greenlit the broadcasts.' },
         { who: 'bea', text: 'They will hate me.' },
         { who: 'vance', text: 'They will watch you. Next week is the finale. I need you on my side tonight.' },
       ],
@@ -92,7 +92,7 @@ export const CLIFFHANGER: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Prism Squad!: "Series Finale". All five, for the first time in twenty years. And the monster has seen every episode.' },
+        { who: 'announcer', text: 'Next time on Chroma Crew!: "Series Finale". All five, for the first time in twenty years. And the monster has seen every episode.' },
       ],
     },
   ],
@@ -104,8 +104,8 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 3,
       chapter: 'The lobby',
       intro: [
-        { who: 'caption', text: 'Three of them against a lobby full of Extras. Theo watches from the mezzanine.' },
-        { who: 'dex', text: 'Together, then. Refract!' },
+        { who: 'caption', text: 'Three of them against a lobby full of Extras. Leon watches from the mezzanine.' },
+        { who: 'dex', text: 'Together, then. Shine out!' },
       ],
     },
     { scene: 'confront' },
@@ -124,7 +124,7 @@ export const CLIFFHANGER: EpisodeScript = {
       phase: 2,
       beat: 7,
       intro: [
-        { who: 'caption', text: 'Halcyon Tower is right behind it. Whatever you think of Vance, there are people inside.' },
+        { who: 'caption', text: 'Evermore Tower is right behind it. Whatever you think of Myers, there are people inside.' },
         { who: 'theo', text: 'If the tower falls, who signs my cheque?' },
       ],
     },
@@ -135,7 +135,7 @@ export const CLIFFHANGER: EpisodeScript = {
   arrivals: {
     3: [
       { who: 'theo', text: 'For the record, I am here under protest.' },
-      { who: 'dex', text: 'Theo!' },
+      { who: 'dex', text: 'Leon!' },
       { who: 'theo', text: 'And for a cut. We will talk numbers after.' },
     ],
   },

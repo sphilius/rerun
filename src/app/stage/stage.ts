@@ -334,10 +334,10 @@ export class Stage {
   }
 
   /**
-   * The Prism Titan, drawn from what the Garage fitted (R5.6): foam parts in
+   * The Chroma Colossus, drawn from what the Garage fitted (R5.6): foam parts in
    * the prop's pastels with seams, steel in grey metal, the wrecking arm in
    * crane yellow with a hook, the bounce core as an inflatable, the studio
-   * spotlight on a shoulder. A Titan with nothing fitted is the foam prop.
+   * spotlight on a shoulder. A Colossus with nothing fitted is the foam prop.
    */
   private buildTitan(def: GiantDef, at: THREE.Vector3): void {
     const group = new THREE.Group();
@@ -393,7 +393,7 @@ export class Stage {
 
   private braceNextBuilding = false;
 
-  /** The building in the way, in bricks (R5.6), with its sign; scaffolding round it when the Titan has the scaffold brace. */
+  /** The building in the way, in bricks (R5.6), with its sign; scaffolding round it when the Colossus has the scaffold brace. */
   private buildBuilding(def: GiantDef, at: THREE.Vector3): void {
     const group = new THREE.Group();
     const bricks = new BrickBuilding({ width: 3, height: 8.6, depth: 2.6, cols: 6, rows: 22, layers: 5, colour: 0xd9d6cf, accent: 0xb9b3a8 });

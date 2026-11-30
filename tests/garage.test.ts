@@ -29,13 +29,13 @@ describe('the Garage: slots and parts', () => {
     expect(loadoutFromIds({ arms: 'steel-fist', body: 'foam-body', rig: 'foam-sword' })).toBe(9);
   });
 
-  it('builds the Titan from its parts', () => {
+  it('builds the Colossus from its parts', () => {
     const base = GIANTS['previously-on']!;
     const fist = titanFor(base, loadoutFromIds({ arms: 'steel-fist', body: 'foam-body', rig: 'foam-sword' }));
     expect(fist.titan.punch).toEqual([11, 14]);
     expect(fist.titan.hp).toBe(40);
     expect(fist.finisherBelowPct).toBe(40);
-    expect(fist.titan.name).toBe('Prism Titan (steel fist, foam body, foam sword)');
+    expect(fist.titan.name).toBe('Chroma Colossus (steel fist, foam body, foam sword)');
     expect(titanFor(base, 0).titan).toMatchObject({ punch: [8, 11], hp: 40 });
     const all = titanFor(base, loadoutCode([2, 2, 1]));
     expect(all.titan).toMatchObject({ punch: [7, 10], knockThrough: true, hp: 40, guardCharges: true });
@@ -88,7 +88,7 @@ describe('the Garage in the giant fight', () => {
     expect(giantRules(pilot).init(1).loadout).toBeUndefined();
   });
 
-  it('plays a fitted Titan exactly as a giant written with the same numbers', () => {
+  it('plays a fitted Colossus exactly as a giant written with the same numbers', () => {
     const r4: GiantDef = { ...garage, garage: undefined, titan: { name: 'written', hp: 40, punch: [11, 14] } };
     for (const seed of [1, 2, 3, 4, 5]) {
       let a = giantRules(r4).init(seed);

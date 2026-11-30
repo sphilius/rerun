@@ -63,7 +63,7 @@ describe('the Garage books', () => {
   });
 });
 
-describe('the Garage line on Halcyon and the end card', () => {
+describe('the Garage line on Evermore and the end card', () => {
   it('says what there is to spend and what it buys', async () => {
     const { budgetLine } = await import('../src/app/view/garage');
     expect(budgetLine(withBest({ pilot: 200 }))).toBe('Garage: 200 ratings to spend, enough for the Steel fist (90).');

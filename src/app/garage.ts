@@ -9,9 +9,9 @@ import { buyPart, canBuy, fitLoadout, garageBooks, openingLoadout, owns } from '
 
 /**
  * The Garage (R5.5), beat 6 of every episode from episode 2: summon the
- * Titan and bolt on what the ratings paid for. Three slots, three parts each.
+ * Colossus and bolt on what the ratings paid for. Three slots, three parts each.
  * A click (or 1 to 9) on an owned part fits it; on a part the budget covers,
- * it buys and fits it. Enter launches the Titan with what is fitted, which
+ * it buys and fits it. Enter launches the Colossus with what is fitted, which
  * becomes the fight's first input. Esc pauses.
  */
 export function openGarage(root: HTMLElement, def: GiantDef, session?: Session): Promise<number> {
@@ -50,7 +50,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session):
     card.innerHTML = '';
     card.append(
       text('rr-g-where', 'The Garage'),
-      text('rr-g-title', `Build the Prism Titan against ${def.monster.name}`),
+      text('rr-g-title', `Build the Chroma Colossus against ${def.monster.name}`),
       text('rr-g-budget', `${SHOW.service}'s parts budget: ${books.budget} ratings (season score ${books.season}, spent ${books.spent}). Parts stay bought.`),
     );
     const grid = document.createElement('div');
@@ -82,7 +82,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session):
     );
     const go = document.createElement('button');
     go.className = 'rr-e-main rr-g-go';
-    go.textContent = 'Launch the Titan (Enter)';
+    go.textContent = 'Launch the Colossus (Enter)';
     go.onclick = () => finish();
     card.appendChild(go);
     go.focus();

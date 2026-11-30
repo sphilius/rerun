@@ -23,7 +23,7 @@ describe('suits (R4.1)', () => {
   it('a mix follows the suits, not the people', () => {
     const s = morphedTrio();
     expect(mixOf(s, { hero: 0, act: 'mix', partner: 1 })!.id).toBe('violet');
-    s.heroes[1]!.suit = 3; // Priya in Green
+    s.heroes[1]!.suit = 3; // Ingrid in Green
     expect(mixOf(s, { hero: 0, act: 'mix', partner: 1 })!.id).toBe('amber');
     const after = rules.step(s, { hero: 0, act: 'mix', partner: 1 });
     expect(after.events.find((e) => e.e === 'mix')).toMatchObject({ mix: 'amber', hero: 0, partner: 1 });
@@ -42,7 +42,7 @@ describe('suits (R4.1)', () => {
     const late: FightDef = { ...def, heroes: ['red', 'blue', 'yellow', 'green'], arrivals: { green: 2 } };
     const r = battleRules(late);
     let s = r.init(2);
-    s.heroes[0]!.suit = 3; // Dex already in Green
+    s.heroes[0]!.suit = 3; // Cal already in Green
     for (const h of [0, 1, 2]) s = r.step(s, { hero: h, act: 'play' });
     const theo = s.heroes.find((h) => h.colour === 'green')!;
     expect(suitOf(theo)).toBe(0);

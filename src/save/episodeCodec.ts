@@ -7,7 +7,7 @@ import { BadShareCode, type InputCodec } from './shareCode';
 
 /**
  * Episode inputs as single bytes. Battle inputs keep their battle bytes (0 to
- * 78); the Titan's punch, guard, charge and finisher are 128 to 131; fitting the
+ * 78); the Colossus's punch, guard, charge and finisher are 128 to 131; fitting the
  * Garage's parts is 144 to 170 (R5); a retry
  * after a lost phase is 240, going on after a won phase is 241, and the
  * finale's choice (R6) is 242 to end the broadcast and 243 for record ratings. Whether an input is legal is the

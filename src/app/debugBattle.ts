@@ -23,7 +23,7 @@ import { HERO_HEX, colourName, describeEvent, describeInput } from './battleText
  * A bare debug battle screen behind `?debug=battle`, so the owner can try the
  * battle before the real UI (R3). Plain buttons. Pick who acts next (click a
  * hero card, or press R, B, Y, G, P), then an action (click, or keys 1 to 9;
- * F for the Prism Finale). Options: `&fight=pilot|duo|trio|full&seed=N`, or
+ * F for the Chroma Finale). Options: `&fight=pilot|duo|trio|full&seed=N`, or
  * `&code=...` to load a share code.
  */
 export function startDebugBattle(root: HTMLElement, params: URLSearchParams): void {

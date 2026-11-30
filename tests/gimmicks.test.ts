@@ -26,7 +26,7 @@ describe('The Recap (R4.2)', () => {
     s = playAll(s);
     expect(s.round).toBe(5);
     expect(s.events).toContainEqual({ e: 'recap', unsuited: 1, mixes: 0, poses: 3, dull: false });
-    // 8 for Dex's pose, 20 each for two plays, the recap's refund for one suit, then the new round's 10.
+    // 8 for Cal's pose, 20 each for two plays, the recap's refund for one suit, then the new round's 10.
     expect(s.meter).toBe(8 + 20 + 20 + RECAP.meterPerSuit + 10);
     expect(s.heroes.every((h) => !h.morphed)).toBe(true);
   });

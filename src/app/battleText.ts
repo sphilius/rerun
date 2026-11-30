@@ -27,7 +27,7 @@ function describe(e: BattleEvent): string {
     case 'strike':
       return `${name(e.hero)} strikes for ${e.dmg}.`;
     case 'morph':
-      return `${name(e.hero)}: "Refract!" Suit on.`;
+      return `${name(e.hero)}: "Shine out!" Suit on.`;
     case 'play':
       return e.pose ? `${name(e.hero)} strikes a pose (+${e.meter} meter).` : `${name(e.hero)} plays to the cameras (+${e.meter} meter).`;
     case 'distract':
@@ -49,7 +49,7 @@ function describe(e: BattleEvent): string {
     case 'retune':
       return `Static retunes the suits: ${e.heroes.map((h, i) => `${name(h)} in ${HERO_NAMES[e.suits[i]!]}`).join(', ')}. New colours, new mixes.`;
     case 'recap':
-      return `"Previously on Prism Squad!" ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} come off.` : 'Nobody was suited.'}${e.mixes ? ` The recap shows ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}.` : ''}`;
+      return `"Previously on Chroma Crew!" ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} come off.` : 'Nobody was suited.'}${e.mixes ? ` The recap shows ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}.` : ''}`;
     case 'clip':
       return e.booed
         ? `${FOE} tries to air a rerun of ${mixName(e.mix)}, and the crowd boos it off! It learned ${e.learned.map(mixName).join(' and ')}.`
@@ -96,7 +96,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
       return `Mix with ${name(input.partner)}: ${mix.name} (${mix.does})`;
     }
     case 'finale':
-      return `Prism Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
+      return `Chroma Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
   }
 }
 

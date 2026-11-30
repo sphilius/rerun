@@ -318,7 +318,7 @@ export class PhaseScreen {
       this.side.append(
         bar(def.titan.name, g.titan.hp, g.titan.maxHp, '#f3b3b3'),
         bar(def.building.name, g.building.hp, g.building.maxHp, '#d9d6cf'),
-        span('rr-aim', g.outcome !== 'ongoing' ? '' : g.aim === 'building' && g.building.hp > 0 ? `${def.monster.name} is aiming at ${def.building.name}!` : `${def.monster.name} is aiming at the Titan.`),
+        span('rr-aim', g.outcome !== 'ongoing' ? '' : g.aim === 'building' && g.building.hp > 0 ? `${def.monster.name} is aiming at ${def.building.name}!` : `${def.monster.name} is aiming at the Colossus.`),
         span('rr-dim', `${g.titan.charged ? 'Charged: the next punch doubles. ' : ''}${finisherHint(def, g)}`),
       );
       this.cards.innerHTML = '';

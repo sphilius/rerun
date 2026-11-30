@@ -11,9 +11,9 @@ import { setTimingsEnabled } from './timings';
 import { installAudio } from './audio';
 
 /**
- * The whole app: Halcyon's home screen, then the chosen episode, then home
+ * The whole app: Evermore's home screen, then the chosen episode, then home
  * again. The home screen draws first with no network; episode code loads on
- * demand. "Back to Halcyon" on the pause screen ends the episode's session.
+ * demand. "Back to Evermore" on the pause screen ends the episode's session.
  */
 export async function startApp(root: HTMLElement): Promise<never> {
   installAudio();

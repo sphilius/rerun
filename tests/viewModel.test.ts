@@ -20,8 +20,8 @@ describe('battle screen model', () => {
     const pilot = battleRules(FIGHTS.pilot!).init(1);
     const cards = heroCards(FIGHTS.pilot!, pilot);
     expect(cards.map((c) => [c.name, c.present, c.ready])).toEqual([
-      ['Dex', true, true],
-      ['Priya', false, false],
+      ['Cal', true, true],
+      ['Ingrid', false, false],
     ]);
     expect(defaultHero(pilot)).toBe(0);
   });
@@ -55,7 +55,7 @@ describe('battle screen model', () => {
     expect(battleCues(s.events)).toContainEqual({ kind: 'hero-morph', hero: 0 });
   });
 
-  it("lists the Titan's moves on keys 1 to 4 and cues the aim", () => {
+  it("lists the Colossus's moves on keys 1 to 4 and cues the aim", () => {
     const def = GIANTS.pilot!;
     const g = giantRules(def).init(1);
     const menu = giantActions(def, g);

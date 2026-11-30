@@ -2,8 +2,8 @@ import type { EpisodeScript } from './types';
 
 /**
  * Episode 4, "Series Finale", on the owner's ten classic beats. A placeholder
- * draft: every line is for the owner to rewrite. Bea chooses the team and goes
- * off-script live; The Rerun knows every move the team made this season; Theo
+ * draft: every line is for the owner to rewrite. Keisha chooses the team and goes
+ * off-script live; The Rerun knows every move the team made this season; Leon
  * gives up his cut; the five morph together for the first time; and the
  * finale's choice ends the broadcast or keeps it on air for record ratings.
  */
@@ -18,8 +18,8 @@ export const SERIES_FINALE: EpisodeScript = {
       beat: 1,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Halcyon tower, the top floor. A clock on the wall counts down to the most-watched broadcast in Halcyon\'s history.' },
-        { who: 'vance', text: 'Forty million tonight, Bea. Forty-five if they lose. Stand next to me when the red light comes on.' },
+        { who: 'caption', text: 'Evermore tower, the top floor. A clock on the wall counts down to the most-watched broadcast in Evermore\'s history.' },
+        { who: 'vance', text: 'Forty million tonight, Keisha. Forty-five if they lose. Stand next to me when the red light comes on.' },
         { who: 'bea', text: 'And if they win?' },
         { who: 'vance', text: 'Then we renew. That is the only ending I have budgeted for.' },
       ],
@@ -29,9 +29,9 @@ export const SERIES_FINALE: EpisodeScript = {
       beat: 2,
       art: 'stage4-reruns',
       lines: [
-        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot is playing Prism Squad! at once: the Pilot, the party, the lobby, over and over.' },
-        { who: 'theo', text: 'Halcyon is running the whole season back to back. No royalties, naturally.' },
-        { who: 'caption', text: 'The Extras walk out of the reruns. Four of them this time. Bea is not answering her phone.' },
+        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot is playing Chroma Crew! at once: the Pilot, the party, the lobby, over and over.' },
+        { who: 'theo', text: 'Evermore is running the whole season back to back. No royalties, naturally.' },
+        { who: 'caption', text: 'The Extras walk out of the reruns. Four of them this time. Keisha is not answering her phone.' },
       ],
     },
     {
@@ -40,7 +40,7 @@ export const SERIES_FINALE: EpisodeScript = {
       art: 'rerun',
       lines: [
         { who: 'caption', text: 'The monitors pull together into one shape, stitched out of every frame the season ever aired.' },
-        { who: 'monster', text: 'Previously, on Prism Squad!: everything. I have seen every episode. I have seen all of your moves.' },
+        { who: 'monster', text: 'Previously, on Chroma Crew!: everything. I have seen every episode. I have seen all of your moves.' },
         { who: 'priya', text: 'It is playing our fights back. Anything we have done before, it has the tape.' },
         { who: 'dex', text: 'Then we do something we have never done.' },
       ],
@@ -50,7 +50,7 @@ export const SERIES_FINALE: EpisodeScript = {
       beat: 5,
       art: 'mast',
       lines: [
-        { who: 'caption', text: 'The Rerun climbs the Halcyon broadcast mast, the one that sends the show to every screen in the city, and it grows with every viewer that tunes in.' },
+        { who: 'caption', text: 'The Rerun climbs the Evermore broadcast mast, the one that sends the show to every screen in the city, and it grows with every viewer that tunes in.' },
         { who: 'monster', text: 'Stay tuned.' },
       ],
     },
@@ -60,7 +60,7 @@ export const SERIES_FINALE: EpisodeScript = {
       art: 'garage-five',
       lines: [
         { who: 'theo', text: 'Keep the twenty percent. Put it in the robot.' },
-        { who: 'sunny', text: 'Theo Park, turning down money. On camera.' },
+        { who: 'sunny', text: 'Leon Thompson, turning down money. On camera.' },
         { who: 'theo', text: 'Do not make it a thing.' },
         { who: 'caption', text: 'Back to the garage, then five of them in a cockpit built for five, for the first time in twenty years.' },
       ],
@@ -71,7 +71,7 @@ export const SERIES_FINALE: EpisodeScript = {
       art: 'mast',
       lines: [
         { who: 'caption', text: 'The Rerun is down. The mast is still broadcasting, and the viewer count is still climbing.' },
-        { who: 'vance', text: 'Bea, this is the biggest night television has ever had. Keep it on air and Halcyon renews the show. All of you, for as long as you want.' },
+        { who: 'vance', text: 'Keisha, this is the biggest night television has ever had. Keep it on air and Evermore renews the show. All of you, for as long as you want.' },
         { who: 'priya', text: 'Every viewer makes the next one bigger. If it stays on, they keep coming.' },
         { who: 'bea', text: 'It is your call too. All five of us.' },
       ],
@@ -82,7 +82,7 @@ export const SERIES_FINALE: EpisodeScript = {
       ending: 'end',
       art: 'dark-city',
       lines: [
-        { who: 'caption', text: 'Bea pulls the feed. Across the city, every screen goes dark at once. The viewer count stops, then falls to nothing.' },
+        { who: 'caption', text: 'Keisha pulls the feed. Across the city, every screen goes dark at once. The viewer count stops, then falls to nothing.' },
         { who: 'dex', text: 'Best episode we ever did. Nobody saw the end.' },
         { who: 'sunny', text: 'We saw it.' },
       ],
@@ -93,9 +93,9 @@ export const SERIES_FINALE: EpisodeScript = {
       ending: 'record',
       art: 'renewal',
       lines: [
-        { who: 'caption', text: 'The mast stays on. The count passes fifty million, and Halcyon\'s logo fills every screen: renewed.' },
+        { who: 'caption', text: 'The mast stays on. The count passes fifty million, and Evermore\'s logo fills every screen: renewed.' },
         { who: 'theo', text: 'So. About my twenty percent.' },
-        { who: 'priya', text: 'Look at the count, Theo. Look how big it is.' },
+        { who: 'priya', text: 'Look at the count, Leon. Look how big it is.' },
       ],
     },
     {
@@ -104,10 +104,10 @@ export const SERIES_FINALE: EpisodeScript = {
       ending: 'end',
       art: 'dark-city',
       lines: [
-        { who: 'caption', text: 'Later, five old actors sit on the Titan\'s foam foot and share one cold slice of birthday cake. No cameras.' },
-        { who: 'bea', text: 'Vance called. He says I am fired.' },
+        { who: 'caption', text: 'Later, five old actors sit on the Colossus\'s foam foot and share one cold slice of birthday cake. No cameras.' },
+        { who: 'bea', text: 'Myers called. He says I am fired.' },
         { who: 'dex', text: 'Welcome back to the show.' },
-        { who: 'caption', text: 'Prism Squad! (2006 to 2026). Cancelled, again. For good this time.' },
+        { who: 'caption', text: 'Chroma Crew! (2006 to 2026). Cancelled, again. For good this time.' },
       ],
     },
     {
@@ -116,7 +116,7 @@ export const SERIES_FINALE: EpisodeScript = {
       ending: 'record',
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Vance\'s office, after midnight. The overnight numbers fill the wall.' },
+        { who: 'caption', text: 'Myers\'s office, after midnight. The overnight numbers fill the wall.' },
         { who: 'vance', text: 'Season two.' },
         { who: 'caption', text: 'On every screen behind him, the static is getting louder. Something with a lot of episodes in it is waiting to come out.' },
         { who: 'vance', text: 'All going as planned.' },
@@ -132,7 +132,7 @@ export const SERIES_FINALE: EpisodeScript = {
       chapter: 'Stage 4',
       intro: [
         { who: 'caption', text: 'Four of them against a stage full of Extras. A fifth suit hangs on the rail, unclaimed.' },
-        { who: 'dex', text: 'Refract!' },
+        { who: 'dex', text: 'Shine out!' },
       ],
     },
     { scene: 'confront' },
@@ -170,10 +170,10 @@ export const SERIES_FINALE: EpisodeScript = {
   ],
   arrivals: {
     4: [
-      { who: 'caption', text: 'The studio doors bang open. Bea Lindqvist, still in her Halcyon lanyard, the pink morpher in her hand, live on her own network.' },
-      { who: 'bea', text: 'Vance wanted me on his side tonight. I picked one.' },
-      { who: 'dex', text: 'Bea!' },
-      { who: 'bea', text: 'All five, then. Refract!' },
+      { who: 'caption', text: 'The studio doors bang open. Keisha Moore, still in her Evermore lanyard, the pink morpher in her hand, live on her own network.' },
+      { who: 'bea', text: 'Myers wanted me on his side tonight. I picked one.' },
+      { who: 'dex', text: 'Keisha!' },
+      { who: 'bea', text: 'All five, then. Shine out!' },
     ],
   },
   retake: [{ who: 'director', text: 'Cut! Going again. Nobody leaves until the finale is in the can.' }],

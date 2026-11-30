@@ -3,7 +3,7 @@ import { emptySave, recordRun } from '../src/save/save';
 import { homeModel } from '../src/app/view/home';
 import { SEASON, hasAired } from '../src/story';
 
-describe('the Halcyon home screen model', () => {
+describe('the Evermore home screen model', () => {
   // R4 changed this test on purpose: episode 2 has aired, so its tile is new and has chapters.
   // R6 changed it again on purpose: episode 4 has aired, so every tile is new and has chapters.
   it('a fresh save features the Pilot with Play and lists all four episodes, the aired ones new', () => {

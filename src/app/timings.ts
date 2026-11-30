@@ -12,12 +12,12 @@ export const TIMING_KINDS: readonly TimingKind[] = ['hero', 'giant', 'playback',
 
 export const TIMING_LABELS: Record<TimingKind, string> = {
   hero: 'Choosing a hero move',
-  giant: 'Choosing a Titan move',
+  giant: 'Choosing a Colossus move',
   playback: 'A move playing out',
   'playback-monster': 'A move playing out, with monster attacks',
   line: 'Reading a story line',
   episode: 'A whole episode (minutes)',
-  garage: 'Building the Titan in the Garage (R5)',
+  garage: 'Building the Colossus in the Garage (R5)',
 };
 
 /** Samples longer than this are someone away from the keyboard, not thinking, and are dropped (whole episodes excepted). */

@@ -8,7 +8,7 @@ export const GIANT_RATINGS = {
   charge: 3,
   /** Guarding when the monster aims at the building: the save, live on air. */
   save: 8,
-  /** Guarding when it aims at the Titan: a sensible block, dull television. */
+  /** Guarding when it aims at the Colossus: a sensible block, dull television. */
   guard: 1,
   finisher: 20,
   /** The finisher lands the final blow. */

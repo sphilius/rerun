@@ -4,7 +4,7 @@ import { audio } from './audio';
 import { clearTimings, loadTimings, summarise, timingsText } from './timings';
 
 /**
- * Settings, from Halcyon's top bar or the pause screen. Each change saves at
+ * Settings, from Evermore's top bar or the pause screen. Each change saves at
  * once. Text size applies to the whole page through a data attribute;
  * animation speed is read by the battle screen when a fight starts.
  */
@@ -41,7 +41,7 @@ export function openSettings(root: HTMLElement): Promise<void> {
       const s = save.settings;
       card.append(
         toggle('Autoplay next episode', 'A 10 second countdown on the end card.', s.autoplay, (v) => commit(setSetting(save, 'autoplay', v))),
-        toggle('Always skip intro', 'Go straight from Halcyon to the cold open.', s.skipIntro, (v) => commit(setSetting(save, 'skipIntro', v))),
+        toggle('Always skip intro', 'Go straight from Evermore to the cold open.', s.skipIntro, (v) => commit(setSetting(save, 'skipIntro', v))),
         choice('Animation speed', 'Hold Space in a fight to go faster still.', [['1', 'Normal'], ['2', 'Fast']], String(s.speed), (v) => commit(setSetting(save, 'speed', v === '2' ? 2 : 1))),
         choice('Text size', '', [['normal', 'Normal'], ['large', 'Large']], s.textSize, (v) => commit(setSetting(save, 'textSize', v === 'large' ? 'large' : 'normal'))),
         slider('Volume', 'M mutes or unmutes anywhere.', s.volume, (v) => commit(setSetting(save, 'volume', v))),

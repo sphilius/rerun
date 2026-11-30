@@ -9,7 +9,7 @@ import { fetchAsset, hasAsset } from './assets/assets';
  * under a voice. Nothing here touches the simulation.
  */
 
-/** Where Halcyon's loop starts in the theme: past the opening fanfare. */
+/** Where Evermore's loop starts in the theme: past the opening fanfare. */
 export const HOME_LOOP_FROM = 4;
 
 /** How loud music plays while someone speaks, as a share of its level. */

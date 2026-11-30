@@ -2,7 +2,7 @@ import { SCRIPTS } from './scripts';
 import type { EpisodeScript } from './types';
 
 /**
- * The mini-season as Halcyon lists it: four episodes, each with its tile text.
+ * The mini-season as Evermore lists it: four episodes, each with its tile text.
  * An episode has aired once it has a script (and the sim has its phases);
  * until then its tile shows the teaser. Placeholder text for the owner to rewrite.
  */
@@ -27,7 +27,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     par: 190,
     number: 1,
     title: 'Pilot',
-    synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Dex Marlow still has the morpher.',
+    synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Cal Reyes still has the morpher.',
     monster: 'Laugh Track',
     teaser: 'A stunt double, a laugh track, and a robot made of foam.',
     phaseSeconds: [30, 120, 55],
@@ -37,9 +37,9 @@ export const SEASON: readonly SeasonEpisode[] = [
     par: 280,
     number: 2,
     title: 'Previously On',
-    synopsis: 'Sunny Vega still plays Yellow at birthday parties. This Saturday, the party bites back.',
+    synopsis: 'Dolly Albright still plays Yellow at birthday parties. This Saturday, the party bites back.',
     monster: 'The Recap',
-    teaser: 'Sunny Vega still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.',
+    teaser: 'Dolly Albright still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.',
     phaseSeconds: [30, 190, 55],
   },
   {
@@ -47,9 +47,9 @@ export const SEASON: readonly SeasonEpisode[] = [
     par: 370,
     number: 3,
     title: 'Cliffhanger',
-    synopsis: 'Theo Park will fight for a cut of the revenue. Someone at Halcyon is caught on camera.',
+    synopsis: 'Leon Thompson will fight for a cut of the revenue. Someone at Evermore is caught on camera.',
     monster: 'Static',
-    teaser: 'The static is getting louder. Theo wants his cut. Someone at Halcyon is caught on camera.',
+    teaser: 'The static is getting louder. Leon wants his cut. Someone at Evermore is caught on camera.',
     phaseSeconds: [40, 230, 55],
   },
   {

@@ -2,8 +2,8 @@ import type { EpisodeScript } from './types';
 
 /**
  * Episode 2, "Previously On", on the owner's ten classic beats. A placeholder
- * draft: every line is for the owner to rewrite. Sunny joins; Halcyon's first
- * live broadcast; the ratings buy the Titan its first real part.
+ * draft: every line is for the owner to rewrite. Dolly joins; Evermore's first
+ * live broadcast; the ratings buy the Colossus its first real part.
  */
 export const PREVIOUSLY_ON: EpisodeScript = {
   episode: 'previously-on',
@@ -16,10 +16,10 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 1,
       art: 'party',
       lines: [
-        { who: 'caption', text: 'Saturday. Funland party hall. Marisol "Sunny" Vega has played Yellow at four birthdays this weekend, and her knee has opinions about all of them.' },
+        { who: 'caption', text: 'Saturday. Funland party hall. Dolores "Dolly" Albright has played Yellow at four birthdays this weekend, and her knee has opinions about all of them.' },
         { who: 'guest', text: 'Are you the real Yellow?' },
         { who: 'sunny', text: 'I am the only Yellow, sweetheart. Cake first, questions after.' },
-        { who: 'caption', text: 'Somebody puts Prism Squad! on the hall TV for the kids. It is the Pilot, the one from last week. Twelve million people have seen it now.' },
+        { who: 'caption', text: 'Somebody puts Chroma Crew! on the hall TV for the kids. It is the Pilot, the one from last week. Twelve million people have seen it now.' },
       ],
     },
     {
@@ -27,7 +27,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 2,
       art: 'previously',
       lines: [
-        { who: 'announcer', text: '"Previously on Prism Squad!"' },
+        { who: 'announcer', text: '"Previously on Chroma Crew!"' },
         { who: 'caption', text: 'The TV plays a recap of an episode nobody ever filmed. The Extras step out of it, into the bouncy castle.' },
         { who: 'sunny', text: 'Everyone behind the cake table. Now, please.' },
       ],
@@ -37,11 +37,11 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 4,
       art: 'recap',
       lines: [
-        { who: 'caption', text: 'Dex and Priya burst in, and behind them, a Halcyon camera crew. A red light comes on. They are live.' },
-        { who: 'dex', text: 'Sunny! You still have the morpher?' },
+        { who: 'caption', text: 'Cal and Ingrid burst in, and behind them, an Evermore camera crew. A red light comes on. They are live.' },
+        { who: 'dex', text: 'Dolly! You still have the morpher?' },
         { who: 'sunny', text: 'I use it as a cake slice. It is very sharp.' },
         { who: 'caption', text: 'The TV static folds into a shape: a monster made of clip-show cuts, talking in other people\'s old lines.' },
-        { who: 'monster', text: 'Previously, on Prism Squad!: you lost.' },
+        { who: 'monster', text: 'Previously, on Chroma Crew!: you lost.' },
       ],
     },
     {
@@ -57,10 +57,10 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 6,
       art: 'titan-fist',
       lines: [
-        { who: 'priya', text: 'Halcyon wired us money this morning. Last week\'s ratings.' },
+        { who: 'priya', text: 'Evermore wired us money this morning. Last week\'s ratings.' },
         { who: 'dex', text: 'And?' },
-        { who: 'priya', text: 'And the Titan is still foam. There is a steel catalogue, a stunt yard, and a bouncy castle out back. Spend it.' },
-        { who: 'caption', text: 'The Funland car park becomes a garage. Sunny climbs into the cockpit, very nervous, while the others pick what to bolt on.' },
+        { who: 'priya', text: 'And the Colossus is still foam. There is a steel catalogue, a stunt yard, and a bouncy castle out back. Spend it.' },
+        { who: 'caption', text: 'The Funland car park becomes a garage. Dolly climbs into the cockpit, very nervous, while the others pick what to bolt on.' },
       ],
     },
     {
@@ -70,7 +70,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'Later. The party hall has three walls left. The birthday kid has frosting on the morpher.' },
         { who: 'guest', text: 'You are the real Yellow.' },
-        { who: 'sunny', text: 'I am Sunny. Yellow is just the suit.' },
+        { who: 'sunny', text: 'I am Dolly. Yellow is just the suit.' },
       ],
     },
     {
@@ -78,7 +78,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 10,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Halcyon tower. Gordon Vance has the overnight numbers on every screen in his office.' },
+        { who: 'caption', text: 'Evermore tower. Royce Myers has the overnight numbers on every screen in his office.' },
         { who: 'vance', text: 'Thirty million. The city watched us save a birthday party.' },
         { who: 'vance', text: 'People sleep better when they can see the heroes. Book the next one. Prime time.' },
       ],
@@ -89,7 +89,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Prism Squad!: "Cliffhanger". Theo Park will come back for a cut of the money. Someone at Halcyon is caught on camera. And the static is getting louder.' },
+        { who: 'announcer', text: 'Next time on Chroma Crew!: "Cliffhanger". Leon Thompson will come back for a cut of the money. Someone at Evermore is caught on camera. And the static is getting louder.' },
       ],
     },
   ],
@@ -101,8 +101,8 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 3,
       chapter: 'The party crashers',
       intro: [
-        { who: 'caption', text: 'Sunny is alone with the Extras, a bad knee and a morpher covered in icing.' },
-        { who: 'sunny', text: 'Fine. For the kids. Refract!' },
+        { who: 'caption', text: 'Dolly is alone with the Extras, a bad knee and a morpher covered in icing.' },
+        { who: 'sunny', text: 'Fine. For the kids. Shine out!' },
       ],
     },
     { scene: 'live' },

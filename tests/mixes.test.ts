@@ -188,7 +188,7 @@ describe('colour mixing', () => {
   });
 });
 
-describe('the Prism Finale', () => {
+describe('the Chroma Finale', () => {
   const low = (seed = 1) => {
     const s = ready(0, seed);
     s.meter = MIX.finaleCost;

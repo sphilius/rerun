@@ -10,7 +10,7 @@ export interface EpisodeRecord {
   bestScore: number;
   /** Share code of the best run, so it can be rewatched or sent to the Director's Room. */
   bestCode: string;
-  /** Halcyon's time slot for the best run (R3.8). */
+  /** Evermore's time slot for the best run (R3.8). */
   slot?: string;
   /** Ratings of the last won run, best or not: what sets next week's audience (R4.4). */
   lastRatings?: number;

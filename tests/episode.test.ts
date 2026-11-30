@@ -224,7 +224,7 @@ describe('episode share codes', () => {
     expect(runReplay(rules, back).hash).toBe(runReplay(rules, replay).hash);
   });
 
-  it('decode the Titan bytes and reject bytes that are no input', () => {
+  it('decode the Colossus bytes and reject bytes that are no input', () => {
     expect(episodeCodec.decode(RETRY_BYTE)).toEqual({ retry: true });
     expect(episodeCodec.decode(NEXT_BYTE)).toEqual({ next: true });
     expect(episodeCodec.encode({ next: true })).toBe(NEXT_BYTE);

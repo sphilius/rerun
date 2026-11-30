@@ -17,7 +17,7 @@ export const AUTOPLAY_SECONDS = 10;
 
 /**
  * After a won episode, autoplay counts down to the next one, or, until it has
- * aired, back to Halcyon with its teaser. After the feed is cut it offers
+ * aired, back to Evermore with its teaser. After the feed is cut it offers
  * another try and never counts down.
  */
 export function autoplayPlan(episode: string, won: boolean, autoplay: boolean): AutoplayPlan {
@@ -25,6 +25,6 @@ export function autoplayPlan(episode: string, won: boolean, autoplay: boolean): 
   const upcoming = next && !hasAired(next.id) ? next : null;
   if (!won) return { primary: { kind: 'again' }, label: 'Try again', countdown: null, upcoming };
   const primary: AfterEpisode = next && hasAired(next.id) ? { kind: 'play', id: next.id } : { kind: 'home' };
-  const label = primary.kind === 'play' ? `Next episode: "${next!.title}"` : 'Back to Halcyon';
+  const label = primary.kind === 'play' ? `Next episode: "${next!.title}"` : 'Back to Evermore';
   return { primary, label, countdown: autoplay ? AUTOPLAY_SECONDS : null, upcoming };
 }

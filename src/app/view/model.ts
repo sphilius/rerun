@@ -114,7 +114,7 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
       const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
       add(h.morphed ? 'Strike' : 'Strike (weak)', `${lo} to ${hi} damage`, { input });
     } else if (input.act === 'morph') {
-      add('"Refract!"', `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
+      add('"Shine out!"', `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
     } else if (input.act === 'play') {
       add(h.morphed ? 'Pose' : 'Play to the cameras', `+${h.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed} meter, ratings`, { input });
     } else if (input.act === 'distract') {
@@ -173,7 +173,7 @@ const GIANT_LABELS: Record<(typeof GIANT_ACTIONS)[number], [string, string]> = {
   finisher: ['Foam sword', 'One use, works exactly once'],
 };
 
-/** The fight's moves (the Garage screen fits the parts). `def` may be as written: the fitted Titan is read from the state. */
+/** The fight's moves (the Garage screen fits the parts). `def` may be as written: the fitted Colossus is read from the state. */
 export function giantActions(written: GiantDef, state: GiantState): ActionOption[] {
   const def = giantDefFor(written, state);
   return giantInputs(written, state).flatMap((input): ActionOption[] => {
@@ -201,7 +201,7 @@ export const finisherName = (def: GiantDef): string => (def.flairBonus ? 'Spotli
 
 export const finisherHint = (written: GiantDef, state: GiantState): string => {
   const def = giantDefFor(written, state);
-  return finisherOpen(written, state) ? `The ${finisherName(def).toLowerCase()} is ready.` : `The ${finisherName(def).toLowerCase()} opens at ${def.finisherBelowPct} % Titan HP.`;
+  return finisherOpen(written, state) ? `The ${finisherName(def).toLowerCase()} is ready.` : `The ${finisherName(def).toLowerCase()} opens at ${def.finisherBelowPct} % Colossus HP.`;
 };
 
 /** One thing for the stage to animate. */
@@ -314,11 +314,11 @@ export function giantCues(events: readonly GiantEvent[]): Cue[] {
 export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null {
   switch (e.e) {
     case 'punch':
-      return e.charged ? `A charged punch! ${e.dmg} damage.` : `The Titan punches for ${e.dmg}.`;
+      return e.charged ? `A charged punch! ${e.dmg} damage.` : `The Colossus punches for ${e.dmg}.`;
     case 'guard':
-      return `The Titan steps in front and shoves back for ${e.dmg}.`;
+      return `The Colossus steps in front and shoves back for ${e.dmg}.`;
     case 'charge':
-      return 'The Titan winds up. Foam creaks.';
+      return 'The Colossus winds up. Foam creaks.';
     case 'finisher':
       return def.flairBonus ? `Spotlight! The whole city sees it. ${e.dmg} damage.` : `The foam sword! ${e.dmg} damage. It will not do that again.`;
     case 'fit':
@@ -328,15 +328,15 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
     case 'brace':
       return `The scaffold brace holds: ${def.building.name} takes ${e.held} less.`;
     case 'giant-hit':
-      return e.target === 'building' ? `${def.monster.name} smashes ${def.building.name} for ${e.dmg}.` : `${def.monster.name} hits the Titan for ${e.dmg}${e.guarded ? ' (guarded)' : ''}.`;
+      return e.target === 'building' ? `${def.monster.name} smashes ${def.building.name} for ${e.dmg}.` : `${def.monster.name} hits the Colossus for ${e.dmg}${e.guarded ? ' (guarded)' : ''}.`;
     case 'building-falls':
       return `${def.building.name} comes down, live on air.`;
     case 'aim':
-      return e.target === 'building' ? `${def.monster.name} turns toward ${def.building.name}!` : `${def.monster.name} squares up to the Titan.`;
+      return e.target === 'building' ? `${def.monster.name} turns toward ${def.building.name}!` : `${def.monster.name} squares up to the Colossus.`;
     case 'won':
       return `${def.monster.name} falls. Roll credits!`;
     case 'lost':
-      return e.why === 'titan-down' ? 'The Titan goes down in a cloud of foam.' : 'The network cuts the feed.';
+      return e.why === 'titan-down' ? 'The Colossus goes down in a cloud of foam.' : 'The network cuts the feed.';
     case 'ratings':
       return e.amount >= 0 ? null : `${-e.amount} ratings lost.`;
     case 'round':

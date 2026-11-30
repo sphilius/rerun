@@ -15,8 +15,8 @@ export const PILOT: EpisodeScript = {
       beat: 1,
       art: 'studio',
       lines: [
-        { who: 'caption', text: 'Stage 4, the Halcyon lot. Twenty years after the last episode of Prism Squad!' },
-        { who: 'director', text: 'Marlow! You are the stunt double. Fall like you mean it.' },
+        { who: 'caption', text: 'Stage 4, the Evermore lot. Twenty years after the last episode of Chroma Crew!' },
+        { who: 'director', text: 'Reyes! You are the stunt double. Fall like you mean it.' },
         { who: 'dex', text: 'I always mean it.' },
         { who: 'caption', text: 'On a monitor by the craft table, an old episode plays. The laugh track keeps going after the joke ends.' },
       ],
@@ -28,7 +28,7 @@ export const PILOT: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'The monitor cracks. Laughter pours out of it, and so do the Extras: the faceless crowd from scripts that were never filmed.' },
         { who: 'dex', text: 'Those were cut in 2006.' },
-        { who: 'caption', text: 'Dex still has the morpher. It was never a prop.' },
+        { who: 'caption', text: 'Cal still has the morpher. It was never a prop.' },
       ],
     },
     {
@@ -54,10 +54,10 @@ export const PILOT: EpisodeScript = {
       beat: 6,
       art: 'titan-prop',
       lines: [
-        { who: 'priya', text: 'Tell me the Titan is not still in Storage C.' },
-        { who: 'dex', text: 'It is foam, Priya.' },
-        { who: 'priya', text: 'So were the monsters, until tonight. Whatever the show filmed comes out of the screens real. Refract it.' },
-        { who: 'caption', text: 'The foam Prism Titan stands up, as real as the day it was built, and built badly.' },
+        { who: 'priya', text: 'Tell me the Colossus is not still in Storage C.' },
+        { who: 'dex', text: 'It is foam, Ingrid.' },
+        { who: 'priya', text: 'So were the monsters, until tonight. Whatever the show filmed comes out of the screens real. Make it shine.' },
+        { who: 'caption', text: 'The foam Chroma Colossus stands up, as real as the day it was built, and built badly.' },
       ],
     },
     {
@@ -76,9 +76,9 @@ export const PILOT: EpisodeScript = {
       beat: 10,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Halcyon tower, the top floor. Gordon Vance watches the clip for the ninth time.' },
-        { who: 'vance', text: 'Twelve million views before sunrise. Get me Marlow.' },
-        { who: 'vance', text: 'Dex. Every fight, live, on Halcyon. We pay for the robot, the repairs and the hospital bills. You just have to be watched.' },
+        { who: 'caption', text: 'Evermore tower, the top floor. Royce Myers watches the clip for the ninth time.' },
+        { who: 'vance', text: 'Twelve million views before sunrise. Get me Reyes.' },
+        { who: 'vance', text: 'Cal. Every fight, live, on Evermore. We pay for the robot, the repairs and the hospital bills. You just have to be watched.' },
       ],
     },
     {
@@ -87,7 +87,7 @@ export const PILOT: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Prism Squad!: "Previously On". Sunny Vega still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.' },
+        { who: 'announcer', text: 'Next time on Chroma Crew!: "Previously On". Dolly Albright still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.' },
       ],
     },
   ],
@@ -99,8 +99,8 @@ export const PILOT: EpisodeScript = {
       beat: 3,
       chapter: 'The Extras',
       intro: [
-        { who: 'caption', text: 'Dex is alone, and the suit is tight in places it never used to be.' },
-        { who: 'dex', text: 'Twenty years. Fine. Refract!' },
+        { who: 'caption', text: 'Cal is alone, and the suit is tight in places it never used to be.' },
+        { who: 'dex', text: 'Twenty years. Fine. Shine out!' },
       ],
     },
     { scene: 'confront' },

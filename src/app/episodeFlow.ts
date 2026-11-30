@@ -182,27 +182,27 @@ function saveQuietly(change: (s: SaveData) => SaveData): void {
 }
 
 const ART: Record<string, [string, string]> = {
-  studio: ['Stage 4, the Halcyon lot', 'linear-gradient(160deg,#1d2230,#3a2a1e)'],
+  studio: ['Stage 4, the Evermore lot', 'linear-gradient(160deg,#1d2230,#3a2a1e)'],
   'monitor-cracks': ['The monitor', 'radial-gradient(circle at 60% 40%,#3344aa,#0b0b12 70%)'],
   'laugh-track': ['Laugh Track', 'radial-gradient(circle at 50% 45%,#7d3c98,#0b0b12 70%)'],
   grow: ['Through the roof', 'linear-gradient(0deg,#0b0b12,#4a2366)'],
   'titan-prop': ['Storage C', 'linear-gradient(160deg,#3a3326,#f3b3b355)'],
   'craft-table': ['What is left of Stage 4', 'linear-gradient(160deg,#2a2420,#4a3a2a)'],
-  'vance-office': ['Halcyon tower, the top floor', 'linear-gradient(160deg,#0e1a2a,#203a5a)'],
+  'vance-office': ['Evermore tower, the top floor', 'linear-gradient(160deg,#0e1a2a,#203a5a)'],
   party: ['Funland party hall', 'linear-gradient(160deg,#3a2350,#f4c43055)'],
   previously: ['"Previously on..."', 'repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px),linear-gradient(160deg,#3a3f4a,#0b0b12)'],
   recap: ['The Recap', 'repeating-linear-gradient(90deg,#ffffff10 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 45%,#7a8696,#0b0b12 70%)'],
   'titan-fist': ['The car park', 'linear-gradient(160deg,#3a3326,#9aa0b055)'],
-  deposition: ['Halcyon tower, the forty-first floor', 'linear-gradient(160deg,#1c2430,#3a4656)'],
-  static: ['The Halcyon lobby', 'repeating-linear-gradient(45deg,#ffffff18 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#ffffff10 0 1px,transparent 1px 4px),#20232a'],
-  'tower-window': ['The plaza, under Halcyon Tower', 'linear-gradient(0deg,#0b0b12,#2a3a5a 60%,#ffd27a33)'],
-  'stage4-reruns': ['Stage 4, the Halcyon lot', 'repeating-linear-gradient(0deg,#ffffff10 0 2px,transparent 2px 5px),linear-gradient(160deg,#1d2230,#5a3a6a)'],
+  deposition: ['Evermore tower, the forty-first floor', 'linear-gradient(160deg,#1c2430,#3a4656)'],
+  static: ['The Evermore lobby', 'repeating-linear-gradient(45deg,#ffffff18 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#ffffff10 0 1px,transparent 1px 4px),#20232a'],
+  'tower-window': ['The plaza, under Evermore Tower', 'linear-gradient(0deg,#0b0b12,#2a3a5a 60%,#ffd27a33)'],
+  'stage4-reruns': ['Stage 4, the Evermore lot', 'repeating-linear-gradient(0deg,#ffffff10 0 2px,transparent 2px 5px),linear-gradient(160deg,#1d2230,#5a3a6a)'],
   rerun: ['The Rerun', 'repeating-linear-gradient(90deg,#e6394622 0 6px,#2f6fde22 6px 12px,#f4c43022 12px 18px,#2fa84f22 18px 24px),radial-gradient(circle at 50% 45%,#d8c8a0,#0b0b12 70%)'],
-  mast: ['The Halcyon broadcast mast', 'linear-gradient(0deg,#0b0b12,#2a2a4a 55%,#ff4d4d33)'],
+  mast: ['The Evermore broadcast mast', 'linear-gradient(0deg,#0b0b12,#2a2a4a 55%,#ff4d4d33)'],
   'garage-five': ['The garage', 'linear-gradient(160deg,#3a3326,#ee6fb055)'],
   'dark-city': ['The city, screens off', 'radial-gradient(circle at 50% 20%,#1a1a26,#000 70%)'],
   renewal: ['Every screen in the city', 'linear-gradient(90deg,#e6394666,#2f6fde66,#f4c43066,#2fa84f66,#ee6fb066),#0b0b12'],
-  'next-time': ['Next time on Prism Squad!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
+  'next-time': ['Next time on Chroma Crew!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
 /** A scene: a placeholder still with its lines one at a time. Enter moves on; S or the Skip button skips the scene; Esc pauses. */
@@ -270,7 +270,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
 
 /**
  * The end card: score, report card and share code, then what comes next. With
- * autoplay on, a won episode counts down to the next one (or back to Halcyon
+ * autoplay on, a won episode counts down to the next one (or back to Evermore
  * with the next episode's teaser until it airs); Esc cancels the countdown.
  */
 function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string, slot: SlotResult, watching = false): Promise<AfterEpisode> {
@@ -389,7 +389,7 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     };
     const main = button(`${plan.label} (Enter)`, 'rr-e-main', () => finish(plan.primary));
     if (plan.primary.kind !== 'again' && !watching) button('Play again', 'rr-e-alt', () => finish({ kind: 'again' }));
-    if (plan.primary.kind !== 'home') button('Back to Halcyon', 'rr-e-alt', () => finish({ kind: 'home' }));
+    if (plan.primary.kind !== 'home') button('Back to Evermore', 'rr-e-alt', () => finish({ kind: 'home' }));
     const cancelBtn = button('Cancel autoplay (Esc)', 'rr-e-alt', cancel);
     const tick = () => {
       if (left === null) return;

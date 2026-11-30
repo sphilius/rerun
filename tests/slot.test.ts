@@ -8,7 +8,7 @@ const pilot = EPISODES.pilot!;
 const par = SEASON[0]!.par;
 const rank = (s: Slot) => (SLOTS as readonly string[]).indexOf(s);
 
-describe('Halcyon time slot', () => {
+describe('Evermore time slot', () => {
   it('a clean, popular run is Prime Time; a lost one is Off the Air', () => {
     const r = { ...emptyReport(), ratings: par };
     expect(halcyonSlot(r, par, true).slot).toBe('Prime Time');

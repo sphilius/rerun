@@ -8,7 +8,7 @@ import { budgetLine } from './view/garage';
 import { reelLine } from './view/reel';
 
 /**
- * Halcyon, the streaming service in the story: the network that cancelled the
+ * Evermore, the streaming service in the story: the network that cancelled the
  * show now streams it. The home screen is plain DOM, so its first frame draws
  * at once with no network; the episode code loads behind it.
  */
@@ -33,7 +33,7 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
   const model = homeModel(save);
   const el = div('hc-home');
   root.appendChild(el);
-  // R7: the theme loops quietly under Halcyon (it starts on the first key or click).
+  // R7: the theme loops quietly under Evermore (it starts on the first key or click).
   void audio.playMusic('music:theme', { loop: true, from: HOME_LOOP_FROM });
   return new Promise((resolve) => {
     const choose = (c: HomeChoice) => {
@@ -98,7 +98,7 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
   b.style.setProperty('--art', artFor(tile.ep.id));
   const info = div('hc-banner-info');
   info.append(
-    text('hc-tag', `A ${SHOW.service} Original · Back by popular demand`),
+    text('hc-tag', `An ${SHOW.service} Original · Back by popular demand`),
     text('hc-show', SHOW.name),
     text('hc-meta', '2006 · Cancelled after one season · Now streaming again'),
     text('hc-blurb', 'Twenty years ago it was cancelled mid-arc. Tonight its monsters walk out of the city’s screens, and the only people who know the moves are the original cast.'),
