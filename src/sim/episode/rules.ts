@@ -2,6 +2,7 @@ import { IllegalInput, type Rules } from '../core';
 import { battleRules, legalInputs as battleInputs, type BattleInput } from '../battle';
 import { giantInputs, giantRules, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
+import { reelCode } from './reel';
 import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetryInput } from './types';
 
 /**
@@ -47,8 +48,8 @@ export function episodeRules(ep: EpisodeDef): Rules<EpisodeState, EpisodeInput> 
   };
 }
 
-/** `ep-<id>`, with `-a<level>` for an episode built for an audience above 0. */
-export const episodeRulesId = (ep: EpisodeDef): string => `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}`;
+/** `ep-<id>`, with `-a<level>` for an episode built for an audience above 0, and `-r<mixes>` for The Rerun's reel (R6). */
+export const episodeRulesId = (ep: EpisodeDef): string => `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}${ep.reel ? `-r${reelCode(ep.reel)}` : ''}`;
 
 export function initEpisode(ep: EpisodeDef, seed: number): EpisodeState {
   let rng = seedRng(seed);

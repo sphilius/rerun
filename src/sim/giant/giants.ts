@@ -45,4 +45,17 @@ export const GIANTS: Record<string, GiantDef> = {
     finisherDmg: 25,
     maxRounds: 6,
   },
+  /** Episode 4 (R6): The Rerun, grown on the biggest audience yet, against the Titan as fitted, with Halcyon's broadcast mast in the way. */
+  'series-finale': {
+    id: 'series-finale',
+    monster: { id: 'rerun', name: 'The Rerun', hp: 56, hit: [7, 11] },
+    titan: FOAM_TITAN,
+    garage: true,
+    block: 'the old Prism Squad! backlot',
+    building: { name: 'the Halcyon broadcast mast', hp: 20 },
+    buildingAimQuarters: 2,
+    finisherBelowPct: 40,
+    finisherDmg: 25,
+    maxRounds: 6,
+  },
 };

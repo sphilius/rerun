@@ -43,8 +43,8 @@ export function withAudience(ep: EpisodeDef, level: number): EpisodeDef {
   return { ...ep, audience: a, phases: ep.phases.map(phase) };
 }
 
-/** The audience level a rules id names (`ep-cliffhanger-a2` is 2), or 0. */
+/** The audience level a rules id names (`ep-cliffhanger-a2` is 2, `ep-series-finale-a3-rab` is 3), or 0. */
 export function audienceOfRulesId(rulesId: string): number {
-  const m = /-a([0-9])$/.exec(rulesId);
+  const m = /-a([0-9])(?:-r[a-j]*)?$/.exec(rulesId);
   return m ? Number(m[1]) : 0;
 }

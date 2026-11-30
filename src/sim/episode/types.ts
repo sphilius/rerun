@@ -1,4 +1,4 @@
-import type { BattleInput, BattleState, FightDef } from '../battle';
+import type { BattleInput, BattleState, FightDef, MixId } from '../battle';
 import type { GiantDef, GiantInput, GiantState } from '../giant';
 import type { RngState } from '../rng';
 
@@ -25,6 +25,8 @@ export interface EpisodeDef {
    * which adds `recordPct` % of the episode's ratings.
    */
   choice?: { recordPct: number };
+  /** R6: The Rerun's reel this episode was built with (`withReel`); part of the rules id. Absent on an episode as written. */
+  reel?: readonly MixId[];
 }
 
 /** After a lost phase: play it again from its start, with a fresh roll of the dice. */
