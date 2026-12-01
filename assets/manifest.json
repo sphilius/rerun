@@ -1500,6 +1500,105 @@
       "flow": "ep5IIMq9qHuQ1vO3Ymf4",
       "generation": "mxXjlg3Pb4ESmmYCGxMK",
       "post": "ffmpeg: 0.7 s fade out, 128 kbps stereo; words checked with eleven_scribe_v1 (generation zIySl4TxO5PR0WA10bhe)"
+    },
+    {
+      "file": "models/mech-kiln-mantis.glb",
+      "use": "model:mech-kiln-mantis",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Kiln Mantis (red) mech. Built from its collector-toy render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A red praying-mantis walker mech with orange heat-blade forearms and furnace vents, white jointed legs. Re-render this concept drawing as a premium collector toy: one glossy painted vinyl and resin vehicle figure, the same design, shapes, colours and pattern as the drawing, pearl-white iridescent armour plates, clean sculpted detail, soft studio key light and gentle rim light, three-quarter front view, the whole figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-43b5-73b5-8441-20707c64b97f",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/mech-tide-whirligig.glb",
+      "use": "model:mech-tide-whirligig",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Tide Whirligig (blue) mech. Built from its collector-toy render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A round blue water-beetle hovercraft mech with white wave swirls, big round eyes and twin water cannons, short white legs. Re-render this concept drawing as a premium collector toy: one glossy painted vinyl and resin vehicle figure, the same design, shapes, colours and pattern as the drawing, pearl-white iridescent armour plates, clean sculpted detail, soft studio key light and gentle rim light, three-quarter front view, the whole figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-426f-769f-91f6-71b2e2105633",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/mech-volt-firefly.glb",
+      "use": "model:mech-volt-firefly",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Volt Firefly (yellow) mech. Built from its collector-toy render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A yellow firefly jet mech with lightning-bolt wing cases, clear veined wings and a glowing blue tesla-cannon tail lamp. Re-render this concept drawing as a premium collector toy: one glossy painted vinyl and resin vehicle figure, the same design, shapes, colours and pattern as the drawing, pearl-white iridescent armour plates, clean sculpted detail, soft studio key light and gentle rim light, three-quarter front view, the whole figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-41bd-7212-a412-b43b18ee7318",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/mech-grove-weevil.glb",
+      "use": "model:mech-grove-weevil",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Grove Weevil (green) mech. Built from its collector-toy render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A green weevil tank mech with leaf-pattern armour, a long white drill snout and brown root-claw tracks. Re-render this concept drawing as a premium collector toy: one glossy painted vinyl and resin vehicle figure, the same design, shapes, colours and pattern as the drawing, pearl-white iridescent armour plates, clean sculpted detail, soft studio key light and gentle rim light, three-quarter front view, the whole figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-4590-7008-9037-f31eac235252",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/mech-aurora-moth.glb",
+      "use": "model:mech-aurora-moth",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Aurora Moth (pink) mech. Built from its collector-toy render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A pink four-winged moth glider mech with iridescent aurora-pink and teal wings, a fluffy body and feathered antennae. Re-render this concept drawing as a premium collector toy: one glossy painted vinyl and resin vehicle figure, the same design, shapes, colours and pattern as the drawing, pearl-white iridescent armour plates, clean sculpted detail, soft studio key light and gentle rim light, three-quarter front view, the whole figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-4879-73b9-a5dc-75012108b86e",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/combo-no-pink.glb",
+      "use": "model:combo-no-pink",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Combined mech, four-mech form without Aurora Moth (Cliffhanger). Built from the owner-kept Gemini combo render second-game/r7/gemini/mech-combos/g4-no-pink.png.",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-464d-7382-9e94-6362ce576d91",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/combo-a-colossus.glb",
+      "use": "model:combo-a-colossus",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Combined mech, five-mech Chroma Colossus (finale, foam body). Built from the owner-kept Gemini combo render second-game/r7/gemini/mech-combos/g5-a-colossus.png.",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-4837-71b9-916b-b5dd5890043c",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/combo-b-guardian.glb",
+      "use": "model:combo-b-guardian",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Combined mech, five-mech Guardian (finale, steel frame). Built from the owner-kept Gemini combo render second-game/r7/gemini/mech-combos/g5-b-guardian.png.",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-4471-7746-9afe-f6aee0478ae5",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/combo-c-skyform.glb",
+      "use": "model:combo-c-skyform",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured)",
+      "prompt": "Combined mech, five-mech Skyform (finale, bounce core). Built from the owner-kept Gemini combo render second-game/r7/gemini/mech-combos/g5-c-skyform.png.",
+      "date": "2026-12-01",
+      "ownAccount": true,
+      "task": "01a231dd-49ab-710f-9d74-579e034bb3d8",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
     }
   ]
 }

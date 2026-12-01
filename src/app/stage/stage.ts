@@ -9,6 +9,7 @@ import { act, firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
+import { FLIES, formFor, mechsFor } from '../view/mechs';
 import { audio } from '../audio';
 
 /**
@@ -364,6 +365,7 @@ export class Stage {
       this.world.add(block);
     }
     this.buildTitan(def, new THREE.Vector3(-4.5, 0, 0));
+    void this.mechsArrive(def, this.titan!);
     this.buildMonster(2.6, def.monster.id);
     this.monster!.position.set(5, 0, 0);
     this.buildBuilding(def, new THREE.Vector3(0.6, 0, -3.5));
@@ -449,6 +451,62 @@ export class Stage {
     this.world.add(group);
     this.titan = group;
     if (rig === 'scaffold-brace') this.braceNextBuilding = true;
+  }
+
+  /**
+   * R7.19: the crew's mechs (Meshy models) come in from the left, flyers from
+   * above, and lock together where the Colossus stands; the combined form's
+   * model then replaces the code-drawn prop, keeping the Garage's sword and
+   * lamp. Whatever has not loaded is skipped: no mechs, no arrival; no form,
+   * the prop. View only.
+   */
+  private async mechsArrive(def: GiantDef, titan: THREE.Group): Promise<void> {
+    const mechs = mechsFor(def.id);
+    const form = formFor(def);
+    const [models, combo] = await Promise.all([
+      Promise.all(mechs.map((m) => modelCopy(`model:mech-${m}`, FLIES.has(m) ? 2.2 : 2.6))),
+      form ? modelCopy(form, 8.4) : Promise.resolve(null),
+    ]);
+    if (this.titan !== titan) return;
+    const home = titan.position.clone();
+    const ready = models.flatMap((m, i) => (m ? [{ m, fly: FLIES.has(mechs[i]!) }] : []));
+    if (ready.length) {
+      titan.visible = false;
+      const starts = ready.map(({ fly }, i) => new THREE.Vector3(-20 - i * 2.4, fly ? 9 : 0, 3 - i * 2));
+      const ends = ready.map(({ fly }, i) => {
+        const a = (i / ready.length) * Math.PI * 2;
+        return home.clone().add(new THREE.Vector3(Math.cos(a) * 3, fly ? 3 : 0, Math.sin(a) * 2));
+      });
+      const core = home.clone().add(new THREE.Vector3(0, 4, 0));
+      ready.forEach(({ m }, i) => {
+        m.position.copy(starts[i]!);
+        m.rotation.y = Math.PI / 2;
+        m.userData.puppet = true;
+        this.world.add(m);
+      });
+      await this.tween(1500, (k) => ready.forEach(({ m }, i) => m.position.lerpVectors(starts[i]!, ends[i]!, 1 - (1 - k) ** 3)));
+      await this.tween(450, (k) =>
+        ready.forEach(({ m }, i) => {
+          m.position.lerpVectors(ends[i]!, core, k);
+          m.scale.setScalar(1 - k * 0.9);
+        }),
+      );
+      ready.forEach(({ m }) => {
+        this.world.remove(m);
+        disposeTree(m);
+      });
+      if (this.titan !== titan) return;
+      titan.visible = true;
+    }
+    if (combo) {
+      this.titanParts.forEach((p) => {
+        p.material.visible = false;
+        p.children.forEach((c) => c instanceof THREE.LineSegments && (c.visible = false));
+      });
+      titan.add(combo);
+      combo.traverse((o) => o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && this.titanParts.push(o as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>));
+    }
+    if (ready.length || combo) await Promise.all(this.titanParts.map((p) => this.pulse(p, 0xffffff, 520)));
   }
 
   private braceNextBuilding = false;
@@ -883,4 +941,13 @@ function textTexture(text: string, fg: string, bg: string): THREE.CanvasTexture 
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+function disposeTree(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh) {
+      o.geometry.dispose();
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach((x: THREE.Material) => x.dispose());
+    }
+  });
 }
