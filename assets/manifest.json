@@ -1793,13 +1793,13 @@
       "use": "voice:achrom-9ec6ff4f",
       "provider": "elevenlabs",
       "model": "eleven_v4",
-      "prompt": "What's left of them.",
+      "prompt": "[low, slow, cold and certain] [soft dark chuckle] What's left of them.",
       "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
       "date": "2026-12-02",
       "ownAccount": true,
-      "flow": "1 Dec line 9 takes (second-game/r7/voice/achrom/v4)",
-      "generation": "9b.5",
-      "post": "line 9 take 9b.5 with the Achrom chain (1 Dec), padding trimmed, then mono 44.1 kHz 64 kbps"
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "biGbil1ysmDiNbYYikLp",
+      "post": "cut to the chuckle and the second read (from 2.45 s), Achrom chain, then mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/achrom-40ae8bde.mp3",
