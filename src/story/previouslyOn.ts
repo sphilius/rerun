@@ -1,9 +1,12 @@
 import type { EpisodeScript } from './types';
 
 /**
- * Episode 2, "Previously On", on the owner's ten classic beats. A placeholder
- * draft: every line is for the owner to rewrite. Dolly joins; Evermore's first
- * live broadcast; the ratings buy the Colossus its first real part.
+ * Episode 2, "Previously On", on the owner's ten classic beats. R7 rewrite
+ * from the owner's commentary (2 Dec): the episode gathers the crew. Dolly
+ * morphs at a party when Greylings step out of a park gone grey; Cal and
+ * Ingrid arrive with an Evermore camera crew and Keisha, the network's new
+ * liaison (her history with Cal starts here); Leon turns them down and goes
+ * quiet at a seat number on a ticket stub. No recap jokes, no TV doorway.
  */
 export const PREVIOUSLY_ON: EpisodeScript = {
   episode: 'previously-on',
@@ -16,19 +19,18 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 1,
       art: 'party',
       lines: [
-        { who: 'caption', text: 'Saturday. Funland party hall. Dolores "Dolly" Albright has played Yellow at four birthdays this weekend, and her knee has opinions about all of them.' },
+        { who: 'caption', text: 'Saturday. Funland party hall. Dolores "Dolly" Albright, once the Yellow lead, has played Yellow at four birthdays this weekend, and her knee has opinions about all of them.' },
         { who: 'guest', text: 'Are you the real Yellow?' },
-        { who: 'sunny', text: 'I am the only Yellow, sweetheart. Cake first, questions after.' },
-        { who: 'caption', text: 'Somebody puts Chroma Crew! on the hall TV for the kids. It is the Pilot, the one from last week. Twelve million people have seen it now.' },
+        { who: 'sunny', text: 'Sweetheart, I am the only Yellow you can afford. Cake first, questions after.' },
+        { who: 'caption', text: 'Through the window, the park across the road has lost its colour. The grass, the swings, a parked ice-cream van: all of it the grey of wet cement.' },
       ],
     },
     {
       id: 'previously',
       beat: 2,
-      art: 'previously',
+      art: 'grey-park',
       lines: [
-        { who: 'announcer', text: '"Previously on Chroma Crew!"' },
-        { who: 'caption', text: 'The TV plays a recap of an episode nobody ever filmed. The Greylings step out of it, into the bouncy castle.' },
+        { who: 'caption', text: 'Grey figures with porcelain faces step out of the grey, one by one, and walk toward the bouncy castle. One of them stops dead when the birthday kid\'s little brother shouts "Dad?"' },
         { who: 'sunny', text: 'Everyone behind the cake table. Now, please.' },
       ],
     },
@@ -37,11 +39,15 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 4,
       art: 'recap',
       lines: [
-        { who: 'caption', text: 'Cal and Ingrid burst in, and behind them, an Evermore camera crew. A red light comes on. They are live.' },
-        { who: 'dex', text: 'Dolly! You still have the morpher?' },
-        { who: 'sunny', text: 'I use it as a cake slice. It is very sharp.' },
-        { who: 'caption', text: 'The TV static folds into a shape: a monster made of clip-show cuts, talking in other people\'s old lines.' },
-        { who: 'monster', text: 'Previously, on Chroma Crew!: you lost.' },
+        { who: 'caption', text: 'Cal and Ingrid come through the fire door. Behind them, an Evermore camera crew, and a woman in an Evermore lanyard with a clipboard. A red light comes on. They are live.' },
+        { who: 'sunny', text: 'You brought a camera crew to a five-year-old\'s party?' },
+        { who: 'dex', text: 'Evermore is paying for the damage.' },
+        { who: 'sunny', text: 'Then I want a new bouncy castle.' },
+        { who: 'bea', text: 'Network says I am your producer now.' },
+        { who: 'dex', text: 'Keisha? Last time I saw you, you were eighteen and stealing my lines.' },
+        { who: 'bea', text: 'They were better in my mouth.' },
+        { who: 'caption', text: 'The car park cracks open. A golem of grey stone hauls itself up, a violet shard pulsing in its chest. A pigeon in its gaze turns to stone mid-flight and drops.' },
+        { who: 'monster', text: 'Stand still. Stand still forever.' },
       ],
     },
     {
@@ -49,7 +55,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 5,
       art: 'grow',
       lines: [
-        { who: 'caption', text: 'The live chat scrolls too fast to read. Gargolem copies itself bigger, and bigger, until it is looking down at Funland\'s roof.' },
+        { who: 'caption', text: 'Gargolem staggers. The violet pulse rolls across the sky again, from somewhere high above the city, and the shard in its chest answers. Stone piles on stone until it is looking down at Funland\'s roof.' },
       ],
     },
     {
@@ -57,10 +63,10 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 6,
       art: 'titan-fist',
       lines: [
-        { who: 'priya', text: 'Evermore wired us money this morning. Last week\'s ratings.' },
-        { who: 'dex', text: 'And?' },
-        { who: 'priya', text: 'And the Colossus is still foam. There is a steel catalogue, a stunt yard, and a bouncy castle out back. Spend it.' },
-        { who: 'caption', text: 'The Funland car park becomes a garage. Dolly climbs into the cockpit, very nervous, while the others pick what to bolt on.' },
+        { who: 'sunny', text: 'My morpher is doing the thing.' },
+        { who: 'priya', text: 'Hold it up.' },
+        { who: 'caption', text: 'A yellow firefly tears free of the light, wings sputtering, and joins the mantis and the water-beetle in the car park. The old Colossus stands up around them.' },
+        { who: 'bea', text: 'Camera two, stay on the robot. Do not lose the robot.' },
       ],
     },
     {
@@ -68,9 +74,22 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 9,
       art: 'party',
       lines: [
-        { who: 'caption', text: 'Later. The party hall has three walls left. The birthday kid has frosting on the morpher.' },
+        { who: 'caption', text: 'Later. The party hall has three walls left. Where the grey figures fell, there is ash, and more ticket stubs. G3. G4. H11.' },
         { who: 'guest', text: 'You are the real Yellow.' },
         { who: 'sunny', text: 'I am Dolly. Yellow is just the suit.' },
+      ],
+    },
+    {
+      id: 'leon',
+      beat: 9,
+      chapter: 'Leon',
+      art: 'leon-flat',
+      lines: [
+        { who: 'caption', text: 'That evening. Leon Thompson\'s flat, every surface buried in fifteen years of lawsuit against Evermore. He does not ask them to sit down.' },
+        { who: 'theo', text: 'Fifteen years I have been suing them, and now you work for them.' },
+        { who: 'sunny', text: 'We work for the kids, Leon.' },
+        { who: 'theo', text: 'Then let the kids pay you.' },
+        { who: 'caption', text: 'Dolly leaves a ticket stub on his table on the way out. Seat G3. Leon looks at it for a long time after the door closes.' },
       ],
     },
     {
@@ -78,9 +97,9 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 10,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Evermore tower. Royce Myers has the overnight numbers on every screen in his office.' },
-        { who: 'vance', text: 'Thirty million. The city watched us save a birthday party.' },
-        { who: 'vance', text: 'People sleep better when they can see the heroes. Book the next one. Prime time.' },
+        { who: 'caption', text: 'Evermore tower. Royce Myers paces in front of the overnight numbers, talking to a crew nobody else can see. On his desk, a photo of a nine-year-old boy in a 2006 audience lanyard.' },
+        { who: 'vance', text: 'Thirty million viewers. Every one of them paying to be held captive, and none of them knows it. So desperate for something entertaining, something to make their meager lives fulfilling.' },
+        { who: 'vance', text: 'And who am I to say no to such a loyal audience? Next week, we go bigger. Much bigger.' },
       ],
     },
     {
@@ -89,7 +108,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Chroma Crew!: "Cliffhanger". Leon Thompson will come back for a cut of the money. Someone at Evermore is caught on camera. And the static is getting louder.' },
+        { who: 'announcer', text: 'Next time on Chroma Crew!: "Cliffhanger". Green wants his money. Pink wants something she will not say. And the ink is spreading.' },
       ],
     },
   ],
@@ -101,8 +120,8 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 3,
       chapter: 'The party crashers',
       intro: [
-        { who: 'caption', text: 'Dolly is alone with the Greylings, a bad knee and a morpher covered in icing.' },
-        { who: 'sunny', text: 'Fine. For the kids. Shine out!' },
+        { who: 'caption', text: 'Dolly\'s handbag, under a tray of fairy cakes: the old Yellow morpher. It has not worked since 2006. It is warm.' },
+        { who: 'sunny', text: 'Not at a birthday. Fine. Shine bright!' },
       ],
     },
     { scene: 'live' },
@@ -111,8 +130,8 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 4,
       chapter: 'Gargolem',
       intro: [
-        { who: 'caption', text: 'Every fourth round, Gargolem cuts to "Previously on..." and every suit comes off. Suit up after it, not before.' },
-        { who: 'priya', text: 'It only replays what it saw. Give it combos and poses, or the viewers change the channel.' },
+        { who: 'caption', text: 'Every fourth round, Gargolem\'s stare turns the suits to stone and they crack off. Suit up after it, not before. Dolly breaks out as herself.' },
+        { who: 'caption', text: 'Its stare keeps what it has already seen: show it fresh mixes and poses, or the broadcast loses its audience.' },
       ],
     },
     { scene: 'grow' },
@@ -122,13 +141,14 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 7,
       intro: [
         { who: 'caption', text: 'The kids are still inside Funland. Watch where Gargolem looks before you swing.' },
-        { who: 'sunny', text: 'Whatever we bolted on, let us make it count.' },
+        { who: 'sunny', text: 'Mind the bouncy castle. It is a rental.' },
       ],
     },
     { scene: 'cake' },
+    { scene: 'leon' },
     { scene: 'trust' },
     { scene: 'next-time' },
   ],
   arrivals: {},
-  retake: [{ who: 'director', text: 'Cut! Going again. Somebody fix the bouncy castle.' }],
+  retake: [{ who: 'caption', text: 'Rewind. Take two.' }],
 };

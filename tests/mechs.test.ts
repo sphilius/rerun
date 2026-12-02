@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FLIES, MECHS, formFor, mechsFor } from '../src/app/view/mechs';
 import { loadoutFromIds } from '../src/sim/garage';
 import { GIANTS } from '../src/sim/giant';
+import { SCRIPTS } from '../src/story';
 import { ASSET_INDEX } from '../src/app/assets/index.gen';
 
 const fitted = (body: string) => loadoutFromIds({ arms: 'foam-arms', body, rig: 'foam-sword' });
@@ -14,6 +15,16 @@ describe('the mechs in each giant fight', () => {
     expect(mechsFor('series-finale')).toEqual([...MECHS]);
     expect(mechsFor('no-such-giant')).toEqual([]);
     expect([...FLIES].every((m) => MECHS.includes(m))).toBe(true);
+  });
+
+  it('brings each mech in the episode whose script wakes it', () => {
+    const woken: Record<string, string> = { 'kiln-mantis': 'red mantis', 'tide-whirligig': 'blue water-beetle', 'volt-firefly': 'yellow firefly', 'grove-weevil': 'green weevil', 'aurora-moth': 'pink moth' };
+    const order = ['pilot', 'previously-on', 'cliffhanger', 'series-finale'];
+    order.forEach((ep, i) => {
+      const fresh = mechsFor(ep).filter((m) => !(i > 0 && mechsFor(order[i - 1]!).includes(m)));
+      const text = JSON.stringify(SCRIPTS[ep]);
+      fresh.forEach((m) => expect(text, `${ep} wakes ${m}`).toContain(woken[m]!));
+    });
   });
 
   it('keeps the foam prop until four mechs lock together', () => {

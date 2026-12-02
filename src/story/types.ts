@@ -3,7 +3,7 @@
  * owner can rewrite the plot, the cast and the antagonist without touching
  * code. Names are placeholders until the owner approves them.
  */
-export type SpeakerId = 'caption' | 'dex' | 'priya' | 'sunny' | 'theo' | 'bea' | 'vance' | 'director' | 'monster' | 'announcer' | 'guest';
+export type SpeakerId = 'caption' | 'dex' | 'priya' | 'sunny' | 'theo' | 'bea' | 'vance' | 'achrom' | 'director' | 'monster' | 'announcer' | 'guest';
 
 export interface Line {
   who: SpeakerId;

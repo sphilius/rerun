@@ -1,5 +1,6 @@
 import { COLOURS, MIXES, mixOf, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
 import { TUNING, MIX } from '../sim/battle';
+import { SHOW } from '../story';
 
 /** Words for the debug screen. Every name is a placeholder until the owner approves the cast and the mixes. */
 export const HERO_NAMES = ['Red', 'Blue', 'Yellow', 'Green', 'Pink'] as const;
@@ -27,7 +28,7 @@ function describe(e: BattleEvent): string {
     case 'strike':
       return `${name(e.hero)} strikes for ${e.dmg}.`;
     case 'morph':
-      return `${name(e.hero)}: "Shine out!" Suit on.`;
+      return `${name(e.hero)}: "${SHOW.word}" Suit on.`;
     case 'play':
       return e.pose ? `${name(e.hero)} strikes a pose (+${e.meter} meter).` : `${name(e.hero)} plays to the cameras (+${e.meter} meter).`;
     case 'distract':

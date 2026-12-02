@@ -185,6 +185,10 @@ function saveQuietly(change: (s: SaveData) => SaveData): void {
 const ART: Record<string, [string, string]> = {
   studio: ['Stage 4, the Evermore lot', 'linear-gradient(160deg,#1d2230,#3a2a1e)'],
   'monitor-cracks': ['The monitor', 'radial-gradient(circle at 60% 40%,#3344aa,#0b0b12 70%)'],
+  bleachers: ['Stage 4, the bleachers', 'linear-gradient(180deg,#2a2d36,#141519 60%,#6b6f7a33)'],
+  'grey-park': ['The park across the road', 'linear-gradient(160deg,#6b6d70,#2b2c2f)'],
+  'leon-flat': ["Leon Thompson's flat", 'linear-gradient(160deg,#2a2a22,#4a4a36)'],
+  evidence: ["Leon's floor, covered in settlements", 'repeating-linear-gradient(12deg,#f3efe233 0 18px,transparent 18px 30px),linear-gradient(160deg,#2a2a22,#3e3a2a)'],
   'laugh-track': ['Solvent', 'radial-gradient(circle at 50% 45%,#7d3c98,#0b0b12 70%)'],
   grow: ['Through the roof', 'linear-gradient(0deg,#0b0b12,#4a2366)'],
   'titan-prop': ['Storage C', 'linear-gradient(160deg,#3a3326,#f3b3b355)'],

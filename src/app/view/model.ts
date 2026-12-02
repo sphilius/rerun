@@ -18,7 +18,7 @@ import {
 } from '../../sim/battle';
 import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
-import { CAST } from '../../story';
+import { CAST, SHOW } from '../../story';
 import { HERO_HEX } from '../battleText';
 
 /**
@@ -114,7 +114,7 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
       const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
       add(h.morphed ? 'Strike' : 'Strike (weak)', `${lo} to ${hi} damage`, { input });
     } else if (input.act === 'morph') {
-      add('"Shine out!"', `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
+      add(`"${SHOW.word}"`, `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
     } else if (input.act === 'play') {
       add(h.morphed ? 'Pose' : 'Play to the cameras', `+${h.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed} meter, ratings`, { input });
     } else if (input.act === 'distract') {

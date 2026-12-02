@@ -9,7 +9,7 @@ export const CAST = [
   { colour: 'Pink', name: 'Keisha Moore', short: 'Keisha', id: 'bea' },
 ] as const;
 
-export const SHOW = { name: 'Chroma Crew!', word: 'Shine out!', service: 'Evermore', titan: 'Chroma Colossus' } as const;
+export const SHOW = { name: 'Chroma Crew!', word: 'Shine bright!', service: 'Evermore', titan: 'Chroma Colossus' } as const;
 
 export const SPEAKERS: Record<SpeakerId, string> = {
   caption: '',
@@ -19,6 +19,7 @@ export const SPEAKERS: Record<SpeakerId, string> = {
   theo: 'Leon',
   bea: 'Keisha',
   vance: 'Royce Myers',
+  achrom: 'Lord Achrom',
   director: 'Director',
   monster: 'Solvent',
   announcer: 'Announcer',
