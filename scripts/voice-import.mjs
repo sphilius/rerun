@@ -27,7 +27,7 @@ for (const t of takes) {
     ownAccount: true,
     flow: t.flow,
     generation: t.generation,
-    post: 'ffmpeg: mono 44.1 kHz 64 kbps',
+    post: t.post ?? 'ffmpeg: mono 44.1 kHz 64 kbps',
   };
   const at = manifest.assets.findIndex((a) => a.use === t.use);
   if (at >= 0) manifest.assets[at] = entry;

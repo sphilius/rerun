@@ -5,7 +5,7 @@ import type { EpisodeScript, Line, SpeakerId } from './types';
  * the guest change voice with the episode. Captions are read, not voiced.
  */
 const EPISODE_VOICES: Record<string, Partial<Record<SpeakerId, string>>> = {
-  pilot: { monster: 'laugh-track' },
+  pilot: { monster: 'laugh-track', guest: 'kid' },
   'previously-on': { monster: 'recap', guest: 'kid' },
   cliffhanger: { monster: 'static', guest: 'lawyer' },
   'series-finale': { monster: 'rerun' },
