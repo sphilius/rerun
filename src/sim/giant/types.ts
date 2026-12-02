@@ -1,7 +1,7 @@
 import type { RngState } from '../rng';
 
 /**
- * The giant fight (beats 5 to 8): the Prism Titan against the grown monster,
+ * The giant fight (beats 5 to 8): the Chroma Colossus against the grown monster,
  * one input a round. The monster shows where it will strike before you choose,
  * and one building stands in the way. Integer-only, like the battle.
  */
@@ -9,18 +9,18 @@ export interface GiantDef {
   /** Lower-case id; the rules id becomes `giant-<id>`. */
   id: string;
   monster: { id: string; name: string; hp: number; hit: readonly [number, number] };
-  /** The Titan's build. In a Garage giant (R5) the fitted parts set it, through `titanFor`. */
+  /** The Colossus's build. In a Garage giant (R5) the fitted parts set it, through `titanFor`. */
   titan: TitanBuild;
   building: { name: string; hp: number };
   /** In 4ths: the chance each round that the monster aims at the building. */
   buildingAimQuarters: number;
-  /** The one-use finisher opens when the Titan is at or below this % of its HP. */
+  /** The one-use finisher opens when the Colossus is at or below this % of its HP. */
   finisherBelowPct: number;
   finisherDmg: number;
   maxRounds: number;
   /** The ratings-feed dial (R4.4), 0 to 3: adds to the win bonus. Absent is 0. */
   audience?: number;
-  /** R5: the Titan is built in the Garage. The fight's first input fits the parts (a loadout, 0 to 26), and a retake fits them again. */
+  /** R5: the Colossus is built in the Garage. The fight's first input fits the parts (a loadout, 0 to 26), and a retake fits them again. */
   garage?: boolean;
   /** R5: the loadout this def was built from by `titanFor`; absent on a def as written. */
   fitted?: number;
@@ -30,7 +30,7 @@ export interface GiantDef {
   flairBonus?: number;
 }
 
-/** What the Titan is made of: the foam prop's numbers by default, its parts' numbers once fitted (R5). */
+/** What the Colossus is made of: the foam prop's numbers by default, its parts' numbers once fitted (R5). */
 export interface TitanBuild {
   name: string;
   hp: number;
@@ -39,7 +39,7 @@ export interface TitanBuild {
   guardShift?: number;
   /** A guard shoves back a full punch instead of half of one. */
   fullShove?: boolean;
-  /** The building is braced: a blow the Titan does not guard does half to it (scaffold brace). */
+  /** The building is braced: a blow the Colossus does not guard does half to it (scaffold brace). */
   brace?: boolean;
   /** A guard stores the blow it stopped: the next punch is charged (bounce core). */
   guardCharges?: boolean;
@@ -58,7 +58,7 @@ export interface FitInput {
 
 export type GiantEvent =
   | { e: 'punch'; dmg: number; charged: boolean }
-  /** The Titan steps in front of the blow and shoves back for half a punch. */
+  /** The Colossus steps in front of the blow and shoves back for half a punch. */
   | { e: 'guard'; dmg: number }
   | { e: 'charge' }
   | { e: 'finisher'; dmg: number }
@@ -67,7 +67,7 @@ export type GiantEvent =
   | { e: 'aim'; target: 'titan' | 'building' }
   | { e: 'round'; round: number }
   | { e: 'ratings'; amount: number; why: GiantRatingReason }
-  /** R5: the parts are fitted; the Titan stands up with their HP. */
+  /** R5: the parts are fitted; the Colossus stands up with their HP. */
   | { e: 'fit'; loadout: number; hp: number }
   /** R5: the wrecking arm throws the monster through the condemned block. */
   | { e: 'knock-through'; dmg: number; city: number }

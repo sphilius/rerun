@@ -7,3 +7,4 @@ export { SERIES_FINALE } from './seriesFinale';
 export { storyLines } from './time';
 export { SCRIPTS } from './scripts';
 export { BEAT_NAMES, LINE_SECONDS, SEASON, chapters, hasAired, nextEpisode, scriptFor, type Chapter, type SeasonEpisode } from './season';
+export { spokenLines, voiceOf, voiceUse } from './voices';

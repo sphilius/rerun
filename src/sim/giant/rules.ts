@@ -40,12 +40,12 @@ export function initGiant(def: GiantDef, seed: number): GiantState {
 /** R5: whether a Garage giant is waiting for its parts. */
 export const needsFit = (def: GiantDef, s: GiantState): boolean => def.garage === true && s.loadout === undefined && s.outcome === 'ongoing';
 
-/** The fight as it is being played: a Garage giant with its fitted Titan, any other giant as written. */
+/** The fight as it is being played: a Garage giant with its fitted Colossus, any other giant as written. */
 export const giantDefFor = (def: GiantDef, s: GiantState): GiantDef => (def.garage && s.loadout !== undefined ? titanFor(def, s.loadout) : def);
 
 export const isFit = (input: GiantInput): input is FitInput => input.titan === 'fit';
 
-/** Whether the one-use finisher is open: the Titan is low enough and has not used it. */
+/** Whether the one-use finisher is open: the Colossus is low enough and has not used it. */
 export function finisherOpen(def: GiantDef, s: GiantState): boolean {
   if (needsFit(def, s)) return false;
   return !s.finisherUsed && s.titan.hp * 100 <= s.titan.maxHp * giantDefFor(def, s).finisherBelowPct;
@@ -142,7 +142,7 @@ function stepGiant(written: GiantDef, prev: GiantState, input: GiantInput): Gian
   return s;
 }
 
-/** The monster strikes where it aimed. A guarding Titan steps in front and takes the hit at half. */
+/** The monster strikes where it aimed. A guarding Colossus steps in front and takes the hit at half. */
 function monsterTurn(def: GiantDef, s: GiantState, guarding: boolean): void {
   const dmg = roll(s, def.monster.hit[0], def.monster.hit[1]);
   if (guarding || s.aim === 'titan' || s.building.hp <= 0) {
@@ -169,9 +169,9 @@ function monsterTurn(def: GiantDef, s: GiantState, guarding: boolean): void {
   }
 }
 
-/** R5: the parts go on before the first move; the Titan stands up with their HP. No round passes. */
+/** R5: the parts go on before the first move; the Colossus stands up with their HP. No round passes. */
 function fit(def: GiantDef, prev: GiantState, input: FitInput): GiantState {
-  if (!needsFit(def, prev)) throw new IllegalInput(def.garage ? 'the parts are already fitted' : 'this Titan has no Garage');
+  if (!needsFit(def, prev)) throw new IllegalInput(def.garage ? 'the parts are already fitted' : 'this Colossus has no Garage');
   if (!isLoadout(input.loadout)) throw new IllegalInput(`no loadout ${JSON.stringify(input.loadout)}`);
   const built = titanFor(def, input.loadout);
   const s: GiantState = { ...prev, titan: { ...prev.titan, hp: built.titan.hp, maxHp: built.titan.hp }, loadout: input.loadout, events: [] };

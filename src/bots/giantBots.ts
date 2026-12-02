@@ -6,7 +6,7 @@ import { SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, spread,
 /**
  * A headless player for the giant fight. Its randomness comes from its own
  * seeded stream, so runs reproduce. `choose` sees the fight as played (the
- * fitted Titan); `fit` picks the Garage's parts for a Garage giant (R5).
+ * fitted Colossus); `fit` picks the Garage's parts for a Garage giant (R5).
  */
 export interface GiantBot {
   name: string;
@@ -18,7 +18,7 @@ export interface GiantBot {
 export const SAFE_LOADOUT = loadoutFromIds({ arms: 'steel-fist', body: 'steel-frame', rig: 'foam-sword' });
 export const SHOWY_LOADOUT = loadoutFromIds({ arms: 'wrecking-arm', body: 'steel-frame', rig: 'spotlight' });
 
-/** The bot's next input in any giant fight: the parts first in a Garage giant, then its moves against the fitted Titan. */
+/** The bot's next input in any giant fight: the parts first in a Garage giant, then its moves against the fitted Colossus. */
 export function chooseGiant(bot: GiantBot, state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState] {
   if (needsFit(def, state)) {
     const [loadout, next] = bot.fit(def, rng);
@@ -47,7 +47,7 @@ export const greedyGiant: GiantBot = {
   },
 };
 
-/** Plays for the cameras, and fits the showiest parts it can stand up in: guards the building when it is aimed at, charges for the big punch, saves the finisher for the final blow unless the Titan is about to fall. */
+/** Plays for the cameras, and fits the showiest parts it can stand up in: guards the building when it is aimed at, charges for the big punch, saves the finisher for the final blow unless the Colossus is about to fall. */
 export const styleGiant: GiantBot = {
   name: 'style',
   fit: (_def, rng) => [SHOWY_LOADOUT, rng],

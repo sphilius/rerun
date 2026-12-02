@@ -16,6 +16,6 @@ if (params.get('debug') === 'battle') {
     m.runPhasesOnly(root, e.EPISODES.pilot!, s.PILOT, Number.parseInt(params.get('seed') ?? '1', 10) || 1, Number.parseInt(params.get('from') ?? '0', 10) || 0),
   );
 } else {
-  // Halcyon's home screen: plain DOM, drawn at once with no network. Episodes load when chosen.
+  // Evermore's home screen: plain DOM, drawn at once with no network. Episodes load when chosen.
   void startApp(root);
 }

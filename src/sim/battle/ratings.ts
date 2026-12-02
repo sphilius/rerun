@@ -21,7 +21,7 @@ export function watchComeback(s: BattleState): void {
   if (hp * 100 < max * RATINGS.comebackBelowPct) s.comeback = true;
 }
 
-/** The Laugh Track's gimmick, at the end of a round: a dull round makes the audience laugh, and laughter heals it. */
+/** Solvent's gimmick, at the end of a round: a dull round makes the audience laugh, and laughter heals it. */
 export function laughTrackGimmick(s: BattleState): void {
   if (s.monster.id !== 'laugh-track') return;
   if (s.roundRatings >= LAUGH.ratingsPerHero * s.heroes.length) return;

@@ -75,7 +75,7 @@ export function readyHeroes(state: BattleState): HeroState[] {
 
 export const colourIndex = (hero: HeroState): number => COLOURS.indexOf(hero.colour);
 
-/** The colour of the suit a hero wears: their own, unless Static has retuned it. */
+/** The colour of the suit a hero wears: their own, unless Inklash has retuned it. */
 export const suitOf = (hero: HeroState): number => hero.suit ?? colourIndex(hero);
 
 /** The mix a mix input makes, from the two heroes' suits; undefined for any other input. */
@@ -266,12 +266,12 @@ function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
   s.events.push({ e: 'mix', mix: mix.id, hero: colourIndex(a), partner: colourIndex(b), dmg });
   const hurtest = a.hp * b.maxHp <= b.hp * a.maxHp ? a : b;
   rateAction(s, hurtest, (rerun ? RATINGS.mix >> 1 : RATINGS.mix) + bonus);
-  // A mix The Rerun has on its reel is not new to anyone (R6).
+  // A mix Loopwyrm has on its reel is not new to anyone (R6).
   if (first && !onReel(s, mix.id)) addRatings(s, RATINGS.newMix, 'new-mix');
   return rerun;
 }
 
-/** The same mix this round or the round before, or one on The Rerun's reel (R6): the audience has seen it, so it pays half. */
+/** The same mix this round or the round before, or one on Loopwyrm's reel (R6): the audience has seen it, so it pays half. */
 export const isRerun = (s: BattleState, id: MixId): boolean => (s.lastMix === id && s.round - s.lastMixRound <= 1) || onReel(s, id);
 
 /** The monster's turn, then the next round begins (or the fight ends). */
@@ -306,7 +306,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     return;
   }
   roundEndGimmick(fight, s);
-  // The Rerun's clip hits the whole team, so it can end the fight (R6).
+  // Loopwyrm's clip hits the whole team, so it can end the fight (R6).
   if (s.heroes.every((h) => h.down)) {
     s.outcome = 'lost';
     s.events.push({ e: 'lost', why: 'wiped' });

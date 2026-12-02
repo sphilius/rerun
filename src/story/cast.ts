@@ -2,25 +2,26 @@ import type { SpeakerId } from './types';
 
 /** Who says what, by colour index for the heroes. Placeholders from the spine until the owner rewrites them. */
 export const CAST = [
-  { colour: 'Red', name: 'Dex Marlow', short: 'Dex', id: 'dex' },
-  { colour: 'Blue', name: 'Priya Halvorsen', short: 'Priya', id: 'priya' },
-  { colour: 'Yellow', name: 'Marisol "Sunny" Vega', short: 'Sunny', id: 'sunny' },
-  { colour: 'Green', name: 'Theo Park', short: 'Theo', id: 'theo' },
-  { colour: 'Pink', name: 'Bea Lindqvist', short: 'Bea', id: 'bea' },
+  { colour: 'Red', name: 'Cal Reyes', short: 'Cal', id: 'dex' },
+  { colour: 'Blue', name: 'Ingrid Lundorf', short: 'Ingrid', id: 'priya' },
+  { colour: 'Yellow', name: 'Dolores "Dolly" Albright', short: 'Dolly', id: 'sunny' },
+  { colour: 'Green', name: 'Leon Thompson', short: 'Leon', id: 'theo' },
+  { colour: 'Pink', name: 'Keisha Moore', short: 'Keisha', id: 'bea' },
 ] as const;
 
-export const SHOW = { name: 'Prism Squad!', word: 'Refract!', service: 'Halcyon', titan: 'Prism Titan' } as const;
+export const SHOW = { name: 'Chroma Crew!', word: 'Shine bright!', service: 'Evermore', titan: 'Chroma Colossus' } as const;
 
 export const SPEAKERS: Record<SpeakerId, string> = {
   caption: '',
-  dex: 'Dex',
-  priya: 'Priya',
-  sunny: 'Sunny',
-  theo: 'Theo',
-  bea: 'Bea',
-  vance: 'Gordon Vance',
+  dex: 'Cal',
+  priya: 'Ingrid',
+  sunny: 'Dolly',
+  theo: 'Leon',
+  bea: 'Keisha',
+  vance: 'Royce Myers',
+  achrom: 'Lord Achrom',
   director: 'Director',
-  monster: 'Laugh Track',
+  monster: 'Solvent',
   announcer: 'Announcer',
   guest: 'Guest',
 };

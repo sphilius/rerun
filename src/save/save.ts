@@ -10,7 +10,7 @@ export interface EpisodeRecord {
   bestScore: number;
   /** Share code of the best run, so it can be rewatched or sent to the Director's Room. */
   bestCode: string;
-  /** Halcyon's time slot for the best run (R3.8). */
+  /** Evermore's time slot for the best run (R3.8). */
   slot?: string;
   /** Ratings of the last won run, best or not: what sets next week's audience (R4.4). */
   lastRatings?: number;
@@ -27,7 +27,12 @@ export interface InProgress {
 }
 
 export interface Settings {
+  /** Master volume, 0 to 1. R7 adds a level for each of music, voices and effects under it, and mute (M). */
   volume: number;
+  music: number;
+  voice: number;
+  sfx: number;
+  muted: boolean;
   skipIntro: boolean;
   /** Count down to the next episode on the end card (R3.6). */
   autoplay: boolean;
@@ -36,10 +41,12 @@ export interface Settings {
   textSize: 'normal' | 'large';
   /** Record how long each input and line takes, in this browser only (R3.9). */
   timings: boolean;
+  /** R7.13: fights drawn on held frames with a hand-set wobble, like stop-motion; off draws every frame. */
+  stopMotion: boolean;
 }
 
 export function defaultSettings(): Settings {
-  return { volume: 0.8, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true };
+  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: true };
 }
 
 /** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */
@@ -79,11 +86,17 @@ export function parseSave(text: string | null): SaveData {
   if (typeof settings.volume === 'number' && settings.volume >= 0 && settings.volume <= 1) {
     save.settings.volume = settings.volume;
   }
+  for (const k of ['music', 'voice', 'sfx'] as const) {
+    const v = settings[k];
+    if (typeof v === 'number' && v >= 0 && v <= 1) save.settings[k] = v;
+  }
+  if (typeof settings.muted === 'boolean') save.settings.muted = settings.muted;
   if (typeof settings.skipIntro === 'boolean') save.settings.skipIntro = settings.skipIntro;
   if (typeof settings.autoplay === 'boolean') save.settings.autoplay = settings.autoplay;
   if (settings.speed === 1 || settings.speed === 2) save.settings.speed = settings.speed;
   if (settings.textSize === 'normal' || settings.textSize === 'large') save.settings.textSize = settings.textSize;
   if (typeof settings.timings === 'boolean') save.settings.timings = settings.timings;
+  if (typeof settings.stopMotion === 'boolean') save.settings.stopMotion = settings.stopMotion;
   if (isRecord(raw.episodes)) {
     for (const [id, rec] of Object.entries(raw.episodes)) {
       if (isRecord(rec) && Number.isFinite(rec.bestScore) && typeof rec.bestCode === 'string') {

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { FIGHTS, RECAP, battleRules, laughTrack, roundsToGimmick, type BattleInput, type BattleState, type FightDef } from '../src/sim/battle';
 
-/** R4.2: monster gimmicks as data. The Recap: every third round "Previously on..." and the suits come off. */
-const recapDef: FightDef = { ...FIGHTS.trio!, id: 'recap-test', monster: { ...laughTrack(500), id: 'recap', name: 'The Recap', hit: [1, 1], attacks: 1, gimmick: 'recap' } };
+/** R4.2: monster gimmicks as data. Gargolem: every third round "Previously on..." and the suits come off. */
+const recapDef: FightDef = { ...FIGHTS.trio!, id: 'recap-test', monster: { ...laughTrack(500), id: 'recap', name: 'Gargolem', hit: [1, 1], attacks: 1, gimmick: 'recap' } };
 const rules = battleRules(recapDef);
 
 const round = (s: BattleState, acts: BattleInput[]): BattleState => acts.reduce((x, i) => rules.step(x, i), s);
 const playAll = (s: BattleState) => round(s, [0, 1, 2].map((hero) => ({ hero, act: 'play' }) as BattleInput));
 
-describe('The Recap (R4.2)', () => {
+describe('Gargolem (R4.2)', () => {
   it('counts down to every fourth round', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((r) => roundsToGimmick(recapDef, r))).toEqual([4, 3, 2, 1, 4, 3, 2, 1, 4]);
     expect(roundsToGimmick(FIGHTS.pilot!, 3)).toBeNull();
@@ -26,7 +26,7 @@ describe('The Recap (R4.2)', () => {
     s = playAll(s);
     expect(s.round).toBe(5);
     expect(s.events).toContainEqual({ e: 'recap', unsuited: 1, mixes: 0, poses: 3, dull: false });
-    // 8 for Dex's pose, 20 each for two plays, the recap's refund for one suit, then the new round's 10.
+    // 8 for Cal's pose, 20 each for two plays, the recap's refund for one suit, then the new round's 10.
     expect(s.meter).toBe(8 + 20 + 20 + RECAP.meterPerSuit + 10);
     expect(s.heroes.every((h) => !h.morphed)).toBe(true);
   });
@@ -65,13 +65,13 @@ describe('The Recap (R4.2)', () => {
   });
 });
 
-/** R4.3: Static retunes the suits every third round: a new colour each, no two alike, so the mixes change. */
-describe('Static (R4.3)', () => {
+/** R4.3: Inklash retunes the suits every third round: a new colour each, no two alike, so the mixes change. */
+describe('Inklash (R4.3)', () => {
   const quad: FightDef = {
     ...FIGHTS.trio!,
     id: 'static-test',
     heroes: ['red', 'blue', 'yellow', 'green'],
-    monster: { ...laughTrack(900), id: 'static', name: 'Static', hit: [1, 1], attacks: 1, gimmick: 'static' },
+    monster: { ...laughTrack(900), id: 'static', name: 'Inklash', hit: [1, 1], attacks: 1, gimmick: 'static' },
   };
   const r = battleRules(quad);
   const playRound = (s: BattleState) => [0, 1, 2, 3].reduce((x, hero) => r.step(x, { hero, act: 'play' }), s);

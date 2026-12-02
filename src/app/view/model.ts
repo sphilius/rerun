@@ -18,7 +18,7 @@ import {
 } from '../../sim/battle';
 import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
-import { CAST } from '../../story';
+import { CAST, SHOW } from '../../story';
 import { HERO_HEX } from '../battleText';
 
 /**
@@ -41,7 +41,7 @@ export interface HeroCard {
   acted: boolean;
   ready: boolean;
   key: string;
-  /** The colour of the suit worn now: their own unless Static retuned it. */
+  /** The colour of the suit worn now: their own unless Inklash retuned it. */
   suit: number;
   suitName: string;
   suitHex: string;
@@ -114,7 +114,7 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
       const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
       add(h.morphed ? 'Strike' : 'Strike (weak)', `${lo} to ${hi} damage`, { input });
     } else if (input.act === 'morph') {
-      add('"Refract!"', `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
+      add(`"${SHOW.word}"`, `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
     } else if (input.act === 'play') {
       add(h.morphed ? 'Pose' : 'Play to the cameras', `+${h.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed} meter, ratings`, { input });
     } else if (input.act === 'distract') {
@@ -134,7 +134,7 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
   });
   if (mixes.length) add('Mix...', 'Both heroes spend their turn on one combo: pick a partner', { targets: mixes });
   if (finaleReady(state)) {
-    out.push({ key: 'f', label: 'PRISM FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
+    out.push({ key: 'f', label: 'CHROMA FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
   }
   return out;
 }
@@ -146,7 +146,7 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
   const when = n === 1 ? 'at the end of this round' : `in ${n} rounds`;
   if (fight.monster.gimmick === 'recap') {
     const bits = (state.recapReel?.length ?? 0) + (state.recapPoses ?? 0);
-    return `"Previously on..." ${when}: every suit comes off. ${bits} of ${RECAP.dullBelow} best bits (mixes, poses) so far, or viewers change the channel.`;
+    return `Gargolem stares ${when}: every suit turns to stone and comes off. Show it ${RECAP.dullBelow} fresh bits (mixes, poses) first, or the broadcast loses ratings: ${bits} so far.`;
   }
   if (fight.monster.gimmick === 'rerun') {
     const reel = state.reel ?? [];
@@ -154,13 +154,13 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
     if (reel.length === 0 && !(state.freshMixes?.length)) return `Nothing on its reel yet: it learns the first mix you show it.`;
     const fresh = state.freshMixes ?? [];
     const next = reel.length ? name(reel[(state.clips ?? 0) % reel.length]!) : name(fresh[0]!);
-    const air = fresh.length ? `Booed off: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen boos it off.';
-    return `Rerun of ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
+    const air = fresh.length ? `Jammed: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen jams the tape.';
+    return `Replays ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
   }
-  return `Static retunes the suits ${when}: new colours, new mixes.`;
+  return `Inklash retunes the suits ${when}: new colours, new mixes.`;
 }
 
-/** Laugh Track watches every round: under this many ratings, the audience laughs and it heals. */
+/** Solvent watches every round: under this many ratings the fight has gone slack, and its wax heals it. */
 export function laughLine(state: BattleState): { earned: number; needed: number } | null {
   if (state.monster.id !== 'laugh-track') return null;
   return { earned: state.roundRatings, needed: LAUGH.ratingsPerHero * state.heroes.length };
@@ -173,7 +173,7 @@ const GIANT_LABELS: Record<(typeof GIANT_ACTIONS)[number], [string, string]> = {
   finisher: ['Foam sword', 'One use, works exactly once'],
 };
 
-/** The fight's moves (the Garage screen fits the parts). `def` may be as written: the fitted Titan is read from the state. */
+/** The fight's moves (the Garage screen fits the parts). `def` may be as written: the fitted Colossus is read from the state. */
 export function giantActions(written: GiantDef, state: GiantState): ActionOption[] {
   const def = giantDefFor(written, state);
   return giantInputs(written, state).flatMap((input): ActionOption[] => {
@@ -201,7 +201,7 @@ export const finisherName = (def: GiantDef): string => (def.flairBonus ? 'Spotli
 
 export const finisherHint = (written: GiantDef, state: GiantState): string => {
   const def = giantDefFor(written, state);
-  return finisherOpen(written, state) ? `The ${finisherName(def).toLowerCase()} is ready.` : `The ${finisherName(def).toLowerCase()} opens at ${def.finisherBelowPct} % Titan HP.`;
+  return finisherOpen(written, state) ? `The ${finisherName(def).toLowerCase()} is ready.` : `The ${finisherName(def).toLowerCase()} opens at ${def.finisherBelowPct} % Colossus HP.`;
 };
 
 /** One thing for the stage to animate. */
@@ -314,11 +314,11 @@ export function giantCues(events: readonly GiantEvent[]): Cue[] {
 export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null {
   switch (e.e) {
     case 'punch':
-      return e.charged ? `A charged punch! ${e.dmg} damage.` : `The Titan punches for ${e.dmg}.`;
+      return e.charged ? `A charged punch! ${e.dmg} damage.` : `The Colossus punches for ${e.dmg}.`;
     case 'guard':
-      return `The Titan steps in front and shoves back for ${e.dmg}.`;
+      return `The Colossus steps in front and shoves back for ${e.dmg}.`;
     case 'charge':
-      return 'The Titan winds up. Foam creaks.';
+      return 'The Colossus winds up. Foam creaks.';
     case 'finisher':
       return def.flairBonus ? `Spotlight! The whole city sees it. ${e.dmg} damage.` : `The foam sword! ${e.dmg} damage. It will not do that again.`;
     case 'fit':
@@ -328,15 +328,15 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
     case 'brace':
       return `The scaffold brace holds: ${def.building.name} takes ${e.held} less.`;
     case 'giant-hit':
-      return e.target === 'building' ? `${def.monster.name} smashes ${def.building.name} for ${e.dmg}.` : `${def.monster.name} hits the Titan for ${e.dmg}${e.guarded ? ' (guarded)' : ''}.`;
+      return e.target === 'building' ? `${def.monster.name} smashes ${def.building.name} for ${e.dmg}.` : `${def.monster.name} hits the Colossus for ${e.dmg}${e.guarded ? ' (guarded)' : ''}.`;
     case 'building-falls':
       return `${def.building.name} comes down, live on air.`;
     case 'aim':
-      return e.target === 'building' ? `${def.monster.name} turns toward ${def.building.name}!` : `${def.monster.name} squares up to the Titan.`;
+      return e.target === 'building' ? `${def.monster.name} turns toward ${def.building.name}!` : `${def.monster.name} squares up to the Colossus.`;
     case 'won':
       return `${def.monster.name} falls. Roll credits!`;
     case 'lost':
-      return e.why === 'titan-down' ? 'The Titan goes down in a cloud of foam.' : 'The network cuts the feed.';
+      return e.why === 'titan-down' ? 'The Colossus goes down in a cloud of foam.' : 'The network cuts the feed.';
     case 'ratings':
       return e.amount >= 0 ? null : `${-e.amount} ratings lost.`;
     case 'round':

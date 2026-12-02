@@ -29,7 +29,7 @@ export interface CheckedRun {
   report: ReportCard;
   slot: string;
   audience: string;
-  /** The Rerun's reel by name, for the finale. */
+  /** Loopwyrm's reel by name, for the finale. */
   reel: string[] | null;
   ending: 'end' | 'record' | null;
 }
@@ -156,7 +156,7 @@ export function runLine(run: CheckedRun): string {
     `${run.report.retries} retake${run.report.retries === 1 ? '' : 's'}`,
     `audience: ${run.audience}`,
   ];
-  if (run.reel) parts.push(`The Rerun's reel: ${run.reel.join(', ') || 'empty'}`);
+  if (run.reel) parts.push(`Loopwyrm's reel: ${run.reel.join(', ') || 'empty'}`);
   if (run.ending) parts.push(run.ending === 'end' ? 'the true ending' : 'record ratings');
   return parts.join(' · ');
 }

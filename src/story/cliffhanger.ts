@@ -1,25 +1,28 @@
 import type { EpisodeScript } from './types';
 
 /**
- * Episode 3, "Cliffhanger", on the owner's ten classic beats. A placeholder
- * draft: every line is for the owner to rewrite. Theo joins for a cut; Priya
- * works out that the monsters grow with the audience (the ratings-feed dial);
- * Bea is caught on camera at Halcyon, and the episode ends on her.
+ * Episode 3, "Cliffhanger", on the owner's ten classic beats. R7 rewrite
+ * from the owner's commentary (2 Dec): the crew under strain. Leon joins for
+ * a cut; Inklash's brush tentacles swap the crew's colours; Keisha keeps
+ * taking Royce's calls and Cal defends her; the crew works out who the
+ * Greylings are from evidence (ticket stubs against Leon's sealed
+ * settlements); the episode ends on Keisha in Royce's office when the mask
+ * shows in the glass and Achrom speaks to her face.
  */
 export const CLIFFHANGER: EpisodeScript = {
   episode: 'cliffhanger',
   number: 3,
   title: 'Cliffhanger',
-  speakers: { monster: 'Static', guest: 'Halcyon lawyer' },
+  speakers: { monster: 'Inklash', guest: 'Evermore lawyer' },
   scenes: [
     {
       id: 'deposition',
       beat: 1,
       art: 'deposition',
       lines: [
-        { who: 'caption', text: 'Halcyon tower, the forty-first floor. Theo Park is fifteen years into suing Halcyon over royalties, and on his ninth lawyer.' },
-        { who: 'guest', text: 'Mr. Park, the network owes you nothing. The show was cancelled.' },
-        { who: 'theo', text: 'Then why is it on every screen in this building?' },
+        { who: 'caption', text: 'Evermore tower, the forty-first floor. Leon Thompson is fifteen years into suing Evermore over royalties, and on his ninth lawyer. In his file, between the royalty statements: a ticket stub. Seat G3.' },
+        { who: 'guest', text: 'Mr. Thompson, the network owes you nothing. The show was cancelled, and the 2006 settlements are sealed.' },
+        { who: 'theo', text: 'Sealed. Two hundred and thirteen of them, and your last lawyer sent me the lot by mistake. Want to guess what seat G3 got paid?' },
       ],
     },
     {
@@ -27,10 +30,10 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 2,
       art: 'static',
       lines: [
-        { who: 'caption', text: 'Downstairs, every screen in the lobby turns to snow at once. The Extras walk out of the white noise.' },
-        { who: 'caption', text: 'Dex, Priya and Sunny arrive with a Halcyon camera crew already filming them.' },
-        { who: 'sunny', text: 'Is that Theo on the mezzanine?' },
-        { who: 'theo', text: 'I am not here. I am billing by the hour.' },
+        { who: 'caption', text: 'Downstairs, every screen in the lobby bleeds black ink at once. The Greylings wade out of it.' },
+        { who: 'caption', text: 'Cal, Ingrid and Dolly arrive with an Evermore camera crew already filming them. Keisha is on the phone, again.' },
+        { who: 'sunny', text: 'Is that Leon on the mezzanine?' },
+        { who: 'theo', text: 'Do not wave. I am on the clock, and you are not my client.' },
       ],
     },
     {
@@ -38,9 +41,9 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 4,
       art: 'static',
       lines: [
-        { who: 'caption', text: 'The snow on the screens pulls together into something tall, crackling, and loud enough to make your teeth hurt.' },
-        { who: 'monster', text: 'You are watching... You are watching... You are watching...' },
-        { who: 'priya', text: 'It is bigger than last week\'s. A lot bigger.' },
+        { who: 'caption', text: 'The ink pulls together into a squid-headed figure, its tentacles ending in dripping brushes, a violet shard set in the middle of its brow. Where a brush touches, the colour fades.' },
+        { who: 'monster', text: 'Such bright little colours. Let me fix them.' },
+        { who: 'priya', text: 'Stay out of reach of the brushes.' },
       ],
     },
     {
@@ -48,10 +51,10 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 5,
       art: 'grow',
       lines: [
-        { who: 'caption', text: 'Static swells through the atrium roof. Priya stares at the live viewer count in the corner of the crew\'s monitor.' },
-        { who: 'priya', text: 'Twelve million, the first one was this big. Thirty million, the second one was bigger. Tonight we have more.' },
-        { who: 'priya', text: 'They are not coming out of the screens. They are coming out of the audience. The more people watch, the bigger they get.' },
-        { who: 'dex', text: 'So the ratings are the monster.' },
+        { who: 'caption', text: 'The violet pulse comes again, from somewhere high above the city. Inklash swells through the atrium roof.' },
+        { who: 'theo', text: 'Your producer\'s phone has not stopped ringing since we got here.' },
+        { who: 'dex', text: 'She is on our side.' },
+        { who: 'theo', text: 'Whose side is she on at three in the morning?' },
       ],
     },
     {
@@ -59,20 +62,26 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 6,
       art: 'titan-fist',
       lines: [
-        { who: 'theo', text: 'Fine. I am in. Fifteen percent of whatever Halcyon pays for this.' },
-        { who: 'sunny', text: 'Theo.' },
-        { who: 'theo', text: 'Twenty. Have you seen what this robot is made of? I am risking my life.' },
-        { who: 'caption', text: 'Back to the garage first, with last week\'s money. Then four of them squeeze into a cockpit built for five.' },
+        { who: 'theo', text: 'About that cut. Fifteen percent of whatever Evermore pays for this.' },
+        { who: 'sunny', text: 'Leon.' },
+        { who: 'theo', text: 'Twenty. Have you seen what that robot is made of?' },
+        { who: 'caption', text: 'A green weevil digs itself out of the lobby floor, drill first, and locks on with the others. Four mechs, and a cockpit with an empty fifth seat.' },
       ],
     },
     {
       id: 'window',
       beat: 9,
-      art: 'tower-window',
+      art: 'evidence',
       lines: [
-        { who: 'caption', text: 'After. Theo signs the revenue form on the Titan\'s knee. Sunny is looking up at the tower.' },
-        { who: 'sunny', text: 'Top floor. Is that Bea?' },
-        { who: 'caption', text: 'In Vance\'s window, Bea Lindqvist, the youngest of the old cast, now a Halcyon programming executive, watches the plaza. A camera drone catches her face. Live.' },
+        { who: 'caption', text: 'After. Leon\'s flat. The sealed settlements are spread across the floor. The crew lays the ticket stubs beside them, one by one.' },
+        { who: 'theo', text: 'F12. G3. G4. H11. Every seat a settlement. They paid every family to stop asking.' },
+        { who: 'priya', text: 'Two hundred and thirteen seats.' },
+        { who: 'sunny', text: 'Then they are not monsters. They are the audience.' },
+        { who: 'dex', text: 'And how many of them have we put down?' },
+        { who: 'caption', text: 'Nobody answers. Keisha picks up one settlement and does not put it back: a girl named Moore, age seven.' },
+        { who: 'bea', text: 'I have to go.' },
+        { who: 'dex', text: 'Keisha. Do you trust me?' },
+        { who: 'bea', text: 'I always have. That is the problem.' },
       ],
     },
     {
@@ -80,10 +89,11 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 10,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Vance\'s office. The overnight numbers are the highest Halcyon has ever had.' },
-        { who: 'vance', text: 'They are asking who you are, Bea. Tell them. Tell them you greenlit the broadcasts.' },
-        { who: 'bea', text: 'They will hate me.' },
-        { who: 'vance', text: 'They will watch you. Next week is the finale. I need you on my side tonight.' },
+        { who: 'caption', text: 'Evermore tower, the top floor, after midnight. Keisha stands at Royce Myers\'s desk with the settlement in her hand. A glass dish on the desk holds three violet shards.' },
+        { who: 'vance', text: 'You want your sister back, Keisha. I want my son. One more episode, and we both get what we were promised.' },
+        { who: 'bea', text: 'They are people, Royce. All of them.' },
+        { who: 'caption', text: 'The office lights die. In the dark window, Royce Myers\'s reflection is a cracked porcelain mask, and it is smiling at her.' },
+        { who: 'achrom', text: 'Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Cal\'s eyes, and that much hasn\'t changed. That\'s why I cast you, Keisha.' },
       ],
     },
     {
@@ -92,7 +102,7 @@ export const CLIFFHANGER: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Prism Squad!: "Series Finale". All five, for the first time in twenty years. And the monster has seen every episode.' },
+        { who: 'announcer', text: 'Next time on Chroma Crew!: "Series Finale". Four of them, one empty seat, and the biggest night Evermore has ever had.' },
       ],
     },
   ],
@@ -104,18 +114,18 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 3,
       chapter: 'The lobby',
       intro: [
-        { who: 'caption', text: 'Three of them against a lobby full of Extras. Theo watches from the mezzanine.' },
-        { who: 'dex', text: 'Together, then. Refract!' },
+        { who: 'caption', text: 'Three of them against a lobby full of Greylings, live. Leon watches from the mezzanine.' },
+        { who: 'dex', text: 'Together, then. Shine bright!' },
       ],
     },
     { scene: 'confront' },
     {
       phase: 1,
       beat: 4,
-      chapter: 'Static',
+      chapter: 'Inklash',
       intro: [
-        { who: 'caption', text: 'Every third round, Static retunes the suits: each hero gets a new colour, so the mixes change. Read the cards before you mix.' },
-        { who: 'caption', text: 'Last week\'s ratings set tonight\'s audience. The bigger the audience, the stronger Static, and the more a showy finish pays.' },
+        { who: 'caption', text: 'Every third round, Inklash\'s brushes sweep the crew and swap their colours, so the mixes change. Read the cards before you mix.' },
+        { who: 'caption', text: 'Evermore booked tonight into a bigger time slot. The better last week\'s ratings, the tougher the monster, and the more a showy finish pays.' },
       ],
     },
     { scene: 'maths' },
@@ -124,7 +134,7 @@ export const CLIFFHANGER: EpisodeScript = {
       phase: 2,
       beat: 7,
       intro: [
-        { who: 'caption', text: 'Halcyon Tower is right behind it. Whatever you think of Vance, there are people inside.' },
+        { who: 'caption', text: 'Evermore Tower is right behind it, and the night shift is still inside.' },
         { who: 'theo', text: 'If the tower falls, who signs my cheque?' },
       ],
     },
@@ -134,10 +144,11 @@ export const CLIFFHANGER: EpisodeScript = {
   ],
   arrivals: {
     3: [
+      { who: 'caption', text: 'Leon vaults the mezzanine rail with a green morpher he swore he threw in a canal in 2007.' },
       { who: 'theo', text: 'For the record, I am here under protest.' },
-      { who: 'dex', text: 'Theo!' },
-      { who: 'theo', text: 'And for a cut. We will talk numbers after.' },
+      { who: 'dex', text: 'Leon!' },
+      { who: 'theo', text: 'And for a cut. We talk numbers after. Shine bright!' },
     ],
   },
-  retake: [{ who: 'director', text: 'Cut! Going again. Someone get that lawyer out of the shot.' }],
+  retake: [{ who: 'caption', text: 'Rewind. Take two.' }],
 };

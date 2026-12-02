@@ -5,7 +5,7 @@ import { reelFor, type ReelView } from './reel';
 import { CAST, SEASON, chapters, hasAired, scriptFor, type Chapter, type SeasonEpisode } from '../../story';
 
 /**
- * What the Halcyon home screen shows, worked out from the season and the save.
+ * What the Evermore home screen shows, worked out from the season and the save.
  * Pure, so it is tested without a browser; home.ts only draws it.
  */
 export type TileState = 'new' | 'watched' | 'unaired';
@@ -15,13 +15,13 @@ export interface Tile {
   state: TileState;
   chapters: Chapter[];
   best: number | null;
-  /** Halcyon's slot for the best run, once R3.8 grades it. */
+  /** Evermore's slot for the best run, once R3.8 grades it. */
   slot: string | null;
   /** 0 to 1 through the episode when it is in progress, else null. */
   progress: number | null;
   /** Tonight's audience, for an aired episode on the ratings-feed dial (R4.8). */
   dial: Dial | null;
-  /** The Rerun's reel, for an aired episode with The Rerun in it (R6). */
+  /** Loopwyrm's reel, for an aired episode with Loopwyrm in it (R6). */
   reel: ReelView | null;
   /** R6, the finale: the ending of the best run, and every ending seen. */
   ending: 'end' | 'record' | null;

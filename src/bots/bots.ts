@@ -98,7 +98,7 @@ function best(state: BattleState, value: (input: BattleInput) => number): Battle
   return top;
 }
 
-/** The Recap takes the suits off at the end of this round, as the HUD's countdown shows: a suit put on now is wasted. */
+/** Gargolem takes the suits off at the end of this round, as the HUD's countdown shows: a suit put on now is wasted. */
 const recapDue = (state: BattleState, fight: FightDef): boolean => fight.monster.gimmick === 'recap' && roundsToGimmick(fight, state.round) === 1;
 
 /** Any legal input, uniformly: any hero, any action. The floor every other bot must beat. */
@@ -146,7 +146,7 @@ export const greedyBot: Bot = {
 function mixShowValue(state: BattleState, id: MixId): number {
   let v = isRerun(state, id) ? RATINGS.mix >> 1 : RATINGS.mix;
   if (!state.mixesUsed.includes(id) && !onReel(state, id)) v += RATINGS.newMix;
-  // The Rerun: a fresh mix since its last clip boos the clip off (R6).
+  // Loopwyrm: a fresh mix since its last clip boos the clip off (R6).
   if (state.freshMixes && !onReel(state, id) && state.freshMixes.length === 0) v += RERUN.booRatings;
   const hurt = state.heroes.filter((h) => !h.down && h.hp * 2 < h.maxHp).length;
   const unmorphed = state.heroes.filter((h) => !h.down && !h.morphed).length;

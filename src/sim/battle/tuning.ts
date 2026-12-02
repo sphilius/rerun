@@ -49,7 +49,7 @@ export const RATINGS = {
   win: 5,
 } as const;
 
-/** The Laugh Track's gimmick: a round worth fewer than this many ratings per hero present makes the audience laugh, and it heals. */
+/** Solvent's gimmick: a round worth fewer than this many ratings per hero present makes the audience laugh, and it heals. */
 export const LAUGH = {
   ratingsPerHero: 3,
   healPct: 5,
@@ -87,7 +87,7 @@ export const AUDIENCE_HIT = 1;
 export const AUDIENCE_FLAIR_BONUS = 10;
 export const AUDIENCE_MAX = 3;
 
-/** The Recap (episode 2): every `every` rounds, at the end of the round, the suits come off (handing back `meterPerSuit` each); each different mix used since the last recap pays `perMix`, and each pose `perPose`: the recap shows the best bits. */
+/** Gargolem (episode 2): every `every` rounds, at the end of the round, the suits come off (handing back `meterPerSuit` each); each different mix used since the last recap pays `perMix`, and each pose `perPose`: the recap shows the best bits. */
 export const RECAP = {
   every: 4,
   perMix: 8,
@@ -99,13 +99,13 @@ export const RECAP = {
   meterPerSuit: 20,
 } as const;
 
-/** Static (episode 3): every `every` rounds, at the end of the round, each hero present gets a new suit colour, no two alike. */
+/** Inklash (episode 3): every `every` rounds, at the end of the round, each hero present gets a new suit colour, no two alike. */
 export const STATIC = {
   every: 3,
 } as const;
 
 /**
- * The Rerun (episode 4, R6): its reel is the mixes you used most this season.
+ * Loopwyrm (episode 4, R6): its reel is the mixes you used most this season.
  * A mix on the reel pays half, earns no first-use bonus and no flair as the final
  * blow. Every `every` rounds, at the end of the round, it airs the next clip on
  * its reel back at the team: each standing hero takes a hit of `hit` (halved in

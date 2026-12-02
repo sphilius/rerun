@@ -55,7 +55,7 @@ const variants: { name: string; ep: EpisodeDef }[] = SEASON.flatMap((s) => {
 });
 
 describe('the season is full (R6.9)', () => {
-  it('airs four episodes, the last with the choice and The Rerun', () => {
+  it('airs four episodes, the last with the choice and Loopwyrm', () => {
     expect(SEASON.map((s) => s.id)).toEqual(['pilot', 'previously-on', 'cliffhanger', 'series-finale']);
     expect(SEASON.every((s) => EPISODES[s.id])).toBe(true);
     expect(EPISODES['series-finale']!.choice).toBeTruthy();

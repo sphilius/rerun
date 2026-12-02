@@ -8,13 +8,15 @@ import { AUTO_BOT, startWatching, stopWatching } from './autodrive';
 import { codeFromHash } from '../director/link';
 import { applySettings, openSettings } from './settings';
 import { setTimingsEnabled } from './timings';
+import { installAudio } from './audio';
 
 /**
- * The whole app: Halcyon's home screen, then the chosen episode, then home
+ * The whole app: Evermore's home screen, then the chosen episode, then home
  * again. The home screen draws first with no network; episode code loads on
- * demand. "Back to Halcyon" on the pause screen ends the episode's session.
+ * demand. "Back to Evermore" on the pause screen ends the episode's session.
  */
 export async function startApp(root: HTMLElement): Promise<never> {
+  installAudio();
   applySettings();
   // A share link (R6.7) opens straight into the Director's Room with its code.
   let opened: string | undefined = codeFromHash(location.hash) ?? undefined;
@@ -38,7 +40,7 @@ export async function startApp(root: HTMLElement): Promise<never> {
     if (!base || !script) continue;
     const saved = loadSave().inProgress;
     const resumed: EpisodeStart | null = choice.resume && saved ? r.resumeFrom(r.episodeForSaved(base, saved), script, saved) : null;
-    // A fresh run is built for the audience last week's ratings drew (the R4.4 dial), and The Rerun from your replays (R6).
+    // A fresh run is built for the audience last week's ratings drew (the R4.4 dial), and Loopwyrm from your replays (R6).
     const ep: EpisodeDef = resumed
       ? r.episodeForSaved(base, saved!)
       : e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []);

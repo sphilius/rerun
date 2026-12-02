@@ -23,7 +23,7 @@ const finale = EPISODES['series-finale']!;
 const rerunFight = (ep: EpisodeDef) => ep.phases.flatMap((p) => (p.kind === 'battle' && p.fight.monster.gimmick === 'rerun' ? [p.fight] : []))[0]!;
 
 describe('episode 4, "Series Finale"', () => {
-  it('is the wave, The Rerun with all five (Bea at round 3), and a Garage giant, then the choice; on the dial', () => {
+  it('is the wave, Loopwyrm with all five (Keisha at round 3), and a Garage giant, then the choice; on the dial', () => {
     expect(finale.phases.map((p) => (p.kind === 'battle' ? p.fight.id : `giant-${p.giant.id}`))).toEqual(['studio-wave', 'rerun', 'giant-series-finale']);
     expect(rerunFight(finale).heroes).toEqual(['red', 'blue', 'yellow', 'green', 'pink']);
     expect(rerunFight(finale).arrivals).toEqual({ pink: 3 });
@@ -34,7 +34,7 @@ describe('episode 4, "Series Finale"', () => {
     expect(takesReel(EPISODES.cliffhanger!)).toBe(false);
   });
 
-  it('builds The Rerun on a reel, cleaned: known mixes, each once, at most five', () => {
+  it('builds Loopwyrm on a reel, cleaned: known mixes, each once, at most five', () => {
     expect(cleanReel(['violet', 'nope', 'violet', 'sunburst', 'amber', 'lime', 'seafoam', 'teal'])).toEqual(['violet', 'sunburst', 'amber', 'lime', 'seafoam']);
     expect(cleanReel([]).length).toBe(0);
     const ep = withReel(finale, ['teal', 'violet']);
@@ -64,7 +64,7 @@ describe('episode 4, "Series Finale"', () => {
     expect(episodeFromRulesId('ep-cliffhanger')).toBe(EPISODES.cliffhanger);
   });
 
-  it('refuses an id it cannot build exactly: an unknown episode, a level on an episode without the dial, a reel without The Rerun, a repeated mix', () => {
+  it('refuses an id it cannot build exactly: an unknown episode, a level on an episode without the dial, a reel without Loopwyrm, a repeated mix', () => {
     for (const bad of ['ep-season-two', 'battle-duo', 'ep-pilot-a2', 'ep-cliffhanger-ra', 'ep-series-finale-raa', 'ep-series-finale-a9', 'ep-', '']) {
       expect(episodeFromRulesId(bad), bad).toBeNull();
     }

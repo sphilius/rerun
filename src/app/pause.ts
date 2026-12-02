@@ -1,12 +1,12 @@
 /**
  * "Are you still watching?": the pause screen as the streaming gag. Esc backs
  * out one level and then pauses; three idle minutes pause too. Leaving for
- * Halcyon aborts the episode's session, and every screen waiting on the
+ * Evermore aborts the episode's session, and every screen waiting on the
  * player rejects with ExitToHome and cleans up (progress is already saved).
  */
 export class ExitToHome extends Error {
   constructor() {
-    super('back to Halcyon');
+    super('back to Evermore');
     this.name = 'ExitToHome';
   }
 }
@@ -105,7 +105,7 @@ export function startSession(root: HTMLElement, opts: PauseOptions): Session & {
         });
       });
     }
-    mk('Back to Halcyon', () => {
+    mk('Back to Evermore', () => {
       close();
       clearTimeout(idle);
       ctrl.abort();

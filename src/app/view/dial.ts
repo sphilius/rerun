@@ -25,4 +25,4 @@ export function dialFor(ep: EpisodeDef, save: SaveData): Dial | null {
 }
 
 export const dialEffect = (level: number): string =>
-  level === 0 ? 'Monsters at their weakest; no crowd bonus.' : `Monsters +${AUDIENCE_HP_PCT * level} % HP and +${AUDIENCE_HIT * level} per hit; a showy final blow +${AUDIENCE_FLAIR_BONUS * level} ratings.`;
+  level === 0 ? 'Monsters at their weakest; no time-slot bonus.' : `Monsters +${AUDIENCE_HP_PCT * level} % HP and +${AUDIENCE_HIT * level} per hit; a showy final blow +${AUDIENCE_FLAIR_BONUS * level} ratings.`;

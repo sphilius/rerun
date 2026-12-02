@@ -1,15 +1,22 @@
 import { CAST, SHOW, type EpisodeScript } from '../story';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { startTitleCard } from './titleCard';
+import { audio } from './audio';
+import { assetUrl, hasAsset } from './assets/assets';
 
 /** Seconds the opening titles run when not skipped. */
 export const OPENING_SECONDS = 8.5;
+
+/** R7.18: the opening titles play the sung theme's first bars when it ships, else the instrumental. */
+export function openingTheme(has: (use: string) => boolean = hasAsset): string {
+  return has('music:theme-song') ? 'music:theme-song' : 'music:theme';
+}
 
 /**
  * The show's opening titles, streaming style: the logo, the original cast
  * called one by one in their colours, the transformation word, then the
  * episode card. "Skip intro" (the button, S or Enter) jumps to the episode.
- * Silent until the theme song arrives in R7.
+ * The theme plays under it (R7).
  */
 export function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean, session?: Session): Promise<void> {
   if (skip) return Promise.resolve();
@@ -23,13 +30,17 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
   const button = document.createElement('button');
   button.className = 'op-skip';
   button.textContent = 'Skip intro';
-  el.append(logo, roll, word, card, button);
+  const art = div('op-art');
+  const cardUrl = assetUrl(`card:${script.episode}`);
+  if (cardUrl) art.style.backgroundImage = `linear-gradient(0deg, #07070ccc 0, transparent 45%), url("${cardUrl}")`;
+  el.append(art, logo, roll, word, card, button);
   root.appendChild(el);
   const hex = ['#e63946', '#2f6fde', '#f4c430', '#2fa84f', '#ee6fb0'];
   return new Promise((resolve, reject) => {
     const timers: number[] = [];
     const at = (s: number, f: () => void) => timers.push(window.setTimeout(f, s * 1000));
     const cleanup = () => {
+      audio.stopMusic(0.8);
       timers.forEach((t) => clearTimeout(t));
       window.removeEventListener('keydown', onKey);
       el.remove();
@@ -52,6 +63,7 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
     };
     window.addEventListener('keydown', onKey);
     button.onclick = done;
+    void audio.playMusic(openingTheme(), { loop: false, from: 0, length: OPENING_SECONDS + 0.5 });
     at(0.6, () => button.classList.add('on'));
     at(0.2, () => logo.classList.add('on'));
     CAST.forEach((c, i) => {
@@ -68,6 +80,7 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
       logo.classList.remove('on');
       word.classList.add('on');
     });
+    at(6.3, () => cardUrl && art.classList.add('on'));
     at(7.3, () => card.classList.add('on'));
     at(OPENING_SECONDS, done);
   });
@@ -94,6 +107,7 @@ function ensureStyles(): void {
 .op-titles { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-family: system-ui, sans-serif; color: #f4f1ea; }
 .op-titles > div { opacity: 0; transition: opacity 0.5s, transform 0.5s; }
 .op-titles > div.on { opacity: 1; }
+.op-titles > .op-art { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 0.9s; }
 .op-logo { font-weight: 900; font-size: clamp(40px, 7vw, 120px); letter-spacing: 0.02em; text-shadow: 0 6px 30px #000; transform: scale(0.9); }
 .op-logo.on { transform: scale(1); }
 .op-roll { opacity: 1 !important; display: flex; gap: clamp(10px, 2vw, 32px); flex-wrap: wrap; justify-content: center; min-height: 64px; }

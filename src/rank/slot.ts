@@ -1,7 +1,7 @@
 import type { ReportCard } from '../sim/episode';
 
 /**
- * Halcyon's time slot for a run: the seed of the owner's hero-ranking idea
+ * Evermore's time slot for a run: the seed of the owner's hero-ranking idea
  * (29 Nov). Popularity (ratings against the episode's par) and performance
  * (the mission numbers on the report card) are graded apart, then combined
  * into a slot, so a later rank system can reweigh them. Display only: it
@@ -18,7 +18,7 @@ export interface SlotResult {
   /** 0 to 100 after deductions, shown beside the grade. */
   performancePoints: number;
   slot: Slot;
-  /** Halcyon's note on the slot. */
+  /** Evermore's note on the slot. */
   note: string;
 }
 
@@ -43,7 +43,7 @@ export function performanceGrade(points: number): Grade {
 const POINTS: Record<Grade, number> = { A: 3, B: 2, C: 1, D: 0 };
 
 const NOTES: Record<Slot, string> = {
-  'Prime Time': 'Vance wants you at eight tonight.',
+  'Prime Time': 'Myers wants you at eight tonight.',
   'Late Night': 'Good enough for after the news.',
   Daytime: 'Between the cooking shows.',
   'Graveyard Slot': 'Three in the morning, after the infomercials.',

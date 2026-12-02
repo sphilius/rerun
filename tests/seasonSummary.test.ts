@@ -3,7 +3,7 @@ import { emptySave, recordRun } from '../src/save/save';
 import { isLastAired, seasonSummary } from '../src/app/view/season';
 import { SEASON, hasAired } from '../src/story';
 
-/** R4.9: the season so far, on Halcyon and on the last aired episode's end card. */
+/** R4.9: the season so far, on Evermore and on the last aired episode's end card. */
 describe('the season so far (R4.9)', () => {
   // R6 changed this test on purpose: the finale has aired, so all four are in the season.
   it('all four episodes have aired, the finale last', () => {
@@ -52,13 +52,13 @@ describe('the season complete (R6.6)', async () => {
   });
 
   it('says on the end card which ending it was, and whether another is left', () => {
-    expect(endingLine('end', 0, 1)).toBe('You ended the broadcast: the true ending. Prism Squad! is off the air for good. There is another ending.');
-    expect(endingLine('record', 160, 2)).toBe('You went for record ratings: +160. Halcyon renewed the show, and something is coming back. You have seen both endings.');
+    expect(endingLine('end', 0, 1)).toBe('You ended the broadcast: the true ending. Chroma Crew! is off the air for good. There is another ending.');
+    expect(endingLine('record', 160, 2)).toBe('You went for record ratings: +160. Evermore renewed the show, and something is coming back. You have seen both endings.');
   });
 
-  it('after the finale, autoplay goes back to Halcyon with nothing upcoming', async () => {
+  it('after the finale, autoplay goes back to Evermore with nothing upcoming', async () => {
     const { autoplayPlan } = await import('../src/app/view/autoplay');
-    expect(autoplayPlan('series-finale', true, true)).toMatchObject({ primary: { kind: 'home' }, label: 'Back to Halcyon', upcoming: null });
+    expect(autoplayPlan('series-finale', true, true)).toMatchObject({ primary: { kind: 'home' }, label: 'Back to Evermore', upcoming: null });
     expect(autoplayPlan('cliffhanger', true, true).primary).toEqual({ kind: 'play', id: 'series-finale' });
   });
 });

@@ -48,7 +48,7 @@ export function episodeRules(ep: EpisodeDef): Rules<EpisodeState, EpisodeInput> 
   };
 }
 
-/** `ep-<id>`, with `-a<level>` for an episode built for an audience above 0, and `-r<mixes>` for The Rerun's reel (R6). */
+/** `ep-<id>`, with `-a<level>` for an episode built for an audience above 0, and `-r<mixes>` for Loopwyrm's reel (R6). */
 export const episodeRulesId = (ep: EpisodeDef): string => `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}${ep.reel ? `-r${reelCode(ep.reel)}` : ''}`;
 
 export function initEpisode(ep: EpisodeDef, seed: number): EpisodeState {

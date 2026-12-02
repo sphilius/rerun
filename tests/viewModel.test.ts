@@ -20,8 +20,8 @@ describe('battle screen model', () => {
     const pilot = battleRules(FIGHTS.pilot!).init(1);
     const cards = heroCards(FIGHTS.pilot!, pilot);
     expect(cards.map((c) => [c.name, c.present, c.ready])).toEqual([
-      ['Dex', true, true],
-      ['Priya', false, false],
+      ['Cal', true, true],
+      ['Ingrid', false, false],
     ]);
     expect(defaultHero(pilot)).toBe(0);
   });
@@ -44,7 +44,7 @@ describe('battle screen model', () => {
     expect(menu.map((o) => o.key)).toEqual(menu.map((_, i) => String(i + 1)));
   });
 
-  it('tells the player how many ratings the round needs to keep Laugh Track from healing', () => {
+  it('tells the player how many ratings the round needs to keep Solvent from healing', () => {
     const s = rules.init(1);
     expect(laughLine(s)).toEqual({ earned: 0, needed: 15 });
   });
@@ -55,7 +55,7 @@ describe('battle screen model', () => {
     expect(battleCues(s.events)).toContainEqual({ kind: 'hero-morph', hero: 0 });
   });
 
-  it("lists the Titan's moves on keys 1 to 4 and cues the aim", () => {
+  it("lists the Colossus's moves on keys 1 to 4 and cues the aim", () => {
     const def = GIANTS.pilot!;
     const g = giantRules(def).init(1);
     const menu = giantActions(def, g);
@@ -76,14 +76,14 @@ describe('end card', () => {
   });
 });
 
-describe('The Rerun on the HUD (R6)', async () => {
+describe('Loopwyrm on the HUD (R6)', async () => {
   const { gimmickLine } = await import('../src/app/view/model');
   const { FIGHTS, battleRules } = await import('../src/sim/battle');
   const fight = { ...FIGHTS.rerun!, reel: ['violet', 'teal'] as const };
-  it('names the next clip, the reel and how to boo it off', () => {
+  it('names the next clip, the reel and how to jam it', () => {
     const s = battleRules(fight).init(1);
-    expect(gimmickLine(fight, s)).toBe('Rerun of Violet Lance in 3 rounds. A mix it has not seen boos it off. Reel (half ratings): Violet Lance, Teal Tide.');
-    expect(gimmickLine(fight, { ...s, round: 3, freshMixes: ['amber'] })).toBe('Rerun of Violet Lance at the end of this round. Booed off: you showed it Amber Quake. Reel (half ratings): Violet Lance, Teal Tide.');
+    expect(gimmickLine(fight, s)).toBe('Replays Violet Lance in 3 rounds. A mix it has not seen jams the tape. Reel (half ratings): Violet Lance, Teal Tide.');
+    expect(gimmickLine(fight, { ...s, round: 3, freshMixes: ['amber'] })).toBe('Replays Violet Lance at the end of this round. Jammed: you showed it Amber Quake. Reel (half ratings): Violet Lance, Teal Tide.');
     expect(gimmickLine({ ...fight, reel: [] }, battleRules({ ...fight, reel: [] }).init(1))).toContain('Nothing on its reel yet');
   });
 });

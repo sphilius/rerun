@@ -1,7 +1,7 @@
 import type { GiantDef, TitanBuild } from '../giant/types';
 
 /**
- * The Garage (R5): the Prism Titan rebuilt for real one part at a time, from
+ * The Garage (R5): the Chroma Colossus rebuilt for real one part at a time, from
  * what each cast member brings. Three slots, three parts each; the first of
  * each slot is the 2006 foam prop and costs nothing. A loadout is one part per
  * slot, written as one number from 0 to 26 (arms * 9 + body * 3 + rig), which
@@ -16,7 +16,7 @@ export interface PartDef {
   id: string;
   slot: SlotId;
   name: string;
-  /** How the Titan's name says it: "Prism Titan (steel fist, foam body, foam sword)". */
+  /** How the Colossus's name says it: "Chroma Colossus (steel fist, foam body, foam sword)". */
   short: string;
   /** Who brings it, for the Garage screen. */
   from: string;
@@ -24,20 +24,20 @@ export interface PartDef {
   cost: number;
   /** One line on what it changes. */
   does: string;
-  /** What it sets on the Titan. */
+  /** What it sets on the Colossus. */
   build: Partial<TitanBuild> & { finisherBelowPct?: number; finisherDmg?: number; flairBonus?: number };
 }
 
 export const PARTS: Record<SlotId, readonly PartDef[]> = {
   arms: [
     { id: 'foam-arms', slot: 'arms', name: 'Foam arms', short: 'foam arms', from: 'The 2006 prop', cost: 0, does: 'Punch 8 to 11.', build: { punch: [8, 11] } },
-    { id: 'steel-fist', slot: 'arms', name: 'Steel fist', short: 'steel fist', from: 'Priya, with last week\'s ratings', cost: 90, does: 'Punch 11 to 14.', build: { punch: [11, 14] } },
+    { id: 'steel-fist', slot: 'arms', name: 'Steel fist', short: 'steel fist', from: 'Ingrid, with last week\'s ratings', cost: 90, does: 'Punch 11 to 14.', build: { punch: [11, 14] } },
     {
       id: 'wrecking-arm',
       slot: 'arms',
       name: 'Wrecking arm',
       short: 'wrecking arm',
-      from: 'Dex, from a stunt yard',
+      from: 'Cal, from a stunt yard',
       cost: 160,
       does: 'Punch 7 to 10, but the first charged punch throws the monster through the condemned block: extra damage and ratings, and the block comes down.',
       build: { punch: [7, 10], knockThrough: true },
@@ -50,7 +50,7 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       slot: 'body',
       name: 'Steel frame',
       short: 'steel frame',
-      from: 'The Halcyon catalogue',
+      from: 'The Evermore catalogue',
       cost: 140,
       does: '46 HP. A guard shoves back a full punch.',
       build: { hp: 46, fullShove: true },
@@ -60,9 +60,9 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       slot: 'body',
       name: 'Bounce core',
       short: 'bounce core',
-      from: 'Sunny, a bouncy-castle blower',
+      from: 'Dolly, a bouncy-castle blower',
       cost: 130,
-      does: '40 HP. A guard bounces the blow back into the Titan: the next punch is charged.',
+      does: '40 HP. A guard bounces the blow back into the Colossus: the next punch is charged.',
       build: { hp: 40, guardCharges: true },
     },
   ],
@@ -73,7 +73,7 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       slot: 'rig',
       name: 'Studio spotlight',
       short: 'spotlight',
-      from: 'Halcyon\'s lighting truss',
+      from: 'Evermore\'s lighting truss',
       cost: 150,
       does: 'The finisher hits for 30 and opens at 55 % HP, and a finishing blow pays 15 more.',
       build: { finisherBelowPct: 55, finisherDmg: 30, flairBonus: 15 },
@@ -83,9 +83,9 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       slot: 'rig',
       name: 'Scaffold brace',
       short: 'scaffold brace',
-      from: 'Theo, from the building he sued',
+      from: 'Leon, from the building he sued',
       cost: 120,
-      does: 'The building takes half of any blow the Titan does not guard, so the Titan can keep swinging. The finisher opens at 40 % HP.',
+      does: 'The building takes half of any blow the Colossus does not guard, so the Colossus can keep swinging. The finisher opens at 40 % HP.',
       build: { finisherBelowPct: 40, brace: true },
     },
   ],
@@ -126,14 +126,14 @@ export function loadoutFromIds(ids: Record<SlotId, string>): number {
 }
 
 /**
- * The giant fight with the Titan built from a loadout. Pure: the same def and
- * code always give the same Titan. A def that was already fitted is returned
+ * The giant fight with the Colossus built from a loadout. Pure: the same def and
+ * code always give the same Colossus. A def that was already fitted is returned
  * as it is, so calling it twice is safe.
  */
 export function titanFor(def: GiantDef, code: number): GiantDef {
   if (def.fitted !== undefined) return def;
   const parts = partsOf(code);
-  const titan: TitanBuild = { name: `Prism Titan (${parts.map((p) => p.short).join(', ')})`, hp: def.titan.hp, punch: def.titan.punch };
+  const titan: TitanBuild = { name: `Chroma Colossus (${parts.map((p) => p.short).join(', ')})`, hp: def.titan.hp, punch: def.titan.punch };
   let finisherBelowPct = def.finisherBelowPct;
   let finisherDmg = def.finisherDmg;
   let flairBonus = def.flairBonus;

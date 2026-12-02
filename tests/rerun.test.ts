@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIGHTS, RATINGS, RERUN, battleRules, isRerun, roundsToGimmick, theRerun, type BattleInput, type BattleState, type FightDef } from '../src/sim/battle';
 
-/** R6: The Rerun's gimmick. A trio fight against a monster that barely hits, so the clips are what we watch. */
+/** R6: Loopwyrm's gimmick. A trio fight against a monster that barely hits, so the clips are what we watch. */
 const def = (reel: FightDef['reel']): FightDef => ({ ...FIGHTS.trio!, id: 'rerun-test', monster: { ...theRerun(500, 1), hit: [1, 1] }, ...(reel ? { reel } : {}) });
 const rulesFor = (d: FightDef) => battleRules(d);
 
@@ -13,7 +13,7 @@ const suited = (s: BattleState): BattleState => {
   return s;
 };
 
-describe('The Rerun (R6)', () => {
+describe('Loopwyrm (R6)', () => {
   it('starts with its reel from the fight, and counts down to every third round', () => {
     const d = def(['violet', 'sunburst']);
     expect(rulesFor(d).init(1).reel).toEqual(['violet', 'sunburst']);

@@ -7,7 +7,7 @@ export type Colour = (typeof COLOURS)[number];
 /**
  * One fight: who is in it and what they face. Episodes add one hero at a time, so
  * the roster is set per fight. `audience` (the ratings-feed dial, R4) and `parts`
- * (Prism Titan parts, R5) are carried now so later batches need no format change;
+ * (Chroma Colossus parts, R5) are carried now so later batches need no format change;
  * nothing reads them in R1.
  */
 export interface FightDef {
@@ -21,7 +21,7 @@ export interface FightDef {
   maxRounds: number;
   audience: number;
   parts: readonly string[];
-  /** R6, The Rerun: the mixes it has seen you use this season, most used first. Its reel at the start of the fight. */
+  /** R6, Loopwyrm: the mixes it has seen you use this season, most used first. Its reel at the start of the fight. */
   reel?: readonly MixId[];
 }
 
@@ -34,7 +34,7 @@ export interface MonsterDef {
   /** Attacks per round, each on its own target roll. */
   attacks: number;
   /**
-   * What the monster does to the show (R4.2). The Laugh Track's healing is
+   * What the monster does to the show (R4.2). Solvent's healing is
    * keyed on its id, as in R1; later monsters name theirs here.
    * `recap`: every few rounds "Previously on..." and every suit comes off.
    * `static`: every few rounds the suits are retuned to new colours.
@@ -52,9 +52,9 @@ export interface HeroState {
   /** Has taken their action this round. */
   acted: boolean;
   /**
-   * The colour of the suit this hero wears, when it is not their own (Static
+   * The colour of the suit this hero wears, when it is not their own (Inklash
    * retunes the suits, R4). Absent means their own colour, so a fight without
-   * Static hashes exactly as before. Mixes are made from the two suits.
+   * Inklash hashes exactly as before. Mixes are made from the two suits.
    */
   suit?: number;
 }
@@ -103,9 +103,9 @@ export type BattleEvent =
   | { e: 'laugh'; heal: number }
   /** "Previously on...": the suits came off; `mixes` is how many different mixes the recap showed (and paid for). */
   | { e: 'recap'; unsuited: number; mixes: number; poses: number; dull: boolean }
-  /** Static retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
+  /** Inklash retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
   | { e: 'retune'; heroes: number[]; suits: number[] }
-  /** R6: The Rerun airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
+  /** R6: Loopwyrm airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
   | { e: 'clip'; mix: MixId; booed: boolean; learned: MixId[] }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
@@ -121,7 +121,7 @@ export interface BattleState {
   meter: number;
   /** Ratings earned this fight; the score of a win. */
   ratings: number;
-  /** Ratings earned this round, which the Laugh Track watches. */
+  /** Ratings earned this round, which Solvent watches. */
   roundRatings: number;
   /** The team fell below the comeback line at some point, so a win now is a comeback. */
   comeback: boolean;
@@ -130,11 +130,11 @@ export interface BattleState {
   /** The mix used most recently and the round it was used, so the same mix two rounds running (a rerun) pays less. */
   lastMix: MixId | '';
   lastMixRound: number;
-  /** The different mixes used since the last recap, which the next recap shows (The Recap only; absent otherwise). */
+  /** The different mixes used since the last recap, which the next recap shows (Gargolem only; absent otherwise). */
   recapReel?: MixId[];
-  /** Poses struck since the last recap, which it shows too (The Recap only). */
+  /** Poses struck since the last recap, which it shows too (Gargolem only). */
   recapPoses?: number;
-  /** R6, The Rerun only: its reel (mixes the audience has seen), which grows with every fresh mix it is shown. */
+  /** R6, Loopwyrm only: its reel (mixes the audience has seen), which grows with every fresh mix it is shown. */
   reel?: MixId[];
   /** R6: fresh mixes (not on the reel) shown since its last clip; they boo the next clip off, and it learns them. */
   freshMixes?: MixId[];

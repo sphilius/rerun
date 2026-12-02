@@ -33,7 +33,7 @@ export function seasonSummary(save: SaveData): SeasonSummary {
   };
 }
 
-/** R6: the season's ending in a few words, for Halcyon. */
+/** R6: the season's ending in a few words, for Evermore. */
 export const ENDING_NAMES = { end: 'the true ending', record: 'renewed for season 2' } as const;
 
 /** Whether this episode is the last one that has aired, so its end card closes the season so far. */
@@ -46,7 +46,7 @@ export function isLastAired(id: string): boolean {
 export function endingLine(ending: 'end' | 'record', bonus: number, seen: number): string {
   const which =
     ending === 'end'
-      ? 'You ended the broadcast: the true ending. Prism Squad! is off the air for good.'
-      : `You went for record ratings: +${bonus}. Halcyon renewed the show, and something is coming back.`;
+      ? 'You ended the broadcast: the true ending. Chroma Crew! is off the air for good.'
+      : `You went for record ratings: +${bonus}. Evermore renewed the show, and something is coming back.`;
   return `${which} ${seen >= 2 ? 'You have seen both endings.' : 'There is another ending.'}`;
 }

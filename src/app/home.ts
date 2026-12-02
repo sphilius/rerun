@@ -1,3 +1,5 @@
+import { assetUrl } from './assets/assets';
+import { audio, HOME_LOOP_FROM } from './audio';
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
@@ -6,7 +8,7 @@ import { budgetLine } from './view/garage';
 import { reelLine } from './view/reel';
 
 /**
- * Halcyon, the streaming service in the story: the network that cancelled the
+ * Evermore, the streaming service in the story: the network that cancelled the
  * show now streams it. The home screen is plain DOM, so its first frame draws
  * at once with no network; the episode code loads behind it.
  */
@@ -19,13 +21,23 @@ const ART: Record<string, string> = {
   'series-finale': 'linear-gradient(115deg, #e6394688, #2f6fde88, #f4c43088, #2fa84f88, #ee6fb088), radial-gradient(circle at 50% 50%, #ffffff, #1b1b24 70%)',
 };
 
+/** R7.7: an episode's fal title card over its gradient when the card ships; the gradient alone otherwise (and while it loads). */
+function artFor(id: string): string {
+  const url = assetUrl(`card:${id}`);
+  const base = ART[id] ?? '#222';
+  return url ? `url("${url}") center / cover no-repeat, ${base}` : base;
+}
+
 export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promise<HomeChoice> {
   ensureStyles();
   const model = homeModel(save);
   const el = div('hc-home');
   root.appendChild(el);
+  // R7: the theme loops quietly under Evermore (it starts on the first key or click).
+  void audio.playMusic('music:theme', { loop: true, from: HOME_LOOP_FROM });
   return new Promise((resolve) => {
     const choose = (c: HomeChoice) => {
+      audio.stopMusic();
       window.removeEventListener('keydown', onKey);
       el.remove();
       resolve(c);
@@ -83,10 +95,10 @@ function topBar(choose: (c: HomeChoice) => void): HTMLElement {
 function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (t: Tile) => void): HTMLElement {
   const b = div('hc-banner');
   const { tile, verb } = model.feature;
-  b.style.setProperty('--art', ART[tile.ep.id] ?? '#222');
+  b.style.setProperty('--art', artFor(tile.ep.id));
   const info = div('hc-banner-info');
   info.append(
-    text('hc-tag', `A ${SHOW.service} Original · Back by popular demand`),
+    text('hc-tag', `An ${SHOW.service} Original · Back by popular demand`),
     text('hc-show', SHOW.name),
     text('hc-meta', '2006 · Cancelled after one season · Now streaming again'),
     text('hc-blurb', 'Twenty years ago it was cancelled mid-arc. Tonight its monsters walk out of the city’s screens, and the only people who know the moves are the original cast.'),
@@ -128,7 +140,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
   el.dataset.row = String(continuing ? 2 : 3);
   el.dataset.episode = t.ep.id;
   const art = div('hc-art');
-  art.style.background = ART[t.ep.id] ?? '#222';
+  art.style.background = artFor(t.ep.id);
   art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
   if (t.state === 'unaired') art.appendChild(text('hc-badge', 'Coming next week'));
   else if (t.slot) art.appendChild(text('hc-badge slot', t.slot));
@@ -141,7 +153,7 @@ function tileEl(t: Tile, open: (t: Tile) => void, continuing = false): HTMLEleme
     text('hc-tile-meta', t.state === 'unaired' ? 'Not aired yet' : t.best !== null ? `Your best: ${t.best} ratings` : 'New episode'),
   );
   if (t.dial) el.appendChild(text('hc-tile-dial', `Tonight's audience: ${t.dial.name}`));
-  if (t.reel) el.appendChild(text('hc-tile-dial', t.reel.runs ? `The Rerun has seen ${t.reel.reel.length} of your mixes` : 'The Rerun has the 2006 reel'));
+  if (t.reel) el.appendChild(text('hc-tile-dial', t.reel.runs ? `Loopwyrm has seen ${t.reel.reel.length} of your mixes` : 'Loopwyrm has the 2006 reel'));
   el.onclick = () => open(t);
   return el;
 }
@@ -175,7 +187,7 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
   const shade = div('hc-detail');
   const card = div('hc-detail-card');
   const art = div('hc-art big');
-  art.style.background = ART[t.ep.id] ?? '#222';
+  art.style.background = artFor(t.ep.id);
   art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
   card.append(art, text('hc-show small', `Episode ${t.ep.number}: "${t.ep.title}"`), text('hc-blurb', t.state === 'unaired' ? t.ep.teaser : t.ep.synopsis));
   if (t.state !== 'unaired') {

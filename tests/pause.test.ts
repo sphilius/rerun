@@ -25,7 +25,7 @@ describe('pause', () => {
     expect(onAbort(undefined, () => undefined)).toBeTypeOf('function');
   });
 
-  it('leaving for Halcyon is an error the shell can tell apart', () => {
+  it('leaving for Evermore is an error the shell can tell apart', () => {
     expect(new ExitToHome()).toBeInstanceOf(Error);
     expect(new ExitToHome().name).toBe('ExitToHome');
   });

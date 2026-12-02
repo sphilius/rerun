@@ -1,7 +1,8 @@
 import type { BattleState, FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
-import { CAST, SHOW, speakerName, type EpisodeScript, type Line } from '../story';
+import { CAST, SHOW, speakerName, voiceUse, type EpisodeScript, type Line } from '../story';
+import { audio } from './audio';
 import { AUTO_BOT, autoActive, autoInput, autoLineMs, autoPickMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
 import { describeEvent } from './battleText';
@@ -78,6 +79,7 @@ export class PhaseScreen {
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
     this.stage.speed = this.baseSpeed;
+    this.stage.stopMotion = loadSave().settings.stopMotion;
     if (AUTO_BOT) this.stage.speed = 8;
     if (isWatching()) this.stage.speed = Math.max(2, this.baseSpeed);
   }
@@ -176,6 +178,7 @@ export class PhaseScreen {
     return new Promise((resolve, reject) => {
       let i = 0;
       const clear = () => {
+        audio.hush();
         this.speech.classList.remove('on');
         this.speech.innerHTML = '';
         this.setKeys(null);
@@ -198,6 +201,7 @@ export class PhaseScreen {
         this.speech.appendChild(span(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
         this.speech.appendChild(span('rr-more', 'Enter'));
         this.speech.classList.add('on');
+        void audio.say(voiceUse(this.script.episode, line));
       };
       let line = stopwatch('line');
       const advance = () => {
@@ -318,7 +322,7 @@ export class PhaseScreen {
       this.side.append(
         bar(def.titan.name, g.titan.hp, g.titan.maxHp, '#f3b3b3'),
         bar(def.building.name, g.building.hp, g.building.maxHp, '#d9d6cf'),
-        span('rr-aim', g.outcome !== 'ongoing' ? '' : g.aim === 'building' && g.building.hp > 0 ? `${def.monster.name} is aiming at ${def.building.name}!` : `${def.monster.name} is aiming at the Titan.`),
+        span('rr-aim', g.outcome !== 'ongoing' ? '' : g.aim === 'building' && g.building.hp > 0 ? `${def.monster.name} is aiming at ${def.building.name}!` : `${def.monster.name} is aiming at the Colossus.`),
         span('rr-dim', `${g.titan.charged ? 'Charged: the next punch doubles. ' : ''}${finisherHint(def, g)}`),
       );
       this.cards.innerHTML = '';
@@ -334,7 +338,7 @@ export class PhaseScreen {
     const laugh = laughLine(b);
     if (laugh) {
       const ok = laugh.earned >= laugh.needed;
-      this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The audience is hooked this round (${laugh.earned} ratings).` : `Keep the cameras busy: ${laugh.earned} of ${laugh.needed} ratings this round, or Laugh Track heals.`));
+      this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The pressure is on this round (${laugh.earned} ratings).` : `Keep the pressure on: ${laugh.earned} of ${laugh.needed} ratings this round, or Solvent's wax heals it.`));
     }
     const gimmick = gimmickLine(fight, b);
     if (gimmick) this.foe.appendChild(span('rr-laugh', gimmick));

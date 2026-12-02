@@ -5,6 +5,12 @@ import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
+import { act, firstMesh, modelCopy, stepWalks } from './models';
+import { boil, heldFrame } from './stopMotion';
+import { wear, type Wardrobe } from './wardrobe';
+import { cueSound } from '../view/sounds';
+import { FLIES, formFor, mechsFor } from '../view/mechs';
+import { audio } from '../audio';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -25,10 +31,14 @@ interface HeroRig {
   visor: THREE.Mesh;
   sash: THREE.Mesh;
   home: THREE.Vector3;
+  /** R7.16: the suit colour the hero last wore, and the suit models loaded for it (null while loading or missing). */
+  colour: number;
+  morphed: boolean;
+  wardrobe: Wardrobe;
 }
 
 
-/** Each monster's placeholder colour (R4): Laugh Track purple, The Recap grey-blue, Static white noise. */
+/** Each monster's placeholder colour (R4): Solvent purple, Gargolem grey-blue, Inklash white noise. */
 const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0 };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -60,6 +70,9 @@ export class Stage {
   private mode: 'battle' | 'giant' | 'none' = 'none';
   /** Animation speed: 1 normal, higher while the player holds the fast-forward key. */
   speed = 1;
+  /** R7.13: show held frames with a hand-set wobble (the Stop-motion look setting). */
+  stopMotion = true;
+  private shownFrame = -1;
   private readonly onResize = () => this.resize();
 
   constructor(
@@ -82,10 +95,36 @@ export class Stage {
     this.resize();
     const tick = (t: number) => {
       this.update(t);
-      this.renderer.render(this.scene, this.camera);
+      this.draw(t);
       this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
+  }
+
+  /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
+  private draw(t: number): void {
+    if (!this.stopMotion) {
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
+    const f = heldFrame(t);
+    if (f === this.shownFrame) return;
+    this.shownFrame = f;
+    const puppets = this.world.children.filter((o) => o.userData.puppet === true);
+    const kept = puppets.map((o) => ({ x: o.position.x, z: o.position.z, ry: o.rotation.y }));
+    puppets.forEach((o, i) => {
+      const b = boil(f, i);
+      o.position.x += b.x;
+      o.position.z += b.z;
+      o.rotation.y += b.ry;
+    });
+    this.renderer.render(this.scene, this.camera);
+    puppets.forEach((o, i) => {
+      const k = kept[i]!;
+      o.position.x = k.x;
+      o.position.z = k.z;
+      o.rotation.y = k.ry;
+    });
   }
 
   dispose(): void {
@@ -171,6 +210,9 @@ export class Stage {
       rig.group.rotation.z = h.down ? Math.PI / 2 : 0;
       rig.group.position.y = h.down ? 0.35 : 0;
       rig.group.scale.setScalar(h.acted && !h.down ? 0.94 : 1);
+      rig.colour = h.suit ?? c;
+      rig.morphed = h.morphed;
+      this.dressSuit(rig, h.morphed ? rig.colour : null);
     });
     if (state.monster.id === 'extras') {
       const left = Math.ceil((state.monster.hp / state.monster.maxHp) * this.extras.length);
@@ -214,10 +256,29 @@ export class Stage {
     sash.position.y = 0.95;
     sash.rotation.x = Math.PI / 2;
     group.add(body, head, visor, sash);
+    group.userData.puppet = true;
     group.position.copy(home);
     group.rotation.y = 0.35;
     this.world.add(group);
-    return { group, body, head, visor, sash, home: home.clone() };
+    return { group, body, head, visor, sash, home: home.clone(), colour: c, morphed: false, wardrobe: { capsule: [body, head], trim: [visor, sash], suits: new Map(), suit: null } };
+  }
+
+  /** R7.16: puts the hero in the Meshy suit of `colour` (null: street clothes), loading it the first time. */
+  private dressSuit(rig: HeroRig, colour: number | null): void {
+    if (!wear(rig.wardrobe, colour) || colour === null) return;
+    void modelCopy(`model:hero-${COLOURS[colour]}`, 1.85).then((m) => {
+      if (!m || !this.heroes.includes(rig)) return;
+      m.rotation.y = 0.65;
+      m.visible = false;
+      rig.group.add(m);
+      rig.wardrobe.suits.set(colour, m);
+      if (rig.morphed && rig.colour === colour) this.dressSuit(rig, colour);
+    });
+  }
+
+  /** The mesh a flash on this hero lights: the suit when worn, else the capsule. */
+  private skin(rig: HeroRig): THREE.Mesh {
+    return (rig.wardrobe.suit && firstMesh(rig.wardrobe.suit)) ?? rig.body;
   }
 
   private buildMonster(size: number, id: string): void {
@@ -239,9 +300,21 @@ export class Stage {
     }
     group.position.set(2.6, 0, 0);
     group.rotation.y = -0.4;
+    group.userData.puppet = true;
     this.world.add(group);
     this.monster = group;
     this.monsterBody = body;
+    void this.dressMonster(group, id, size * 2.4);
+  }
+
+  /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */
+  private async dressMonster(group: THREE.Group, id: string, height: number): Promise<void> {
+    const model = await modelCopy(`model:${id}`, height);
+    if (!model || this.monster !== group) return;
+    group.children.forEach((c) => (c.visible = false));
+    group.add(model);
+    const body = firstMesh(model);
+    if (body) this.monsterBody = body;
   }
 
   private buildExtras(): void {
@@ -253,9 +326,25 @@ export class Stage {
       this.extras.push(m);
     }
     group.position.set(1.8, 0, 0);
+    group.userData.puppet = true;
     this.world.add(group);
     this.monster = group;
     this.monsterBody = this.extras[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+    void this.dressExtras(group);
+  }
+
+  /** R7.6: each Greyling becomes the Meshy foot soldier, keeping the capsule as the thing the HP bar hides. */
+  private async dressExtras(group: THREE.Group): Promise<void> {
+    const extras = [...this.extras];
+    const models = await Promise.all(extras.map(() => modelCopy('model:extra', 1.5)));
+    if (this.monster !== group || models.some((m) => !m)) return;
+    extras.forEach((capsule, i) => {
+      const m = models[i]!;
+      m.position.set(0, -0.62, 0);
+      m.rotation.y = -Math.PI / 2 + (i % 3) * 0.15;
+      (capsule.material as THREE.Material).visible = false;
+      capsule.add(m);
+    });
   }
 
   // ---------- the giant fight ----------
@@ -276,6 +365,7 @@ export class Stage {
       this.world.add(block);
     }
     this.buildTitan(def, new THREE.Vector3(-4.5, 0, 0));
+    void this.mechsArrive(def, this.titan!);
     this.buildMonster(2.6, def.monster.id);
     this.monster!.position.set(5, 0, 0);
     this.buildBuilding(def, new THREE.Vector3(0.6, 0, -3.5));
@@ -305,10 +395,10 @@ export class Stage {
   }
 
   /**
-   * The Prism Titan, drawn from what the Garage fitted (R5.6): foam parts in
+   * The Chroma Colossus, drawn from what the Garage fitted (R5.6): foam parts in
    * the prop's pastels with seams, steel in grey metal, the wrecking arm in
    * crane yellow with a hook, the bounce core as an inflatable, the studio
-   * spotlight on a shoulder. A Titan with nothing fitted is the foam prop.
+   * spotlight on a shoulder. A Colossus with nothing fitted is the foam prop.
    */
   private buildTitan(def: GiantDef, at: THREE.Vector3): void {
     const group = new THREE.Group();
@@ -357,14 +447,71 @@ export class Stage {
     this.sword = sword;
     group.position.copy(at);
     group.rotation.y = 0.45;
+    group.userData.puppet = true;
     this.world.add(group);
     this.titan = group;
     if (rig === 'scaffold-brace') this.braceNextBuilding = true;
   }
 
+  /**
+   * R7.19: the crew's mechs (Meshy models) come in from the left, flyers from
+   * above, and lock together where the Colossus stands; the combined form's
+   * model then replaces the code-drawn prop, keeping the Garage's sword and
+   * lamp. Whatever has not loaded is skipped: no mechs, no arrival; no form,
+   * the prop. View only.
+   */
+  private async mechsArrive(def: GiantDef, titan: THREE.Group): Promise<void> {
+    const mechs = mechsFor(def.id);
+    const form = formFor(def);
+    const [models, combo] = await Promise.all([
+      Promise.all(mechs.map((m) => modelCopy(`model:mech-${m}`, FLIES.has(m) ? 2.2 : 2.6))),
+      form ? modelCopy(form, 8.4) : Promise.resolve(null),
+    ]);
+    if (this.titan !== titan) return;
+    const home = titan.position.clone();
+    const ready = models.flatMap((m, i) => (m ? [{ m, fly: FLIES.has(mechs[i]!) }] : []));
+    if (ready.length) {
+      titan.visible = false;
+      const starts = ready.map(({ fly }, i) => new THREE.Vector3(-20 - i * 2.4, fly ? 9 : 0, 3 - i * 2));
+      const ends = ready.map(({ fly }, i) => {
+        const a = (i / ready.length) * Math.PI * 2;
+        return home.clone().add(new THREE.Vector3(Math.cos(a) * 3, fly ? 3 : 0, Math.sin(a) * 2));
+      });
+      const core = home.clone().add(new THREE.Vector3(0, 4, 0));
+      ready.forEach(({ m }, i) => {
+        m.position.copy(starts[i]!);
+        m.rotation.y = Math.PI / 2;
+        m.userData.puppet = true;
+        this.world.add(m);
+      });
+      await this.tween(1500, (k) => ready.forEach(({ m }, i) => m.position.lerpVectors(starts[i]!, ends[i]!, 1 - (1 - k) ** 3)));
+      await this.tween(450, (k) =>
+        ready.forEach(({ m }, i) => {
+          m.position.lerpVectors(ends[i]!, core, k);
+          m.scale.setScalar(1 - k * 0.9);
+        }),
+      );
+      ready.forEach(({ m }) => {
+        this.world.remove(m);
+        disposeTree(m);
+      });
+      if (this.titan !== titan) return;
+      titan.visible = true;
+    }
+    if (combo) {
+      this.titanParts.forEach((p) => {
+        p.material.visible = false;
+        p.children.forEach((c) => c instanceof THREE.LineSegments && (c.visible = false));
+      });
+      titan.add(combo);
+      combo.traverse((o) => o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && this.titanParts.push(o as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>));
+    }
+    if (ready.length || combo) await Promise.all(this.titanParts.map((p) => this.pulse(p, 0xffffff, 520)));
+  }
+
   private braceNextBuilding = false;
 
-  /** The building in the way, in bricks (R5.6), with its sign; scaffolding round it when the Titan has the scaffold brace. */
+  /** The building in the way, in bricks (R5.6), with its sign; scaffolding round it when the Colossus has the scaffold brace. */
   private buildBuilding(def: GiantDef, at: THREE.Vector3): void {
     const group = new THREE.Group();
     const bricks = new BrickBuilding({ width: 3, height: 8.6, depth: 2.6, cols: 6, rows: 22, layers: 5, colour: 0xd9d6cf, accent: 0xb9b3a8 });
@@ -418,6 +565,7 @@ export class Stage {
     this.lastT = t;
     this.bricks?.update(performance.now(), dt);
     this.block?.update(performance.now(), dt);
+    stepWalks(this.world, dt);
     this.tweens = this.tweens.filter((tw) => {
       const k = Math.min(1, (now - tw.t0) / tw.dur);
       tw.step(k);
@@ -475,7 +623,9 @@ export class Stage {
     });
   }
 
+  /** Rattles `obj` on its mark; a rigged model in it also flinches. */
   private shake(obj: THREE.Object3D, ms = 300): Promise<void> {
+    act(obj, 'hit', Math.max(0.6, ms / 1000));
     const x = obj.position.x;
     return this.tween(ms, (k) => {
       obj.position.x = x + Math.sin(k * 40) * 0.12 * (1 - k);
@@ -519,11 +669,17 @@ export class Stage {
 
   private async playOne(cue: Cue): Promise<void> {
     const hero = (c: number) => this.heroes[c] ?? null;
+    const sound = cueSound(cue);
+    if (sound) {
+      if (sound.delayMs) void this.wait(sound.delayMs).then(() => audio.sfx(sound.use));
+      else audio.sfx(sound.use);
+    }
     switch (cue.kind) {
       case 'hero-strike': {
         const rig = hero(cue.hero);
         if (!rig || !this.monster) return;
         const to = this.monster.position.clone().add(new THREE.Vector3(-1.3, 0, 0.3));
+        act(rig.group, 'attack', 0.6);
         await Promise.all([this.lunge(rig.group, to), this.wait(220).then(() => this.shake(this.monster!))]);
         this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
         return;
@@ -533,9 +689,11 @@ export class Stage {
         if (!rig) return;
         this.flashScreen(HERO_HEX[cue.hero]! + '55');
         await this.tween(450, (k) => rig.group.scale.set(1, 1 + Math.sin(k * Math.PI) * 0.25, 1));
-        rig.body.material.color.set(HERO_HEX[cue.hero]!);
+        rig.body.material.color.set(HERO_HEX[rig.colour]!);
         rig.visor.visible = true;
         rig.sash.visible = false;
+        rig.morphed = true;
+        this.dressSuit(rig, rig.colour);
         return;
       }
       case 'hero-pose': {
@@ -543,6 +701,7 @@ export class Stage {
         if (!rig) return;
         const y = rig.group.position.y;
         const r = rig.group.rotation.y;
+        act(rig.group, 'cheer', 0.9);
         await this.tween(600, (k) => {
           rig.group.position.y = y + Math.sin(k * Math.PI) * 0.6;
           rig.group.rotation.y = r + k * Math.PI * 2;
@@ -553,7 +712,7 @@ export class Stage {
       case 'hero-heal': {
         const rig = hero(cue.target);
         if (!rig) return;
-        await this.pulse(rig.body, 0x33ff88, 450);
+        await this.pulse(this.skin(rig), 0x33ff88, 450);
         this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), '+HP', '#7dff9e');
         return;
       }
@@ -573,8 +732,8 @@ export class Stage {
             a.group.position.y = Math.sin(k * Math.PI) * 0.8;
             b.group.position.y = Math.sin(k * Math.PI) * 0.8;
           }),
-          this.pulse(a.body, colour, 350),
-          this.pulse(b.body, colour, 350),
+          this.pulse(this.skin(a), colour, 350),
+          this.pulse(this.skin(b), colour, 350),
         ]);
         const from = a.group.position.clone().lerp(b.group.position, 0.5).add(new THREE.Vector3(0, 1.2, 0));
         this.flashScreen(cue.hex + '44');
@@ -594,7 +753,14 @@ export class Stage {
         const rig = hero(cue.target);
         if (!rig || !this.monster) return;
         const to = rig.group.position.clone().add(new THREE.Vector3(1.4, 0, 0));
-        await Promise.all([this.lunge(this.monster, to, 460), this.wait(230).then(() => this.pulse(rig.body, 0xff2222, 300))]);
+        act(this.monster, 'attack', 0.7);
+        await Promise.all([
+          this.lunge(this.monster, to, 460),
+          this.wait(230).then(() => {
+            act(rig.group, 'hit', 0.6);
+            return this.pulse(this.skin(rig), 0xff2222, 300);
+          }),
+        ]);
         this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
         return;
       }
@@ -605,6 +771,8 @@ export class Stage {
         rig.body.material.color.set(STREET);
         rig.visor.visible = false;
         rig.sash.visible = true;
+        rig.morphed = false;
+        this.dressSuit(rig, null);
         await this.shake(rig.group, 300);
         return;
       }
@@ -626,6 +794,7 @@ export class Stage {
       case 'monster-heal': {
         if (!this.monster || !this.monsterBody) return;
         const s = this.monster.scale.x;
+        act(this.monster, 'cheer', 1.2);
         await Promise.all([this.tween(450, (k) => this.monster!.scale.setScalar(s * (1 + Math.sin(k * Math.PI) * 0.12))), this.pulse(this.monsterBody, 0x33ff66)]);
         this.float(this.monsterTop(), `+${cue.amount}`, '#7dff9e');
         return;
@@ -639,9 +808,9 @@ export class Stage {
         await this.wait(450);
         return;
       case 'clip':
-        // R6: The Rerun airs your own mix back at you, in its colour; booed off, it flashes white and fizzles.
+        // R6: Loopwyrm airs your own mix back at you, in its colour; booed off, it flashes white and fizzles.
         this.flashScreen(cue.booed ? '#ffffffaa' : cue.hex + '88');
-        if (cue.booed) this.float(this.monsterTop(), 'BOOED', '#ffffff');
+        if (cue.booed) this.float(this.monsterTop(), 'JAMMED', '#ffffff');
         else if (this.monster) await this.shake(this.monster, 250);
         await this.wait(450);
         return;
@@ -702,6 +871,7 @@ export class Stage {
         const target = cue.target === 'building' ? this.building : this.titan;
         if (!target) return;
         const to = target.position.clone().add(new THREE.Vector3(3, 0, cue.target === 'building' ? 2 : 0));
+        act(this.monster, 'attack', 0.8);
         await Promise.all([this.lunge(this.monster, to, 520), this.wait(260).then(() => this.shake(target))]);
         const top = target.position.clone().add(new THREE.Vector3(0, cue.target === 'building' ? 7 : 8, 0));
         this.float(top, `-${cue.dmg}`, '#ff6b6b');
@@ -771,4 +941,13 @@ function textTexture(text: string, fg: string, bg: string): THREE.CanvasTexture 
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+function disposeTree(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    if (o instanceof THREE.Mesh) {
+      o.geometry.dispose();
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach((x: THREE.Material) => x.dispose());
+    }
+  });
 }

@@ -49,7 +49,7 @@ describe('chapters', () => {
 
   it('the fight is the longest chapter in the Pilot, and no two chapters share a name', () => {
     const longest = ch.reduce((a, c) => (c.width > a.width ? c : a));
-    expect(longest.label).toBe('Laugh Track');
+    expect(longest.label).toBe('Solvent');
     expect(new Set(ch.map((c) => c.label)).size).toBe(ch.length);
   });
 });

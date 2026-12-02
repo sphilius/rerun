@@ -3,10 +3,10 @@ import { PARTS, SLOTS, isLoadout, partById, partsOf, type PartDef, type SlotId }
 import { seasonSummary } from './season';
 
 /**
- * The Garage's books (R5): Halcyon pays for parts out of the season's ratings.
+ * The Garage's books (R5): Evermore pays for parts out of the season's ratings.
  * The parts budget is the season score (the best ratings of each aired
  * episode) minus what has been spent; bought parts stay bought, with no
- * refunds. Pure, for the Garage screen, Halcyon and the end card.
+ * refunds. Pure, for the Garage screen, Evermore and the end card.
  */
 export interface GarageBooks {
   season: number;
@@ -53,7 +53,7 @@ export function nextPart(save: SaveData): PartDef | null {
 /** The part a loadout puts in a slot. */
 export const partIn = (loadout: number, slot: SlotId): PartDef => partsOf(loadout)[SLOTS.indexOf(slot)]!;
 
-/** One line on the Garage for Halcyon and the end card (R5.7): what there is to spend and what it buys. */
+/** One line on the Garage for Evermore and the end card (R5.7): what there is to spend and what it buys. */
 export function budgetLine(save: SaveData): string {
   const { budget } = garageBooks(save);
   const next = nextPart(save);

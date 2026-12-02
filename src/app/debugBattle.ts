@@ -23,7 +23,7 @@ import { HERO_HEX, colourName, describeEvent, describeInput } from './battleText
  * A bare debug battle screen behind `?debug=battle`, so the owner can try the
  * battle before the real UI (R3). Plain buttons. Pick who acts next (click a
  * hero card, or press R, B, Y, G, P), then an action (click, or keys 1 to 9;
- * F for the Prism Finale). Options: `&fight=pilot|duo|trio|full&seed=N`, or
+ * F for the Chroma Finale). Options: `&fight=pilot|duo|trio|full&seed=N`, or
  * `&code=...` to load a share code.
  */
 export function startDebugBattle(root: HTMLElement, params: URLSearchParams): void {
@@ -139,7 +139,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
     const laughLine = LAUGH.ratingsPerHero * state.heroes.length;
     const info = el('div', 'rr-panel');
     info.append(
-      el('div', '', `Round ${state.round} of ${fight.maxRounds} · Meter ${state.meter} / 100 · Ratings ${state.ratings} (this round ${state.roundRatings}; under ${laughLine} and the audience laughs)`),
+      el('div', '', `Round ${state.round} of ${fight.maxRounds} · Meter ${state.meter} / 100 · Ratings ${state.ratings} (this round ${state.roundRatings}; under ${laughLine} and Solvent heals)`),
       bar('Meter', state.meter, 100, '#c9a227'),
       el('div', 'rr-monster', `${fight.monster.name}: ${m.hp} / ${m.maxHp} HP${statuses.length ? ` · ${statuses.join(', ')}` : ''}`),
       bar('Monster', m.hp, m.maxHp, '#8d99ae'),

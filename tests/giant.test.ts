@@ -9,7 +9,7 @@ const def = (over: Partial<GiantDef> = {}): GiantDef => ({ ...base, ...over });
 const acts = (d: GiantDef, s: GiantState) => giantInputs(d, s).map((i) => i.titan);
 
 describe('giant fight rules', () => {
-  it('offer punch, guard and charge, never charge twice, and the finisher only when the Titan is low', () => {
+  it('offer punch, guard and charge, never charge twice, and the finisher only when the Colossus is low', () => {
     const d = def({ monster: { ...base.monster, hp: 999 } });
     const rules = giantRules(d);
     let s = rules.init(1);
@@ -44,7 +44,7 @@ describe('giant fight rules', () => {
     expect(s.events).toContainEqual({ e: 'ratings', amount: GIANT_RATINGS.charged, why: 'charged' });
   });
 
-  it('guarding saves the building when it is aimed at, and the Titan takes half', () => {
+  it('guarding saves the building when it is aimed at, and the Colossus takes half', () => {
     const d = def({ monster: { ...base.monster, hp: 999, hit: [10, 10] }, buildingAimQuarters: 4 });
     const s = giantRules(d).init(3);
     expect(s.aim).toBe('building');
@@ -65,7 +65,7 @@ describe('giant fight rules', () => {
     expect(s.aim).toBe('titan');
   });
 
-  it('is lost when the Titan falls or the feed is cut, and won fights pay for a standing building', () => {
+  it('is lost when the Colossus falls or the feed is cut, and won fights pay for a standing building', () => {
     const fall = def({ monster: { ...base.monster, hp: 999, hit: [99, 99] }, buildingAimQuarters: 0 });
     expect(giantRules(fall).step(giantRules(fall).init(1), { titan: 'punch' }).outcome).toBe('lost');
     const long = def({ monster: { ...base.monster, hp: 999, hit: [1, 1] }, maxRounds: 2 });
@@ -110,7 +110,7 @@ describe('giant fight rules', () => {
 });
 
 describe('the giant fight inside an episode', () => {
-  it('follows the Pilot main fight and takes only Titan inputs there', () => {
+  it('follows the Pilot main fight and takes only Colossus inputs there', () => {
     const ep = EPISODES.pilot!;
     expect(ep.phases.map((p) => p.kind)).toEqual(['battle', 'battle', 'giant']);
     const rules = episodeRules(ep);
