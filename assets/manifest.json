@@ -1403,13 +1403,13 @@
       "use": "voice:achrom-565e1fec",
       "provider": "elevenlabs",
       "model": "eleven_v4",
-      "prompt": "[slowly, with cold menace] Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Cal's eyes, and that much hasn't changed. That's why I cast you, Keisha.",
+      "prompt": "Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Cal's eyes, and that much hasn't changed. That's why I cast you, Keisha.",
       "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
       "date": "2026-12-02",
       "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "PNZM7qNNKWsE1jsJdPEs",
-      "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
+      "flow": "1 Dec Achrom takes (second-game/r7/voice/achrom/v4/lines/L3a)",
+      "generation": "L3a",
+      "post": "owner-approved 1 Dec take L3a with the Achrom chain, padding trimmed, then mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/announcer-6224cb70.mp3",
@@ -1789,30 +1789,30 @@
       "post": "line 9 take 9a1 with the Achrom chain (1 Dec), padding trimmed, then mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/achrom-6be2d455.mp3",
-      "use": "voice:achrom-6be2d455",
+      "file": "voice/achrom-9ec6ff4f.mp3",
+      "use": "voice:achrom-9ec6ff4f",
       "provider": "elevenlabs",
       "model": "eleven_v4",
-      "prompt": "Every. Last. One. Of. Them.",
+      "prompt": "What's left of them.",
       "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
       "date": "2026-12-02",
       "ownAccount": true,
       "flow": "1 Dec line 9 takes (second-game/r7/voice/achrom/v4)",
-      "generation": "9b.1",
-      "post": "line 9 take 9b1 with the Achrom chain (1 Dec), padding trimmed, then mono 44.1 kHz 64 kbps"
+      "generation": "9b.5",
+      "post": "line 9 take 9b.5 with the Achrom chain (1 Dec), padding trimmed, then mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/achrom-7f21b4b9.mp3",
-      "use": "voice:achrom-7f21b4b9",
+      "file": "voice/achrom-40ae8bde.mp3",
+      "use": "voice:achrom-40ae8bde",
       "provider": "elevenlabs",
       "model": "eleven_v4",
-      "prompt": "Pull the plug, and you cancel them too.",
+      "prompt": "Or, pull the plug, and you cancel them, too.",
       "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
       "date": "2026-12-02",
       "ownAccount": true,
       "flow": "1 Dec line 9 takes (second-game/r7/voice/achrom/v4)",
-      "generation": "9c.1",
-      "post": "line 9 take 9c1 with the Achrom chain (1 Dec), padding trimmed, then mono 44.1 kHz 64 kbps"
+      "generation": "9c.3 (second read)",
+      "post": "line 9 take 9c.3 (second read) with the Achrom chain (1 Dec), padding trimmed, then mono 44.1 kHz 64 kbps"
     }
   ]
 }
