@@ -31,9 +31,9 @@ describe('cue sounds (R7.4)', () => {
     }
   });
 
-  it('a booed clip boos, an aired one laughs; quiet cues stay quiet', () => {
-    expect(cueSound({ kind: 'clip', hex: '#fff', booed: true })?.use).toBe('sfx:boo');
-    expect(cueSound({ kind: 'clip', hex: '#fff', booed: false })?.use).toBe('sfx:laugh');
+  it('a jammed clip clanks like a guard, an aired one hits like a mix; quiet cues stay quiet', () => {
+    expect(cueSound({ kind: 'clip', hex: '#fff', booed: true })?.use).toBe('sfx:guard');
+    expect(cueSound({ kind: 'clip', hex: '#fff', booed: false })?.use).toBe('sfx:mix');
     expect(cueSound({ kind: 'aim', target: 'titan' })).toBeNull();
   });
 });

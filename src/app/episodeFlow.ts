@@ -195,7 +195,7 @@ const ART: Record<string, [string, string]> = {
   'craft-table': ['What is left of Stage 4', 'linear-gradient(160deg,#2a2420,#4a3a2a)'],
   'vance-office': ['Evermore tower, the top floor', 'linear-gradient(160deg,#0e1a2a,#203a5a)'],
   party: ['Funland party hall', 'linear-gradient(160deg,#3a2350,#f4c43055)'],
-  previously: ['"Previously on..."', 'repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px),linear-gradient(160deg,#3a3f4a,#0b0b12)'],
+  previously: ['The park across the road', 'repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px),linear-gradient(160deg,#3a3f4a,#0b0b12)'],
   recap: ['Gargolem', 'repeating-linear-gradient(90deg,#ffffff10 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 45%,#7a8696,#0b0b12 70%)'],
   'titan-fist': ['The car park', 'linear-gradient(160deg,#3a3326,#9aa0b055)'],
   deposition: ['Evermore tower, the forty-first floor', 'linear-gradient(160deg,#1c2430,#3a4656)'],

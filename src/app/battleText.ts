@@ -46,19 +46,19 @@ function describe(e: BattleEvent): string {
     case 'ratings':
       return `+${e.points} ratings (${e.why}).`;
     case 'laugh':
-      return `The audience laughs. Solvent heals ${e.heal}.`;
+      return `The fight goes slack, and Solvent's wax knits it back together: +${e.heal} HP.`;
     case 'retune':
       return `Inklash retunes the suits: ${e.heroes.map((h, i) => `${name(h)} in ${HERO_NAMES[e.suits[i]!]}`).join(', ')}. New colours, new mixes.`;
     case 'recap':
-      return `"Previously on Chroma Crew!" ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} come off.` : 'Nobody was suited.'}${e.mixes ? ` The recap shows ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}.` : ''}`;
+      return `Gargolem stares. ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} turn to stone and crack off.` : 'Nobody was suited.'}${e.mixes ? ` It has seen ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}, and the cameras love it.` : ''}`;
     case 'clip':
       return e.booed
-        ? `${FOE} tries to air a rerun of ${mixName(e.mix)}, and the crowd boos it off! It learned ${e.learned.map(mixName).join(' and ')}.`
-        : `${FOE} airs a rerun of ${mixName(e.mix)} at the whole team!`;
+        ? `${FOE} tries to replay ${mixName(e.mix)}, and the tape jams! It learned ${e.learned.map(mixName).join(' and ')}.`
+        : `${FOE} replays ${mixName(e.mix)} at the whole team!`;
     case 'mix':
       return `${name(e.hero)} + ${name(e.partner)}: ${mixName(e.mix)}!${e.dmg ? ` ${e.dmg} damage.` : ''}`;
     case 'finale':
-      return `PRISM FINALE! ${e.dmg} damage.`;
+      return `CHROMA FINALE! ${e.dmg} damage.`;
     case 'burn':
       return `Sunburst burns for ${e.dmg}.`;
     case 'stunned':

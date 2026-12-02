@@ -134,7 +134,7 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
   });
   if (mixes.length) add('Mix...', 'Both heroes spend their turn on one combo: pick a partner', { targets: mixes });
   if (finaleReady(state)) {
-    out.push({ key: 'f', label: 'PRISM FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
+    out.push({ key: 'f', label: 'CHROMA FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
   }
   return out;
 }
@@ -146,7 +146,7 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
   const when = n === 1 ? 'at the end of this round' : `in ${n} rounds`;
   if (fight.monster.gimmick === 'recap') {
     const bits = (state.recapReel?.length ?? 0) + (state.recapPoses ?? 0);
-    return `"Previously on..." ${when}: every suit comes off. ${bits} of ${RECAP.dullBelow} best bits (mixes, poses) so far, or viewers change the channel.`;
+    return `Gargolem stares ${when}: every suit turns to stone and comes off. Show it ${RECAP.dullBelow} fresh bits (mixes, poses) first, or the broadcast loses ratings: ${bits} so far.`;
   }
   if (fight.monster.gimmick === 'rerun') {
     const reel = state.reel ?? [];
@@ -154,13 +154,13 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
     if (reel.length === 0 && !(state.freshMixes?.length)) return `Nothing on its reel yet: it learns the first mix you show it.`;
     const fresh = state.freshMixes ?? [];
     const next = reel.length ? name(reel[(state.clips ?? 0) % reel.length]!) : name(fresh[0]!);
-    const air = fresh.length ? `Booed off: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen boos it off.';
-    return `Rerun of ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
+    const air = fresh.length ? `Jammed: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen jams the tape.';
+    return `Replays ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
   }
   return `Inklash retunes the suits ${when}: new colours, new mixes.`;
 }
 
-/** Solvent watches every round: under this many ratings, the audience laughs and it heals. */
+/** Solvent watches every round: under this many ratings the fight has gone slack, and its wax heals it. */
 export function laughLine(state: BattleState): { earned: number; needed: number } | null {
   if (state.monster.id !== 'laugh-track') return null;
   return { earned: state.roundRatings, needed: LAUGH.ratingsPerHero * state.heroes.length };

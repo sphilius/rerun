@@ -139,7 +139,7 @@ export function startDebugBattle(root: HTMLElement, params: URLSearchParams): vo
     const laughLine = LAUGH.ratingsPerHero * state.heroes.length;
     const info = el('div', 'rr-panel');
     info.append(
-      el('div', '', `Round ${state.round} of ${fight.maxRounds} · Meter ${state.meter} / 100 · Ratings ${state.ratings} (this round ${state.roundRatings}; under ${laughLine} and the audience laughs)`),
+      el('div', '', `Round ${state.round} of ${fight.maxRounds} · Meter ${state.meter} / 100 · Ratings ${state.ratings} (this round ${state.roundRatings}; under ${laughLine} and Solvent heals)`),
       bar('Meter', state.meter, 100, '#c9a227'),
       el('div', 'rr-monster', `${fight.monster.name}: ${m.hp} / ${m.maxHp} HP${statuses.length ? ` · ${statuses.join(', ')}` : ''}`),
       bar('Monster', m.hp, m.maxHp, '#8d99ae'),

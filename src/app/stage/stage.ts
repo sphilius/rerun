@@ -810,7 +810,7 @@ export class Stage {
       case 'clip':
         // R6: Loopwyrm airs your own mix back at you, in its colour; booed off, it flashes white and fizzles.
         this.flashScreen(cue.booed ? '#ffffffaa' : cue.hex + '88');
-        if (cue.booed) this.float(this.monsterTop(), 'BOOED', '#ffffff');
+        if (cue.booed) this.float(this.monsterTop(), 'JAMMED', '#ffffff');
         else if (this.monster) await this.shake(this.monster, 250);
         await this.wait(450);
         return;

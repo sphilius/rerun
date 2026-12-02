@@ -80,10 +80,10 @@ describe('Loopwyrm on the HUD (R6)', async () => {
   const { gimmickLine } = await import('../src/app/view/model');
   const { FIGHTS, battleRules } = await import('../src/sim/battle');
   const fight = { ...FIGHTS.rerun!, reel: ['violet', 'teal'] as const };
-  it('names the next clip, the reel and how to boo it off', () => {
+  it('names the next clip, the reel and how to jam it', () => {
     const s = battleRules(fight).init(1);
-    expect(gimmickLine(fight, s)).toBe('Rerun of Violet Lance in 3 rounds. A mix it has not seen boos it off. Reel (half ratings): Violet Lance, Teal Tide.');
-    expect(gimmickLine(fight, { ...s, round: 3, freshMixes: ['amber'] })).toBe('Rerun of Violet Lance at the end of this round. Booed off: you showed it Amber Quake. Reel (half ratings): Violet Lance, Teal Tide.');
+    expect(gimmickLine(fight, s)).toBe('Replays Violet Lance in 3 rounds. A mix it has not seen jams the tape. Reel (half ratings): Violet Lance, Teal Tide.');
+    expect(gimmickLine(fight, { ...s, round: 3, freshMixes: ['amber'] })).toBe('Replays Violet Lance at the end of this round. Jammed: you showed it Amber Quake. Reel (half ratings): Violet Lance, Teal Tide.');
     expect(gimmickLine({ ...fight, reel: [] }, battleRules({ ...fight, reel: [] }).init(1))).toContain('Nothing on its reel yet');
   });
 });

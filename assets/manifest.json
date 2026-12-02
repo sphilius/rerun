@@ -52,31 +52,11 @@
       "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
-      "file": "sfx/laugh.mp3",
-      "use": "sfx:laugh",
-      "provider": "elevenlabs",
-      "model": "eleven_text_to_sound_v3",
-      "prompt": "Canned sitcom laugh track, a cheesy recorded studio audience laughing, slightly too long and a little eerie at the tail, about 2.5 seconds",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
-    },
-    {
       "file": "sfx/cheer.mp3",
       "use": "sfx:cheer",
       "provider": "elevenlabs",
       "model": "eleven_text_to_sound_v3",
       "prompt": "Studio audience cheering and applauding with whistles, enthusiastic, about 2 seconds",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
-    },
-    {
-      "file": "sfx/boo.mp3",
-      "use": "sfx:boo",
-      "provider": "elevenlabs",
-      "model": "eleven_text_to_sound_v3",
-      "prompt": "Studio audience booing and jeering at a rerun, playful pantomime boos, about 2 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
       "flow": "ep5IIMq9qHuQ1vO3Ymf4"

@@ -20,9 +20,9 @@ export function cueSound(cue: Cue): { use: string; delayMs: number } | null {
     case 'giant-hit':
       return s('monster-hit', 200);
     case 'monster-heal':
-      return s('laugh');
+      return s('guard');
     case 'clip':
-      return cue.booed ? s('boo') : s('laugh');
+      return cue.booed ? s('guard') : s('mix');
     case 'won':
       return s('cheer');
     case 'lost':
