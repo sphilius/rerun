@@ -21,11 +21,13 @@ import {
   heroActions,
   heroCards,
   heroMoves,
+  heroThrows,
   nextCursor,
   heroName,
   laughLine,
   gimmickLine,
   type ActionOption,
+  type ThrowPick,
 } from './view/model';
 
 const NAMES = CAST.map((c) => c.short);
@@ -233,33 +235,88 @@ export class PhaseScreen {
   private chooseBattle(fight: FightDef, b: BattleState, state: EpisodeState, done: (i: EpisodeInput) => void): void {
     let hero = defaultHero(b);
     let picking: ActionOption | null = null;
-    /** R8.9: walking the keyboard cursor over the board (M), or -1. */
+    /** R9.3: who the picked hero is throwing, once chosen: the cursor then walks its landing tiles. */
+    let landing: ThrowPick | null = null;
+    /** R8.9: walking the keyboard cursor over the board (M, or T for a landing), or -1. */
     let cursor = -1;
     let hover = -1;
     const grid = onGrid(b);
     const tileOf = (c: number) => b.heroes.find((h) => COLOURS.indexOf(h.colour) === c)?.tile;
     const moves = () => (hero >= 0 ? heroMoves(fight, b, hero) : []);
+    const throws = () => (hero >= 0 ? heroThrows(fight, b, hero) : []);
+    /** The cyan tiles now: a throw's landings, or the picked hero's moves. */
+    const reachNow = () => (landing ? landing.tiles : picking ? [] : moves());
     const paint = () => {
       if (!grid) return;
-      const reach = picking ? [] : moves();
-      this.stage.showReach(reach, cursor >= 0 ? cursor : hover);
-      this.stage.markHero(picking ? -1 : hero, hero >= 0 ? tileOf(hero) : undefined);
+      this.stage.showReach(reachNow(), cursor >= 0 ? cursor : hover);
+      this.stage.markHero(picking && !landing ? -1 : hero, hero >= 0 ? tileOf(hero) : undefined);
     };
     const finish = done;
     const moveTo = (t: number): boolean => {
-      if (hero < 0 || !moves().includes(t)) return false;
+      if (landing) {
+        if (!landing.tiles.includes(t)) return false;
+        finish({ hero, act: 'throw', who: landing.who, to: t });
+        return true;
+      }
+      if (hero < 0 || picking || !moves().includes(t)) return false;
       finish({ hero, act: 'move', to: t });
       return true;
     };
+    const throwOption = (picks: ThrowPick[]): ActionOption => ({
+      key: 't',
+      label: 'Throw...',
+      detail: 'Pick who to throw',
+      targets: picks.map((p) => ({ colour: p.colour, ...(p.key ? { key: p.key } : {}), label: p.label, detail: p.detail, input: { hero, act: 'throw', who: p.who, to: p.tiles[0]! } })),
+    });
+    const land = (p: ThrowPick) => {
+      landing = p;
+      const at = p.who < 5 ? tileOf(p.who) : b.squads?.[p.who - 5]?.tile;
+      cursor = at !== undefined && p.tiles.length ? nextCursor(p.tiles, at, 0) : (p.tiles[0] ?? -1);
+      if (cursor === at || cursor < 0) cursor = p.tiles[0] ?? -1;
+      draw();
+    };
+    const startThrow = () => {
+      const picks = throws();
+      if (!picks.length) return;
+      if (picks.length === 1) {
+        picking = throwOption(picks);
+        return land(picks[0]!);
+      }
+      picking = throwOption(picks);
+      draw();
+    };
+    /** A target picked from the open pick: a throw's target goes on to its landing, anything else is the input. */
+    const chooseTarget = (input: EpisodeInput) => {
+      if ('act' in input && input.act === 'throw') {
+        const p = throws().find((x) => x.who === input.who);
+        if (p) land(p);
+        return;
+      }
+      finish(input);
+    };
+    const back = () => {
+      if (landing) {
+        landing = null;
+        cursor = -1;
+        if (throws().length <= 1) picking = null;
+      } else if (cursor >= 0) cursor = -1;
+      else picking = null;
+      draw();
+    };
     const draw = () => {
-      this.render(state, hero, picking, cursor >= 0);
+      this.render(state, hero, landing ? null : picking, cursor >= 0, !!landing);
       this.menu.innerHTML = '';
       paint();
+      if (landing) {
+        this.menu.appendChild(span('rr-menu-title', `${landing.label}: where to?`));
+        this.menu.appendChild(button('Enter', 'Throw here', 'Arrows pick a cyan tile, or click one; Esc goes back', () => moveTo(cursor)));
+        return;
+      }
       if (picking) {
         const onKeys = picking.targets?.some((t) => t.key);
         this.menu.appendChild(span('rr-menu-title', `${picking.label.replace('...', '')}: pick ${onKeys ? 'a target' : 'a hero'} (or Esc)`));
         for (const t of picking.targets ?? []) {
-          this.menu.appendChild(button((t.key ?? HERO_KEYS[t.colour]!).toUpperCase(), t.label, t.detail, () => finish(t.input)));
+          this.menu.appendChild(button((t.key ?? HERO_KEYS[t.colour]!).toUpperCase(), t.label, t.detail, () => chooseTarget(t.input)));
         }
         return;
       }
@@ -276,6 +333,12 @@ export class PhaseScreen {
         const m = button('M', `Move first (up to ${moveRange(h)} tiles)`, '', () => startCursor());
         m.classList.add('rr-act-small');
         this.menu.appendChild(m);
+      }
+      const picks = throws();
+      if (picks.length) {
+        const t = button('T', 'Throw...', picks.map((p) => p.label.replace('Throw ', '')).join(', '), () => startThrow());
+        t.classList.add('rr-act-small');
+        this.menu.appendChild(t);
       }
       for (const o of heroActions(b, hero, fight)) {
         this.menu.appendChild(button(o.key.toUpperCase(), o.label, o.detail, () => act(o)));
@@ -296,9 +359,10 @@ export class PhaseScreen {
       }
     };
     const pickHero = (c: number) => {
+      if (landing) return;
       if (picking) {
         const t = picking.targets?.find((x) => x.colour === c);
-        if (t) finish(t.input);
+        if (t) chooseTarget(t.input);
         return;
       }
       if (heroCards(fight, b).some((card) => card.colour === c && card.ready)) {
@@ -312,21 +376,21 @@ export class PhaseScreen {
       if (card) pickHero(Number((card as HTMLElement).dataset.colour));
     };
     const canvas = this.stage.renderer.domElement;
-    // R8.9: on the board, a click on a cyan tile moves the picked hero there; a click on a ready hero picks them.
+    // R8.9: on the board, a click on a cyan tile moves the picked hero there (or lands a throw, R9.3); a click on a ready hero picks them.
     canvas.onpointermove = grid
       ? (e) => {
           const t = this.stage.pickTile(e.clientX, e.clientY);
           if (t === hover) return;
           hover = t;
-          canvas.style.cursor = !picking && moves().includes(t) ? 'pointer' : '';
+          canvas.style.cursor = reachNow().includes(t) ? 'pointer' : '';
           paint();
         }
       : null;
     canvas.onclick = grid
       ? (e) => {
           const t = this.stage.pickTile(e.clientX, e.clientY);
-          if (t < 0 || picking) return;
-          if (moveTo(t)) return;
+          if (t < 0) return;
+          if (moveTo(t) || picking) return;
           const there = b.heroes.find((h) => h.tile === t);
           if (there) pickHero(COLOURS.indexOf(there.colour));
         }
@@ -337,14 +401,11 @@ export class PhaseScreen {
         const dir = ({ arrowup: 0, arrowright: 1, arrowdown: 2, arrowleft: 3 } as Record<string, 0 | 1 | 2 | 3>)[k];
         if (dir !== undefined) {
           e.preventDefault();
-          cursor = nextCursor(moves(), cursor, dir);
+          cursor = nextCursor(reachNow(), cursor, dir);
           return paint();
         }
         if (k === 'enter') return void moveTo(cursor);
-        if (k === 'escape' || k === 'm') {
-          cursor = -1;
-          return draw();
-        }
+        if (k === 'escape' || (k === 'm' && !landing) || (k === 't' && landing)) return back();
         return;
       }
       const c = HERO_KEYS.indexOf(k as (typeof HERO_KEYS)[number]);
@@ -352,15 +413,15 @@ export class PhaseScreen {
       if (k === 'escape') {
         // Esc backs out of a pick first, then pauses.
         if (!picking) return this.session?.pause();
-        picking = null;
-        return draw();
+        return back();
       }
       if (picking) {
         const t = picking.targets?.find((x) => x.key === k);
-        if (t) finish(t.input);
+        if (t) chooseTarget(t.input);
         return;
       }
       if (k === 'm' && grid) return startCursor();
+      if (k === 't' && grid) return startThrow();
       const o = heroActions(b, hero, fight).find((x) => x.key === k);
       if (o) act(o);
     });
@@ -394,7 +455,7 @@ export class PhaseScreen {
 
   // ---------- drawing ----------
 
-  private render(state: EpisodeState, selected: number, picking: ActionOption | null = null, walking = false): void {
+  private render(state: EpisodeState, selected: number, picking: ActionOption | null = null, walking = false, throwing = false): void {
     const phase = phaseOf(this.ep, state);
     const banked = state.banked;
     this.top.innerHTML = '';
@@ -452,14 +513,16 @@ export class PhaseScreen {
     if (board && b.outcome === 'ongoing' && (b.monster.aims?.length ?? 0) > 0) {
       this.foe.appendChild(span('rr-laugh', `Red tiles: where ${fight.monster.name} hits at the end of the round.`));
     }
-    this.hint.textContent = walking
+    this.hint.textContent = throwing
+      ? 'Arrows move over the cyan tiles (or click one), Enter throws there, Esc goes back.'
+      : walking
       ? 'Arrows move over the cyan tiles (orange: in a red aim), Enter moves there, Esc goes back.'
       : picking
         ? picking.targets?.some((t) => t.key)
           ? 'Pick a target with its number. Esc goes back.'
           : 'Pick a hero: click a card or press its letter. Esc goes back.'
         : board
-          ? 'Pick who acts: a card, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, then act with 1 to 6 (F for the finale). Hold Space to speed up.'
+          ? 'Pick who acts: a card, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, T to throw someone next to you, then act with 1 to 6 (F for the finale). Your own colour\'s panel hits harder; grey tiles hit softer. Hold Space to speed up.'
           : 'Pick who acts: click a card or press R, B, Y, G or P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
   }
 

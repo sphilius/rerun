@@ -9,7 +9,12 @@ export function cueSound(cue: Cue): { use: string; delayMs: number } | null {
   switch (cue.kind) {
     case 'hero-strike':
     case 'squad-hit':
+    case 'shard-hit':
       return s('strike', 220);
+    case 'shatter':
+      return s('mix');
+    case 'throw':
+      return s('strike', 640);
     case 'team':
       return s('strike', 120);
     case 'squad-attack':
