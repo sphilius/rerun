@@ -3,6 +3,7 @@ import {
   GRID,
   GRID_RATINGS,
   MIX,
+  PANELS,
   RATINGS,
   SQUAD,
   TUNING,
@@ -21,6 +22,7 @@ import {
   mixInReach,
   movesFor,
   onReel,
+  panelFor,
   readyHeroes,
   roundsToGimmick,
   squadUp,
@@ -107,7 +109,13 @@ const angleFrom = (s: BattleState, me: HeroState) => angleOf(s.monster.tile!, s.
 /** Expected damage of a strike on the monster from where the hero stands. */
 export function strikeExpect(s: BattleState, fight: FightDef, me: HeroState): number {
   const angle = angleFrom(s, me);
-  return (maskDamage(fight, flankDamage(strikeAvg(me.morphed), angle), angle) * hitChance(fight, s, me, 'strike')) / 100;
+  return (maskDamage(fight, flankDamage(panelStrike(s, me, strikeAvg(me.morphed)), angle), angle) * hitChance(fight, s, me, 'strike')) / 100;
+}
+
+/** R9.1: a strike's damage from the panel the hero stands on: a quarter more on their own colour, a quarter less on grey. */
+export function panelStrike(s: BattleState, me: HeroState, dmg: number): number {
+  const p = panelFor(s, me);
+  return p === 'own' ? (dmg * PANELS.ownQuarters) / 4 : p === 'grey' ? (dmg * PANELS.greyQuarters) / 4 : dmg;
 }
 
 /** Expected damage of a damage mix from where the hero stands (burn counted in full); 0 for the others. */
@@ -248,7 +256,8 @@ export const styleTaste: Taste = {
         const flair = angle === 'back' ? GRID_RATINGS.back : angle === 'side' ? GRID_RATINGS.side : 0;
         const allies = standing.filter((h) => h.colour !== me.colour && distance(h.tile!, me.tile!) === 1).length;
         const team = (allies * GRID.teamChance * (GRID_RATINGS.team + w * strikeAvg(me.morphed) * 0.5)) / 100;
-        return RATINGS.strike + flair + w * strikeExpect(s, fight, me) + team;
+        const lit = panelFor(s, me) === 'own' ? PANELS.ownRatings : 0;
+        return RATINGS.strike + flair + lit + w * strikeExpect(s, fight, me) + team;
       }
       case 'guard':
         return danger(s, fight, me, me.tile!) > 4 ? 2 : -1;

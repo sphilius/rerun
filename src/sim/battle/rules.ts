@@ -1,10 +1,10 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
-import { SETS, angleOf, distance, facingToward, neighbours, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
+import { SETS, angleOf, distance, facingToward, neighbours, panelOf, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, SQUAD, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, PANELS, RATINGS, SQUAD, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -168,6 +168,29 @@ export function hitChance(fight: FightDef, s: BattleState, hero: HeroState, kind
   const up = heightOver(fight, s, hero);
   c += up > 0 ? up * GRID.heightChance : up < 0 ? -GRID.heightChance : 0;
   return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, c));
+}
+
+/** R9.1: the colour a tile is lit now (0 red to 4 pink), or -1 when it is grey: drained by a Greyling squad. */
+export function panelAt(s: BattleState, t: number): number {
+  if (s.grey?.includes(t)) return -1;
+  return panelOf(t);
+}
+
+/** R9.1: how a hero's panel changes their strike: 'own' on their suit's colour, 'grey' on a grey tile, else 'plain'. */
+export function panelFor(s: BattleState, hero: HeroState): 'own' | 'grey' | 'plain' {
+  if (!onGrid(s) || hero.tile === undefined) return 'plain';
+  const c = panelAt(s, hero.tile);
+  return c < 0 ? 'grey' : c === suitOf(hero) ? 'own' : 'plain';
+}
+
+/** R9.1: a strike's damage from the hero's panel (and the cameras' point for their own colour). */
+function panelDamage(s: BattleState, hero: HeroState, dmg: number): number {
+  const p = panelFor(s, hero);
+  if (p === 'own') {
+    addRatings(s, PANELS.ownRatings, 'panel');
+    return (dmg * PANELS.ownQuarters) >> 2;
+  }
+  return p === 'grey' ? Math.max(1, (dmg * PANELS.greyQuarters) >> 2) : dmg;
 }
 
 /** R8.11: Lord Achrom's mask takes a face-on blow: half the damage from the front. Any other monster takes it all. */
@@ -442,12 +465,12 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
       if (input.target) {
-        strikeSquad(fight, s, hero, input.target - 1, roll(s, lo, hi));
+        strikeSquad(fight, s, hero, input.target - 1, panelDamage(s, hero, roll(s, lo, hi)));
         break;
       }
       const angle = onGrid(s) ? gridAttack(fight, s, hero, 'strike') : 'front';
       if (angle === null) break;
-      const dmg = hitMonster(s, maskDamage(fight, flankDamage(roll(s, lo, hi), angle), angle));
+      const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, hero, roll(s, lo, hi)), angle), angle));
       s.events.push({ e: 'strike', hero: me, dmg });
       rateAction(s, hero, RATINGS.strike);
       if (onGrid(s)) teamUp(s, hero, dmg);

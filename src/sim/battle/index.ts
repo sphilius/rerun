@@ -1,5 +1,5 @@
 export * from './types';
-export { ACHROM, AUDIENCE_HIT, AUDIENCE_HP_PCT, AUDIENCE_MAX, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, LAUGH, MIX, RATINGS, RECAP, RERUN, STATIC, TUNING, GRID, GRID_RATINGS, SQUAD } from './tuning';
+export { ACHROM, AUDIENCE_HIT, AUDIENCE_HP_PCT, AUDIENCE_MAX, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, LAUGH, MIX, RATINGS, RECAP, RERUN, STATIC, TUNING, GRID, GRID_RATINGS, PANELS, SQUAD } from './tuning';
 export { roundsToGimmick, onReel } from './gimmicks';
 export { BOSSES, BOSS_ROUNDS, lordAchrom, EXTRAS_HP, FIGHTS, MAX_ROUNDS, OFF_BOARD, WAVES, offBoard, extras, laughTrack, staticMonster, theRecap, theRerun } from './fights';
 export { MIXES, mixFor, type MixDef } from './mixes';
@@ -32,5 +32,7 @@ export {
   mixOf,
   readyHeroes,
   suitOf,
+  panelAt,
+  panelFor,
 } from './rules';
 export * from './grid';

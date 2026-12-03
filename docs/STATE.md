@@ -199,6 +199,13 @@ Plan: `second-game/r8-plan.md` in the project files, plus what the owner asked f
 | R8.16 | The ash drop (recommended option, owner's card open). A Greyling finished for the cameras crumbles: its body goes and a pile of grey ash with a 2006 ticket stub on top rises where it fell, and stays for the rest of the fight (also when a fight is drawn from a saved state). View only, so no rules, balance, share code or hash moved. Checked on the stage with a Gargolem squad | Done |
 <!-- r8-rows -->
 
+## R9: Chroma Panels and throwing (branch r9-panels)
+
+| Item | What | Status |
+|---|---|---|
+| R9.1 | Chroma Panels. The floor of every set is lit in the five colours in diagonal stripes (`panelOf`: every row holds all five). A hero striking the monster or a squad from a panel of their suit's colour does a quarter more and earns 1 rating (`panel`); from a grey tile (drained by a squad) a quarter less. The panel follows the suit, so Inklash's touch swap moves a hero's lucky tiles. The grid bots count it in a strike's expected damage, and the style bot likes the point. Fights got shorter, so to keep the length rule: Pilot Solvent 74 to 80 HP, the test fights trio 100 to 116 and full 185 to 200. BATTLE_VERSION 5, EPISODE_VERSION 4, episode golden moved on purpose. Tests | Done |
+<!-- r9-rows -->
+
 ## Open with the owner
 - Art direction in one line.
 - X account for the Meshy post.

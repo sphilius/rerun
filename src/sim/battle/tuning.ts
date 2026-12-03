@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 4;
+export const BATTLE_VERSION = 5;
 
 export const TUNING = {
   heroHp: 30,
@@ -189,3 +189,15 @@ export const GRID_RATINGS = {
   /** Finishing a downed Greyling for the cameras: it never comes home (R8.5). */
   finish: 4,
 } as const;
+
+/**
+ * R9.1, Chroma Panels: a hero striking from a panel of their suit's colour
+ * does a quarter more (and the cameras like it); from a grey tile, a quarter
+ * less. In quarters.
+ */
+export const PANELS = {
+  ownQuarters: 5,
+  greyQuarters: 3,
+  ownRatings: 1,
+} as const;
+
