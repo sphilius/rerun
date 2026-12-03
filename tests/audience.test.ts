@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, AUDIENCE_HP_PCT, FIGHTS, RATINGS, battleRules } from '../src/sim/battle';
+import { AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, AUDIENCE_HP_PCT, OFF_BOARD as FIGHTS, RATINGS, battleRules } from '../src/sim/battle';
 import { EPISODES, audienceLevel, audienceOfRulesId, episodeRules, withAudience, type EpisodeDef } from '../src/sim/episode';
 import { runEpisodeBot, EPISODE_BOTS } from '../src/bots/episodeBots';
 import { runReplay } from '../src/sim/core';

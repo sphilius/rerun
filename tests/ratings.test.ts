@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { runReplay } from '../src/sim/core';
 import {
-  FIGHTS,
+  OFF_BOARD as FIGHTS,
   LAUGH,
   RATINGS,
   battleRules,

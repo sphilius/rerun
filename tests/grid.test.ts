@@ -5,6 +5,7 @@ import { nextInt, seedRng } from '../src/sim/rng';
 import {
   FIGHTS,
   SETS,
+  offBoard,
   angleOf,
   angleTo,
   flankDamage,
@@ -107,7 +108,7 @@ describe('grid fights', () => {
   });
 
   it('leaves a fight without a set exactly as before: no tiles, no moves', () => {
-    const s = battleRules(FIGHTS.duo!).init(1);
+    const s = battleRules(offBoard(FIGHTS.duo!)).init(1);
     expect(s.monster.tile).toBeUndefined();
     expect(s.heroes.every((h) => h.tile === undefined)).toBe(true);
     expect(legalInputs(s).some((i) => i.act === 'move')).toBe(false);
@@ -294,7 +295,7 @@ describe('shown targets', () => {
     }
   });
 
-  it('pays a hero who steps out of an aimed tile, and spares them', () => {
+  it('spares a hero who steps out of an aimed tile (a dodge pays nothing since R8.7: it is its own reward)', () => {
     let checked = 0;
     for (let seed = 1; seed <= 30 && checked < 5; seed++) {
       const s = rules.init(seed);
@@ -303,7 +304,7 @@ describe('shown targets', () => {
       const safe = movesFor(gridDuo, s, red).find((t) => !s.monster.aims!.some((a) => a.includes(t)));
       if (safe === undefined) continue;
       const moved = rules.step(s, { hero: 0, act: 'move', to: safe });
-      expect(moved.events.some((e) => e.e === 'ratings' && e.why === 'dodge')).toBe(true);
+      expect(moved.events.some((e) => e.e === 'ratings')).toBe(false);
       const after = rules.step(rules.step(moved, { hero: 0, act: 'play' }), { hero: 1, act: 'play' });
       if (!s.monster.aims!.some((a) => a.includes(safe)) && after.monster.distractedBy === -1) expect(dmgTo(after, 0)).toBe(0);
       checked += 1;

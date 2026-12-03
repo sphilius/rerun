@@ -57,6 +57,8 @@ export interface PhaseTime {
   phase: number;
   kind: 'battle' | 'giant';
   inputs: number;
+  /** R8.7: of the inputs, the moves on the board. */
+  moves: number;
   monsterAttacks: number;
   minutes: number;
 }
@@ -65,7 +67,7 @@ export interface PhaseTime {
 export function phaseTimes(ep: EpisodeDef, run: EpisodeRun, seed: number): PhaseTime[] {
   const rules = episodeRules(ep);
   let state = rules.init(seed);
-  const out: PhaseTime[] = ep.phases.map((p, i) => ({ phase: i, kind: p.kind, inputs: 0, monsterAttacks: 0, minutes: 0 }));
+  const out: PhaseTime[] = ep.phases.map((p, i) => ({ phase: i, kind: p.kind, inputs: 0, moves: 0, monsterAttacks: 0, minutes: 0 }));
   for (const input of run.inputs) {
     const at = state.phase;
     state = rules.step(state, input);
@@ -73,11 +75,12 @@ export function phaseTimes(ep: EpisodeDef, run: EpisodeRun, seed: number): Phase
     if (isNext(input) || isRetry(input) || isChoice(input) || (isGiantInput(input) && input.titan === 'fit')) continue;
     const t = out[at]!;
     t.inputs += 1;
+    if ('act' in input && input.act === 'move') t.moves += 1;
     t.monsterAttacks +=
-      (state.battle?.events.filter((e) => e.e === 'monster-hit').length ?? 0) +
+      (state.battle?.events.filter((e) => e.e === 'monster-hit' || e.e === 'squad-attack').length ?? 0) +
       (state.giant?.events.filter((e) => e.e === 'giant-hit').length ?? 0);
   }
-  for (const t of out) t.minutes = secondsFor(t.inputs, t.monsterAttacks) / 60;
+  for (const t of out) t.minutes = secondsFor(t.inputs, t.monsterAttacks, t.moves) / 60;
   return out;
 }
 

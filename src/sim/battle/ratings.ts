@@ -8,10 +8,15 @@ export function addRatings(s: BattleState, points: number, why: RatingReason): v
   s.events.push({ e: 'ratings', points, why });
 }
 
-/** Rates one hero's action, with the risk bonus when they act hurt. */
+/**
+ * Rates one hero's action, with the risk bonus when they act hurt, and on the
+ * board (R8.7) when they act standing in the monster's shown aim: the cameras
+ * love a hero who holds their ground.
+ */
 export function rateAction(s: BattleState, hero: HeroState, base: number): void {
   addRatings(s, base, 'action');
   if (hero.hp * 4 <= hero.maxHp * RATINGS.riskQuarters) addRatings(s, base >> 1, 'risk');
+  if (hero.tile !== undefined && s.monster.aims?.some((a) => a.includes(hero.tile!))) addRatings(s, base >> 1, 'risk');
 }
 
 /** Called after the monster acts: arms the comeback bonus when the team is low. */

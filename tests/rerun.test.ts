@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIGHTS, RATINGS, RERUN, battleRules, isRerun, roundsToGimmick, theRerun, type BattleInput, type BattleState, type FightDef } from '../src/sim/battle';
+import { OFF_BOARD as FIGHTS, RATINGS, RERUN, battleRules, isRerun, roundsToGimmick, theRerun, type BattleInput, type BattleState, type FightDef } from '../src/sim/battle';
 
 /** R6: Loopwyrm's gimmick. A trio fight against a monster that barely hits, so the clips are what we watch. */
 const def = (reel: FightDef['reel']): FightDef => ({ ...FIGHTS.trio!, id: 'rerun-test', monster: { ...theRerun(500, 1), hit: [1, 1] }, ...(reel ? { reel } : {}) });

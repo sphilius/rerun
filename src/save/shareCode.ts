@@ -143,6 +143,8 @@ function fromBase32(text: string): number[] {
       bits -= 8;
     }
   }
+  // The last character's spare bits are always zero when written; anything else is a typo the checksum cannot see.
+  if (bits >= 5 || (buffer & ((1 << bits) - 1)) !== 0) throw new BadShareCode('code has a typo (stray last character)');
   return out;
 }
 

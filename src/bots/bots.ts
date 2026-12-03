@@ -1,4 +1,5 @@
 import { nextInt, seedRng, type RngState } from '../sim/rng';
+import { chooseOnGrid, greedyTaste, styleTaste } from './gridBots';
 import {
   COLOURS,
   MIX,
@@ -8,6 +9,7 @@ import {
   colourIndex,
   isRerun,
   legalInputs,
+  onGrid,
   mixFor,
   mixOf,
   onReel,
@@ -115,6 +117,7 @@ export const randomBot: Bot = {
 export const greedyBot: Bot = {
   name: 'greedy',
   choose(state, fight, rng) {
+    if (onGrid(state)) return chooseOnGrid(state, fight, greedyTaste, rng);
     const value = (i: BattleInput): number => {
       const me = heroOf(state, i.hero);
       switch (i.act) {
@@ -170,6 +173,7 @@ function mixShowValue(state: BattleState, id: MixId): number {
 export const styleBot: Bot = {
   name: 'style',
   choose(state, fight, rng) {
+    if (onGrid(state)) return chooseOnGrid(state, fight, styleTaste, rng);
     const standing = state.heroes.filter((h) => !h.down);
     const roundsLeft = Math.max(1, fight.maxRounds - state.round + 1);
     const needPerTurn = state.monster.hp / roundsLeft / Math.max(1, standing.length);
@@ -237,8 +241,15 @@ export const SECONDS_PER_INPUT = 4;
 export const SECONDS_PLAYBACK = 3;
 export const SECONDS_PER_MONSTER_INPUT = 1.5;
 
-export function secondsFor(inputs: number, monsterAttacks: number): number {
-  return inputs * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) + monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK);
+/** R8.7: a move on the board is a click on a tile and a short walk, part of the same turn as the action that follows. */
+export const SECONDS_PER_MOVE = 2.5;
+
+export function secondsFor(inputs: number, monsterAttacks: number, moves = 0): number {
+  return (
+    (inputs - moves) * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) +
+    moves * SECONDS_PER_MOVE +
+    monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK)
+  );
 }
 
 /**
@@ -260,8 +271,9 @@ export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
     [input, rng] = bot.choose(state, fight, rng);
     inputs.push(input);
     state = rules.step(state, input);
-    monsterAttacks += state.events.filter((e) => e.e === 'monster-hit').length;
+    monsterAttacks += state.events.filter((e) => e.e === 'monster-hit' || e.e === 'squad-attack').length;
   }
+  const moves = inputs.filter((i) => i.act === 'move').length;
   return {
     won: state.outcome === 'won',
     rounds: state.round,
@@ -269,7 +281,7 @@ export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
     monsterAttacks,
     score: rules.score(state),
     ratings: state.ratings,
-    minutes: secondsFor(inputs.length, monsterAttacks) / 60,
+    minutes: secondsFor(inputs.length, monsterAttacks, moves) / 60,
   };
 }
 

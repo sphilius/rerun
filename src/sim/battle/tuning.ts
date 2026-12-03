@@ -160,18 +160,18 @@ export const SQUAD = {
 
 /** R8: ratings for playing the board well. */
 export const GRID_RATINGS = {
-  side: 1,
-  back: 3,
+  side: 0,
+  back: 2,
   /** A hit from higher ground. */
   height: 1,
   /** Each ally who joins a strike (R8.5). */
   team: 1,
-  /** Stepping out of a shown target (R8.3). */
-  dodge: 1,
-  /** Bracing (R8.3). */
-  guard: 1,
-  /** Downing a Greyling (R8.5). */
-  down: 2,
+  /** Stepping out of a shown target (R8.3). Tuned to nothing in R8.7: it is its own reward, and safe play did it as often as stylish play. */
+  dodge: 0,
+  /** Bracing (R8.3): safe, so it pays nothing. */
+  guard: 0,
+  /** Downing a Greyling (R8.5), beyond the strike's own rating. */
+  down: 0,
   /** Finishing a downed Greyling for the cameras: it never comes home (R8.5). */
   finish: 4,
 } as const;

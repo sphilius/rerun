@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   COLOURS,
-  FIGHTS,
+  OFF_BOARD as FIGHTS,
   MIX,
   MIXES,
   RATINGS,

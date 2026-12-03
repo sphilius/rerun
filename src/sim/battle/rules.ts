@@ -512,7 +512,8 @@ function applyMix(fight: FightDef, s: BattleState, a: HeroState, b: HeroState): 
     if (landed === null) return true;
     angle = landed;
   }
-  const flank = (n: number): number => flankDamage(n, angle);
+  // Mixes take the angle's better chance to land, but not its extra damage: they are big enough (R8.7).
+  const flank = (n: number): number => (angle === 'front' ? n : n);
   const first = !s.mixesUsed.includes(mix.id);
   const rerun = isRerun(s, mix.id);
   if (first) s.mixesUsed.push(mix.id);

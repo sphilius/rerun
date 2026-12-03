@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIGHTS, RECAP, battleRules, laughTrack, roundsToGimmick, type BattleInput, type BattleState, type FightDef } from '../src/sim/battle';
+import { OFF_BOARD as FIGHTS, RECAP, battleRules, laughTrack, roundsToGimmick, type BattleInput, type BattleState, type FightDef } from '../src/sim/battle';
 
 /** R4.2: monster gimmicks as data. Gargolem: every third round "Previously on..." and the suits come off. */
 const recapDef: FightDef = { ...FIGHTS.trio!, id: 'recap-test', monster: { ...laughTrack(500), id: 'recap', name: 'Gargolem', hit: [1, 1], attacks: 1, gimmick: 'recap' } };
