@@ -201,3 +201,17 @@ export const PANELS = {
   ownRatings: 1,
 } as const;
 
+/**
+ * R9.2, violet shards: a shard drains its tile's colour from the whole floor
+ * while it stands. A strike from next to it always lands. Breaking it repaints
+ * the colour in a chain: each Greyling standing on that colour takes
+ * `chainBody`, the monster `chainMonster` if it stands on it, and the cameras
+ * pay `chainRatings`.
+ */
+export const SHARDS = {
+  hp: 8,
+  chainBody: 3,
+  chainMonster: 6,
+  chainRatings: 6,
+} as const;
+

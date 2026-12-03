@@ -30,6 +30,14 @@ export interface FightDef {
    * the season's roster (0 to 70). Unit u is bodies 3u, 3u + 1 and 3u + 2.
    */
   squads?: readonly number[];
+  /** R9.2: the tiles of the violet shards on the board. A shard drains the colour of its own tile. */
+  shards?: readonly number[];
+}
+
+/** R9.2: a violet shard on the board, until it breaks (hp 0). */
+export interface ShardState {
+  tile: number;
+  hp: number;
 }
 
 /** One Greyling: a person from the 2006 audience. Only a body that is not destroyed comes home. */
@@ -172,10 +180,14 @@ export type BattleEvent =
   | { e: 'drain'; hero: number; held: boolean }
   /** R6: Loopwyrm airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
   | { e: 'clip'; mix: MixId; booed: boolean; learned: MixId[] }
+  /** R9.2: a hero struck shard `shard`; `left` is its HP after. */
+  | { e: 'shard-hit'; hero: number; shard: number; dmg: number; left: number }
+  /** R9.2: a shard broke and its colour came back in a chain: the Greylings it caught (`bodies`, roster ids) and what the monster took. */
+  | { e: 'shatter'; shard: number; colour: number; tiles: number[]; bodies: number[]; monster: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish' | 'panel';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish' | 'panel' | 'chain';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
@@ -214,6 +226,8 @@ export interface BattleState {
   /** R8.12, Solvent on the board: the tiles its wax has set on. */
   wax?: number[];
   grey?: number[];
+  /** R9.2: the violet shards, in the fight's order (a broken one stays with hp 0, so its number never moves). */
+  shards?: ShardState[];
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;
@@ -224,7 +238,7 @@ export interface BattleState {
  * so an input means the same thing in every fight.
  */
 export type BattleAction =
-  /** `target` 1 or 2 strikes that Greyling squad (R8.5); absent strikes the monster. */
+  /** `target` 1 or 2 strikes that Greyling squad (R8.5), 3 or 4 that violet shard (R9.2); absent strikes the monster. */
   | { act: 'strike'; target?: number }
   | { act: 'morph' }
   | { act: 'play' }

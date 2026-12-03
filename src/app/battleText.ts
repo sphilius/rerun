@@ -101,6 +101,10 @@ function describe(e: BattleEvent): string {
       return `${name(e.hero)} jumps in for ${e.dmg}!`;
     case 'stalk':
       return `${FOE} takes aim.`;
+    case 'shard-hit':
+      return e.left > 0 ? `${name(e.hero)} cracks a violet shard (${e.left} left).` : `${name(e.hero)} breaks the violet shard!`;
+    case 'shatter':
+      return `${HERO_NAMES[e.colour]} floods back across the floor!${e.bodies.length ? ` ${e.bodies.length} Greyling${e.bodies.length === 1 ? '' : 's'} caught in it.` : ''}${e.monster ? ` ${FOE} takes ${e.monster}.` : ''}`;
   }
 }
 

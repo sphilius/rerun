@@ -4,7 +4,7 @@ import { onReel, roundEndGimmick } from './gimmicks';
 import { SETS, angleOf, distance, facingToward, neighbours, panelOf, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, PANELS, RATINGS, SQUAD, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -80,6 +80,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
       state.grey = [];
     }
     if (fight.monster.id === 'laugh-track') state.wax = [];
+    if (fight.shards?.length) state.shards = fight.shards.map((tile) => ({ tile, hp: SHARDS.hp }));
     takeAim(fight, state);
   }
   return state;
@@ -97,6 +98,7 @@ export function occupied(s: BattleState): Set<number> {
   for (const h of s.heroes) if (h.tile !== undefined) out.add(h.tile);
   if (s.monster.tile !== undefined) out.add(s.monster.tile);
   for (const q of s.squads ?? []) if (squadUp(q)) out.add(q.tile);
+  for (const sh of s.shards ?? []) if (sh.hp > 0) out.add(sh.tile);
   return out;
 }
 
@@ -170,10 +172,51 @@ export function hitChance(fight: FightDef, s: BattleState, hero: HeroState, kind
   return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, c));
 }
 
-/** R9.1: the colour a tile is lit now (0 red to 4 pink), or -1 when it is grey: drained by a Greyling squad. */
+/** R9.2: the colours the standing violet shards drain from the floor. */
+export const drainedColours = (s: BattleState): number[] => (s.shards ?? []).filter((sh) => sh.hp > 0).map((sh) => panelOf(sh.tile));
+
+/** R9.1: the colour a tile is lit now (0 red to 4 pink), or -1 when it is grey: drained by a Greyling squad, or its colour by a violet shard (R9.2). */
 export function panelAt(s: BattleState, t: number): number {
   if (s.grey?.includes(t)) return -1;
-  return panelOf(t);
+  const c = panelOf(t);
+  return drainedColours(s).includes(c) ? -1 : c;
+}
+
+/** R9.2: whether a hero can strike this shard: it stands, and the hero is in strike reach of it. */
+export function canStrikeShard(fight: FightDef, hero: HeroState, sh: { tile: number; hp: number }): boolean {
+  return sh.hp > 0 && distance(hero.tile!, sh.tile) <= strikeReach(fight, hero.tile!, sh.tile);
+}
+
+/**
+ * R9.2: a hero strikes a violet shard. It always lands. At 0 HP it breaks, and
+ * its colour comes back across the floor in a chain: squads' grey tiles of that
+ * colour light up again, every Greyling standing on the colour takes the chain,
+ * and so does the monster if it stands on it. Returns whether the chain finished the monster.
+ */
+function strikeShard(fight: FightDef, s: BattleState, hero: HeroState, k: number, raw: number): boolean {
+  const sh = s.shards![k]!;
+  const dmg = Math.min(sh.hp, raw);
+  sh.hp -= dmg;
+  s.events.push({ e: 'shard-hit', hero: colourIndex(hero), shard: k, dmg, left: sh.hp });
+  rateAction(s, hero, RATINGS.strike);
+  if (sh.hp > 0) return false;
+  const colour = panelOf(sh.tile);
+  const tiles = setOf(fight)!.heights.map((_, t) => t).filter((t) => panelOf(t) === colour);
+  if (s.grey) s.grey = s.grey.filter((t) => panelOf(t) !== colour);
+  const bodies: number[] = [];
+  for (const q of s.squads ?? []) {
+    if (!squadUp(q) || panelOf(q.tile) !== colour) continue;
+    for (const b of q.bodies) {
+      if (b.fate !== 'standing') continue;
+      b.hp = Math.max(0, b.hp - SHARDS.chainBody);
+      if (b.hp === 0) b.fate = 'downed';
+      bodies.push(b.id);
+    }
+  }
+  const monster = panelOf(s.monster.tile!) === colour ? hitMonster(s, SHARDS.chainMonster) : 0;
+  s.events.push({ e: 'shatter', shard: k, colour, tiles, bodies, monster });
+  addRatings(s, SHARDS.chainRatings, 'chain');
+  return s.monster.hp <= 0;
 }
 
 /** R9.1: how a hero's panel changes their strike: 'own' on their suit's colour, 'grey' on a grey tile, else 'plain'. */
@@ -402,6 +445,7 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   const out: BattleInput[] = [];
   if (!f || canStrike(f, state, hero)) out.push({ hero: me, act: 'strike' });
   if (f) state.squads?.forEach((q, k) => canStrikeSquad(f, hero, q) && out.push({ hero: me, act: 'strike', target: k + 1 }));
+  if (f) state.shards?.forEach((sh, k) => canStrikeShard(f, hero, sh) && out.push({ hero: me, act: 'strike', target: k + 3 }));
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
   if (f) out.push({ hero: me, act: 'guard' });
@@ -464,6 +508,10 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   switch (input.act) {
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+      if (input.target && input.target >= 3) {
+        strikeShard(fight, s, hero, input.target - 3, roll(s, lo, hi));
+        break;
+      }
       if (input.target) {
         strikeSquad(fight, s, hero, input.target - 1, panelDamage(s, hero, roll(s, lo, hi)));
         break;
@@ -735,6 +783,7 @@ function stalk(fight: FightDef, s: BattleState): void {
   const heights = setOf(fight)!.heights;
   const blocked = new Set(s.heroes.filter((h) => !h.down).map((h) => h.tile!));
   for (const q of s.squads ?? []) if (squadUp(q)) blocked.add(q.tile);
+  for (const sh of s.shards ?? []) if (sh.hp > 0) blocked.add(sh.tile);
   let at = s.monster.tile!;
   for (let k = 0; k < GRID.monsterMove; k++) {
     const next = stepToward(heights, at, target.tile!, blocked);
@@ -861,6 +910,7 @@ function clone(s: BattleState): BattleState {
     ...(s.squads ? { squads: s.squads.map((q) => ({ ...q, bodies: q.bodies.map((b) => ({ ...b })) })) } : {}),
     ...(s.grey ? { grey: [...s.grey] } : {}),
     ...(s.wax ? { wax: [...s.wax] } : {}),
+    ...(s.shards ? { shards: s.shards.map((sh) => ({ ...sh })) } : {}),
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
   };
 }

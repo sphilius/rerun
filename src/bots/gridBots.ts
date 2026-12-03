@@ -9,7 +9,10 @@ import {
   TUNING,
   angleOf,
   canStrike,
+  canStrikeShard,
   canStrikeSquad,
+  SHARDS,
+  panelOf,
   colourIndex,
   distance,
   finaleReady,
@@ -57,6 +60,7 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
   const out: BattleInput[] = [];
   if (canStrike(fight, s, me)) out.push({ hero: c, act: 'strike' });
   s.squads?.forEach((q, k) => canStrikeSquad(fight, me, q) && out.push({ hero: c, act: 'strike', target: k + 1 }));
+  s.shards?.forEach((sh, k) => canStrikeShard(fight, me, sh) && out.push({ hero: c, act: 'strike', target: k + 3 }));
   if (!me.morphed && s.meter >= TUNING.morphCost) out.push({ hero: c, act: 'morph' });
   out.push({ hero: c, act: 'play' }, { hero: c, act: 'distract' }, { hero: c, act: 'guard' });
   for (const h of s.heroes) {
@@ -167,6 +171,23 @@ const squadValue = (s: BattleState, me: HeroState, k: number): number => {
 };
 
 /**
+ * R9.2: what breaking into a shard is worth now: the share of the shard a strike
+ * takes, times the chain (its damage to the monster and to Greylings standing on
+ * the colour, and the ratings for `style`). Heroes whose suit colour it drains get
+ * their bonus back, which counts a little.
+ */
+export function shardValue(s: BattleState, me: HeroState, k: number, style: boolean): number {
+  const sh = s.shards![k]!;
+  const colour = panelOf(sh.tile);
+  const share = Math.min(1, strikeAvg(me.morphed) / sh.hp);
+  const onIt = (s.squads ?? []).filter((q) => squadUp(q) && panelOf(q.tile) === colour).reduce((n, q) => n + q.bodies.filter((b) => b.fate === 'standing').length, 0);
+  const monster = panelOf(s.monster.tile!) === colour ? SHARDS.chainMonster : 0;
+  const owners = s.heroes.filter((h) => !h.down && suitOf(h) === colour).length;
+  const chain = monster + onIt * SHARDS.chainBody + owners * 2 + (style ? SHARDS.chainRatings : 0);
+  return share * chain;
+}
+
+/**
  * The safe, efficient player on the board: stays out of the shown aims, heals
  * at 10 HP, morphs, clears squads next to it, then takes the most expected
  * damage per turn. Never finishes a downed Greyling (there is nothing in it).
@@ -188,6 +209,7 @@ export const greedyTaste: Taste = {
         return perTurn > strikeExpect(s, fight, me) ? 20 + perTurn : -1;
       }
       case 'strike':
+        if (i.target && i.target >= 3) return 4 + shardValue(s, me, i.target - 3, false);
         if (i.target) return squadUp(s.squads![i.target - 1]!) ? 22 + 10 * squadValue(s, me, i.target - 1) : -5;
         return (me.morphed ? 20 : 0) + strikeExpect(s, fight, me);
       case 'play':
@@ -251,6 +273,7 @@ export const styleTaste: Taste = {
       case 'play':
         return me.morphed ? (s.monster.hp <= strikeAvg(true) * 2 ? -1 : RATINGS.pose) : RATINGS.play + 3;
       case 'strike': {
+        if (i.target && i.target >= 3) return RATINGS.strike + shardValue(s, me, i.target - 3, true);
         if (i.target) return squadUp(s.squads![i.target - 1]!) ? 12 + 8 * squadValue(s, me, i.target - 1) : -5;
         const angle = angleFrom(s, me);
         const flair = angle === 'back' ? GRID_RATINGS.back : angle === 'side' ? GRID_RATINGS.side : 0;
