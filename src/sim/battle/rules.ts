@@ -4,7 +4,7 @@ import { onReel, roundEndGimmick } from './gimmicks';
 import { SETS, angleOf, distance, facingToward, neighbours, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, TUNING } from './tuning';
+import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, SQUAD, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -15,6 +15,7 @@ import {
   type FightDef,
   type HeroState,
   type MixId,
+  type SquadState,
 } from './types';
 
 /**
@@ -69,6 +70,15 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     state.monster.tile = set.monsterStart;
     state.monster.facing = 2;
     for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
+    if (fight.squads?.length) {
+      state.squads = fight.squads.map((unit, k) => ({
+        unit,
+        tile: set.squadStart[k]!,
+        facing: 2,
+        bodies: [0, 1, 2].map((b) => ({ id: unit * 3 + b, hp: SQUAD.bodyHp, fate: 'standing' as const })),
+      }));
+      state.grey = [];
+    }
     takeAim(fight, state);
   }
   return state;
@@ -85,7 +95,20 @@ export function occupied(s: BattleState): Set<number> {
   const out = new Set<number>();
   for (const h of s.heroes) if (h.tile !== undefined) out.add(h.tile);
   if (s.monster.tile !== undefined) out.add(s.monster.tile);
+  for (const q of s.squads ?? []) if (squadUp(q)) out.add(q.tile);
   return out;
+}
+
+/** Whether a squad still has a body standing (a beaten squad lies where it fell, and no longer blocks). */
+export const squadUp = (q: SquadState): boolean => q.bodies.some((b) => b.fate === 'standing');
+
+/** Whether a beaten squad still has a downed body that a strike could finish. */
+const finishable = (q: SquadState): boolean => !squadUp(q) && q.bodies.some((b) => b.fate === 'downed');
+
+/** Whether a hero can strike this squad from where they stand: standing bodies, or downed ones to finish. */
+export function canStrikeSquad(fight: FightDef, hero: HeroState, q: SquadState): boolean {
+  if (!squadUp(q) && !finishable(q)) return false;
+  return distance(hero.tile!, q.tile) <= strikeReach(fight, hero.tile!, q.tile);
 }
 
 /** A hero's start tile, or the nearest free tile to it (a hero running in finds their mark taken). */
@@ -172,6 +195,78 @@ function gridAttack(fight: FightDef, s: BattleState, hero: HeroState, kind: 'str
   }
   if (heightOver(fight, s, hero) > 0) addRatings(s, GRID_RATINGS.height, 'height');
   return angle;
+}
+
+/**
+ * R8.5: a hero strikes a Greyling squad. A squad with bodies standing takes the
+ * hit on its front body, unless the hero strikes from behind it or from higher
+ * ground, which reaches a body at the back. A body at 0 HP is downed. A beaten
+ * squad's downed bodies can be finished for the cameras: that Greyling is
+ * destroyed and never comes home. Squads always take the hit (no roll), since
+ * three bodies on one tile are hard to miss.
+ */
+function strikeSquad(fight: FightDef, s: BattleState, hero: HeroState, k: number, raw: number): void {
+  const q = s.squads![k]!;
+  const me = colourIndex(hero);
+  if (!squadUp(q)) {
+    const body = q.bodies.find((b) => b.fate === 'downed')!;
+    body.fate = 'destroyed';
+    body.hp = 0;
+    s.events.push({ e: 'squad-hit', hero: me, squad: k, body: body.id, dmg: 0, fate: 'destroyed' });
+    addRatings(s, GRID_RATINGS.finish, 'finish');
+    return;
+  }
+  const standing = q.bodies.filter((b) => b.fate === 'standing');
+  const h = setOf(fight)!.heights;
+  const angle = angleOf(q.tile, q.facing as Facing, hero.tile!);
+  const reachesBack = angle === 'back' || h[hero.tile!]! > h[q.tile]!;
+  const body = reachesBack && standing.length > 1 ? standing[standing.length - 1]! : standing[0]!;
+  const dmg = Math.min(body.hp, flankDamage(raw, angle));
+  body.hp -= dmg;
+  if (body.hp <= 0) body.fate = 'downed';
+  q.facing = facingToward(q.tile, hero.tile!);
+  s.events.push({ e: 'squad-hit', hero: me, squad: k, body: body.id, dmg, fate: body.fate });
+  rateAction(s, hero, RATINGS.strike);
+  if (body.fate === 'downed') addRatings(s, GRID_RATINGS.down, 'action');
+}
+
+/**
+ * R8.5: the squads' turn, after the monster's: a squad next to a hero hits them
+ * once for each body standing (halved in a suit or braced); otherwise it walks
+ * toward the nearest hero and drains the tile it left to grey.
+ */
+function squadsAct(fight: FightDef, s: BattleState): void {
+  const heights = setOf(fight)!.heights;
+  s.squads?.forEach((q, k) => {
+    if (!squadUp(q)) return;
+    const standing = s.heroes.filter((h) => !h.down);
+    if (standing.length === 0) return;
+    const next = standing.find((h) => distance(h.tile!, q.tile) === 1);
+    if (next) {
+      let dmg = 0;
+      for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
+      if (next.morphed) dmg = halve(dmg);
+      if (next.guard) dmg = halve(dmg);
+      q.facing = facingToward(q.tile, next.tile!);
+      s.events.push({ e: 'squad-attack', squad: k, target: colourIndex(next), dmg });
+      hurt(s, next, dmg);
+      return;
+    }
+    const goal = standing.reduce((a, h) => (distance(h.tile!, q.tile) < distance(a.tile!, q.tile) ? h : a));
+    const blocked = occupied(s);
+    const from = q.tile;
+    let at = from;
+    for (let n = 0; n < SQUAD.move; n++) {
+      const step = stepToward(heights, at, goal.tile!, blocked);
+      if (step < 0) break;
+      at = step;
+    }
+    if (at === from) return;
+    q.tile = at;
+    q.facing = facingToward(at, goal.tile!);
+    if (!s.grey!.includes(from)) s.grey!.push(from);
+    s.events.push({ e: 'squad-move', squad: k, from, to: at });
+  });
 }
 
 /** R8.4: each standing ally next to a striker who landed a hit may join in, for half the damage. */
@@ -275,6 +370,7 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   const me = colourIndex(hero);
   const out: BattleInput[] = [];
   if (!f || canStrike(f, state, hero)) out.push({ hero: me, act: 'strike' });
+  if (f) state.squads?.forEach((q, k) => canStrikeSquad(f, hero, q) && out.push({ hero: me, act: 'strike', target: k + 1 }));
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
   if (f) out.push({ hero: me, act: 'guard' });
@@ -337,6 +433,10 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   switch (input.act) {
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+      if (input.target) {
+        strikeSquad(fight, s, hero, input.target - 1, roll(s, lo, hi));
+        break;
+      }
       const angle = onGrid(s) ? gridAttack(fight, s, hero, 'strike') : 'front';
       if (angle === null) break;
       const dmg = hitMonster(s, flankDamage(roll(s, lo, hi), angle));
@@ -505,6 +605,7 @@ function endRound(fight: FightDef, s: BattleState): void {
   } else {
     for (let k = 0; k < fight.monster.attacks && s.heroes.some((h) => !h.down); k++) monsterAttack(fight, s);
   }
+  if (s.squads && s.heroes.some((h) => !h.down)) squadsAct(fight, s);
   watchComeback(s);
   if (s.heroes.every((h) => h.down)) {
     s.outcome = 'lost';
@@ -597,6 +698,7 @@ function stalk(fight: FightDef, s: BattleState): void {
   if (!target) return;
   const heights = setOf(fight)!.heights;
   const blocked = new Set(s.heroes.filter((h) => !h.down).map((h) => h.tile!));
+  for (const q of s.squads ?? []) if (squadUp(q)) blocked.add(q.tile);
   let at = s.monster.tile!;
   for (let k = 0; k < GRID.monsterMove; k++) {
     const next = stepToward(heights, at, target.tile!, blocked);
@@ -720,6 +822,8 @@ function clone(s: BattleState): BattleState {
     ...(s.freshMixes ? { freshMixes: [...s.freshMixes] } : {}),
     heroes: s.heroes.map((h) => ({ ...h })),
     monster: { ...s.monster, ...(s.monster.aims ? { aims: s.monster.aims.map((a) => [...a]) } : {}) },
+    ...(s.squads ? { squads: s.squads.map((q) => ({ ...q, bodies: q.bodies.map((b) => ({ ...b })) })) } : {}),
+    ...(s.grey ? { grey: [...s.grey] } : {}),
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
   };
 }

@@ -408,3 +408,86 @@ describe('mixes, the finale and team attacks on the board', () => {
     }
   });
 });
+
+describe('Greyling squads', () => {
+  const squadDuo: FightDef = { ...FIGHTS.duo!, id: 'grid-squads', set: 'stage4', squads: [4, 9] };
+  const r = battleRules(squadDuo);
+  const sq = (s: BattleState, k: number) => s.squads![k]!;
+  /** Red, suited, right next to squad 0 at the tile `side` of it (south when 2). */
+  const besideSquad = (seed: number, at: (q: number) => number, morphed = true): BattleState => {
+    const s = r.init(seed);
+    return { ...s, heroes: s.heroes.map((h, i) => (i === 0 ? { ...h, morphed, tile: at(sq(s, 0).tile) } : h)) };
+  };
+
+  it('puts each squad on its mark with three bodies named from the season roster', () => {
+    const s = r.init(1);
+    expect(s.squads!.map((q) => q.tile)).toEqual([...SETS.stage4!.squadStart]);
+    expect(sq(s, 0).bodies.map((b) => b.id)).toEqual([12, 13, 14]);
+    expect(sq(s, 1).bodies.map((b) => b.id)).toEqual([27, 28, 29]);
+    expect(s.squads!.every((q) => q.bodies.every((b) => b.fate === 'standing'))).toBe(true);
+  });
+
+  it('lets a hero next to a squad strike it, and the front body takes it', () => {
+    const s = besideSquad(1, (t) => t + 1);
+    const legal = legalInputs(s, squadDuo);
+    expect(legal.some((i) => i.act === 'strike' && i.hero === 0 && i.target === 1)).toBe(true);
+    const after = r.step(s, { hero: 0, act: 'strike', target: 1 });
+    const hit = after.events.find((e) => e.e === 'squad-hit') as { body: number; dmg: number };
+    expect(hit.body).toBe(12);
+    expect(sq(after, 0).bodies[0]!.hp).toBe(sq(s, 0).bodies[0]!.hp - hit.dmg);
+  });
+
+  it('reaches a body at the back from higher ground', () => {
+    const s = besideSquad(1, (t) => t + 6);
+    const after = r.step(s, { hero: 0, act: 'strike', target: 1 });
+    expect((after.events.find((e) => e.e === 'squad-hit') as { body: number }).body).toBe(14);
+  });
+
+  it('reaches a body at the back from behind the squad', () => {
+    const s = besideSquad(1, (t) => t - 6);
+    expect(sq(s, 0).facing).toBe(2);
+    const after = r.step(s, { hero: 0, act: 'strike', target: 1 });
+    expect((after.events.find((e) => e.e === 'squad-hit') as { body: number }).body).toBe(14);
+  });
+
+  it('downs a body at 0 HP, beats the squad when all three are down, and only then lets a strike finish one', () => {
+    let s = besideSquad(1, (t) => t + 6);
+    s = { ...s, squads: s.squads!.map((q, k) => (k === 0 ? { ...q, bodies: q.bodies.map((b) => ({ ...b, hp: 1 })) } : q)) };
+    const play = (st: BattleState) => (st.heroes[1]!.acted || st.heroes[1]!.down ? st : r.step(st, { hero: 1, act: 'play' }));
+    for (let k = 0; k < 3; k++) {
+      s = r.step(s, { hero: 0, act: 'strike', target: 1 });
+      s = play(s);
+    }
+    expect(sq(s, 0).bodies.every((b) => b.fate === 'downed')).toBe(true);
+    const finish = legalInputs(s, squadDuo).find((i) => i.act === 'strike' && i.hero === 0 && i.target === 1);
+    if (finish && !s.heroes[0]!.down) {
+      const after = r.step(s, finish);
+      expect(sq(after, 0).bodies.filter((b) => b.fate === 'destroyed')).toHaveLength(1);
+      expect(after.events.some((e) => e.e === 'ratings' && e.why === 'finish')).toBe(true);
+    }
+  });
+
+  it('hits a hero next to it once per body standing, and walks toward the far ones, draining the floor', () => {
+    const s = besideSquad(3, (t) => t + 6, false);
+    const after = r.step(r.step(s, { hero: 0, act: 'play' }), { hero: 1, act: 'play' });
+    const attack = after.events.find((e) => e.e === 'squad-attack' && e.squad === 0) as { dmg: number; target: number };
+    expect(attack.target).toBe(0);
+    expect(attack.dmg).toBeGreaterThanOrEqual(3);
+    expect(attack.dmg).toBeLessThanOrEqual(6);
+    const walk = after.events.find((e) => e.e === 'squad-move' && e.squad === 1) as { from: number };
+    expect(walk).toBeDefined();
+    expect(after.grey).toContain(walk.from);
+  });
+
+  it('never lets a hero walk onto a squad', () => {
+    const s = r.init(1);
+    for (const i of legalInputs(s, squadDuo)) if (i.act === 'move') expect(s.squads!.map((q) => q.tile)).not.toContain(i.to);
+  });
+
+  it('plays to the end from any legal inputs, the same way every time', () => {
+    for (const seed of [1, 2, 3]) {
+      const a = randomPlay(squadDuo, seed);
+      expect(hashState(randomPlay(squadDuo, seed))).toBe(hashState(a));
+    }
+  });
+});

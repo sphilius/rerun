@@ -83,6 +83,14 @@ function describe(e: BattleEvent): string {
       return e.angle === 'back' ? `${name(e.hero)} hits it from behind!` : `${name(e.hero)} hits it from the side.`;
     case 'guard':
       return `${name(e.hero)} braces.`;
+    case 'squad-hit':
+      return e.fate === 'destroyed'
+        ? `${name(e.hero)} finishes a downed Greyling for the cameras. That one is not coming home.`
+        : `${name(e.hero)} hits a Greyling for ${e.dmg}${e.fate === 'downed' ? '. It goes down.' : '.'}`;
+    case 'squad-attack':
+      return `The Greylings hit ${name(e.target)} for ${e.dmg}.`;
+    case 'squad-move':
+      return 'The Greylings shuffle closer, draining the floor to grey.';
     case 'team':
       return `${name(e.hero)} jumps in for ${e.dmg}!`;
     case 'stalk':

@@ -25,6 +25,26 @@ export interface FightDef {
   reel?: readonly MixId[];
   /** R8: the stage set (grid.ts SETS) the fight is played on. A fight without one is the R1 battle with no board. */
   set?: string;
+  /**
+   * R8.5, grid fights: the Greyling squads on the board, by their unit number in
+   * the season's roster (0 to 70). Unit u is bodies 3u, 3u + 1 and 3u + 2.
+   */
+  squads?: readonly number[];
+}
+
+/** One Greyling: a person from the 2006 audience. Only a body that is not destroyed comes home. */
+export interface BodyState {
+  id: number;
+  hp: number;
+  fate: 'standing' | 'downed' | 'destroyed';
+}
+
+/** R8.5: a squad of three Greylings on one tile, front body first. It moves and attacks as one. */
+export interface SquadState {
+  unit: number;
+  tile: number;
+  facing: number;
+  bodies: BodyState[];
 }
 
 export interface MonsterDef {
@@ -117,6 +137,12 @@ export type BattleEvent =
   | { e: 'miss'; hero: number }
   /** R8: a hit from the side or from behind, which does more. */
   | { e: 'flank'; hero: number; angle: 'side' | 'back' }
+  /** R8.5: a hero hit a Greyling (`body` is its roster id); `fate` is what became of it. */
+  | { e: 'squad-hit'; hero: number; squad: number; body: number; dmg: number; fate: 'standing' | 'downed' | 'destroyed' }
+  /** R8.5: a squad hit a hero, one blow per body standing. */
+  | { e: 'squad-attack'; squad: number; target: number; dmg: number }
+  /** R8.5: a squad walked and drained the tile it left to grey. */
+  | { e: 'squad-move'; squad: number; from: number; to: number }
   /** R8.4: an ally next to the striker joined in. */
   | { e: 'team'; hero: number; dmg: number }
   /** R8.3: a hero braced. */
@@ -143,7 +169,7 @@ export type BattleEvent =
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
@@ -177,6 +203,9 @@ export interface BattleState {
   monster: MonsterState;
   /** R8, grid fights only: the colour index of the hero who has moved and must act next, or -1. */
   moving?: number;
+  /** R8.5: the Greyling squads, and the tiles they have drained to grey. */
+  squads?: SquadState[];
+  grey?: number[];
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;
@@ -187,7 +216,8 @@ export interface BattleState {
  * so an input means the same thing in every fight.
  */
 export type BattleAction =
-  | { act: 'strike' }
+  /** `target` 1 or 2 strikes that Greyling squad (R8.5); absent strikes the monster. */
+  | { act: 'strike'; target?: number }
   | { act: 'morph' }
   | { act: 'play' }
   | { act: 'distract' }

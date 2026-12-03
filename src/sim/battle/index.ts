@@ -1,5 +1,5 @@
 export * from './types';
-export { AUDIENCE_HIT, AUDIENCE_HP_PCT, AUDIENCE_MAX, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, LAUGH, MIX, RATINGS, RECAP, RERUN, STATIC, TUNING, GRID, GRID_RATINGS } from './tuning';
+export { AUDIENCE_HIT, AUDIENCE_HP_PCT, AUDIENCE_MAX, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, LAUGH, MIX, RATINGS, RECAP, RERUN, STATIC, TUNING, GRID, GRID_RATINGS, SQUAD } from './tuning';
 export { roundsToGimmick, onReel } from './gimmicks';
 export { EXTRAS_HP, FIGHTS, MAX_ROUNDS, WAVES, extras, laughTrack, staticMonster, theRecap, theRerun } from './fights';
 export { MIXES, mixFor, type MixDef } from './mixes';
@@ -8,6 +8,8 @@ export {
   angleTo,
   battleRules,
   canStrike,
+  canStrikeSquad,
+  squadUp,
   flankDamage,
   heightOver,
   hitChance,

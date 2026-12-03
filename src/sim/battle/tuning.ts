@@ -150,6 +150,14 @@ export const GRID = {
   teamChance: 30,
 } as const;
 
+/** R8.5: Greyling squads. Placeholders until the bots tune them. */
+export const SQUAD = {
+  bodyHp: 6,
+  /** Each standing body's blow when the squad attacks a hero next to it. */
+  hit: [1, 2] as const,
+  move: 2,
+} as const;
+
 /** R8: ratings for playing the board well. */
 export const GRID_RATINGS = {
   side: 1,
@@ -162,4 +170,8 @@ export const GRID_RATINGS = {
   dodge: 1,
   /** Bracing (R8.3). */
   guard: 1,
+  /** Downing a Greyling (R8.5). */
+  down: 2,
+  /** Finishing a downed Greyling for the cameras: it never comes home (R8.5). */
+  finish: 4,
 } as const;
