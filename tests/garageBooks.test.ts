@@ -9,9 +9,9 @@ const withBest = (scores: Record<string, number>): SaveData =>
 describe('the Garage books', () => {
   it('make the budget the season score minus what was spent', () => {
     const s = withBest({ pilot: 190, 'previously-on': 280 });
-    expect(garageBooks(s)).toEqual({ season: 470, spent: 0, budget: 470 });
+    expect(garageBooks(s)).toEqual({ season: 470, sightings: 0, spent: 0, budget: 470 });
     const bought = buyPart(s, 'steel-frame');
-    expect(garageBooks(bought)).toEqual({ season: 470, spent: 140, budget: 330 });
+    expect(garageBooks(bought)).toEqual({ season: 470, sightings: 0, spent: 140, budget: 330 });
     expect(spentOn(['steel-fist', 'nope'])).toBe(PARTS.arms[1]!.cost);
   });
 

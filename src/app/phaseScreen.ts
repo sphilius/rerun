@@ -460,7 +460,7 @@ export class PhaseScreen {
     const banked = state.banked;
     this.top.innerHTML = '';
     const show = div('rr-show');
-    show.append(span('rr-logo', SHOW.name), span('rr-ep', `Episode ${this.script.number}: ${this.script.title}`));
+    show.append(span('rr-logo', SHOW.name), span('rr-ep', this.script.number ? `Episode ${this.script.number}: ${this.script.title}` : this.script.title));
     // The ratings-feed dial (R4.8): from episode 3, tonight's audience is always in sight.
     if (this.ep.dial) show.appendChild(span('rr-dial', `Audience: ${AUDIENCE_NAMES[this.ep.audience ?? 0]} (${this.ep.audience ?? 0} of 3) · ${dialEffect(this.ep.audience ?? 0)}`));
     this.top.appendChild(show);

@@ -70,7 +70,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
       text('rr-g-where', after ? 'The Garage, after the fight' : 'The Garage'),
       text('rr-g-title', after ? 'Repair and refit the Chroma Colossus' : `Build the Chroma Colossus against ${def.monster.name}`),
       ...(after ? [text('rr-g-next', "Nobody knows what next week's monster will be. What you fit now is what launches.")] : []),
-      text('rr-g-budget', `${SHOW.service}'s parts budget: ${books.budget} ratings (season score ${books.season}, spent ${books.spent}). Parts stay bought.`),
+      text('rr-g-budget', `${SHOW.service}'s parts budget: ${books.budget} ratings (season score ${books.season}${books.sightings ? `, sightings ${books.sightings}` : ''}, spent ${books.spent}). Parts stay bought.`),
     );
     const grid = document.createElement('div');
     grid.className = 'rr-g-grid';

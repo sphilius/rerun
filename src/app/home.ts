@@ -12,7 +12,7 @@ import { reelLine } from './view/reel';
  * show now streams it. The home screen is plain DOM, so its first frame draws
  * at once with no network; the episode code loads behind it.
  */
-export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' };
+export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' } | { kind: 'map' } | { kind: 'sighting'; id: string };
 
 const ART: Record<string, string> = {
   pilot: 'radial-gradient(circle at 70% 35%, #b45be0 0, #4a1f66 38%, #0d0a14 75%)',
@@ -70,6 +70,11 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
         e.preventDefault();
         moveFocus(scope, e.key);
+        return;
+      }
+      if ((e.key === 'c' || e.key === 'C') && !detail) {
+        e.preventDefault();
+        choose({ kind: 'map' });
       }
     };
     window.addEventListener('keydown', onKey);
@@ -86,8 +91,11 @@ function topBar(choose: (c: HomeChoice) => void): HTMLElement {
   gear.dataset.row = '0';
   const room = btn('hc-gear', "Director's Room", () => choose({ kind: 'room' }));
   room.dataset.row = '0';
+  // R11.3: the City map, with the Greyling sightings between episodes.
+  const map = btn('hc-gear', 'City map (C)', () => choose({ kind: 'map' }));
+  map.dataset.row = '0';
   const right = div('hc-top-right');
-  right.append(room, gear);
+  right.append(map, room, gear);
   bar.append(brand, nav, right);
   return bar;
 }

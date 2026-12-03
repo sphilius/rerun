@@ -1,5 +1,6 @@
 import { GREYLINGS, type SaveData } from '../../save/save';
 import { SEASON, hasAired } from '../../story';
+import { SIGHTINGS } from '../../sim/episode';
 
 /**
  * The season so far (R4.9): the aired episodes, which have been watched, and
@@ -15,7 +16,7 @@ export interface SeasonSummary {
   episodes: { number: number; title: string; best: number | null; slot: string | null }[];
   /** R6: the ending the finale's best run took, once the finale is watched. */
   ending: 'end' | 'record' | null;
-  /** R8.13: of the 2006 audience, how many will come home: everyone but the Greylings destroyed in each episode's last won run. */
+  /** R8.13: of the 2006 audience, how many will come home: everyone but the Greylings destroyed in each episode's last won run, and (R11) in each sighting's. */
   comingHome: number;
 }
 
@@ -32,7 +33,7 @@ export function seasonSummary(save: SaveData): SeasonSummary {
     complete: episodes.length > 0 && watched === episodes.length,
     episodes,
     ending: SEASON.map((e) => save.episodes[e.id]?.ending).find((x) => x !== undefined) ?? null,
-    comingHome: GREYLINGS - new Set(SEASON.flatMap((e) => save.episodes[e.id]?.lost ?? [])).size,
+    comingHome: GREYLINGS - new Set([...SEASON, ...SIGHTINGS].flatMap((e) => save.episodes[e.id]?.lost ?? [])).size,
   };
 }
 

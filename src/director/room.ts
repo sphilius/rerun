@@ -2,10 +2,10 @@ import type { SaveData } from '../save/save';
 import { episodeCodec } from '../save/episodeCodec';
 import { BadShareCode, decodeShareCode, normalise } from '../save/shareCode';
 import { IllegalInput, runReplay } from '../sim/core';
-import { AUDIENCE_NAMES, EPISODE_VERSION, audienceOfRulesId, episodeFromRulesId, episodeRules, reelOfRulesId, type EpisodeDef, type EpisodeInput, type ReportCard } from '../sim/episode';
+import { AUDIENCE_NAMES, EPISODE_VERSION, SIGHTINGS, audienceOfRulesId, sightingById, episodeFromRulesId, episodeRules, reelOfRulesId, type EpisodeDef, type EpisodeInput, type ReportCard } from '../sim/episode';
 import { MIXES } from '../sim/battle';
 import { halcyonSlot } from '../rank/slot';
-import { SEASON } from '../story';
+import { SEASON, SIGHTING_SCRIPTS } from '../story';
 
 /**
  * The Director's Room (R6.8, cut line 1): every share code is checked by
@@ -80,13 +80,13 @@ export function checkCode(text: string): CheckedRun | BadCode {
     code: grouped(text),
     episode,
     number: season?.number ?? 0,
-    title: season?.title ?? episode.id,
+    title: season?.title ?? SIGHTING_SCRIPTS[episode.id]?.title ?? episode.id,
     seed: replay.seed,
     inputs: replay.inputs,
     won,
     score: run.score,
     report: run.state.report,
-    slot: halcyonSlot(run.state.report, season?.par ?? 1, won).slot,
+    slot: halcyonSlot(run.state.report, season?.par ?? sightingById(episode.id)?.par ?? 1, won).slot,
     audience: episode.dial ? AUDIENCE_NAMES[audienceOfRulesId(replay.rules)]! : AUDIENCE_NAMES[0],
     reel: reel ? reel.map((id) => MIXES.find((m) => m.id === id)?.name ?? id) : null,
     ending: run.state.report.ending ?? null,
@@ -124,7 +124,7 @@ export interface RoomShelf {
   entries: RoomEntry[];
 }
 
-/** Every checked run in the room, per episode in season order, best score first. Codes that no longer replay are left out. */
+/** Every checked run in the room, per episode in season order then per sighting, best score first. Codes that no longer replay are left out. */
 export function roomShelves(save: SaveData): RoomShelf[] {
   const seen = new Set<string>();
   const entries: RoomEntry[] = [];
@@ -135,12 +135,14 @@ export function roomShelves(save: SaveData): RoomShelf[] {
     const run = checkCode(code);
     if (run.ok) entries.push({ run, yours });
   };
-  for (const e of SEASON) {
+  // R11: the sightings get shelves after the episodes, numbered 0.
+  const playable = [...SEASON.map((e) => ({ id: e.id, number: e.number, title: e.title })), ...SIGHTINGS.map((s) => ({ id: s.id, number: 0, title: SIGHTING_SCRIPTS[s.id]?.title ?? s.id }))];
+  for (const e of playable) {
     const best = save.episodes[e.id]?.bestCode;
     if (best) add(best, true);
   }
   for (const code of save.room) add(code, false);
-  return SEASON.flatMap((e) => {
+  return playable.flatMap((e) => {
     const mine = entries.filter((x) => x.run.episode.id === e.id);
     if (!mine.length) return [];
     const sorted = mine.map((x, i) => ({ x, i })).sort((a, b) => b.x.run.score - a.x.run.score || Number(b.x.yours) - Number(a.x.yours) || a.i - b.i).map((s) => s.x);

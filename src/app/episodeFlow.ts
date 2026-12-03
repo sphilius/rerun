@@ -1,7 +1,7 @@
 import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteEnding, noteLost, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
-import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
+import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, sightingById, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type FitInput, type GiantDef } from '../sim/giant';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
@@ -33,7 +33,9 @@ export function freshSeed(): number {
 
 export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, start: EpisodeStart, session?: Session): Promise<{ state: EpisodeState; after: AfterEpisode }> {
   const watching = isWatching();
-  await playOpening(root, script, start.resumed || autoActive() || loadSave().settings.skipIntro, session);
+  // R11.3: a sighting has no opening titles and never takes the season's resume slot.
+  const side = sightingById(ep.id) !== undefined;
+  await playOpening(root, script, side || start.resumed || autoActive() || loadSave().settings.skipIntro, session);
   const whole = start.resumed || watching ? () => undefined : stopwatch('episode');
   const rules = episodeRules(ep);
   const { seed } = start;
@@ -42,7 +44,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   let screen: PhaseScreen | null = null;
   let at = start.step;
   // Watching a share code (R6.8) saves nothing: it is someone's run, not yours.
-  const keep = () => (watching ? undefined : saveQuietly((s) => setInProgress(s, progressOf(ep, seed, inputs, at))));
+  const keep = () => (watching || side ? undefined : saveQuietly((s) => setInProgress(s, progressOf(ep, seed, inputs, at))));
   const apply = (input: EpisodeInput) => {
     inputs.push(input);
     state = rules.step(state, input);
@@ -65,7 +67,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     if (watching || banked || state.outcome !== 'won') return;
     banked = true;
     saveQuietly((s) => {
-      const done = setInProgress(s, null);
+      const done = side ? s : setInProgress(s, null);
       const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
       const kept = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
       // R6: the finale keeps the ending its best run took, and every ending seen.
@@ -75,7 +77,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   const result = () => {
     const code = encodeShareCode({ rules: rules.id, version: EPISODE_VERSION, seed, inputs }, episodeCodec);
     const score = rules.score(state);
-    const par = SEASON.find((e) => e.id === ep.id)?.par ?? 1;
+    const par = SEASON.find((e) => e.id === ep.id)?.par ?? sightingById(ep.id)?.par ?? 1;
     return { code, score, slot: halcyonSlot(state.report, par, state.outcome === 'won') };
   };
   // R8.15: after a won episode's last fight, before the tag and stinger, the Garage for next week's giant.
@@ -141,7 +143,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     if (state.outcome === 'won') whole();
     const { code, score, slot } = result();
     if (state.outcome === 'won') bank(code, score, slot);
-    if (!watching) saveQuietly((s) => setInProgress(s, null));
+    if (!watching && !side) saveQuietly((s) => setInProgress(s, null));
     return { state, after: await endCard(root, ep, script, state, score, code, slot, watching) };
   } finally {
     screen?.dispose();
@@ -237,6 +239,8 @@ const ART: Record<string, [string, string]> = {
   'garage-five': ['The garage', 'linear-gradient(160deg,#3a3326,#ee6fb055)'],
   'dark-city': ['The city, screens off', 'radial-gradient(circle at 50% 20%,#1a1a26,#000 70%)'],
   renewal: ['Every screen in the city', 'linear-gradient(90deg,#e6394666,#2f6fde66,#f4c43066,#2fa84f66,#ee6fb066),#0b0b12'],
+  arcade: ['The Old Arcade', 'repeating-linear-gradient(90deg,#b45be022 0 4px,transparent 4px 22px),radial-gradient(circle at 50% 70%,#2a1a3a,#07070c 75%)'],
+  tram: ['The Tram Depot', 'repeating-linear-gradient(0deg,#ffffff0c 0 2px,transparent 2px 30px),linear-gradient(170deg,#2a2f38,#0b0b12 70%)'],
   'next-time': ['Next time on Chroma Crew!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
@@ -316,7 +320,9 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
   // A replay from the Director's Room counts down to nothing and goes back to the room.
   const plan: ReturnType<typeof autoplayPlan> = watching
     ? { primary: { kind: 'home' }, label: "Back to the Director's Room", countdown: null, upcoming: null }
-    : autoplayPlan(ep.id, won, loadSave().settings.autoplay);
+    : sightingById(ep.id)
+      ? { primary: won ? { kind: 'home' } : { kind: 'again' }, label: won ? 'Back to the City map' : 'Try again', countdown: null, upcoming: null }
+      : autoplayPlan(ep.id, won, loadSave().settings.autoplay);
   if (watching) card.appendChild(text('rr-label', "Director's Room: a replay, re-run from its share code"));
   card.append(
     text('rr-t-show', won ? `"${script.title}": that's a wrap` : 'The network cut the feed'),
@@ -426,7 +432,7 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     };
     const main = button(`${plan.label} (Enter)`, 'rr-e-main', () => finish(plan.primary));
     if (plan.primary.kind !== 'again' && !watching) button('Play again', 'rr-e-alt', () => finish({ kind: 'again' }));
-    if (plan.primary.kind !== 'home') button('Back to Evermore', 'rr-e-alt', () => finish({ kind: 'home' }));
+    if (plan.primary.kind !== 'home') button(sightingById(ep.id) ? 'Back to the City map' : 'Back to Evermore', 'rr-e-alt', () => finish({ kind: 'home' }));
     const cancelBtn = button('Cancel autoplay (Esc)', 'rr-e-alt', cancel);
     const tick = () => {
       if (left === null) return;

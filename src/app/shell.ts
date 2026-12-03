@@ -34,6 +34,17 @@ export async function startApp(root: HTMLElement): Promise<never> {
       opened = undefined;
       continue;
     }
+    if (choice.kind === 'map') {
+      const { showCityMap } = await import('./cityMap');
+      const pick = await showCityMap(root);
+      queued = pick.kind === 'home' ? null : pick.kind === 'play' ? { kind: 'play', id: pick.id, resume: false } : pick;
+      continue;
+    }
+    if (choice.kind === 'sighting') {
+      const next = await playSighting(root, choice.id);
+      queued = next === 'again' ? choice : next === 'map' ? { kind: 'map' } : null;
+      continue;
+    }
     const [f, e, s, r, d, rl] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('./view/dial'), import('./view/reel')]);
     const base: EpisodeDef | undefined = e.EPISODES[choice.id];
     const script = s.SCRIPTS[choice.id];
@@ -61,6 +72,29 @@ export async function startApp(root: HTMLElement): Promise<never> {
 }
 
 /**
+ * R11.3: a Greyling sighting from the City map, a short side fight with no
+ * opening titles and no audience dial. Then another go, the map, or Evermore
+ * when the pause screen's "Back to Evermore" ended it.
+ */
+async function playSighting(root: HTMLElement, id: string): Promise<'again' | 'map' | 'home'> {
+  const [f, e, s, r] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume')]);
+  const ep = e.sightingById(id)?.ep;
+  const script = s.playableScript(id);
+  if (!ep || !script) return 'map';
+  setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);
+  const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });
+  try {
+    const { after } = await f.playEpisode(root, ep, script, r.freshStart(ep, f.freshSeed()), session);
+    return after.kind === 'again' ? 'again' : 'map';
+  } catch (err) {
+    if (!(err instanceof ExitToHome)) throw err;
+    return 'home';
+  } finally {
+    session.end();
+  }
+}
+
+/**
  * The Director's Room (R6.8). Watch replays a checked run from its own seed
  * with its recorded inputs, saves nothing, and comes back to the room; returns
  * true when the room should open again.
@@ -70,7 +104,7 @@ async function directorsRoom(root: HTMLElement, opened?: string): Promise<boolea
   const pick = await openRoom(root, opened);
   if (pick.kind !== 'watch') return false;
   const [f, s, r] = await Promise.all([import('./episodeFlow'), import('../story'), import('./resume')]);
-  const script = s.SCRIPTS[pick.run.episode.id];
+  const script = s.playableScript(pick.run.episode.id);
   if (!script) return true;
   setTimingsEnabled(false);
   startWatching(pick.run.inputs);
