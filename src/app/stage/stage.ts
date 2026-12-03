@@ -352,6 +352,7 @@ export class Stage {
         m.visible = b.fate !== 'destroyed';
         m.rotation.z = b.fate === 'downed' ? Math.PI / 2 : 0;
         m.position.y = b.fate === 'downed' ? 0.2 : 0.42;
+        if (b.fate === 'destroyed') ashFor(rig.group, m).scale.setScalar(1);
       }
     });
     this.aims = (state.monster.aims ?? []).map((a) => [...a]);
@@ -1131,6 +1132,8 @@ export class Stage {
           body.visible = cue.fate !== 'destroyed';
           body.rotation.z = cue.fate === 'downed' ? Math.PI / 2 : 0;
           body.position.y = cue.fate === 'downed' ? 0.2 : 0.42;
+          // R8.16: a Greyling finished for the cameras crumbles to ash and a 2006 ticket stub.
+          if (cue.fate === 'destroyed') void this.tween(500, (k) => ashFor(q.group, body).scale.setScalar(Math.max(0.05, k)));
         }
         const top = q.group.position.clone().add(new THREE.Vector3(0, 1.4, 0));
         this.float(top, cue.fate === 'standing' ? `-${cue.dmg}` : cue.fate === 'downed' ? 'DOWN' : 'GONE', '#ffffff');
@@ -1288,4 +1291,28 @@ function disposeTree(root: THREE.Object3D): void {
       (Array.isArray(o.material) ? o.material : [o.material]).forEach((x: THREE.Material) => x.dispose());
     }
   });
+}
+
+/**
+ * R8.16: the ash a destroyed Greyling leaves where it fell, with a 2006 ticket
+ * stub on top, made once per body and kept for the rest of the fight.
+ */
+function ashFor(squad: THREE.Group, body: THREE.Mesh): THREE.Group {
+  const kept = body.userData.ash as THREE.Group | undefined;
+  if (kept) return kept;
+  const ash = new THREE.Group();
+  const pile = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.16, 9), new THREE.MeshStandardMaterial({ color: 0x55555c, roughness: 1 }));
+  pile.position.y = 0.08;
+  const stub = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.012, 0.12), new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.8 }));
+  stub.position.set(0.06, 0.165, 0.02);
+  stub.rotation.set(0.25, 0.6, 0);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.014, 0.122), new THREE.MeshStandardMaterial({ color: 0x9b2a2a, roughness: 0.8 }));
+  band.position.x = -0.09;
+  stub.add(band);
+  ash.add(pile, stub);
+  ash.position.set(body.position.x, 0, body.position.z);
+  ash.scale.setScalar(0.05);
+  squad.add(ash);
+  body.userData.ash = ash;
+  return ash;
 }

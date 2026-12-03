@@ -16,7 +16,7 @@ import { autoplayPlan, type AfterEpisode } from './view/autoplay';
 import { reportRows } from './view/model';
 import { dialEffect } from './view/dial';
 import { endingLine, isLastAired, seasonSummary } from './view/season';
-import { budgetLine } from './view/garage';
+import { budgetLine, nextGarageGiant, openingLoadout } from './view/garage';
 import { shareLink } from '../director/link';
 
 /**
@@ -49,10 +49,47 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     keep();
   };
   // R5: a Garage giant takes its parts before the fight, and again on a retake.
+  // R8.15: the crew fits the Colossus in the Garage at the end of the episode
+  // before, so the fight launches with that; only a save that has never been
+  // to the Garage opens it here.
   const fitIfNeeded = async () => {
     const phase = phaseOf(ep, state);
     if (phase.kind !== 'giant' || !state.giant || !needsFit(phase.giant, state.giant)) return;
-    apply(watching ? await autoInput(ep, state) : { titan: 'fit', loadout: await chooseLoadout(root, phase.giant, session) });
+    if (watching) return apply(await autoInput(ep, state));
+    const save = loadSave();
+    apply({ titan: 'fit', loadout: save.garage.prepared ? openingLoadout(save) : await chooseLoadout(root, phase.giant, session) });
+  };
+  // The won run is banked once: before the end-of-episode Garage (so tonight's ratings are in its budget), or at the end card.
+  let banked = false;
+  const bank = (code: string, score: number, slot: SlotResult) => {
+    if (watching || banked || state.outcome !== 'won') return;
+    banked = true;
+    saveQuietly((s) => {
+      const done = setInProgress(s, null);
+      const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
+      const kept = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
+      // R6: the finale keeps the ending its best run took, and every ending seen.
+      return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
+    });
+  };
+  const result = () => {
+    const code = encodeShareCode({ rules: rules.id, version: EPISODE_VERSION, seed, inputs }, episodeCodec);
+    const score = rules.score(state);
+    const par = SEASON.find((e) => e.id === ep.id)?.par ?? 1;
+    return { code, score, slot: halcyonSlot(state.report, par, state.outcome === 'won') };
+  };
+  // R8.15: after a won episode's last fight, before the tag and stinger, the Garage for next week's giant.
+  let repaired = false;
+  const repairs = async () => {
+    if (watching || repaired || state.outcome !== 'won' || !rules.isOver(state)) return;
+    repaired = true;
+    const next = nextGarageGiant(ep.id);
+    if (!next) return;
+    screen?.dispose();
+    screen = null;
+    const r = result();
+    bank(r.code, r.score, r.slot);
+    await chooseLoadout(root, next, session, true);
   };
 
   try {
@@ -60,6 +97,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       const step = script.order[at]!;
       keep();
       if ('scene' in step) {
+        await repairs();
         const scene = script.scenes.find((s) => s.id === step.scene)!;
         // R6: an ending's scenes play only after that ending was chosen.
         if (scene.ending && scene.ending !== state.report.ending) continue;
@@ -97,21 +135,13 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       }
       if (state.outcome === 'lost') break;
     }
+    await repairs();
     screen?.dispose();
     screen = null;
-    const code = encodeShareCode({ rules: rules.id, version: EPISODE_VERSION, seed, inputs }, episodeCodec);
     if (state.outcome === 'won') whole();
-    const score = rules.score(state);
-    const par = SEASON.find((e) => e.id === ep.id)?.par ?? 1;
-    const slot = halcyonSlot(state.report, par, state.outcome === 'won');
-    if (!watching) saveQuietly((s) => {
-      const done = setInProgress(s, null);
-      if (state.outcome !== 'won') return done;
-      const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
-      const kept = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
-      // R6: the finale keeps the ending its best run took, and every ending seen.
-      return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
-    });
+    const { code, score, slot } = result();
+    if (state.outcome === 'won') bank(code, score, slot);
+    if (!watching) saveQuietly((s) => setInProgress(s, null));
     return { state, after: await endCard(root, ep, script, state, score, code, slot, watching) };
   } finally {
     screen?.dispose();
@@ -168,9 +198,9 @@ function chooseEnding(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, 
 }
 
 /** The Garage's parts for a Garage giant (R5.5): the Garage screen, loaded when an episode first needs it. */
-async function chooseLoadout(root: HTMLElement, def: GiantDef, session?: Session): Promise<number> {
+async function chooseLoadout(root: HTMLElement, def: GiantDef, session?: Session, after = false): Promise<number> {
   const { openGarage } = await import('./garage');
-  return openGarage(root, def, session);
+  return openGarage(root, def, session, after);
 }
 
 /** Saving is a convenience; the game runs without it. */
