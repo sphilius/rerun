@@ -1,4 +1,4 @@
-import { partsOf } from '../../sim/garage';
+import { FORMS, partsOf, type FormId } from '../../sim/garage';
 import type { GiantDef } from '../../sim/giant';
 
 /**
@@ -23,17 +23,39 @@ export function mechsFor(giantId: string): Mech[] {
   return MECHS.slice(0, CREW[giantId] ?? 0);
 }
 
+/** R10: each form's model. */
+export const FORM_MODELS: Record<FormId, string> = {
+  'chroma-colossus': 'model:combo-a-colossus',
+  guardian: 'model:combo-b-guardian',
+  'sky-form': 'model:combo-c-skyform',
+  'broken-colossus': 'model:combo-no-pink',
+  'siege-shell': 'model:combo-siege-shell',
+  'ground-knight': 'model:combo-ground-knight',
+  'sky-trio': 'model:combo-sky-trio',
+};
+
+/** R10: the form a giant shows: the one fitted, else the fight's default; undefined for a fight with no forms. */
+const shownForm = (def: Pick<GiantDef, 'form' | 'forms'>): number | undefined => def.form ?? def.forms?.[0];
+
 /**
  * The combined form's model use, or null when the Colossus is still the
- * foam prop with the mechs inside it (the Pilot and Previously On). In the
- * finale the fitted body picks one of the three five-mech forms: the foam
- * body the classic Colossus, the steel frame the heavy Guardian, the bounce
- * core the light Skyform.
+ * foam prop with the mechs inside it (the Pilot and Previously On). Since
+ * R10 the form picked in the Garage's bays decides it. A giant without forms
+ * keeps the R7.19 rule: four mechs make the form with no Pink, and in the
+ * finale the fitted body picks one of the three five-mech forms.
  */
-export function formFor(def: Pick<GiantDef, 'id' | 'fitted'>): string | null {
+export function formFor(def: Pick<GiantDef, 'id' | 'fitted' | 'form' | 'forms'>): string | null {
+  const k = shownForm(def);
+  if (k !== undefined) return FORM_MODELS[FORMS[k]!.id];
   const n = CREW[def.id] ?? 0;
   if (n === 4) return 'model:combo-no-pink';
   if (n < 5) return null;
   const body = def.fitted === undefined ? 'foam-body' : partsOf(def.fitted)[1]!.id;
   return body === 'steel-frame' ? 'model:combo-b-guardian' : body === 'bounce-core' ? 'model:combo-c-skyform' : 'model:combo-a-colossus';
+}
+
+/** R10: the mechs that fly in and lock together: the form's own (a mech's index is its pilot's colour), else the crew so far. */
+export function dockingMechs(def: Pick<GiantDef, 'id' | 'form' | 'forms'>): Mech[] {
+  const k = shownForm(def);
+  return k === undefined ? mechsFor(def.id) : FORMS[k]!.mechs.map((c) => MECHS[c]!);
 }

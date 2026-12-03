@@ -10,7 +10,7 @@ import { act, firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
-import { FLIES, formFor, mechsFor } from '../view/mechs';
+import { FLIES, dockingMechs, formFor } from '../view/mechs';
 import { audio } from '../audio';
 
 /**
@@ -668,7 +668,7 @@ export class Stage {
    * the prop. View only.
    */
   private async mechsArrive(def: GiantDef, titan: THREE.Group): Promise<void> {
-    const mechs = mechsFor(def.id);
+    const mechs = dockingMechs(def);
     const form = formFor(def);
     const [models, combo] = await Promise.all([
       Promise.all(mechs.map((m) => modelCopy(`model:mech-${m}`, FLIES.has(m) ? 2.2 : 2.6))),
@@ -1326,6 +1326,23 @@ export class Stage {
           m.position.lerpVectors(far, home, k);
           m.rotation.z = -(1 - k) * 0.9;
         });
+        return;
+      }
+      case 'domes': {
+        // R10: the Guardian's shoulder domes throw a shield over the building.
+        if (!this.building) return;
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(3.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
+        );
+        dome.position.copy(this.building.position);
+        dome.scale.set(1, 2.8, 1);
+        this.world.add(dome);
+        this.flashScreen('#9fd4ff33');
+        await this.tween(700, (k) => (dome.material.opacity = Math.sin(k * Math.PI) * 0.45));
+        this.world.remove(dome);
+        dome.geometry.dispose();
+        dome.material.dispose();
         return;
       }
       case 'brace':

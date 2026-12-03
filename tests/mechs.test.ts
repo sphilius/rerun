@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FLIES, MECHS, formFor, mechsFor } from '../src/app/view/mechs';
+import { FLIES, FORM_MODELS, MECHS, dockingMechs, formFor, mechsFor } from '../src/app/view/mechs';
+import { FORMS, formIndex } from '../src/sim/garage';
 import { loadoutFromIds } from '../src/sim/garage';
 import { GIANTS } from '../src/sim/giant';
 import { SCRIPTS } from '../src/story';
@@ -40,8 +41,24 @@ describe('the mechs in each giant fight', () => {
     expect(formFor({ id: 'series-finale', fitted: fitted('bounce-core') })).toBe('model:combo-c-skyform');
   });
 
+  it('R10: shows the form picked in the bays, and docks only its mechs', () => {
+    const ep3 = GIANTS.cliffhanger!;
+    const ep4 = GIANTS['series-finale']!;
+    expect(formFor(ep3)).toBe('model:combo-no-pink');
+    expect(formFor(ep4)).toBe('model:combo-a-colossus');
+    expect(formFor({ ...ep4, form: formIndex('guardian') })).toBe('model:combo-b-guardian');
+    expect(formFor({ ...ep3, form: formIndex('siege-shell') })).toBe('model:combo-siege-shell');
+    expect(dockingMechs({ ...ep3, form: formIndex('siege-shell') })).toEqual(['tide-whirligig', 'grove-weevil']);
+    expect(dockingMechs({ ...ep4, form: formIndex('sky-trio') })).toEqual(['tide-whirligig', 'volt-firefly', 'aurora-moth']);
+    expect(dockingMechs(GIANTS.pilot!)).toEqual(mechsFor('pilot'));
+    expect(Object.keys(FORM_MODELS).sort()).toEqual(FORMS.map((f) => f.id).sort());
+  });
+
   it('ships a model for every mech and form it draws', () => {
-    const uses = Object.keys(GIANTS).flatMap((id) => [...mechsFor(id).map((m) => `model:mech-${m}`), ...[0, 3, 6].map((b) => formFor({ id, fitted: b }))]);
+    const uses = [
+      ...Object.keys(GIANTS).flatMap((id) => [...mechsFor(id).map((m) => `model:mech-${m}`), ...[0, 3, 6].map((b) => formFor({ id, fitted: b }))]),
+      ...Object.values(FORM_MODELS),
+    ];
     uses.filter((u): u is string => !!u).forEach((u) => expect(ASSET_INDEX, u).toHaveProperty(u));
   });
 });
