@@ -1813,6 +1813,39 @@
       "flow": "1 Dec line 9 takes (second-game/r7/voice/achrom/v4)",
       "generation": "9c.3 (second read)",
       "post": "line 9 take 9c.3 (second read) with the Achrom chain (1 Dec), padding trimmed, then mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "models/combo-siege-shell.glb",
+      "use": "model:combo-siege-shell",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "prompt": "Siege Shell form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only two of the robot mechs shown in the reference picture, the blue water-beetle and the green weevil, combine them into one low, heavy siege tank robot on four stubby armoured legs, crouched and braced. The blue water-beetle forms the domed armoured shell over the whole back and the twin water cannons on top. The green weevil forms the body underneath, the four legs, and its long drill snout juts forward as a battering drill. Leave out the red, yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
+      "date": "2026-12-03",
+      "ownAccount": true,
+      "task": "01a23a42-8311-75eb-bbee-49c518fc72bc",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/combo-ground-knight.glb",
+      "use": "model:combo-ground-knight",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the red mantis, the blue water-beetle and the green weevil, combine them into one standing knight robot holding a sword and a shield, feet planted. The green weevil forms both legs and the hips, its drill snout as a spiked knee guard. The red mantis forms the chest, the arms and the helmeted head, one orange heat-blade held out as a long sword. The blue water-beetle forms a big angular shield on the left arm. Leave out the yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
+      "date": "2026-12-03",
+      "ownAccount": true,
+      "task": "01a23a42-8446-722a-8c7e-9380f4ffddb8",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "models/combo-sky-trio.glb",
+      "use": "model:combo-sky-trio",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "prompt": "Sky Trio form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the blue water-beetle, the yellow firefly and the pink moth, combine them into one flying gunship robot hovering upright with its arms forward. The pink moth forms four big angular wings spread on the back. The yellow firefly forms the slim torso, the head and a blaster in both hands, its blue tesla lamp glowing at the muzzle. The blue water-beetle forms the hips and the lower legs, with thrusters glowing under the feet. Leave out the red and green mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
+      "date": "2026-12-03",
+      "ownAccount": true,
+      "task": "01a23a42-8770-7673-8bc8-1e9f040da554",
+      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
     }
   ]
 }
