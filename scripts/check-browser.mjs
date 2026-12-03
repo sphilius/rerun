@@ -1,7 +1,7 @@
 // Browser check (R3.10): the built game in headless Chromium with no network,
 // at OpenGame's five window sizes. For each size: time to Halcyon's first
 // frame, nothing wider than the window, the Play button in sight. Then a bot
-// plays the four aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8), then a Greyling sighting from the City map (R11.4). Fails on any console error or
+// plays the five aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8), then a Greyling sighting from the City map (R11.4). Fails on any console error or
 // any request that leaves the page's own files.
 //
 // Needs Playwright with Chromium (not a project dependency, so verify stays
@@ -100,7 +100,7 @@ for (const [w, h] of SIZES) {
   await p.goto('http://rerun.local/?bot=style');
   await p.waitForSelector('.hc-play');
   await p.click('.hc-play');
-  const names = ['Pilot', 'Previously On', 'Cliffhanger', 'Series Finale'];
+  const names = ['Pilot', 'Previously On', 'Cliffhanger', 'Series Finale, Part 1', 'Series Finale, Part 2'];
   let finale = null;
   for (let i = 0; i < names.length; i++) {
     const t0 = Date.now();
@@ -121,12 +121,12 @@ for (const [w, h] of SIZES) {
   const season = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
   console.log(`Back on Halcyon: ${season ?? 'NO SEASON LINE'}`);
   if (!season || !season.includes(`${names.length} of ${names.length}`)) failures.push('season line');
-  // R5.8: the Garage opened in episodes 2 and 3 (at least once each), parts were bought, and Halcyon shows the budget.
+  // R5.8: the Garage opened after each episode before a Garage giant (episodes 1 to 3, R8.15), parts were bought, and Halcyon shows the budget.
   const garages = await p.evaluate(() => window.__garages);
   const owned = await p.evaluate(() => JSON.parse(localStorage.getItem('rerun.save') ?? '{}').garage?.owned ?? []);
   const garageLine = await p.evaluate(() => document.querySelector('.hc-garage')?.textContent ?? null);
   console.log(`Garage: opened ${garages} times, parts bought: ${owned.join(', ') || 'none'}; Halcyon: ${garageLine ?? 'NO GARAGE LINE'}`);
-  if (garages < names.length - 1 || owned.length === 0 || !garageLine) failures.push('garage');
+  if (garages < 3 || owned.length === 0 || !garageLine) failures.push('garage');
   if (out) await p.screenshot({ path: join(out, `home-after-season-${w}x${h}.png`) });
   // R11.4: the City map (C) has all eight sightings open after the season; the style bot answers the first, and the end card goes back to the map.
   await p.keyboard.press('c');
@@ -164,7 +164,7 @@ for (const [w, h] of SIZES) {
     clearInterval(skipper);
     const score = end ? await q.evaluate(() => document.querySelector('.rr-e-score')?.textContent ?? '') : '';
     if (out) await q.screenshot({ path: join(out, `watch-finale-end-${w}x${h}.png`) });
-    const same = score === finale.score && notice?.startsWith('Opened episode 4');
+    const same = score === finale.score && notice?.startsWith('Opened episode 5');
     console.log(`Finale share link: ${notice ?? 'NO NOTICE'}; hash ${cleared ? 'cleared' : 'LEFT IN THE ADDRESS'}; watched to ${score || 'NO END CARD'} in ${((Date.now() - t0) / 1000).toFixed(0)} s (played: ${finale.score})${qErrors.length ? `, errors: ${qErrors.join(' | ')}` : ''}`);
     if (!same || !cleared || qErrors.length) failures.push('shared finale link');
     await q.close();
@@ -180,4 +180,4 @@ if (failures.length) {
   console.error(`check-browser: FAIL at ${failures.join(', ')}`);
   process.exit(1);
 }
-console.log('check-browser: all sizes, the four aired episodes, a sighting and a shared finale link pass, with no network');
+console.log('check-browser: all sizes, the five aired episodes, a sighting and a shared finale link pass, with no network');
