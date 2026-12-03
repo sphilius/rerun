@@ -58,6 +58,8 @@ export interface GarageSave {
   owned: string[];
   /** A loadout code, 0 to 26 (src/sim/garage). */
   fitted: number;
+  /** R8.15: the crew has been in the Garage after an episode, so a giant fight launches with what is fitted, with no Garage mid-fight. */
+  prepared?: boolean;
 }
 
 export interface SaveData {
@@ -121,6 +123,7 @@ export function parseSave(text: string | null): SaveData {
   if (isRecord(g)) {
     if (Array.isArray(g.owned)) save.garage.owned = [...new Set(g.owned.filter((id): id is string => typeof id === 'string'))];
     if (Number.isInteger(g.fitted) && (g.fitted as number) >= 0 && (g.fitted as number) < 27) save.garage.fitted = g.fitted as number;
+    if (g.prepared === true) save.garage.prepared = true;
   }
   // R6.8 added the Director's Room to version 2: a save without it has opened no codes.
   if (Array.isArray(raw.room)) save.room = raw.room.filter((c): c is string => typeof c === 'string' && c.length > 0 && c.length < 2000).slice(0, 40);
@@ -177,6 +180,11 @@ export function ownPart(save: SaveData, id: string): SaveData {
 /** Notes the loadout fitted last, to offer it first next time (R5). */
 export function setFitted(save: SaveData, loadout: number): SaveData {
   return { ...save, garage: { ...save.garage, fitted: loadout } };
+}
+
+/** R8.15: notes that the crew went to the Garage after an episode, so the next giant fight launches as fitted. */
+export function setPrepared(save: SaveData): SaveData {
+  return save.garage.prepared ? save : { ...save, garage: { ...save.garage, prepared: true } };
 }
 
 /** Erases progress and records but keeps the settings. */

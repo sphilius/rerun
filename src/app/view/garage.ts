@@ -1,6 +1,9 @@
 import { ownPart, setFitted, type SaveData } from '../../save/save';
 import { PARTS, SLOTS, isLoadout, partById, partsOf, type PartDef, type SlotId } from '../../sim/garage';
 import { seasonSummary } from './season';
+import { EPISODES } from '../../sim/episode';
+import type { GiantDef } from '../../sim/giant';
+import { SEASON } from '../../story';
 
 /**
  * The Garage's books (R5): Evermore pays for parts out of the season's ratings.
@@ -62,3 +65,19 @@ export function budgetLine(save: SaveData): string {
     ? `Garage: ${budget} ratings to spend, enough for the ${next.name} (${next.cost}).`
     : `Garage: ${budget} ratings to spend. The cheapest part left, the ${next.name}, needs ${next.cost}.`;
 }
+
+/**
+ * R8.15 (owner, 2 Dec commentary): the Garage is where the crew repairs the
+ * Colossus at the end of an episode, not while a grown monster waits. After
+ * an episode it opens for the next aired episode's Garage giant, if any.
+ */
+export function nextGarageGiant(episode: string): GiantDef | null {
+  const i = SEASON.findIndex((e) => e.id === episode);
+  if (i < 0) return null;
+  for (const next of SEASON.slice(i + 1)) {
+    const phase = EPISODES[next.id]?.phases.find((p) => p.kind === 'giant' && p.giant.garage === true);
+    if (phase && phase.kind === 'giant') return phase.giant;
+  }
+  return null;
+}
+

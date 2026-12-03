@@ -1,4 +1,4 @@
-import { loadSave, writeSave, type SaveData } from '../save/save';
+import { loadSave, setPrepared, writeSave, type SaveData } from '../save/save';
 import { PARTS, SLOTS, SLOT_NAMES, loadoutCode, loadoutOf, titanFor, type PartDef } from '../sim/garage';
 import type { GiantDef } from '../sim/giant';
 import { SHOW } from '../story';
@@ -8,13 +8,15 @@ import { stopwatch } from './timings';
 import { buyPart, canBuy, fitLoadout, garageBooks, openingLoadout, owns } from './view/garage';
 
 /**
- * The Garage (R5.5), beat 6 of every episode from episode 2: summon the
- * Colossus and bolt on what the ratings paid for. Three slots, three parts each.
- * A click (or 1 to 9) on an owned part fits it; on a part the budget covers,
- * it buys and fits it. Enter launches the Colossus with what is fitted, which
- * becomes the fight's first input. Esc pauses.
+ * The Garage (R5.5): bolt on what the ratings paid for. Three slots, three
+ * parts each. A click (or 1 to 9) on an owned part fits it; on a part the
+ * budget covers, it buys and fits it. Enter closes it with what is fitted.
+ * Esc pauses. Since R8.15 (owner, 2 Dec) it opens at the end of an episode,
+ * after the fight and before the stinger (`after`), and the next giant fight
+ * launches with what was fitted; it opens before a fight only for a save that
+ * has never been to it.
  */
-export function openGarage(root: HTMLElement, def: GiantDef, session?: Session): Promise<number> {
+export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, after = false): Promise<number> {
   ensureStyles();
   const card = document.createElement('div');
   card.className = 'rr-panel rr-garage';
@@ -49,8 +51,9 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session):
     const built = titanFor(def, fitted);
     card.innerHTML = '';
     card.append(
-      text('rr-g-where', 'The Garage'),
-      text('rr-g-title', `Build the Chroma Colossus against ${def.monster.name}`),
+      text('rr-g-where', after ? 'The Garage, after the fight' : 'The Garage'),
+      text('rr-g-title', after ? 'Repair and refit the Chroma Colossus' : `Build the Chroma Colossus against ${def.monster.name}`),
+      ...(after ? [text('rr-g-next', "Nobody knows what next week's monster will be. What you fit now is what launches.")] : []),
       text('rr-g-budget', `${SHOW.service}'s parts budget: ${books.budget} ratings (season score ${books.season}, spent ${books.spent}). Parts stay bought.`),
     );
     const grid = document.createElement('div');
@@ -82,7 +85,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session):
     );
     const go = document.createElement('button');
     go.className = 'rr-e-main rr-g-go';
-    go.textContent = 'Launch the Colossus (Enter)';
+    go.textContent = after ? 'Done for the week (Enter)' : 'Launch the Colossus (Enter)';
     go.onclick = () => finish();
     card.appendChild(go);
     go.focus();
@@ -100,6 +103,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session):
     });
     finish = () => {
       timed();
+      keep(setPrepared(save));
       off();
       cleanup();
       resolve(fitted);
@@ -149,6 +153,7 @@ function ensureStyles(): void {
 .rr-garage { background: repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 60px),linear-gradient(160deg,#2a2620,#14161c 70%); overflow-y: auto; justify-content: safe center; gap: 10px; }
 .rr-g-where { font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.8; }
 .rr-g-title { font-weight: 900; font-size: clamp(20px, 2.4vw, 34px); text-align: center; }
+.rr-g-next { font-size: 14px; opacity: 0.85; text-align: center; }
 .rr-g-budget { font-size: 14px; color: #ffd27a; text-align: center; max-width: 90vw; }
 .rr-g-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(1100px, 94vw); }
 .rr-g-slot { display: flex; flex-direction: column; gap: 8px; }

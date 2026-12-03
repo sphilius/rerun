@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { emptySave, parseSave, recordRun, type SaveData } from '../src/save/save';
-import { buyPart, canBuy, canFit, fitLoadout, garageBooks, nextPart, openingLoadout, owns, partIn, spentOn } from '../src/app/view/garage';
+import { emptySave, parseSave, recordRun, setPrepared, type SaveData } from '../src/save/save';
+import { buyPart, canBuy, canFit, fitLoadout, garageBooks, nextPart, nextGarageGiant, openingLoadout, owns, partIn, spentOn } from '../src/app/view/garage';
 import { PARTS, loadoutFromIds, partById } from '../src/sim/garage';
 
 const withBest = (scores: Record<string, number>): SaveData =>
@@ -70,5 +70,25 @@ describe('the Garage line on Evermore and the end card', () => {
     expect(budgetLine(withBest({ pilot: 50 }))).toBe('Garage: 50 ratings to spend. The cheapest part left, the Steel fist, needs 90.');
     const all = { ...withBest({ pilot: 900 }), garage: { owned: ['steel-fist', 'wrecking-arm', 'steel-frame', 'bounce-core', 'spotlight', 'scaffold-brace'], fitted: 0 } };
     expect(budgetLine(all)).toBe('Garage: every part bought. 110 ratings left over.');
+  });
+});
+
+describe('the Garage at the end of an episode (R8.15)', () => {
+  it("opens after each episode for the next aired episode's Garage giant, and not after the finale", () => {
+    expect(nextGarageGiant('pilot')?.id).toBe('previously-on');
+    expect(nextGarageGiant('previously-on')?.id).toBe('cliffhanger');
+    expect(nextGarageGiant('cliffhanger')?.id).toBe('series-finale');
+    expect(nextGarageGiant('series-finale')).toBeNull();
+    expect(nextGarageGiant('nope')).toBeNull();
+  });
+
+  it('keeps whether the crew has been to the Garage, so a fight launches as fitted', () => {
+    const s = emptySave();
+    expect(s.garage.prepared).toBeUndefined();
+    const p = setPrepared(s);
+    expect(p.garage.prepared).toBe(true);
+    expect(setPrepared(p)).toBe(p);
+    expect(parseSave(JSON.stringify(p)).garage.prepared).toBe(true);
+    expect(parseSave(JSON.stringify({ v: 2, garage: { owned: [], fitted: 0, prepared: 'yes' } })).garage.prepared).toBeUndefined();
   });
 });
