@@ -1,0 +1,178 @@
+import { describe, expect, it } from 'vitest';
+import { IllegalInput } from '../src/sim/core';
+import { hashState } from '../src/sim/hash';
+import { nextInt, seedRng } from '../src/sim/rng';
+import {
+  FIGHTS,
+  SETS,
+  angleOf,
+  battleRules,
+  colourIndex,
+  distance,
+  facingToward,
+  legalInputs,
+  movesFor,
+  neighbours,
+  reachable,
+  stepToward,
+  tileAt,
+  type BattleInput,
+  type BattleState,
+  type FightDef,
+} from '../src/sim/battle';
+
+const gridDuo: FightDef = { ...FIGHTS.duo!, id: 'grid-duo', set: 'stage4' };
+const gridPilot: FightDef = { ...FIGHTS.pilot!, id: 'grid-pilot', set: 'stage4' };
+const rules = battleRules(gridDuo);
+const flat = new Array(36).fill(0) as number[];
+
+/** Random legal inputs to the end. */
+function randomPlay(fight: FightDef, seed: number): BattleState {
+  const r = battleRules(fight);
+  let s = r.init(seed);
+  let pick = seedRng(seed ^ 0x9a1d);
+  while (!r.isOver(s)) {
+    const legal = legalInputs(s, fight);
+    let k: number;
+    [k, pick] = nextInt(pick, legal.length);
+    s = r.step(s, legal[k]!);
+  }
+  return s;
+}
+
+describe('grid geometry', () => {
+  it('counts steps along rows and columns and keeps neighbours on the board', () => {
+    expect(distance(tileAt(0, 0), tileAt(2, 3))).toBe(5);
+    expect(neighbours(tileAt(0, 0))).toEqual([tileAt(1, 0), tileAt(0, 1)]);
+    expect(neighbours(tileAt(2, 2))).toHaveLength(4);
+  });
+
+  it('faces the way that looks most directly at a tile', () => {
+    expect(facingToward(tileAt(2, 1), tileAt(2, 4))).toBe(2);
+    expect(facingToward(tileAt(2, 1), tileAt(5, 2))).toBe(1);
+    expect(facingToward(tileAt(2, 3), tileAt(2, 0))).toBe(0);
+  });
+
+  it('tells front, side and back apart for a unit facing south', () => {
+    const at = tileAt(2, 2);
+    expect(angleOf(at, 2, tileAt(2, 3))).toBe('front');
+    expect(angleOf(at, 2, tileAt(1, 2))).toBe('side');
+    expect(angleOf(at, 2, tileAt(2, 1))).toBe('back');
+  });
+
+  it('walks a set number of steps, climbing at most one level a step', () => {
+    expect(reachable(flat, tileAt(0, 0), 1, new Set())).toEqual([tileAt(1, 0), tileAt(0, 1)]);
+    const wall = [...flat];
+    wall[tileAt(1, 0)] = 2;
+    expect(reachable(wall, tileAt(0, 0), 2, new Set())).not.toContain(tileAt(1, 0));
+    const step = [...wall];
+    step[tileAt(0, 1)] = 1;
+    step[tileAt(1, 1)] = 2;
+    expect(reachable(step, tileAt(0, 0), 2, new Set())).toContain(tileAt(1, 1));
+  });
+
+  it('passes through friends but never ends on them, and never passes the blocked', () => {
+    const friend = tileAt(1, 0);
+    const out = reachable(flat, tileAt(0, 0), 2, new Set([friend]), new Set([friend]));
+    expect(out).toContain(tileAt(2, 0));
+    expect(out).not.toContain(friend);
+    expect(reachable(flat, tileAt(0, 0), 2, new Set([friend]))).not.toContain(tileAt(2, 0));
+  });
+
+  it('finds the first step toward a goal, and none when already next to it', () => {
+    expect(stepToward(flat, tileAt(0, 0), tileAt(0, 3), new Set())).toBe(tileAt(0, 1));
+    expect(stepToward(flat, tileAt(0, 2), tileAt(0, 3), new Set())).toBe(-1);
+  });
+
+  it('gives every set 36 heights from 0 to 2 and free, distinct start tiles', () => {
+    for (const set of Object.values(SETS)) {
+      expect(set.heights).toHaveLength(36);
+      expect(set.heights.every((h) => h >= 0 && h <= 2)).toBe(true);
+      const starts = [...set.heroStart, set.monsterStart, ...set.squadStart];
+      expect(new Set(starts).size).toBe(starts.length);
+    }
+  });
+});
+
+describe('grid fights', () => {
+  it('puts the heroes on their marks and the monster on its tile, facing the heroes', () => {
+    const s = rules.init(1);
+    expect(s.heroes.map((h) => h.tile)).toEqual([SETS.stage4!.heroStart[0], SETS.stage4!.heroStart[1]]);
+    expect(s.monster.tile).toBe(SETS.stage4!.monsterStart);
+    expect(s.monster.facing).toBe(2);
+  });
+
+  it('leaves a fight without a set exactly as before: no tiles, no moves', () => {
+    const s = battleRules(FIGHTS.duo!).init(1);
+    expect(s.monster.tile).toBeUndefined();
+    expect(s.heroes.every((h) => h.tile === undefined)).toBe(true);
+    expect(legalInputs(s).some((i) => i.act === 'move')).toBe(false);
+  });
+
+  it('only lets a hero strike from within reach, and walking there opens it', () => {
+    const start = rules.init(1);
+    const s: BattleState = { ...start, heroes: start.heroes.map((h, i) => (i === 0 ? { ...h, tile: tileAt(2, 3) } : h)) };
+    const red = s.heroes[0]!;
+    expect(legalInputs(s, gridDuo).some((i) => i.hero === 0 && i.act === 'strike')).toBe(false);
+    const goal = movesFor(gridDuo, s, red).find((t) => distance(t, s.monster.tile!) === 1);
+    expect(goal).toBeDefined();
+    const moved = rules.step(s, { hero: 0, act: 'move', to: goal! });
+    expect(moved.heroes[0]!.tile).toBe(goal);
+    expect(legalInputs(moved, gridDuo).some((i) => i.hero === 0 && i.act === 'strike')).toBe(true);
+  });
+
+  it('makes the hero who moved act next, and only once a round', () => {
+    const s = rules.init(1);
+    const to = movesFor(gridDuo, s, s.heroes[0]!)[0]!;
+    const moved = rules.step(s, { hero: 0, act: 'move', to });
+    const legal = legalInputs(moved, gridDuo);
+    expect(legal.every((i) => i.hero === 0 && i.act !== 'move')).toBe(true);
+    expect(() => rules.step(moved, { hero: 1, act: 'play' })).toThrow(IllegalInput);
+    const acted = rules.step(moved, { hero: 0, act: 'play' });
+    expect(legalInputs(acted, gridDuo).some((i) => i.hero === 0)).toBe(false);
+    expect(legalInputs(acted, gridDuo).some((i) => i.hero === 1 && i.act === 'move')).toBe(true);
+  });
+
+  it('never moves a hero onto another unit, and walks further in a suit', () => {
+    const s = rules.init(1);
+    const taken = new Set([...s.heroes.map((h) => h.tile!), s.monster.tile!]);
+    for (const i of legalInputs(s, gridDuo)) if (i.act === 'move') expect(taken.has(i.to)).toBe(false);
+    const unsuited = movesFor(gridDuo, s, s.heroes[0]!).length;
+    const suited = rules.step(s, { hero: 0, act: 'morph' });
+    const again = rules.step(suited, { hero: 1, act: 'play' });
+    expect(again.round).toBeGreaterThan(s.round);
+    expect(movesFor(gridDuo, again, again.heroes[0]!).length).toBeGreaterThan(unsuited);
+  });
+
+  it('only patches up an ally within reach', () => {
+    const s = rules.init(1);
+    const hurt: BattleState = { ...s, heroes: s.heroes.map((h) => ({ ...h, hp: 10 })) };
+    const far = movesFor(gridDuo, hurt, hurt.heroes[1]!).reduce((a, t) => (distance(t, hurt.heroes[0]!.tile!) > distance(a, hurt.heroes[0]!.tile!) ? t : a));
+    const apart = rules.step(hurt, { hero: 1, act: 'move', to: far });
+    const heals = legalInputs(apart, gridDuo).filter((i) => i.act === 'heal');
+    expect(distance(apart.heroes[0]!.tile!, apart.heroes[1]!.tile!)).toBeGreaterThan(2);
+    expect(heals.map((i) => (i as { target: number }).target)).toEqual([1]);
+  });
+
+  it('gives a hero who runs in a tile of their own', () => {
+    let s = battleRules(gridPilot).init(3);
+    while (s.round < 4) s = battleRules(gridPilot).step(s, { hero: 0, act: 'play' });
+    const blue = s.heroes.find((h) => colourIndex(h) === 1)!;
+    expect(blue.tile).toBeDefined();
+    expect(blue.tile).not.toBe(s.heroes[0]!.tile);
+  });
+
+  it('plays to the end from any legal inputs, the same way every time', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const a = randomPlay(gridDuo, seed);
+      expect(a.outcome).not.toBe('ongoing');
+      expect(hashState(randomPlay(gridDuo, seed))).toBe(hashState(a));
+    }
+  });
+
+  it('refuses a move to a tile the hero cannot reach', () => {
+    const s = rules.init(1);
+    const bad: BattleInput = { hero: 0, act: 'move', to: s.monster.tile! };
+    expect(() => rules.step(s, bad)).toThrow(IllegalInput);
+  });
+});

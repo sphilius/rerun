@@ -23,6 +23,8 @@ export interface FightDef {
   parts: readonly string[];
   /** R6, Loopwyrm: the mixes it has seen you use this season, most used first. Its reel at the start of the fight. */
   reel?: readonly MixId[];
+  /** R8: the stage set (grid.ts SETS) the fight is played on. A fight without one is the R1 battle with no board. */
+  set?: string;
 }
 
 export interface MonsterDef {
@@ -57,6 +59,10 @@ export interface HeroState {
    * Inklash hashes exactly as before. Mixes are made from the two suits.
    */
   suit?: number;
+  /** R8, grid fights only: the tile the hero stands on. */
+  tile?: number;
+  /** R8: has moved this round (a hero moves at most once a round, before acting). */
+  moved?: boolean;
 }
 
 export interface MonsterState {
@@ -74,6 +80,9 @@ export interface MonsterState {
   shield: number;
   /** The next hero hit on it does double (Lilac Lock). */
   exposed: boolean;
+  /** R8, grid fights only: the tile it stands on and the way it faces. */
+  tile?: number;
+  facing?: number;
 }
 
 export type MixId = 'violet' | 'sunburst' | 'amber' | 'ruby' | 'seafoam' | 'teal' | 'lilac' | 'lime' | 'coral' | 'mint';
@@ -92,6 +101,8 @@ export type BattleEvent =
   | { e: 'down'; hero: number }
   | { e: 'round'; round: number; meter: number }
   | { e: 'arrive'; hero: number }
+  /** R8: a hero walked from one tile to another. */
+  | { e: 'move'; hero: number; from: number; to: number }
   | { e: 'ratings'; points: number; why: RatingReason }
   | { e: 'mix'; mix: MixId; hero: number; partner: number; dmg: number }
   | { e: 'finale'; hero: number; dmg: number }
@@ -142,6 +153,8 @@ export interface BattleState {
   clips?: number;
   heroes: HeroState[];
   monster: MonsterState;
+  /** R8, grid fights only: the colour index of the hero who has moved and must act next, or -1. */
+  moving?: number;
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;
@@ -160,7 +173,9 @@ export type BattleAction =
   /** Both heroes spend their turn on the mix of their two colours. Both must be morphed. */
   | { act: 'mix'; partner: number }
   /** The white finisher: all five morphed, the whole round. Called by the first hero in colour order. */
-  | { act: 'finale' };
+  | { act: 'finale' }
+  /** R8, grid fights only: walk to a tile, then act. Not an action of its own: the same hero acts next. */
+  | { act: 'move'; to: number };
 
 /**
  * One input: which hero acts (a colour index), and what they do. The player

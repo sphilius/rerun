@@ -119,3 +119,11 @@ export const RERUN = {
   booRatings: 10,
   reelMax: 5,
 } as const;
+
+/** R8, the grid battle: how far a hero walks and reaches. Placeholders until the bots tune them. */
+export const GRID = {
+  moveMorphed: 3,
+  moveUnmorphed: 2,
+  /** Patch up reaches an ally this many steps away. */
+  healReach: 2,
+} as const;

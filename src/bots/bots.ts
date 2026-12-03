@@ -136,6 +136,8 @@ export const greedyBot: Bot = {
           return me.morphed ? 0 : 5;
         case 'distract':
           return 0;
+        case 'move':
+          return -1;
       }
     };
     return [best(state, value), rng];
@@ -202,6 +204,8 @@ export const styleBot: Bot = {
           return waitForFresh ? RATINGS.strike : RATINGS.strike + w * strikeAvg(me.morphed);
         case 'distract':
           return RATINGS.distract;
+        case 'move':
+          return -1;
       }
     };
     return [best(state, value), rng];

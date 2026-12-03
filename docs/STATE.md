@@ -172,6 +172,17 @@ Plan: `second-game/r7-plan.md` in the project files. Built on its suggested answ
 | R7.24 | Line 9's middle part is the owner's pick C (2 Dec): the new "What's left of them" take with a soft dark chuckle first, in 9a.1's tone. R7 result: every placeholder has its asset, the season reads as rewritten on 2 Dec, 109 of 109 lines voiced, 545 tests, build 15.3 MB | Done |
 <!-- r7-rows -->
 
+**R7 result (2026-12-02):** merged into `main` and pushed on the owner's go-ahead at 9d72a74; 545 tests. Published to GitHub Pages on 3 Dec: https://sphilius.github.io/rerun/ (dist pushed to `gh-pages`).
+
+## Batch R8: the grid battle (branch `r8-grid`, cut from `main` at 9d72a74, started 2026-12-03)
+
+Plan: `second-game/r8-plan.md` in the project files, plus what the owner asked for after it (2 Dec, "cut nothing"): the Achrom fight before the finale choice, Solvent's wax traps and Inklash's colour swap on the board, the mechs on screen and the finale's length. A fight with a stage set (`FightDef.set`) is a grid fight; a fight without one plays as before, so each item lands green before the season's fights move onto the board (R8.7).
+
+| Item | What | Status |
+| --- | --- | --- |
+| R8.1 | The grid in the sim (`src/sim/battle/grid.ts`): a 6 by 6 board, tiles as y * 6 + x, steps along rows and columns, four stage sets (Stage 4, the backlot, Evermore's lobby, the birthday party) with heights 0 to 2 and start marks. A grid fight puts every hero on their mark and the monster on its tile facing the heroes. A new `move` input walks a ready hero up to 2 tiles (3 in a suit), climbing or dropping one level a step, through allies but never onto a unit; the hero who moved acts next, and moves once a round. A strike needs the monster within reach (one step, plus one per level the striker stands above it), Patch up reaches 2 steps. A hero who runs in takes the nearest free tile to their mark. Facing is automatic: a hero faces what they act on (the plan's facing arrows are dropped, since only the monster's facing changes a hit). Tests | Done |
+<!-- r8-rows -->
+
 ## Open with the owner
 - Art direction in one line.
 - X account for the Meshy post.

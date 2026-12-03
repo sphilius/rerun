@@ -75,6 +75,8 @@ function describe(e: BattleEvent): string {
       return `${FOE} falls. Cut to credits!`;
     case 'lost':
       return e.why === 'wiped' ? 'The whole team is down.' : 'The network cuts the feed.';
+    case 'move':
+      return `${name(e.hero)} moves.`;
   }
 }
 
@@ -98,6 +100,8 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     }
     case 'finale':
       return `Chroma Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
+    case 'move':
+      return 'Move';
   }
 }
 

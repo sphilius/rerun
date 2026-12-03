@@ -27,6 +27,8 @@ export const battleCodec: InputCodec<BattleInput> = {
       code = MIX + input.partner;
     } else if (input.act === 'finale') {
       code = FINALE;
+    } else if (input.act === 'move') {
+      throw new Error(`cannot encode a move yet: ${JSON.stringify(input)}`);
     } else {
       code = SIMPLE.indexOf(input.act);
       if (code < 0) throw new Error(`cannot encode ${JSON.stringify(input)}`);

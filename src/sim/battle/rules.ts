@@ -1,9 +1,10 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
+import { SETS, distance, reachable, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, MIX, RATINGS, TUNING } from './tuning';
+import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, MIX, RATINGS, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -22,6 +23,7 @@ import {
  * their action. Pure and integer-only.
  */
 export function battleRules(fight: FightDef): Rules<BattleState, BattleInput> {
+  registerFight(fight);
   return {
     id: `battle-${fight.id}`,
     version: BATTLE_VERSION,
@@ -33,7 +35,7 @@ export function battleRules(fight: FightDef): Rules<BattleState, BattleInput> {
 }
 
 export function initBattle(fight: FightDef, seed: number): BattleState {
-  return {
+  const state: BattleState = {
     fight: fight.id,
     round: 1,
     meter: TUNING.meterStart,
@@ -46,6 +48,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     ...(fight.monster.gimmick === 'recap' ? { recapReel: [], recapPoses: 0 } : {}),
     ...(fight.monster.gimmick === 'rerun' ? { reel: [...(fight.reel ?? [])], freshMixes: [], clips: 0 } : {}),
     heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map(newHero),
+    ...(fight.set ? { moving: -1 } : {}),
     monster: {
       id: fight.monster.id,
       hp: fight.monster.hp,
@@ -61,6 +64,63 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     events: [],
     rng: seedRng(seed),
   };
+  const set = setOf(fight);
+  if (set) {
+    state.monster.tile = set.monsterStart;
+    state.monster.facing = 2;
+    for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
+  }
+  return state;
+}
+
+/** The fight's stage set, or undefined for a fight with no board. */
+export const setOf = (fight: FightDef): StageSet | undefined => (fight.set ? SETS[fight.set] : undefined);
+
+/** Whether a state is a grid fight's (R8). */
+export const onGrid = (s: BattleState): boolean => s.monster.tile !== undefined;
+
+/** The tiles a unit cannot end a move on: every hero's and the monster's. */
+export function occupied(s: BattleState): Set<number> {
+  const out = new Set<number>();
+  for (const h of s.heroes) if (h.tile !== undefined) out.add(h.tile);
+  if (s.monster.tile !== undefined) out.add(s.monster.tile);
+  return out;
+}
+
+/** A hero's start tile, or the nearest free tile to it (a hero running in finds their mark taken). */
+function startTile(set: StageSet, s: BattleState, colour: Colour): number {
+  const mark = set.heroStart[COLOURS.indexOf(colour)]!;
+  const taken = occupied(s);
+  if (!taken.has(mark)) return mark;
+  let best = -1;
+  for (let t = 0; t < set.heights.length; t++) {
+    if (taken.has(t)) continue;
+    if (best < 0 || distance(mark, t) < distance(mark, best)) best = t;
+  }
+  return best;
+}
+
+/** How far a hero walks in one move: further in a suit. */
+export const moveRange = (hero: HeroState): number => (hero.morphed ? GRID.moveMorphed : GRID.moveUnmorphed);
+
+/** The tiles a ready hero may walk to now: through allies, never onto them, never through the monster. */
+export function movesFor(fight: FightDef, s: BattleState, hero: HeroState): number[] {
+  const set = setOf(fight);
+  if (!set || hero.tile === undefined || hero.moved || hero.acted || hero.down) return [];
+  const allies = new Set(s.heroes.filter((h) => h !== hero && h.tile !== undefined).map((h) => h.tile!));
+  return reachable(set.heights, hero.tile, moveRange(hero), occupied(s), allies);
+}
+
+/** How far a strike reaches from one tile to another: one step, plus a step for each level the striker stands above the target. */
+export function strikeReach(fight: FightDef, from: number, to: number): number {
+  const h = setOf(fight)!.heights;
+  return 1 + Math.max(0, h[from]! - h[to]!);
+}
+
+/** Whether a hero can strike the monster from where they stand. Always true off the grid. */
+export function canStrike(fight: FightDef, s: BattleState, hero: HeroState): boolean {
+  if (!onGrid(s)) return true;
+  return distance(hero.tile!, s.monster.tile!) <= strikeReach(fight, hero.tile!, s.monster.tile!);
 }
 
 function newHero(colour: Colour): HeroState {
@@ -98,22 +158,57 @@ export function finaleReady(state: BattleState): boolean {
 }
 
 /** Every input the player may make now, hero by hero in colour order. Bots, the screen and replays share this list. */
-export function legalInputs(state: BattleState): BattleInput[] {
+export function legalInputs(state: BattleState, fight?: FightDef): BattleInput[] {
+  if (onGrid(state)) return gridInputs(state, fight ?? gridFight(state));
   const out = readyHeroes(state).flatMap((hero) => actionsFor(state, hero));
   const lead = readyHeroes(state)[0];
   if (lead && finaleReady(state)) out.push({ hero: colourIndex(lead), act: 'finale' });
   return out;
 }
 
+/**
+ * A grid fight's inputs: a hero who has moved must act next; otherwise any
+ * ready hero may walk (once a round) or act. The fight is found from the state
+ * when the caller does not pass it.
+ */
+function gridInputs(state: BattleState, fight: FightDef): BattleInput[] {
+  if (state.outcome !== 'ongoing') return [];
+  const moving = state.moving ?? -1;
+  if (moving >= 0) return actionsFor(state, state.heroes.find((h) => colourIndex(h) === moving)!, fight);
+  const out: BattleInput[] = [];
+  for (const hero of readyHeroes(state)) {
+    out.push(...actionsFor(state, hero, fight));
+    for (const to of movesFor(fight, state, hero)) out.push({ hero: colourIndex(hero), act: 'move', to });
+  }
+  const lead = readyHeroes(state)[0];
+  if (lead && finaleReady(state)) out.push({ hero: colourIndex(lead), act: 'finale' });
+  return out;
+}
+
+const gridFights = new Map<string, FightDef>();
+/** Registers a grid fight so its state alone can find it (battleRules does this). */
+export function registerFight(fight: FightDef): void {
+  if (fight.set) gridFights.set(fight.id, fight);
+}
+function gridFight(state: BattleState): FightDef {
+  const f = gridFights.get(state.fight);
+  if (!f) throw new Error(`grid fight ${state.fight} is not registered`);
+  return f;
+}
+
 /** What one ready hero may do (the finale is the team's, so it is not listed here). */
-export function actionsFor(state: BattleState, hero: HeroState): BattleInput[] {
+export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef): BattleInput[] {
   if (state.outcome !== 'ongoing' || hero.down || hero.acted) return [];
+  const f = onGrid(state) ? (fight ?? gridFight(state)) : undefined;
   const me = colourIndex(hero);
-  const out: BattleInput[] = [{ hero: me, act: 'strike' }];
+  const out: BattleInput[] = [];
+  if (!f || canStrike(f, state, hero)) out.push({ hero: me, act: 'strike' });
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
   for (const h of state.heroes) {
-    if (!h.down && h.hp < h.maxHp) out.push({ hero: me, act: 'heal', target: colourIndex(h) });
+    if (h.down || h.hp >= h.maxHp) continue;
+    if (f && distance(hero.tile!, h.tile!) > GRID.healReach) continue;
+    out.push({ hero: me, act: 'heal', target: colourIndex(h) });
   }
   if (hero.morphed) {
     for (const h of state.heroes) {
@@ -124,15 +219,15 @@ export function actionsFor(state: BattleState, hero: HeroState): BattleInput[] {
 }
 
 export function inputKey(input: BattleInput): string {
-  const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown };
-  return `${String(raw.hero)}:${String(raw.act)}:${String(raw.target ?? raw.partner ?? '')}`;
+  const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown; to?: unknown };
+  return `${String(raw.hero)}:${String(raw.act)}:${String(raw.target ?? raw.partner ?? raw.to ?? '')}`;
 }
 
 function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): BattleState {
   if (prev.outcome !== 'ongoing') throw new IllegalInput('the fight is over');
   if (typeof input !== 'object' || input === null) throw new IllegalInput(`input is not an action: ${String(input)}`);
   const key = inputKey(input);
-  if (!legalInputs(prev).some((l) => inputKey(l) === key)) {
+  if (!legalInputs(prev, fight).some((l) => inputKey(l) === key)) {
     throw new IllegalInput(`illegal input ${JSON.stringify(input)} in round ${prev.round}`);
   }
   const s = clone(prev);
@@ -140,6 +235,15 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   const hero = s.heroes.find((h) => colourIndex(h) === input.hero)!;
   const me = input.hero;
   let blow: Blow = 'strike';
+
+  if (input.act === 'move') {
+    s.events.push({ e: 'move', hero: me, from: hero.tile!, to: input.to });
+    hero.tile = input.to;
+    hero.moved = true;
+    s.moving = me;
+    return s;
+  }
+  if (s.moving !== undefined) s.moving = -1;
 
   switch (input.act) {
     case 'strike': {
@@ -315,13 +419,18 @@ function endRound(fight: FightDef, s: BattleState): void {
   s.round += 1;
   s.roundRatings = 0;
   s.meter = Math.min(TUNING.meterMax, s.meter + TUNING.meterPerRound);
-  for (const h of s.heroes) h.acted = false;
+  for (const h of s.heroes) {
+    h.acted = false;
+    if (h.moved) h.moved = false;
+  }
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
   for (const colour of fight.heroes) {
     if (fight.arrivals?.[colour] !== s.round || s.heroes.some((h) => h.colour === colour)) continue;
     const arriving = newHero(colour);
     const worn = s.heroes.map(suitOf);
     if (worn.includes(colourIndex(arriving))) arriving.suit = COLOURS.findIndex((_, c) => !worn.includes(c));
+    const set = setOf(fight);
+    if (set) arriving.tile = startTile(set, s, colour);
     s.heroes.push(arriving);
     s.heroes.sort((a, b) => colourIndex(a) - colourIndex(b));
     s.events.push({ e: 'arrive', hero: COLOURS.indexOf(colour) });
