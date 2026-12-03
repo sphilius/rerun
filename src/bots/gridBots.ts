@@ -13,6 +13,7 @@ import {
   distance,
   finaleReady,
   flankDamage,
+  maskDamage,
   hitChance,
   isRerun,
   mixAims,
@@ -105,13 +106,14 @@ const angleFrom = (s: BattleState, me: HeroState) => angleOf(s.monster.tile!, s.
 
 /** Expected damage of a strike on the monster from where the hero stands. */
 export function strikeExpect(s: BattleState, fight: FightDef, me: HeroState): number {
-  return (flankDamage(strikeAvg(me.morphed), angleFrom(s, me)) * hitChance(fight, s, me, 'strike')) / 100;
+  const angle = angleFrom(s, me);
+  return (maskDamage(fight, flankDamage(strikeAvg(me.morphed), angle), angle) * hitChance(fight, s, me, 'strike')) / 100;
 }
 
 /** Expected damage of a damage mix from where the hero stands (burn counted in full); 0 for the others. */
 export function mixExpect(s: BattleState, fight: FightDef, me: HeroState, id: MixId): number {
   const exposed = s.monster.exposed ? 2 : 1;
-  const flank = (n: number) => n;
+  const flank = (n: number) => maskDamage(fight, n, angleFrom(s, me));
   const chance = mixAims(id) ? hitChance(fight, s, me, 'mix') / 100 : 1;
   const ruby = MIX.rubyBase + MIX.rubyPerMix * (s.mixesUsed.length + (s.mixesUsed.includes('ruby') ? 0 : 1));
   switch (id) {
@@ -205,7 +207,9 @@ export const styleTaste: Taste = {
   action(s, fight, me, i) {
     const standing = s.heroes.filter((h) => !h.down);
     const roundsLeft = Math.max(1, fight.maxRounds - s.round + 1);
-    const needPerTurn = s.monster.hp / roundsLeft / Math.max(1, standing.length);
+    // R8.11: in a short duel (six rounds or fewer) a stylish player keeps a round spare.
+    const spare = fight.maxRounds <= 6 ? 1 : 0;
+    const needPerTurn = s.monster.hp / Math.max(1, roundsLeft - spare) / Math.max(1, standing.length);
     // A wave is a short lesson with a tight cap: no time to show off.
     const w = needPerTurn > strikeAvg(true) * 0.5 || fight.monster.id === 'extras' ? 2.2 : 0.5;
     switch (i.act) {

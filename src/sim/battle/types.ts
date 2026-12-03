@@ -62,7 +62,7 @@ export interface MonsterDef {
    * `static`: every few rounds the suits are retuned to new colours.
    * `rerun` (R6): mixes on its reel are reruns, and every few rounds it airs one back at the team.
    */
-  gimmick?: 'recap' | 'static' | 'rerun';
+  gimmick?: 'recap' | 'static' | 'rerun' | 'achrom';
   /**
    * R8, grid fights: the shape of tiles each attack marks around the hero it
    * aims at. `single` the hero's tile; `line` three along the monster's line
@@ -165,6 +165,8 @@ export type BattleEvent =
   | { e: 'recap'; unsuited: number; mixes: number; poses: number; dull: boolean }
   /** Inklash retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
   | { e: 'retune'; heroes: number[]; suits: number[] }
+  /** R8.11: Lord Achrom drained a hero's colour and the suit came off (`held`: they braced, and kept it). */
+  | { e: 'drain'; hero: number; held: boolean }
   /** R6: Loopwyrm airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
   | { e: 'clip'; mix: MixId; booed: boolean; learned: MixId[] }
   | { e: 'won' }

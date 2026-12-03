@@ -231,6 +231,7 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
     const air = fresh.length ? `Jammed: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen jams the tape.';
     return `Replays ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
   }
+  if (fight.monster.gimmick === 'achrom') return `Lord Achrom drains the nearest suit ${when}. Guard to keep it. His mask halves any blow from the front.`;
   return `Inklash retunes the suits ${when}: new colours, new mixes.`;
 }
 
@@ -295,6 +296,7 @@ export type Cue =
   | { kind: 'monster-burn'; dmg: number }
   | { kind: 'recap' }
   | { kind: 'retune' }
+  | { kind: 'drain'; hero: number }
   | { kind: 'clip'; hex: string; booed: boolean }
   | { kind: 'won' }
   | { kind: 'lost' }
@@ -350,6 +352,8 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'recap' }];
       case 'retune':
         return [{ kind: 'retune' }];
+      case 'drain':
+        return e.held ? [{ kind: 'guard', hero: e.hero }] : [{ kind: 'drain', hero: e.hero }];
       case 'clip':
         return [{ kind: 'clip', hex: MIXES.find((m) => m.id === e.mix)!.hex, booed: e.booed }];
       case 'won':

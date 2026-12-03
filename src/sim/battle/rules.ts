@@ -4,7 +4,7 @@ import { onReel, roundEndGimmick } from './gimmicks';
 import { SETS, angleOf, distance, facingToward, neighbours, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, SQUAD, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, SQUAD, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -168,6 +168,11 @@ export function hitChance(fight: FightDef, s: BattleState, hero: HeroState, kind
   return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, c));
 }
 
+/** R8.11: Lord Achrom's mask takes a face-on blow: half the damage from the front. Any other monster takes it all. */
+export function maskDamage(fight: FightDef, dmg: number, angle: 'front' | 'side' | 'back'): number {
+  return fight.monster.gimmick === 'achrom' && angle === 'front' ? dmg >> ACHROM.frontShift : dmg;
+}
+
 /** Damage from the side or from behind (R8.2), in whole points. */
 export function flankDamage(dmg: number, angle: 'front' | 'side' | 'back'): number {
   if (angle === 'side') return (dmg * GRID.sideQuarters) >> 2;
@@ -192,6 +197,7 @@ function gridAttack(fight: FightDef, s: BattleState, hero: HeroState, kind: 'str
   if (angle !== 'front') {
     s.events.push({ e: 'flank', hero: colourIndex(hero), angle });
     addRatings(s, angle === 'back' ? GRID_RATINGS.back : GRID_RATINGS.side, 'flank');
+    if (angle === 'back' && fight.monster.gimmick === 'achrom') addRatings(s, ACHROM.crackRatings, 'flank');
   }
   if (heightOver(fight, s, hero) > 0) addRatings(s, GRID_RATINGS.height, 'height');
   return angle;
@@ -439,7 +445,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       }
       const angle = onGrid(s) ? gridAttack(fight, s, hero, 'strike') : 'front';
       if (angle === null) break;
-      const dmg = hitMonster(s, flankDamage(roll(s, lo, hi), angle));
+      const dmg = hitMonster(s, maskDamage(fight, flankDamage(roll(s, lo, hi), angle), angle));
       s.events.push({ e: 'strike', hero: me, dmg });
       rateAction(s, hero, RATINGS.strike);
       if (onGrid(s)) teamUp(s, hero, dmg);
@@ -512,8 +518,8 @@ function applyMix(fight: FightDef, s: BattleState, a: HeroState, b: HeroState): 
     if (landed === null) return true;
     angle = landed;
   }
-  // Mixes take the angle's better chance to land, but not its extra damage: they are big enough (R8.7).
-  const flank = (n: number): number => (angle === 'front' ? n : n);
+  // Mixes take the angle's better chance to land, but not its extra damage: they are big enough (R8.7). Achrom's mask still halves one face on.
+  const flank = (n: number): number => maskDamage(fight, n, angle);
   const first = !s.mixesUsed.includes(mix.id);
   const rerun = isRerun(s, mix.id);
   if (first) s.mixesUsed.push(mix.id);

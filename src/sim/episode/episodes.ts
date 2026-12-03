@@ -1,4 +1,4 @@
-import { FIGHTS, WAVES } from '../battle';
+import { BOSSES, FIGHTS, WAVES } from '../battle';
 import { GIANTS } from '../giant';
 import type { EpisodeDef } from './types';
 
@@ -48,6 +48,7 @@ export const EPISODES: Record<string, EpisodeDef> = {
       { kind: 'battle', fight: WAVES['studio-wave']! },
       { kind: 'battle', fight: FIGHTS.rerun! },
       { kind: 'giant', giant: GIANTS['series-finale']! },
+      { kind: 'battle', fight: BOSSES.achrom! },
     ],
     retries: RETRIES,
     dial: true,

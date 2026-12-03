@@ -1,6 +1,7 @@
 import { nextInt } from '../rng';
 import { addRatings } from './ratings';
-import { RECAP, RERUN, STATIC, TUNING } from './tuning';
+import { ACHROM, RECAP, RERUN, STATIC, TUNING } from './tuning';
+import { distance } from './grid';
 import { COLOURS, type BattleState, type FightDef, type MixId } from './types';
 
 /**
@@ -11,6 +12,21 @@ export function roundEndGimmick(fight: FightDef, s: BattleState): void {
   if (fight.monster.gimmick === 'recap' && s.round % RECAP.every === 0) recap(s);
   if (fight.monster.gimmick === 'static' && s.round % STATIC.every === 0) retune(s);
   if (fight.monster.gimmick === 'rerun' && s.round % RERUN.every === 0) airClip(s);
+  if (fight.monster.gimmick === 'achrom' && s.round % ACHROM.every === 0) drain(s);
+}
+
+/** Lord Achrom drains the colour of the suited hero nearest him (ties to the earlier colour); one who braced keeps the suit. */
+function drain(s: BattleState): void {
+  const near = (h: BattleState['heroes'][number]): number => (s.monster.tile !== undefined && h.tile !== undefined ? distance(h.tile, s.monster.tile) : 0);
+  let target: BattleState['heroes'][number] | undefined;
+  for (const h of s.heroes) {
+    if (h.down || !h.morphed) continue;
+    if (!target || near(h) < near(target)) target = h;
+  }
+  if (!target) return;
+  const held = target.guard === true;
+  if (!held) target.morphed = false;
+  s.events.push({ e: 'drain', hero: COLOURS.indexOf(target.colour), held });
 }
 
 /** Whether Loopwyrm has this mix on its reel: the audience has seen it (R6). */
@@ -66,7 +82,7 @@ function hurtHero(s: BattleState, hero: BattleState['heroes'][number], dmg: numb
 /** Rounds until the gimmick next fires (1 means at the end of this round), or null for a monster without one. */
 export function roundsToGimmick(fight: FightDef, round: number): number | null {
   const g = fight.monster.gimmick;
-  const every = g === 'recap' ? RECAP.every : g === 'static' ? STATIC.every : g === 'rerun' ? RERUN.every : 0;
+  const every = g === 'recap' ? RECAP.every : g === 'static' ? STATIC.every : g === 'rerun' ? RERUN.every : g === 'achrom' ? ACHROM.every : 0;
   if (!every) return null;
   return every - ((round - 1) % every);
 }

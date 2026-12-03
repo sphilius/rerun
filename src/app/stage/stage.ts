@@ -40,7 +40,7 @@ interface HeroRig {
 
 
 /** Each monster's placeholder colour (R4): Solvent purple, Gargolem grey-blue, Inklash white noise. */
-const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0 };
+const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0, achrom: 0x4b2a6e };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -417,6 +417,7 @@ export class Stage {
   }
 
   private buildMonster(size: number, id: string): void {
+    if (id === 'achrom') return this.buildAchrom(size);
     const group = new THREE.Group();
     const body = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), new THREE.MeshStandardMaterial({ color: MONSTER_HEX[id] ?? 0x7d3c98, flatShading: true, roughness: 0.4 }));
     body.position.y = size * 1.1;
@@ -440,6 +441,44 @@ export class Stage {
     this.monster = group;
     this.monsterBody = body;
     void this.dressMonster(group, id, size * 2.4);
+  }
+
+  /**
+   * R8.11: Lord Achrom, code-drawn until his model is made: a regal purple
+   * sorcerer, broad in the chest, the cracked porcelain mask, a low horned
+   * crest and a soldier's staff.
+   */
+  private buildAchrom(size: number): void {
+    const group = new THREE.Group();
+    const robe = new THREE.Mesh(new THREE.ConeGeometry(size * 0.75, size * 1.9, 8, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a1f5c, roughness: 0.7, side: THREE.DoubleSide }));
+    robe.position.y = size * 0.95;
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(size * 1.1, size * 0.7, size * 0.55), new THREE.MeshStandardMaterial({ color: 0x5a2f8a, metalness: 0.3, roughness: 0.5 }));
+    chest.position.y = size * 1.75;
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(size * 0.32, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.25 }));
+    mask.position.y = size * 2.35;
+    const crack = new THREE.Mesh(new THREE.BoxGeometry(size * 0.03, size * 0.4, size * 0.02), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+    crack.position.set(size * 0.05, size * 2.38, size * 0.31);
+    crack.rotation.z = 0.35;
+    const eyes = [-1, 1].map((sx) => {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(size * 0.12, size * 0.04, size * 0.02), new THREE.MeshBasicMaterial({ color: 0x1a0a2a }));
+      eye.position.set(sx * size * 0.12, size * 2.4, size * 0.3);
+      return eye;
+    });
+    const horns = [-1, 1].map((sx) => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(size * 0.06, size * 0.3, 6), new THREE.MeshStandardMaterial({ color: 0x2a1640 }));
+      horn.position.set(sx * size * 0.2, size * 2.7, -size * 0.05);
+      horn.rotation.z = -sx * 0.45;
+      return horn;
+    });
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.04, size * 0.04, size * 2.6, 6), new THREE.MeshStandardMaterial({ color: 0x2b2b30, metalness: 0.6 }));
+    staff.position.set(size * 0.7, size * 1.3, size * 0.1);
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(size * 0.14), new THREE.MeshStandardMaterial({ color: 0xbfa8ff, emissive: 0x4b2a9a }));
+    orb.position.set(size * 0.7, size * 2.65, size * 0.1);
+    group.add(robe, chest, mask, crack, ...eyes, ...horns, staff, orb);
+    group.userData.puppet = true;
+    this.world.add(group);
+    this.monster = group;
+    this.monsterBody = chest;
   }
 
   /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */
@@ -976,6 +1015,19 @@ export class Stage {
         act(this.monster, 'cheer', 1.2);
         await Promise.all([this.tween(450, (k) => this.monster!.scale.setScalar(s * (1 + Math.sin(k * Math.PI) * 0.12))), this.pulse(this.monsterBody, 0x33ff66)]);
         this.float(this.monsterTop(), `+${cue.amount}`, '#7dff9e');
+        return;
+      }
+      case 'drain': {
+        const rig = hero(cue.hero);
+        this.flashScreen('#6a6a7488');
+        if (!rig) return;
+        if (this.monster) await this.beam(this.monsterTop(), rig.group.position.clone().add(new THREE.Vector3(0, 1, 0)), 0x9a9aa6, 450);
+        rig.body.material.color.set(STREET);
+        rig.visor.visible = false;
+        rig.sash.visible = true;
+        rig.morphed = false;
+        this.dressSuit(rig, null);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), 'DRAINED', '#c8c8d0');
         return;
       }
       case 'retune':

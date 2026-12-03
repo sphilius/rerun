@@ -15,7 +15,7 @@ export interface SeasonEpisode {
   monster: string;
   /** Shown on a tile that has not aired yet. */
   teaser: string;
-  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0; R6.5: 636 in episode 4 at level 0 with the written reel, record ratings taken). */
+  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0; R6.5: 636 in episode 4 at level 0 with the written reel, record ratings taken; R8.11: 865 with Lord Achrom's fight, scaled by the bots' 495 to 675). */
   par: number;
   /** Estimated seconds of each playable phase, for chapter widths (R2.9 bot numbers until R3.9 measures real ones). */
   phaseSeconds: readonly number[];
@@ -54,13 +54,13 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'series-finale',
-    par: 630,
+    par: 865,
     number: 4,
     title: 'Series Finale',
     synopsis: 'All five, for the first time. Loopwyrm knows every move you made this season.',
     monster: 'Loopwyrm',
     teaser: 'All five suit up together for the first time. The monster has seen every episode.',
-    phaseSeconds: [40, 320, 55],
+    phaseSeconds: [40, 320, 55, 230],
   },
 ];
 

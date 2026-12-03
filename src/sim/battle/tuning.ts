@@ -105,6 +105,20 @@ export const STATIC = {
 } as const;
 
 /**
+ * Lord Achrom (the finale's last fight, R8.11). His cracked porcelain mask
+ * takes the blow from the front: a strike or a mix that hits him face on does
+ * half. Every third round he drains the colour from the suited hero nearest
+ * him, and the suit comes off, unless that hero braced (Guard). A hit from
+ * behind, on the crack, pays extra ratings.
+ */
+export const ACHROM = {
+  every: 3,
+  frontShift: 1,
+  /** A hit on the back of his head, where the mask cracked in 2006: the shot of the night. */
+  crackRatings: 3,
+} as const;
+
+/**
  * Loopwyrm (episode 4, R6): its reel is the mixes you used most this season.
  * A mix on the reel pays half, earns no first-use bonus and no flair as the final
  * blow. Every `every` rounds, at the end of the round, it airs the next clip on

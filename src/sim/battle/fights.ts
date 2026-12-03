@@ -52,6 +52,17 @@ export const theRerun = (hp: number, attacks = 3): MonsterDef => ({
   pattern: 'line',
 });
 
+/** The finale's last fight (R8.11): the villain himself, masked in porcelain, on the stage where it all went wrong in 2006. */
+export const lordAchrom = (hp: number, attacks = 2): MonsterDef => ({
+  id: 'achrom',
+  name: 'Lord Achrom',
+  hp,
+  hit: [4, 7],
+  attacks,
+  gimmick: 'achrom',
+  pattern: 'cone',
+});
+
 const fight = (
   id: string,
   heroes: FightDef['heroes'],
@@ -108,6 +119,16 @@ export const WAVES: Record<string, FightDef> = {
   'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(18), WAVE_ROUNDS, undefined, { set: 'lobby' }),
   /** Episode 4 (R6): the four on Stage 4, before Keisha makes up her mind. */
   'studio-wave': fight('studio-wave', ['red', 'blue', 'yellow', 'green'], extras(20), WAVE_ROUNDS, undefined, { set: 'stage4' }),
+};
+
+/**
+ * R8.11: the finale's last fight, Lord Achrom himself, after the Colossus
+ * brings Loopwyrm down and before the choice. A short duel with its own
+ * budget: all five, a six-round cap, nobody else on the stage.
+ */
+export const BOSS_ROUNDS = 6;
+export const BOSSES: Record<string, FightDef> = {
+  achrom: fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(60, 3), BOSS_ROUNDS, undefined, { set: 'stage4' }),
 };
 
 /** A fight as it played before the board (R1 to R7): no set, no squads. The off-board rules stay for tests of the battle's own maths. */
