@@ -17,6 +17,8 @@ export interface FormBuild {
   chargedTimes?: number;
   /** A guard takes the blow shifted right by this many bits (overrides the parts'). */
   guardShift?: number;
+  /** A guard shoves back a full punch. */
+  fullShove?: boolean;
   /** The first blow at the building that the Colossus does not guard is stopped (shoulder domes), this many times a fight. */
   domes?: number;
   /** Each punch hits twice, each at three fifths. */
@@ -44,8 +46,8 @@ export const FORMS: readonly FormDef[] = [
   { id: 'guardian', name: 'Guardian', mechs: [0, 1, 2, 3, 4], cost: 140, does: 'Shoulder domes stop the first blow at the building that you do not guard.', build: { domes: 1 } },
   { id: 'sky-form', name: 'Sky Form', mechs: [0, 1, 2, 3, 4], cost: 150, does: 'Every punch hits twice at three fifths, but its blows land a quarter harder on it.', build: { twin: true, frail: true } },
   { id: 'broken-colossus', name: 'Broken Colossus', mechs: [0, 1, 2, 3], cost: 0, does: 'Four mechs in a cockpit built for five, as the parts say.', build: {} },
-  { id: 'siege-shell', name: 'Siege Shell', mechs: [1, 3], cost: 120, does: '12 more HP and a drill: a charged punch hits three times as hard, but every punch is 2 softer.', build: { hp: 12, punchLess: 2, chargedTimes: 3 } },
-  { id: 'ground-knight', name: 'Ground Knight', mechs: [0, 1, 3], cost: 130, does: 'Guard and sword: a guard takes a quarter of the blow, not half.', build: { guardShift: 2 } },
+  { id: 'siege-shell', name: 'Siege Shell', mechs: [1, 3], cost: 120, does: '8 more HP and a drill: a charged punch hits three times as hard, but every punch is 1 softer.', build: { hp: 8, punchLess: 1, chargedTimes: 3 } },
+  { id: 'ground-knight', name: 'Ground Knight', mechs: [0, 1, 3], cost: 130, does: 'Guard and sword: a guard takes a quarter of the blow, not half, and shoves back a full punch.', build: { guardShift: 2, fullShove: true } },
   { id: 'sky-trio', name: 'Sky Trio', mechs: [1, 2, 4], cost: 110, does: 'Flies over the set: the monster aims at the building a quarter less often, but every punch is 1 softer.', build: { aloft: 1, punchLess: 1 } },
 ];
 

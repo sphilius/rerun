@@ -50,6 +50,7 @@ export const randomGiant: GiantBot = {
 export const greedyGiant: GiantBot = {
   name: 'greedy',
   fit: (_def, rng) => [SAFE_LOADOUT, rng],
+  form: (def) => likedForm(def, ['sky-form', 'ground-knight']),
   choose(state, def, rng) {
     if (finisherOpen(def, state)) return [{ titan: 'finisher' }, rng];
     return [{ titan: 'punch' }, rng];
@@ -60,13 +61,16 @@ export const greedyGiant: GiantBot = {
 export const styleGiant: GiantBot = {
   name: 'style',
   fit: (_def, rng) => [SHOWY_LOADOUT, rng],
+  form: (def) => likedForm(def, ['guardian', 'siege-shell']),
   choose(state, def, rng) {
     const maxHit = def.monster.hit[1];
     if (finisherOpen(def, state) && (def.finisherDmg >= state.monster.hp || state.titan.hp <= maxHit)) {
       return [{ titan: 'finisher' }, rng];
     }
     // A braced building can take a blow at half; guard it only when that half could bring it down.
-    const exposed = def.titan.brace ? state.building.hp <= maxHit - (maxHit >> 1) : true;
+    // R10: while the Guardian's domes hold, they take the blow at the building, and the Colossus can swing.
+    const domed = (def.titan.domes ?? 0) > (state.domed ?? 0);
+    const exposed = domed ? false : def.titan.brace ? state.building.hp <= maxHit - (maxHit >> 1) : true;
     if (state.aim === 'building' && state.building.hp > 0 && exposed) return [{ titan: 'guard' }, rng];
     if (state.titan.charged) return [{ titan: 'punch' }, rng];
     // A bounce core charges on a guard, which blocks too.

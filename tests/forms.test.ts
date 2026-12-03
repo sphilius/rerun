@@ -31,8 +31,8 @@ describe('the seven forms (R10.1)', () => {
 
   it('builds each form on top of the parts', () => {
     const shell = titanFor(ep3, 0, formIndex('siege-shell'));
-    expect(shell.titan.hp).toBe(ep3.titan.hp + 12);
-    expect(shell.titan.punch).toEqual([ep3.titan.punch[0] - 2, ep3.titan.punch[1] - 2]);
+    expect(shell.titan.hp).toBe(ep3.titan.hp + 8);
+    expect(shell.titan.punch).toEqual([ep3.titan.punch[0] - 1, ep3.titan.punch[1] - 1]);
     expect(shell.titan.name).toMatch(/^Siege Shell/);
     expect(titanFor(ep3, 0, formIndex('ground-knight')).titan.guardShift).toBe(2);
     expect(titanFor(ep4, 0, formIndex('sky-trio')).buildingAimQuarters).toBe(ep4.buildingAimQuarters - 1);
