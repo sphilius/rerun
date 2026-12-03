@@ -23,6 +23,28 @@ export interface FightDef {
   parts: readonly string[];
   /** R6, Loopwyrm: the mixes it has seen you use this season, most used first. Its reel at the start of the fight. */
   reel?: readonly MixId[];
+  /** R8: the stage set (grid.ts SETS) the fight is played on. A fight without one is the R1 battle with no board. */
+  set?: string;
+  /**
+   * R8.5, grid fights: the Greyling squads on the board, by their unit number in
+   * the season's roster (0 to 70). Unit u is bodies 3u, 3u + 1 and 3u + 2.
+   */
+  squads?: readonly number[];
+}
+
+/** One Greyling: a person from the 2006 audience. Only a body that is not destroyed comes home. */
+export interface BodyState {
+  id: number;
+  hp: number;
+  fate: 'standing' | 'downed' | 'destroyed';
+}
+
+/** R8.5: a squad of three Greylings on one tile, front body first. It moves and attacks as one. */
+export interface SquadState {
+  unit: number;
+  tile: number;
+  facing: number;
+  bodies: BodyState[];
 }
 
 export interface MonsterDef {
@@ -40,7 +62,15 @@ export interface MonsterDef {
    * `static`: every few rounds the suits are retuned to new colours.
    * `rerun` (R6): mixes on its reel are reruns, and every few rounds it airs one back at the team.
    */
-  gimmick?: 'recap' | 'static' | 'rerun';
+  gimmick?: 'recap' | 'static' | 'rerun' | 'achrom';
+  /**
+   * R8, grid fights: the shape of tiles each attack marks around the hero it
+   * aims at. `single` the hero's tile; `line` three along the monster's line
+   * of sight; `cross` the tile and its four neighbours; `cone` the tile, the
+   * one behind it and both sides; `pair` the hero's tile and another hero's.
+   * Absent means `single`.
+   */
+  pattern?: 'single' | 'line' | 'cross' | 'cone' | 'pair';
 }
 
 export interface HeroState {
@@ -57,6 +87,12 @@ export interface HeroState {
    * Inklash hashes exactly as before. Mixes are made from the two suits.
    */
   suit?: number;
+  /** R8, grid fights only: the tile the hero stands on. */
+  tile?: number;
+  /** R8: has moved this round (a hero moves at most once a round, before acting). */
+  moved?: boolean;
+  /** R8.3: braced this round, so the monster's hits on them are halved. */
+  guard?: boolean;
 }
 
 export interface MonsterState {
@@ -74,6 +110,11 @@ export interface MonsterState {
   shield: number;
   /** The next hero hit on it does double (Lilac Lock). */
   exposed: boolean;
+  /** R8, grid fights only: the tile it stands on and the way it faces. */
+  tile?: number;
+  facing?: number;
+  /** R8.3: the tiles each of its next attacks will hit, shown to the player a round ahead. */
+  aims?: number[][];
 }
 
 export type MixId = 'violet' | 'sunburst' | 'amber' | 'ruby' | 'seafoam' | 'teal' | 'lilac' | 'lime' | 'coral' | 'mint';
@@ -87,11 +128,30 @@ export type BattleEvent =
   | { e: 'play'; hero: number; meter: number; pose: boolean }
   | { e: 'distract'; hero: number }
   | { e: 'heal'; hero: number; target: number; amount: number }
-  | { e: 'monster-hit'; target: number; dmg: number }
+  /** On the board (R8.10), `aim` is which shown aim landed it: the hits of one aim play together. */
+  | { e: 'monster-hit'; target: number; dmg: number; aim?: number }
   | { e: 'suit-break'; hero: number }
   | { e: 'down'; hero: number }
   | { e: 'round'; round: number; meter: number }
   | { e: 'arrive'; hero: number }
+  /** R8: a hero's attack missed (grid fights roll to hit). */
+  | { e: 'miss'; hero: number }
+  /** R8: a hit from the side or from behind, which does more. */
+  | { e: 'flank'; hero: number; angle: 'side' | 'back' }
+  /** R8.5: a hero hit a Greyling (`body` is its roster id); `fate` is what became of it. */
+  | { e: 'squad-hit'; hero: number; squad: number; body: number; dmg: number; fate: 'standing' | 'downed' | 'destroyed' }
+  /** R8.5: a squad hit a hero, one blow per body standing. */
+  | { e: 'squad-attack'; squad: number; target: number; dmg: number }
+  /** R8.5: a squad walked and drained the tile it left to grey. */
+  | { e: 'squad-move'; squad: number; from: number; to: number }
+  /** R8.4: an ally next to the striker joined in. */
+  | { e: 'team'; hero: number; dmg: number }
+  /** R8.3: a hero braced. */
+  | { e: 'guard'; hero: number }
+  /** R8.3: the monster walked, then marked the tiles its next attacks will hit. */
+  | { e: 'stalk'; from: number; to: number; aims: number[][] }
+  /** R8: a hero walked from one tile to another. */
+  | { e: 'move'; hero: number; from: number; to: number }
   | { e: 'ratings'; points: number; why: RatingReason }
   | { e: 'mix'; mix: MixId; hero: number; partner: number; dmg: number }
   | { e: 'finale'; hero: number; dmg: number }
@@ -105,12 +165,17 @@ export type BattleEvent =
   | { e: 'recap'; unsuited: number; mixes: number; poses: number; dull: boolean }
   /** Inklash retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
   | { e: 'retune'; heroes: number[]; suits: number[] }
+  /** R8.12: Solvent's wax set on these tiles (`wax`), or Sunburst melted it all (`melt`). */
+  | { e: 'wax'; tiles: number[] }
+  | { e: 'melt'; tiles: number[] }
+  /** R8.11: Lord Achrom drained a hero's colour and the suit came off (`held`: they braced, and kept it). */
+  | { e: 'drain'; hero: number; held: boolean }
   /** R6: Loopwyrm airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
   | { e: 'clip'; mix: MixId; booed: boolean; learned: MixId[] }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
@@ -142,6 +207,13 @@ export interface BattleState {
   clips?: number;
   heroes: HeroState[];
   monster: MonsterState;
+  /** R8, grid fights only: the colour index of the hero who has moved and must act next, or -1. */
+  moving?: number;
+  /** R8.5: the Greyling squads, and the tiles they have drained to grey. */
+  squads?: SquadState[];
+  /** R8.12, Solvent on the board: the tiles its wax has set on. */
+  wax?: number[];
+  grey?: number[];
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;
@@ -152,7 +224,8 @@ export interface BattleState {
  * so an input means the same thing in every fight.
  */
 export type BattleAction =
-  | { act: 'strike' }
+  /** `target` 1 or 2 strikes that Greyling squad (R8.5); absent strikes the monster. */
+  | { act: 'strike'; target?: number }
   | { act: 'morph' }
   | { act: 'play' }
   | { act: 'distract' }
@@ -160,7 +233,11 @@ export type BattleAction =
   /** Both heroes spend their turn on the mix of their two colours. Both must be morphed. */
   | { act: 'mix'; partner: number }
   /** The white finisher: all five morphed, the whole round. Called by the first hero in colour order. */
-  | { act: 'finale' };
+  | { act: 'finale' }
+  /** R8.3, grid fights only: brace against the monster's shown attack; its hits on this hero are halved this round. */
+  | { act: 'guard' }
+  /** R8, grid fights only: walk to a tile, then act. Not an action of its own: the same hero acts next. */
+  | { act: 'move'; to: number };
 
 /**
  * One input: which hero acts (a colour index), and what they do. The player

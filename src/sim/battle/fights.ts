@@ -7,6 +7,7 @@ export const laughTrack = (hp: number, attacks = 1): MonsterDef => ({
   hp,
   hit: [6, 11],
   attacks,
+  pattern: 'cross',
 });
 
 /** Beat 3's foot soldiers: the faceless crowd from scripts never filmed. One group, one HP bar, no gimmick; they hit softly. */
@@ -26,6 +27,7 @@ export const theRecap = (hp: number, attacks = 1): MonsterDef => ({
   hit: [4, 7],
   attacks,
   gimmick: 'recap',
+  pattern: 'cone',
 });
 
 /** Episode 3's monster: the noise between channels, grown loud on thirty million viewers. Every third round it retunes the suits. */
@@ -36,6 +38,7 @@ export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
   hit: [3, 5],
   attacks,
   gimmick: 'static',
+  pattern: 'pair',
 });
 
 /** Episode 4's monster (R6): born from every episode ever aired, it knows the moves you made this season and plays them back at you. */
@@ -46,6 +49,18 @@ export const theRerun = (hp: number, attacks = 3): MonsterDef => ({
   hit: [3, 6],
   attacks,
   gimmick: 'rerun',
+  pattern: 'line',
+});
+
+/** The finale's last fight (R8.11): the villain himself, masked in porcelain, on the stage where it all went wrong in 2006. */
+export const lordAchrom = (hp: number, attacks = 2): MonsterDef => ({
+  id: 'achrom',
+  name: 'Lord Achrom',
+  hp,
+  hit: [4, 7],
+  attacks,
+  gimmick: 'achrom',
+  pattern: 'cone',
 });
 
 const fight = (
@@ -54,6 +69,7 @@ const fight = (
   monster: MonsterDef,
   maxRounds: number,
   arrivals?: FightDef['arrivals'],
+  board?: { set: string; squads?: readonly number[] },
 ): FightDef => ({
   id,
   heroes,
@@ -62,6 +78,8 @@ const fight = (
   maxRounds,
   audience: 0,
   parts: [],
+  ...(board ? { set: board.set } : {}),
+  ...(board?.squads?.length ? { squads: board.squads } : {}),
 });
 
 /** Every fight's round cap for now (owner's answer, a placeholder): after round 10 the feed is cut. */
@@ -71,19 +89,22 @@ export const MAX_ROUNDS = 10;
 /** A wave's round cap: the Greylings are a short scene, so posing through it cannot farm ratings. */
 export const WAVE_ROUNDS = 4;
 
-export const EXTRAS_HP = 14;
+export const EXTRAS_HP = 12;
 
 /** The R1 test fights: the Pilot (Red alone, Blue runs in), the pair, the pair plus Yellow, and the whole team. */
 export const FIGHTS: Record<string, FightDef> = {
-  pilot: fight('pilot', ['red', 'blue'], laughTrack(60, 1), MAX_ROUNDS, { blue: 4 }),
-  duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS),
-  trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(100, 2), MAX_ROUNDS),
-  recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(100, 2), MAX_ROUNDS),
+  pilot: fight('pilot', ['red', 'blue'], laughTrack(74, 1), MAX_ROUNDS, { blue: 4 }, { set: 'backlot' }),
+  duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS, undefined, { set: 'stage4' }),
+  trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(100, 2), MAX_ROUNDS, undefined, { set: 'stage4' }),
+  recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(88, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: [1] }),
   /** Episode 3: Cal, Ingrid and Dolly; Leon runs in at round 3, for his cut. */
-  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(86, 3), MAX_ROUNDS, { green: 3 }),
-  full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(185, 3), MAX_ROUNDS),
+  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(68, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: [2, 3] }),
+  full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(185, 3), MAX_ROUNDS, undefined, { set: 'stage4' }),
   /** Episode 4 (R6): all five for the first time; Keisha runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
-  rerun: { ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(170, 3), MAX_ROUNDS, { pink: 3 }), reel: ['violet', 'sunburst', 'seafoam'] },
+  rerun: {
+    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(155, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: [4, 5] }),
+    reel: ['violet', 'sunburst', 'seafoam'],
+  },
 };
 
 /**
@@ -91,11 +112,30 @@ export const FIGHTS: Record<string, FightDef> = {
  * own budget: a short lesson the bots win in 2 to 3 rounds (owner, 29 Nov).
  */
 export const WAVES: Record<string, FightDef> = {
-  'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS),
+  'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS, undefined, { set: 'backlot' }),
   /** Episode 2: Dolly alone at a birthday party when the Greylings crash it. */
-  'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS),
+  'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS, undefined, { set: 'garden' }),
   /** Episode 3: the three in Evermore's lobby, a bigger crowd of Greylings. */
-  'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(20), WAVE_ROUNDS),
+  'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(18), WAVE_ROUNDS, undefined, { set: 'lobby' }),
   /** Episode 4 (R6): the four on Stage 4, before Keisha makes up her mind. */
-  'studio-wave': fight('studio-wave', ['red', 'blue', 'yellow', 'green'], extras(20), WAVE_ROUNDS),
+  'studio-wave': fight('studio-wave', ['red', 'blue', 'yellow', 'green'], extras(20), WAVE_ROUNDS, undefined, { set: 'stage4' }),
 };
+
+/**
+ * R8.11: the finale's last fight, Lord Achrom himself, after the Colossus
+ * brings Loopwyrm down and before the choice. A short duel with its own
+ * budget: all five, a six-round cap, nobody else on the stage.
+ */
+export const BOSS_ROUNDS = 6;
+export const BOSSES: Record<string, FightDef> = {
+  achrom: fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(60, 3), BOSS_ROUNDS, undefined, { set: 'stage4' }),
+};
+
+/** A fight as it played before the board (R1 to R7): no set, no squads. The off-board rules stay for tests of the battle's own maths. */
+export function offBoard(f: FightDef): FightDef {
+  const { set: _set, squads: _squads, ...rest } = f;
+  return rest;
+}
+
+/** Every fight off the board, for the tests that check the R1 to R7 battle maths. */
+export const OFF_BOARD: Record<string, FightDef> = Object.fromEntries(Object.entries(FIGHTS).map(([k, f]) => [k, offBoard(f)]));

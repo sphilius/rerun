@@ -80,6 +80,14 @@ export const SERIES_FINALE: EpisodeScript = {
         { who: 'achrom', text: 'Best house I ever had, fully seated, and I kept every last one. Including Royce\'s son. Royce wanted his boy back. I needed a face, and a body.' },
         { who: 'dex', text: 'Achrom. You never got your ending. That changes today!' },
         { who: 'achrom', text: 'You broke me, Cal. It took twenty years to pull myself back together. Twenty years to work out exactly how to repay you. So let us give the people an ending they will never forget!' },
+      ],
+    },
+    {
+      id: 'ultimatum',
+      beat: 9,
+      art: 'mast',
+      lines: [
+        { who: 'caption', text: 'Achrom staggers back against the mast, his mask cracked down the middle. Behind him, the broadcast light is still red.' },
         { who: 'achrom', text: 'Stay on air, and they all come home.' },
         { who: 'achrom', text: 'What\'s left of them.' },
         { who: 'achrom', text: 'Or, pull the plug, and you cancel them, too.' },
@@ -168,6 +176,16 @@ export const SERIES_FINALE: EpisodeScript = {
       ],
     },
     { scene: 'on-air' },
+    {
+      phase: 3,
+      beat: 9,
+      chapter: 'Lord Achrom',
+      intro: [
+        { who: 'caption', text: 'Lord Achrom steps down onto Stage 4, where the 2006 finale was never finished. His porcelain mask takes any blow from the front: half damage. Get round him.' },
+        { who: 'caption', text: 'Every third round he drains the colour from the suited hero nearest him, and the suit comes off. Guard that round to keep it. Hit him from behind, on the crack, and the cameras love it.' },
+      ],
+    },
+    { scene: 'ultimatum' },
     {
       choice: true,
       beat: 9,

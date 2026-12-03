@@ -1,6 +1,7 @@
 import { nextInt } from '../rng';
 import { addRatings } from './ratings';
-import { RECAP, RERUN, STATIC, TUNING } from './tuning';
+import { ACHROM, RECAP, RERUN, STATIC, TUNING } from './tuning';
+import { distance } from './grid';
 import { COLOURS, type BattleState, type FightDef, type MixId } from './types';
 
 /**
@@ -11,6 +12,21 @@ export function roundEndGimmick(fight: FightDef, s: BattleState): void {
   if (fight.monster.gimmick === 'recap' && s.round % RECAP.every === 0) recap(s);
   if (fight.monster.gimmick === 'static' && s.round % STATIC.every === 0) retune(s);
   if (fight.monster.gimmick === 'rerun' && s.round % RERUN.every === 0) airClip(s);
+  if (fight.monster.gimmick === 'achrom' && s.round % ACHROM.every === 0) drain(s);
+}
+
+/** Lord Achrom drains the colour of the suited hero nearest him (ties to the earlier colour); one who braced keeps the suit. */
+function drain(s: BattleState): void {
+  const near = (h: BattleState['heroes'][number]): number => (s.monster.tile !== undefined && h.tile !== undefined ? distance(h.tile, s.monster.tile) : 0);
+  let target: BattleState['heroes'][number] | undefined;
+  for (const h of s.heroes) {
+    if (h.down || !h.morphed) continue;
+    if (!target || near(h) < near(target)) target = h;
+  }
+  if (!target) return;
+  const held = target.guard === true;
+  if (!held) target.morphed = false;
+  s.events.push({ e: 'drain', hero: COLOURS.indexOf(target.colour), held });
 }
 
 /** Whether Loopwyrm has this mix on its reel: the audience has seen it (R6). */
@@ -63,10 +79,35 @@ function hurtHero(s: BattleState, hero: BattleState['heroes'][number], dmg: numb
   }
 }
 
+/**
+ * R8.12, Inklash on the board: a touch swap. It reaches for the standing hero
+ * nearest it, and that hero's suit trades places with the suit of the standing
+ * hero nearest them (ties to the earlier colour). Keep apart the two you do not
+ * want swapped, or stand a pair together to swap on purpose.
+ */
+function touchSwap(s: BattleState): void {
+  const standing = s.heroes.filter((h) => !h.down && h.tile !== undefined);
+  const nearest = (to: number, among: typeof standing) =>
+    among.reduce<(typeof standing)[number] | undefined>((best, h) => (!best || distance(h.tile!, to) < distance(best.tile!, to) ? h : best), undefined);
+  const a = nearest(s.monster.tile!, standing);
+  const b = a ? nearest(a.tile!, standing.filter((h) => h !== a)) : undefined;
+  if (!a || !b) return;
+  const sa = a.suit ?? COLOURS.indexOf(a.colour);
+  const sb = b.suit ?? COLOURS.indexOf(b.colour);
+  const wear = (h: typeof a, suit: number) => {
+    if (suit === COLOURS.indexOf(h.colour)) delete h.suit;
+    else h.suit = suit;
+  };
+  wear(a, sb);
+  wear(b, sa);
+  const pair = [a, b].sort((x, y) => COLOURS.indexOf(x.colour) - COLOURS.indexOf(y.colour));
+  s.events.push({ e: 'retune', heroes: pair.map((h) => COLOURS.indexOf(h.colour)), suits: pair.map((h) => h.suit ?? COLOURS.indexOf(h.colour)) });
+}
+
 /** Rounds until the gimmick next fires (1 means at the end of this round), or null for a monster without one. */
 export function roundsToGimmick(fight: FightDef, round: number): number | null {
   const g = fight.monster.gimmick;
-  const every = g === 'recap' ? RECAP.every : g === 'static' ? STATIC.every : g === 'rerun' ? RERUN.every : 0;
+  const every = g === 'recap' ? RECAP.every : g === 'static' ? STATIC.every : g === 'rerun' ? RERUN.every : g === 'achrom' ? ACHROM.every : 0;
   if (!every) return null;
   return every - ((round - 1) % every);
 }
@@ -98,6 +139,7 @@ function recap(s: BattleState): void {
 
 /** Inklash retunes the suits: a shuffle of the five colours, one to each hero present, in colour order. */
 function retune(s: BattleState): void {
+  if (s.monster.tile !== undefined) return touchSwap(s);
   const pool = COLOURS.map((_, c) => c);
   for (let i = pool.length - 1; i > 0; i--) {
     const [j, rng] = nextInt(s.rng, i + 1);

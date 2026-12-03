@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { COLOURS, type BattleState, type FightDef } from '../../sim/battle';
+import { COLOURS, SETS, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
+import { BoardView, approach, facingAngle, lookAngle, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
@@ -39,7 +40,7 @@ interface HeroRig {
 
 
 /** Each monster's placeholder colour (R4): Solvent purple, Gargolem grey-blue, Inklash white noise. */
-const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0 };
+const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0, achrom: 0x4b2a6e };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -74,6 +75,15 @@ export class Stage {
   stopMotion = true;
   private shownFrame = -1;
   private readonly onResize = () => this.resize();
+  /** R8.8: the board of a grid fight, its squads, and what the tiles show. */
+  private board: BoardView | null = null;
+  private squads: { group: THREE.Group; bodies: Map<number, THREE.Mesh> }[] = [];
+  private aims: number[][] = [];
+  private grey: number[] = [];
+  private wax: number[] = [];
+  private reach = new Set<number>();
+  private cursor = -1;
+  private readonly ray = new THREE.Raycaster();
 
   constructor(
     private readonly root: HTMLElement,
@@ -172,11 +182,20 @@ export class Stage {
     this.lamp = null;
     this.blockSign = null;
     this.intact = 1;
+    this.board = null;
+    this.squads = [];
+    this.aims = [];
+    this.grey = [];
+    this.wax = [];
+    this.reach = new Set();
+    this.cursor = -1;
   }
 
   // ---------- the battle ----------
 
   setBattle(fight: FightDef, state: BattleState): void {
+    const set = fight.set ? SETS[fight.set] : undefined;
+    if (set && state.monster.tile !== undefined) return this.setBoard(fight, set, state);
     this.clear();
     this.mode = 'battle';
     this.camera.position.set(0, 2.8, 9.5);
@@ -195,7 +214,92 @@ export class Stage {
     this.syncBattle(state);
   }
 
+  /** R8.8: a grid fight: the set's board from above and behind the heroes, everyone on their tile. */
+  private setBoard(fight: FightDef, set: StageSet, state: BattleState): void {
+    this.clear();
+    this.mode = 'battle';
+    this.camera.position.set(0.8, 10.4, 10.6);
+    this.camera.lookAt(0.8, 0, 1.6);
+    this.buildStudio(-6.2);
+    this.board = new BoardView(set);
+    this.world.add(this.board.group);
+    this.heroes = COLOURS.map(() => null);
+    fight.heroes.forEach((colour) => {
+      const c = COLOURS.indexOf(colour);
+      const h = state.heroes.find((x) => x.colour === colour);
+      const at = h?.tile !== undefined ? tileWorld(set, h.tile) : tileWorld(set, set.heroStart[c]!);
+      this.heroes[c] = this.buildHero(c, at);
+    });
+    if (state.monster.id === 'extras') {
+      this.buildExtras();
+      this.monster!.scale.setScalar(0.62);
+    } else this.buildMonster(1.0, state.monster.id);
+    this.squads = (state.squads ?? []).map((q) => this.buildSquad(q.bodies.map((b) => b.id)));
+    this.syncBattle(state);
+  }
+
+  /** Three Greylings on one tile, the front one toward the heroes. */
+  private buildSquad(ids: readonly number[]): { group: THREE.Group; bodies: Map<number, THREE.Mesh> } {
+    const group = new THREE.Group();
+    const bodies = new Map<number, THREE.Mesh>();
+    const spots = [new THREE.Vector3(0, 0, 0.32), new THREE.Vector3(-0.34, 0, -0.22), new THREE.Vector3(0.34, 0, -0.22)];
+    ids.forEach((id, i) => {
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
+      m.position.copy(spots[i] ?? new THREE.Vector3()).setY(0.42);
+      group.add(m);
+      bodies.set(id, m);
+      void modelCopy('model:extra', 1.05).then((model) => {
+        if (!model || !this.squads.some((q) => q.group === group)) return;
+        model.position.set(0, -0.42, 0);
+        (m.material as THREE.Material).visible = false;
+        m.add(model);
+      });
+    });
+    group.userData.puppet = true;
+    this.world.add(group);
+    return { group, bodies };
+  }
+
+  /** R8.9: the tiles the picked hero can move to (empty clears them), and the tile under the pointer or the keyboard cursor. */
+  showReach(tiles: readonly number[], cursor = -1): void {
+    this.reach = new Set(tiles);
+    this.cursor = cursor;
+    this.paintBoard();
+  }
+
+  /** A ring under the hero choosing now; -1 for none. */
+  markHero(hero: number, tile: number | undefined): void {
+    if (!this.board) return;
+    this.board.ringAt(hero >= 0 && tile !== undefined ? tile : null, new THREE.Color(HERO_HEX[hero] ?? '#ffffff').getHex());
+  }
+
+  /** The tile under a point on the canvas, or -1. */
+  pickTile(clientX: number, clientY: number): number {
+    if (!this.board) return -1;
+    const r = this.renderer.domElement.getBoundingClientRect();
+    const p = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(p, this.camera);
+    const hit = this.ray.intersectObjects(this.board.tops, false)[0];
+    return hit ? (hit.object.userData.tile as number) : -1;
+  }
+
+  /** Where a tile is on screen, as fractions of the canvas (for a label over it). */
+  tileOnScreen(t: number): { x: number; y: number } | null {
+    if (!this.board) return null;
+    const p = tileWorld(this.board.set, t).project(this.camera);
+    return { x: (p.x + 1) / 2, y: (1 - p.y) / 2 };
+  }
+
+  private paintBoard(): void {
+    this.board?.paint(tileMarks(this.aims, this.grey, this.reach, this.cursor, this.wax));
+  }
+
+  private at(t: number): THREE.Vector3 {
+    return tileWorld(this.board!.set, t);
+  }
+
   syncBattle(state: BattleState): void {
+    if (this.board) this.syncBoard(state);
     this.heroes.forEach((rig, c) => {
       if (!rig) return;
       const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === c);
@@ -208,7 +312,7 @@ export class Stage {
       rig.visor.visible = h.morphed;
       rig.sash.visible = !h.morphed;
       rig.group.rotation.z = h.down ? Math.PI / 2 : 0;
-      rig.group.position.y = h.down ? 0.35 : 0;
+      rig.group.position.y = rig.home.y + (h.down ? 0.35 : 0);
       rig.group.scale.setScalar(h.acted && !h.down ? 0.94 : 1);
       rig.colour = h.suit ?? c;
       rig.morphed = h.morphed;
@@ -222,7 +326,41 @@ export class Stage {
     }
   }
 
-  private buildStudio(): void {
+  /** R8.8: puts everyone on their tile, facing as the state says, and paints the aim and the grey tiles. */
+  private syncBoard(state: BattleState): void {
+    const monsterAt = state.monster.tile !== undefined ? this.at(state.monster.tile) : new THREE.Vector3();
+    this.heroes.forEach((rig, c) => {
+      const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === c);
+      if (!rig || !h || h.tile === undefined) return;
+      const at = this.at(h.tile);
+      rig.home.copy(at);
+      rig.group.position.copy(at);
+      rig.group.rotation.y = lookAngle(at, monsterAt) - 0.62;
+    });
+    if (this.monster && state.monster.tile !== undefined) {
+      this.monster.position.copy(monsterAt);
+      this.monster.rotation.y = facingAngle(state.monster.facing ?? 2);
+    }
+    (state.squads ?? []).forEach((q, k) => {
+      const rig = this.squads[k];
+      if (!rig) return;
+      rig.group.position.copy(this.at(q.tile));
+      rig.group.rotation.y = facingAngle(q.facing);
+      for (const b of q.bodies) {
+        const m = rig.bodies.get(b.id);
+        if (!m) continue;
+        m.visible = b.fate !== 'destroyed';
+        m.rotation.z = b.fate === 'downed' ? Math.PI / 2 : 0;
+        m.position.y = b.fate === 'downed' ? 0.2 : 0.42;
+      }
+    });
+    this.aims = (state.monster.aims ?? []).map((a) => [...a]);
+    this.grey = [...(state.grey ?? [])];
+    this.wax = [...(state.wax ?? [])];
+    this.paintBoard();
+  }
+
+  private buildStudio(back = 0): void {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x17171f, roughness: 0.9 }));
     floor.rotation.x = -Math.PI / 2;
     this.world.add(floor);
@@ -234,12 +372,12 @@ export class Stage {
         new THREE.BoxGeometry(2.6, 3 + (i % 2), 0.2),
         new THREE.MeshStandardMaterial({ color: [0x2b2440, 0x23304a, 0x3a2a2a, 0x24382c, 0x3a2638][i] }),
       );
-      flat.position.set(x, 1.6, -4.2 - (i % 2) * 0.6);
+      flat.position.set(x * (back ? 1.5 : 1), 1.6, -4.2 + back - (i % 2) * 0.6);
       flat.rotation.y = (i - 2) * 0.06;
       this.world.add(flat);
     });
     const monitor = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1, 0.12), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x3344aa, emissiveIntensity: 0.6 }));
-    monitor.position.set(3.8, 2.4, -3.6);
+    monitor.position.set(3.8, 2.4, -3.6 + back);
     this.world.add(monitor);
   }
 
@@ -282,6 +420,7 @@ export class Stage {
   }
 
   private buildMonster(size: number, id: string): void {
+    if (id === 'achrom') return this.buildAchrom(size);
     const group = new THREE.Group();
     const body = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 1), new THREE.MeshStandardMaterial({ color: MONSTER_HEX[id] ?? 0x7d3c98, flatShading: true, roughness: 0.4 }));
     body.position.y = size * 1.1;
@@ -305,6 +444,44 @@ export class Stage {
     this.monster = group;
     this.monsterBody = body;
     void this.dressMonster(group, id, size * 2.4);
+  }
+
+  /**
+   * R8.11: Lord Achrom, code-drawn until his model is made: a regal purple
+   * sorcerer, broad in the chest, the cracked porcelain mask, a low horned
+   * crest and a soldier's staff.
+   */
+  private buildAchrom(size: number): void {
+    const group = new THREE.Group();
+    const robe = new THREE.Mesh(new THREE.ConeGeometry(size * 0.75, size * 1.9, 8, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a1f5c, roughness: 0.7, side: THREE.DoubleSide }));
+    robe.position.y = size * 0.95;
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(size * 1.1, size * 0.7, size * 0.55), new THREE.MeshStandardMaterial({ color: 0x5a2f8a, metalness: 0.3, roughness: 0.5 }));
+    chest.position.y = size * 1.75;
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(size * 0.32, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.25 }));
+    mask.position.y = size * 2.35;
+    const crack = new THREE.Mesh(new THREE.BoxGeometry(size * 0.03, size * 0.4, size * 0.02), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+    crack.position.set(size * 0.05, size * 2.38, size * 0.31);
+    crack.rotation.z = 0.35;
+    const eyes = [-1, 1].map((sx) => {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(size * 0.12, size * 0.04, size * 0.02), new THREE.MeshBasicMaterial({ color: 0x1a0a2a }));
+      eye.position.set(sx * size * 0.12, size * 2.4, size * 0.3);
+      return eye;
+    });
+    const horns = [-1, 1].map((sx) => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(size * 0.06, size * 0.3, 6), new THREE.MeshStandardMaterial({ color: 0x2a1640 }));
+      horn.position.set(sx * size * 0.2, size * 2.7, -size * 0.05);
+      horn.rotation.z = -sx * 0.45;
+      return horn;
+    });
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.04, size * 0.04, size * 2.6, 6), new THREE.MeshStandardMaterial({ color: 0x2b2b30, metalness: 0.6 }));
+    staff.position.set(size * 0.7, size * 1.3, size * 0.1);
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(size * 0.14), new THREE.MeshStandardMaterial({ color: 0xbfa8ff, emissive: 0x4b2a9a }));
+    orb.position.set(size * 0.7, size * 2.65, size * 0.1);
+    group.add(robe, chest, mask, crack, ...eyes, ...horns, staff, orb);
+    group.userData.puppet = true;
+    this.world.add(group);
+    this.monster = group;
+    this.monsterBody = chest;
   }
 
   /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */
@@ -623,6 +800,17 @@ export class Stage {
     });
   }
 
+  /** R8.8: walks `obj` to a tile with a small hop, turning toward where it goes. */
+  private walk(obj: THREE.Object3D, to: THREE.Vector3, ms: number): Promise<void> {
+    const from = obj.position.clone();
+    if (from.distanceToSquared(to) > 1e-4) obj.rotation.y = lookAngle(from, to) - (this.heroes.some((r) => r?.group === obj) ? 0.62 : 0);
+    act(obj, 'walk', ms / 1000);
+    return this.tween(ms, (k) => {
+      obj.position.lerpVectors(from, to, k);
+      obj.position.y = from.y + (to.y - from.y) * k + Math.sin(k * Math.PI) * 0.25;
+    });
+  }
+
   /** Rattles `obj` on its mark; a rigged model in it also flinches. */
   private shake(obj: THREE.Object3D, ms = 300): Promise<void> {
     act(obj, 'hit', Math.max(0.6, ms / 1000));
@@ -664,7 +852,37 @@ export class Stage {
 
   /** Plays cues one after another. Resolves when the last one ends. */
   async play(cues: readonly Cue[]): Promise<void> {
-    for (const cue of cues) await this.playOne(cue);
+    for (const group of playGroups(cues)) {
+      if (group.length === 1) await this.playOne(group[0]!);
+      else await this.aimLands(group);
+    }
+  }
+
+  /** R8.10: the hits of one shown aim land together: the monster slams down on its tiles and every hero in them flinches at once. */
+  private async aimLands(hits: readonly Cue[]): Promise<void> {
+    if (!this.monster) return;
+    const sound = cueSound(hits[0]!);
+    if (sound) void this.wait(sound.delayMs).then(() => audio.sfx(sound.use));
+    act(this.monster, 'attack', 0.7);
+    const y = this.monster.position.y;
+    await Promise.all([
+      this.tween(460, (k) => (this.monster!.position.y = y + Math.sin(k * Math.PI) * 0.9)),
+      this.wait(230).then(() =>
+        Promise.all(
+          hits.map((c) => {
+            const rig = c.kind === 'monster-hit' ? this.heroes[c.target] : null;
+            if (!rig) return undefined;
+            act(rig.group, 'hit', 0.6);
+            return this.pulse(this.skin(rig), 0xff2222, 300);
+          }),
+        ),
+      ),
+    ]);
+    for (const c of hits) {
+      const rig = c.kind === 'monster-hit' ? this.heroes[c.target] : null;
+      if (rig && c.kind === 'monster-hit') this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${c.dmg}`, '#ff6b6b');
+    }
+    for (const c of hits) if (c.kind !== 'monster-hit') await this.playOne(c);
   }
 
   private async playOne(cue: Cue): Promise<void> {
@@ -678,7 +896,7 @@ export class Stage {
       case 'hero-strike': {
         const rig = hero(cue.hero);
         if (!rig || !this.monster) return;
-        const to = this.monster.position.clone().add(new THREE.Vector3(-1.3, 0, 0.3));
+        const to = this.board ? approach(rig.group.position, this.monster.position, 0.95) : this.monster.position.clone().add(new THREE.Vector3(-1.3, 0, 0.3));
         act(rig.group, 'attack', 0.6);
         await Promise.all([this.lunge(rig.group, to), this.wait(220).then(() => this.shake(this.monster!))]);
         this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
@@ -719,7 +937,7 @@ export class Stage {
       case 'hero-distract': {
         const rig = hero(cue.hero);
         if (!rig) return;
-        await this.tween(420, (k) => (rig.group.position.y = Math.abs(Math.sin(k * Math.PI * 2)) * 0.3));
+        await this.tween(420, (k) => (rig.group.position.y = rig.home.y + Math.abs(Math.sin(k * Math.PI * 2)) * 0.3));
         return;
       }
       case 'mix': {
@@ -729,8 +947,8 @@ export class Stage {
         const colour = new THREE.Color(cue.hex).getHex();
         await Promise.all([
           this.tween(350, (k) => {
-            a.group.position.y = Math.sin(k * Math.PI) * 0.8;
-            b.group.position.y = Math.sin(k * Math.PI) * 0.8;
+            a.group.position.y = a.home.y + Math.sin(k * Math.PI) * 0.8;
+            b.group.position.y = b.home.y + Math.sin(k * Math.PI) * 0.8;
           }),
           this.pulse(this.skin(a), colour, 350),
           this.pulse(this.skin(b), colour, 350),
@@ -744,7 +962,10 @@ export class Stage {
       case 'finale': {
         if (!this.monster) return;
         this.flashScreen('#ffffffcc');
-        const from = new THREE.Vector3(-2.5, 1.4, 0);
+        const standing = this.heroes.filter((r): r is HeroRig => !!r && r.group.visible);
+        const from = this.board && standing.length
+          ? standing.reduce((p, r) => p.add(r.group.position), new THREE.Vector3()).divideScalar(standing.length).add(new THREE.Vector3(0, 1.4, 0))
+          : new THREE.Vector3(-2.5, 1.4, 0);
         await Promise.all([this.beam(from, this.monsterTop(), 0xffffff, 800), this.shake(this.monster, 700)]);
         this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
         return;
@@ -752,7 +973,7 @@ export class Stage {
       case 'monster-hit': {
         const rig = hero(cue.target);
         if (!rig || !this.monster) return;
-        const to = rig.group.position.clone().add(new THREE.Vector3(1.4, 0, 0));
+        const to = this.board ? approach(this.monster.position, rig.group.position, 1.1) : rig.group.position.clone().add(new THREE.Vector3(1.4, 0, 0));
         act(this.monster, 'attack', 0.7);
         await Promise.all([
           this.lunge(this.monster, to, 460),
@@ -787,7 +1008,7 @@ export class Stage {
         if (!rig) return;
         rig.group.visible = true;
         const home = rig.home.clone();
-        const start = home.clone().add(new THREE.Vector3(-8, 0, 0));
+        const start = home.clone().add(this.board ? new THREE.Vector3(0, 0, 6) : new THREE.Vector3(-8, 0, 0));
         await this.tween(700, (k) => rig.group.position.lerpVectors(start, home, 1 - (1 - k) * (1 - k)));
         return;
       }
@@ -797,6 +1018,30 @@ export class Stage {
         act(this.monster, 'cheer', 1.2);
         await Promise.all([this.tween(450, (k) => this.monster!.scale.setScalar(s * (1 + Math.sin(k * Math.PI) * 0.12))), this.pulse(this.monsterBody, 0x33ff66)]);
         this.float(this.monsterTop(), `+${cue.amount}`, '#7dff9e');
+        return;
+      }
+      case 'wax':
+        this.wax = [...new Set([...this.wax, ...cue.tiles])];
+        this.paintBoard();
+        await this.wait(350);
+        return;
+      case 'melt':
+        this.flashScreen('#ffb34755');
+        this.wax = [];
+        this.paintBoard();
+        await this.wait(300);
+        return;
+      case 'drain': {
+        const rig = hero(cue.hero);
+        this.flashScreen('#6a6a7488');
+        if (!rig) return;
+        if (this.monster) await this.beam(this.monsterTop(), rig.group.position.clone().add(new THREE.Vector3(0, 1, 0)), 0x9a9aa6, 450);
+        rig.body.material.color.set(STREET);
+        rig.visor.visible = false;
+        rig.sash.visible = true;
+        rig.morphed = false;
+        this.dressSuit(rig, null);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), 'DRAINED', '#c8c8d0');
         return;
       }
       case 'retune':
@@ -833,6 +1078,86 @@ export class Stage {
       case 'lost':
         await this.wait(500);
         return;
+      case 'move': {
+        const rig = hero(cue.hero);
+        if (!rig || !this.board) return;
+        await this.walk(rig.group, this.at(cue.to), 520);
+        rig.home.copy(this.at(cue.to));
+        return;
+      }
+      case 'stalk': {
+        if (!this.monster || !this.board) return;
+        if (!this.monster.position.equals(this.at(cue.to))) await this.walk(this.monster, this.at(cue.to), 600);
+        this.aims = cue.aims.map((a) => [...a]);
+        this.paintBoard();
+        return;
+      }
+      case 'miss':
+        if (this.monster) {
+          const rig = hero(cue.hero);
+          if (rig) {
+            act(rig.group, 'attack', 0.5);
+            await this.lunge(rig.group, approach(rig.group.position, this.monster.position, 1.6), 380);
+          }
+          this.float(this.monsterTop(), 'MISS', '#c8c8d0');
+        }
+        return;
+      case 'flank':
+        this.float(this.monsterTop().add(new THREE.Vector3(0, 0.5, 0)), cue.angle === 'back' ? 'FROM BEHIND!' : 'FROM THE SIDE', cue.angle === 'back' ? '#ffd23a' : '#e8e8f0');
+        return;
+      case 'team': {
+        const rig = hero(cue.hero);
+        if (!rig || !this.monster) return;
+        act(rig.group, 'attack', 0.5);
+        await Promise.all([this.lunge(rig.group, approach(rig.group.position, this.monster.position, 1.0), 360), this.wait(180).then(() => this.shake(this.monster!, 200))]);
+        this.float(this.monsterTop(), `TEAM -${cue.dmg}`, HERO_HEX[cue.hero]!);
+        return;
+      }
+      case 'guard': {
+        const rig = hero(cue.hero);
+        if (!rig) return;
+        await this.pulse(this.skin(rig), 0x3a8aff, 400);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), 'GUARD', '#8fc0ff');
+        return;
+      }
+      case 'squad-hit': {
+        const rig = hero(cue.hero);
+        const q = this.squads[cue.squad];
+        if (!rig || !q) return;
+        act(rig.group, 'attack', 0.6);
+        await Promise.all([this.lunge(rig.group, approach(rig.group.position, q.group.position, 0.8), 400), this.wait(200).then(() => this.shake(q.group, 260))]);
+        const body = q.bodies.get(cue.body);
+        if (body) {
+          body.visible = cue.fate !== 'destroyed';
+          body.rotation.z = cue.fate === 'downed' ? Math.PI / 2 : 0;
+          body.position.y = cue.fate === 'downed' ? 0.2 : 0.42;
+        }
+        const top = q.group.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+        this.float(top, cue.fate === 'standing' ? `-${cue.dmg}` : cue.fate === 'downed' ? 'DOWN' : 'GONE', '#ffffff');
+        return;
+      }
+      case 'squad-attack': {
+        const rig = hero(cue.target);
+        const q = this.squads[cue.squad];
+        if (!rig || !q) return;
+        await Promise.all([
+          this.lunge(q.group, approach(q.group.position, rig.group.position, 0.8), 420),
+          this.wait(210).then(() => {
+            act(rig.group, 'hit', 0.5);
+            return this.pulse(this.skin(rig), 0xff2222, 280);
+          }),
+        ]);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
+        return;
+      }
+      case 'squad-move': {
+        const q = this.squads[cue.squad];
+        if (!q || !this.board) return;
+        await this.walk(q.group, this.at(cue.to), 480);
+        if (!this.grey.includes(cue.from)) this.grey.push(cue.from);
+        this.paintBoard();
+        return;
+      }
       case 'titan-punch': {
         if (!this.titan || !this.monster) return;
         const to = this.monster.position.clone().add(new THREE.Vector3(-3.4, 0, 0));
@@ -915,6 +1240,19 @@ export class Stage {
         return;
     }
   }
+}
+
+/** Cues in playing order, with the hits of one shown aim gathered to play at once (other cues one by one). */
+export function playGroups(cues: readonly Cue[]): Cue[][] {
+  const out: Cue[][] = [];
+  for (const c of cues) {
+    const last = out[out.length - 1];
+    const head = last?.[0];
+    const inAim = head?.kind === 'monster-hit' && head.aim !== undefined;
+    if (inAim && ((c.kind === 'monster-hit' && c.aim === head.aim) || c.kind === 'suit-break' || c.kind === 'hero-down')) last!.push(c);
+    else out.push([c]);
+  }
+  return out;
 }
 
 /** The word on the building's sign: HOSPITAL for St. Lumen's, else the name's first word. */

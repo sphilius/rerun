@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FIGHTS, battleRules, legalInputs, inputKey, type BattleState } from '../src/sim/battle';
 import { GIANTS, giantInputs, giantRules } from '../src/sim/giant';
-import { battleCues, defaultHero, giantActions, giantCues, heroActions, heroCards, laughLine } from '../src/app/view/model';
+import { battleCues, defaultHero, giantActions, giantCues, heroActions, heroCards, heroMoves, laughLine, nextCursor } from '../src/app/view/model';
+import { tileAt } from '../src/sim/battle';
 
 const full = FIGHTS.full!;
 const rules = battleRules(full);
@@ -30,9 +31,10 @@ describe('battle screen model', () => {
     for (const seed of [1, 2, 3]) {
       const s = allMorphed(seed);
       for (const card of heroCards(full, s).filter((c) => c.ready)) {
-        const menu = heroActions(s, card.colour);
+        const menu = heroActions(s, card.colour, full);
         expect(menu.length).toBeLessThanOrEqual(6);
-        const offered = menu.flatMap((o) => (o.targets ? o.targets.map((t) => t.input) : [o.input!]));
+        const moves = heroMoves(full, s, card.colour).map((to) => ({ hero: card.colour, act: 'move' as const, to }));
+        const offered = [...menu.flatMap((o) => (o.targets ? o.targets.map((t) => t.input) : [o.input!])), ...moves];
         const legal = legalInputs(s).filter((i) => i.hero === card.colour);
         expect(offered.map((i) => inputKey(i as never)).sort()).toEqual(legal.map(inputKey).sort());
       }
@@ -62,6 +64,45 @@ describe('battle screen model', () => {
     expect(menu.map((o) => o.input)).toEqual(giantInputs(def, g));
     expect(menu.map((o) => o.key)).toEqual(['1', '2', '3']);
     expect(giantCues(g.events)).toContainEqual({ kind: 'aim', target: g.aim });
+  });
+});
+
+describe('the board on the HUD (R8.9)', () => {
+  it('walks the keyboard cursor to the nearest tile that way, straightest first', () => {
+    const tiles = [tileAt(2, 4), tileAt(1, 5), tileAt(3, 5), tileAt(2, 2), tileAt(4, 4)];
+    const at = tileAt(2, 5);
+    expect(nextCursor(tiles, at, 0)).toBe(tileAt(2, 4));
+    expect(nextCursor(tiles, at, 1)).toBe(tileAt(3, 5));
+    expect(nextCursor(tiles, at, 3)).toBe(tileAt(1, 5));
+    expect(nextCursor(tiles, at, 2)).toBe(at);
+    expect(nextCursor(tiles, tileAt(2, 4), 0)).toBe(tileAt(2, 2));
+  });
+
+  it('shows the chance to hit and puts a strike with several targets behind a pick', () => {
+    const recap = FIGHTS.recap!;
+    let s = battleRules(recap).init(2);
+    s = { ...s, heroes: s.heroes.map((h) => ({ ...h, morphed: true })) };
+    const squad = s.squads![0]!;
+    const monster = s.monster.tile!;
+    const free = [monster + 6, monster - 1, monster + 1].find((t) => t >= 0 && t < 36 && !s.heroes.some((h) => h.tile === t) && t !== squad.tile)!;
+    s.heroes[0]!.tile = free;
+    squad.tile = [free - 1, free + 1, free + 6].find((t) => t !== monster && !s.heroes.some((h) => h.tile === t))!;
+    const menu = heroActions(s, 0, recap);
+    const strike = menu.find((o) => o.label.startsWith('Strike'))!;
+    expect(strike.targets?.map((t) => t.key)).toEqual(['1', '2']);
+    expect(strike.targets![0]!.detail).toMatch(/^\d+ % to hit, /);
+    expect(menu.some((o) => o.label === 'Guard')).toBe(true);
+    expect(menu.length).toBeLessThanOrEqual(6);
+  });
+
+  it('lets only the hero who moved act until they do', () => {
+    const r = battleRules(full);
+    let s = r.init(4);
+    const move = legalInputs(s).find((i) => i.act === 'move' && i.hero === 2)!;
+    s = r.step(s, move);
+    expect(defaultHero(s)).toBe(2);
+    expect(heroCards(full, s).filter((c) => c.ready).map((c) => c.colour)).toEqual([2]);
+    expect(heroMoves(full, s, 2)).toEqual([]);
   });
 });
 

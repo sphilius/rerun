@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIGHTS, battleRules, laughTrack, mixOf, suitOf, type BattleState, type FightDef } from '../src/sim/battle';
+import { OFF_BOARD as FIGHTS, battleRules, laughTrack, mixOf, suitOf, type BattleState, type FightDef } from '../src/sim/battle';
 import { hashState } from '../src/sim/hash';
 import { heroCards } from '../src/app/view/model';
 

@@ -1,5 +1,5 @@
 import { episodeCodec } from '../save/episodeCodec';
-import { loadSave, noteEnding, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
+import { loadSave, noteEnding, noteLost, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type GiantDef } from '../sim/giant';
@@ -108,7 +108,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       const done = setInProgress(s, null);
       if (state.outcome !== 'won') return done;
       const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
-      const kept = noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings);
+      const kept = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
       // R6: the finale keeps the ending its best run took, and every ending seen.
       return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
     });

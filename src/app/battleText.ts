@@ -49,6 +49,12 @@ function describe(e: BattleEvent): string {
       return `The fight goes slack, and Solvent's wax knits it back together: +${e.heal} HP.`;
     case 'retune':
       return `Inklash retunes the suits: ${e.heroes.map((h, i) => `${name(h)} in ${HERO_NAMES[e.suits[i]!]}`).join(', ')}. New colours, new mixes.`;
+    case 'wax':
+      return `Solvent's wax sets on ${e.tiles.length} tile${e.tiles.length === 1 ? '' : 's'} around it. Step onto wax and you stop there.`;
+    case 'melt':
+      return 'Sunburst melts the wax off the floor.';
+    case 'drain':
+      return e.held ? `Lord Achrom reaches for ${name(e.hero)}'s colour, but ${name(e.hero)} braced and keeps the suit.` : `Lord Achrom drains ${name(e.hero)}'s colour. The suit comes off.`;
     case 'recap':
       return `Gargolem stares. ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} turn to stone and crack off.` : 'Nobody was suited.'}${e.mixes ? ` It has seen ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}, and the cameras love it.` : ''}`;
     case 'clip':
@@ -75,6 +81,26 @@ function describe(e: BattleEvent): string {
       return `${FOE} falls. Cut to credits!`;
     case 'lost':
       return e.why === 'wiped' ? 'The whole team is down.' : 'The network cuts the feed.';
+    case 'move':
+      return `${name(e.hero)} moves.`;
+    case 'miss':
+      return `${name(e.hero)} misses!`;
+    case 'flank':
+      return e.angle === 'back' ? `${name(e.hero)} hits it from behind!` : `${name(e.hero)} hits it from the side.`;
+    case 'guard':
+      return `${name(e.hero)} braces.`;
+    case 'squad-hit':
+      return e.fate === 'destroyed'
+        ? `${name(e.hero)} finishes a downed Greyling for the cameras. That one is not coming home.`
+        : `${name(e.hero)} hits a Greyling for ${e.dmg}${e.fate === 'downed' ? '. It goes down.' : '.'}`;
+    case 'squad-attack':
+      return `The Greylings hit ${name(e.target)} for ${e.dmg}.`;
+    case 'squad-move':
+      return 'The Greylings shuffle closer, draining the floor to grey.';
+    case 'team':
+      return `${name(e.hero)} jumps in for ${e.dmg}!`;
+    case 'stalk':
+      return `${FOE} takes aim.`;
   }
 }
 
@@ -98,6 +124,10 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     }
     case 'finale':
       return `Chroma Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
+    case 'move':
+      return 'Move';
+    case 'guard':
+      return 'Guard (halves its hits this round)';
   }
 }
 

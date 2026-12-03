@@ -12,7 +12,15 @@ import {
   mixOf,
   suitOf,
   readyHeroes,
+  onGrid,
+  hitChance,
+  angleTo,
+  legalInputs,
+  GRID,
+  tileX,
+  tileY,
   type BattleEvent,
+  type BattleInput,
   type BattleState,
   type FightDef,
 } from '../../sim/battle';
@@ -58,7 +66,10 @@ export interface ActionOption {
 }
 
 export interface TargetOption {
+  /** The hero picked (by card or colour key), or -1 for a target on its own number key. */
   colour: number;
+  /** R8.9: the number key of a target that is not a hero (the monster, a Greyling squad). */
+  key?: string;
   label: string;
   detail: string;
   input: EpisodeInput;
@@ -66,8 +77,14 @@ export interface TargetOption {
 
 export const heroName = (c: number): string => CAST[c]?.short ?? `Hero ${c}`;
 
+/** The heroes who may act now: on the board, only the one who just moved until they act. */
+function actingNow(state: BattleState): Set<string> {
+  const moving = state.moving ?? -1;
+  return new Set(readyHeroes(state).filter((h) => moving < 0 || COLOURS.indexOf(h.colour) === moving).map((h) => h.colour));
+}
+
 export function heroCards(fight: FightDef, state: BattleState): HeroCard[] {
-  const ready = new Set(readyHeroes(state).map((h) => h.colour));
+  const ready = actingNow(state);
   return fight.heroes.map((colour) => {
     const c = COLOURS.indexOf(colour);
     const h = state.heroes.find((x) => x.colour === colour);
@@ -93,6 +110,7 @@ export function heroCards(fight: FightDef, state: BattleState): HeroCard[] {
 
 /** The hero the screen selects by default: the first one still to act. */
 export function defaultHero(state: BattleState): number {
+  if ((state.moving ?? -1) >= 0 && state.outcome === 'ongoing') return state.moving!;
   const h = readyHeroes(state)[0];
   return h ? COLOURS.indexOf(h.colour) : -1;
 }
@@ -100,25 +118,49 @@ export function defaultHero(state: BattleState): number {
 /**
  * The actions of one ready hero: strike, morph, play and distract on their
  * own keys, "Patch up" and "Mix" open a pick of the hero to target, and the
- * finale on F when it is open. At most six entries, whatever the team size.
+ * finale on F when it is open. On the board (R8.9) guard joins them, a strike
+ * with more than one target in reach opens a pick of the target, and every
+ * attack shows its chance to hit. Moving is not here: the tiles are picked on
+ * the board (`heroMoves`). At most six entries, whatever the team size.
  */
-export function heroActions(state: BattleState, hero: number): ActionOption[] {
+export function heroActions(state: BattleState, hero: number, fight?: FightDef): ActionOption[] {
   const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === hero);
   if (!h) return [];
-  const legal = actionsFor(state, h);
+  const legal = actionsFor(state, h, fight);
+  const grid = onGrid(state) && !!fight;
   const out: ActionOption[] = [];
   const add = (label: string, detail: string, rest: Pick<ActionOption, 'input' | 'targets'>) =>
     out.push({ key: String(out.length + 1), label, detail, ...rest });
+  const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+  const strikes = legal.filter((i) => i.act === 'strike');
+  const strikeDetail = (input: BattleInput): string => {
+    if (!grid || (input.act === 'strike' && input.target)) return `${lo} to ${hi} damage`;
+    const angle = angleTo(state, h);
+    const from = angle === 'back' ? ', from behind: half again' : angle === 'side' ? ', from the side' : '';
+    return `${hitChance(fight!, state, h, 'strike')} % to hit, ${lo} to ${hi} damage${from}`;
+  };
+  const strikeTarget = (input: BattleInput, k: number): TargetOption => {
+    const t = input.act === 'strike' ? (input.target ?? 0) : 0;
+    const label = t === 0 ? `Strike ${state.monster.id === 'extras' ? 'the Greylings' : 'the monster'}` : `Strike Greyling squad ${t}`;
+    return { colour: -1, key: String(k + 1), label, detail: strikeDetail(input), input };
+  };
+  const weak = h.morphed ? 'Strike' : 'Strike (weak)';
+  if (strikes.length === 1) {
+    const only = strikes[0]!;
+    const t = only.act === 'strike' ? only.target : undefined;
+    add(t ? `${weak}: squad ${t}` : weak, strikeDetail(only), { input: only });
+  } else if (strikes.length > 1) {
+    add(`${weak}...`, 'More than one target in reach: pick which', { targets: strikes.map(strikeTarget) });
+  }
   for (const input of legal) {
-    if (input.act === 'strike') {
-      const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
-      add(h.morphed ? 'Strike' : 'Strike (weak)', `${lo} to ${hi} damage`, { input });
-    } else if (input.act === 'morph') {
+    if (input.act === 'morph') {
       add(`"${SHOW.word}"`, `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
     } else if (input.act === 'play') {
       add(h.morphed ? 'Pose' : 'Play to the cameras', `+${h.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed} meter, ratings`, { input });
     } else if (input.act === 'distract') {
       add('Distract', 'Draw the next attack, for half damage', { input });
+    } else if (input.act === 'guard') {
+      add('Guard', 'Take half from every hit until your next turn', { input });
     }
   }
   const heals = legal.flatMap((input): TargetOption[] =>
@@ -126,17 +168,49 @@ export function heroActions(state: BattleState, hero: number): ActionOption[] {
       ? [{ colour: input.target, label: input.target === hero ? 'Patch yourself up' : `Patch up ${heroName(input.target)}`, detail: `+${TUNING.heal} HP`, input }]
       : [],
   );
-  if (heals.length) add('Patch up...', `+${TUNING.heal} HP to a hurt hero: pick who`, { targets: heals });
+  if (heals.length) add('Patch up...', `+${TUNING.heal} HP to a hurt hero${grid ? ` within ${GRID.healReach} steps` : ''}: pick who`, { targets: heals });
   const mixes = legal.flatMap((input): TargetOption[] => {
     if (input.act !== 'mix') return [];
     const mix = mixOf(state, input)!;
-    return [{ colour: input.partner, label: `${mix.name} with ${heroName(input.partner)}`, detail: isRerun(state, mix.id) ? `${mix.does} (a rerun: half ratings)` : mix.does, input }];
+    const chance = grid && GRID.mixReach[mix.id] !== undefined ? `${hitChance(fight!, state, h, 'mix')} % to hit. ` : '';
+    return [{ colour: input.partner, label: `${mix.name} with ${heroName(input.partner)}`, detail: `${chance}${isRerun(state, mix.id) ? `${mix.does} (a rerun: half ratings)` : mix.does}`, input }];
   });
   if (mixes.length) add('Mix...', 'Both heroes spend their turn on one combo: pick a partner', { targets: mixes });
   if (finaleReady(state)) {
     out.push({ key: 'f', label: 'CHROMA FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
   }
   return out;
+}
+
+/**
+ * R8.9: the keyboard cursor's next tile among `tiles` from `cursor` in a
+ * direction (0 up the screen toward the far row, 1 right, 2 down, 3 left):
+ * the nearest one that lies that way, the straightest first. Stays put when
+ * none does.
+ */
+export function nextCursor(tiles: readonly number[], cursor: number, dir: 0 | 1 | 2 | 3): number {
+  const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir]!;
+  const cx = tileX(cursor);
+  const cy = tileY(cursor);
+  let best = cursor;
+  let bestScore = Infinity;
+  for (const t of tiles) {
+    const along = (tileX(t) - cx) * dx! + (tileY(t) - cy) * dy!;
+    if (along <= 0) continue;
+    const across = Math.abs((tileX(t) - cx) * dy! - (tileY(t) - cy) * dx!);
+    const score = along + across * 2;
+    if (score < bestScore || (score === bestScore && t < best)) {
+      best = t;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** R8.9: the tiles a hero may move to now (empty off the board, after moving, or while another hero is mid-turn). */
+export function heroMoves(fight: FightDef, state: BattleState, hero: number): number[] {
+  if (!onGrid(state)) return [];
+  return legalInputs(state, fight).flatMap((i) => (i.act === 'move' && i.hero === hero ? [i.to] : []));
 }
 
 /** The countdown to a monster's between-rounds gimmick (R4.2, R4.3), for the HUD. Null for a monster without one. */
@@ -157,6 +231,8 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
     const air = fresh.length ? `Jammed: you showed it ${fresh.map(name).join(' and ')}.` : 'A mix it has not seen jams the tape.';
     return `Replays ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
   }
+  if (fight.monster.gimmick === 'achrom') return `Lord Achrom drains the nearest suit ${when}. Guard to keep it. His mask halves any blow from the front.`;
+  if (state.monster.tile !== undefined) return `Inklash touches the hero nearest it ${when}: their suit swaps with the suit of the hero nearest them. New colours, new mixes.`;
   return `Inklash retunes the suits ${when}: new colours, new mixes.`;
 }
 
@@ -213,7 +289,7 @@ export type Cue =
   | { kind: 'hero-distract'; hero: number }
   | { kind: 'mix'; hero: number; partner: number; hex: string; dmg: number }
   | { kind: 'finale'; dmg: number }
-  | { kind: 'monster-hit'; target: number; dmg: number }
+  | { kind: 'monster-hit'; target: number; dmg: number; aim?: number }
   | { kind: 'hero-down'; hero: number }
   | { kind: 'suit-break'; hero: number }
   | { kind: 'arrive'; hero: number }
@@ -221,9 +297,21 @@ export type Cue =
   | { kind: 'monster-burn'; dmg: number }
   | { kind: 'recap' }
   | { kind: 'retune' }
+  | { kind: 'drain'; hero: number }
+  | { kind: 'wax'; tiles: number[] }
+  | { kind: 'melt' }
   | { kind: 'clip'; hex: string; booed: boolean }
   | { kind: 'won' }
   | { kind: 'lost' }
+  | { kind: 'move'; hero: number; to: number }
+  | { kind: 'stalk'; to: number; aims: number[][] }
+  | { kind: 'miss'; hero: number }
+  | { kind: 'flank'; hero: number; angle: 'side' | 'back' }
+  | { kind: 'team'; hero: number; dmg: number }
+  | { kind: 'guard'; hero: number }
+  | { kind: 'squad-hit'; hero: number; squad: number; body: number; dmg: number; fate: 'standing' | 'downed' | 'destroyed' }
+  | { kind: 'squad-attack'; squad: number; target: number; dmg: number }
+  | { kind: 'squad-move'; squad: number; from: number; to: number }
   | { kind: 'titan-punch'; dmg: number; charged: boolean }
   | { kind: 'titan-guard'; dmg: number }
   | { kind: 'titan-charge' }
@@ -252,7 +340,7 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'finale':
         return [{ kind: 'finale', dmg: e.dmg }];
       case 'monster-hit':
-        return [{ kind: 'monster-hit', target: e.target, dmg: e.dmg }];
+        return [e.aim === undefined ? { kind: 'monster-hit', target: e.target, dmg: e.dmg } : { kind: 'monster-hit', target: e.target, dmg: e.dmg, aim: e.aim }];
       case 'down':
         return [{ kind: 'hero-down', hero: e.hero }];
       case 'suit-break':
@@ -267,12 +355,36 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'recap' }];
       case 'retune':
         return [{ kind: 'retune' }];
+      case 'wax':
+        return [{ kind: 'wax', tiles: e.tiles }];
+      case 'melt':
+        return [{ kind: 'melt' }];
+      case 'drain':
+        return e.held ? [{ kind: 'guard', hero: e.hero }] : [{ kind: 'drain', hero: e.hero }];
       case 'clip':
         return [{ kind: 'clip', hex: MIXES.find((m) => m.id === e.mix)!.hex, booed: e.booed }];
       case 'won':
         return [{ kind: 'won' }];
       case 'lost':
         return [{ kind: 'lost' }];
+      case 'move':
+        return [{ kind: 'move', hero: e.hero, to: e.to }];
+      case 'stalk':
+        return [{ kind: 'stalk', to: e.to, aims: e.aims }];
+      case 'miss':
+        return [{ kind: 'miss', hero: e.hero }];
+      case 'flank':
+        return [{ kind: 'flank', hero: e.hero, angle: e.angle }];
+      case 'team':
+        return [{ kind: 'team', hero: e.hero, dmg: e.dmg }];
+      case 'guard':
+        return [{ kind: 'guard', hero: e.hero }];
+      case 'squad-hit':
+        return [{ kind: 'squad-hit', hero: e.hero, squad: e.squad, body: e.body, dmg: e.dmg, fate: e.fate }];
+      case 'squad-attack':
+        return [{ kind: 'squad-attack', squad: e.squad, target: e.target, dmg: e.dmg }];
+      case 'squad-move':
+        return [{ kind: 'squad-move', squad: e.squad, from: e.from, to: e.to }];
       default:
         return [];
     }
@@ -356,5 +468,6 @@ export function reportRows(report: import('../../sim/episode').ReportCard): [str
     ['Damage taken', `${report.damageTaken} HP`],
     ['City damage', String(report.cityDamage)],
     ['Buildings saved', `${report.buildingsSaved} saved, ${report.buildingsLost} lost`],
+    ...(report.greylings ? [['Greylings', `${report.greylings.met.length} met, ${report.greylings.lost.length} destroyed (they will not come home)`] as [string, string]] : []),
   ];
 }

@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 2;
+export const BATTLE_VERSION = 4;
 
 export const TUNING = {
   heroHp: 30,
@@ -105,6 +105,20 @@ export const STATIC = {
 } as const;
 
 /**
+ * Lord Achrom (the finale's last fight, R8.11). His cracked porcelain mask
+ * takes the blow from the front: a strike or a mix that hits him face on does
+ * half. Every third round he drains the colour from the suited hero nearest
+ * him, and the suit comes off, unless that hero braced (Guard). A hit from
+ * behind, on the crack, pays extra ratings.
+ */
+export const ACHROM = {
+  every: 3,
+  frontShift: 1,
+  /** A hit on the back of his head, where the mask cracked in 2006: the shot of the night. */
+  crackRatings: 3,
+} as const;
+
+/**
  * Loopwyrm (episode 4, R6): its reel is the mixes you used most this season.
  * A mix on the reel pays half, earns no first-use bonus and no flair as the final
  * blow. Every `every` rounds, at the end of the round, it airs the next clip on
@@ -118,4 +132,60 @@ export const RERUN = {
   hit: [4, 7] as const,
   booRatings: 10,
   reelMax: 5,
+} as const;
+
+/** R8, the grid battle: how far a hero walks and reaches. Placeholders until the bots tune them. */
+export const GRID = {
+  moveMorphed: 3,
+  moveUnmorphed: 2,
+  /** Patch up reaches an ally this many steps away. */
+  healReach: 2,
+  /** R8.2: damage from the side and from behind, in quarters (5/4 and 6/4). */
+  sideQuarters: 5,
+  backQuarters: 6,
+  /** R8.3: chances to hit, in percent. */
+  strikeMorphed: 85,
+  strikeUnmorphed: 70,
+  mix: 90,
+  sideChance: 15,
+  backChance: 30,
+  /** Per level the attacker stands above the target; a target above the attacker costs this once. */
+  heightChance: 10,
+  chanceMin: 5,
+  chanceMax: 95,
+  /** R8.3: steps the monster walks toward the nearest hero after it attacks. */
+  monsterMove: 2,
+  /** R8.4: a mix aimed at the monster needs both heroes this close to it; any other mix needs the pair this close to each other. */
+  mixReach: { violet: 2, sunburst: 2, amber: 1, ruby: 1, lilac: 2 } as Partial<Record<string, number>>,
+  pairReach: 2,
+  /** The finale needs all five within this many steps of the lead hero. */
+  finaleReach: 2,
+  /** R8.4: when a strike lands, each ally next to the striker joins in this often (percent), for half its damage. */
+  teamChance: 30,
+} as const;
+
+/** R8.5: Greyling squads. Placeholders until the bots tune them. */
+export const SQUAD = {
+  bodyHp: 6,
+  /** Each standing body's blow when the squad attacks a hero next to it. */
+  hit: [1, 2] as const,
+  move: 2,
+} as const;
+
+/** R8: ratings for playing the board well. */
+export const GRID_RATINGS = {
+  side: 0,
+  back: 2,
+  /** A hit from higher ground. */
+  height: 1,
+  /** Each ally who joins a strike (R8.5). */
+  team: 1,
+  /** Stepping out of a shown target (R8.3). Tuned to nothing in R8.7: it is its own reward, and safe play did it as often as stylish play. */
+  dodge: 0,
+  /** Bracing (R8.3): safe, so it pays nothing. */
+  guard: 0,
+  /** Downing a Greyling (R8.5), beyond the strike's own rating. */
+  down: 0,
+  /** Finishing a downed Greyling for the cameras: it never comes home (R8.5). */
+  finish: 4,
 } as const;

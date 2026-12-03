@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { IllegalInput, runReplay } from '../src/sim/core';
 import { nextInt, seedRng } from '../src/sim/rng';
 import {
-  FIGHTS,
+  OFF_BOARD as FIGHTS,
   TUNING,
   battleRules,
   laughTrack,

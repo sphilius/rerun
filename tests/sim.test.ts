@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { IllegalInput, runReplay, type Replay } from '../src/sim/core';
 import { canonicalJson, hashState } from '../src/sim/hash';
 import { nextInt, nextU32, seedRng } from '../src/sim/rng';
-import { BATTLE_VERSION, FIGHTS, battleRules, legalInputs, type BattleInput } from '../src/sim/battle';
+import { BATTLE_VERSION, OFF_BOARD as FIGHTS, battleRules, legalInputs, type BattleInput } from '../src/sim/battle';
 
 /** The replay checks run on the real battle (the R0 stand-in ruleset is retired, R1.8). */
 const duo = battleRules(FIGHTS.duo!);

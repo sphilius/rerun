@@ -4,6 +4,8 @@
  * storage), so every read and write is guarded and the game runs without it.
  */
 export const SAVE_VERSION = 2;
+/** R8.13: the season's Greylings, the 2006 finale's audience: 71 units of three, the last of them Danny Myers's. */
+export const GREYLINGS = 213;
 const KEY = 'rerun.save';
 
 export interface EpisodeRecord {
@@ -14,6 +16,8 @@ export interface EpisodeRecord {
   slot?: string;
   /** Ratings of the last won run, best or not: what sets next week's audience (R4.4). */
   lastRatings?: number;
+  /** R8.13: the Greylings the last won run destroyed (ids); they never come home. */
+  lost?: number[];
   /** R6, the finale: the ending of the best run, and every ending a won run has taken. */
   ending?: 'end' | 'record';
   endings?: ('end' | 'record')[];
@@ -103,6 +107,7 @@ export function parseSave(text: string | null): SaveData {
         save.episodes[id] = { bestScore: rec.bestScore as number, bestCode: rec.bestCode };
         if (typeof rec.slot === 'string') save.episodes[id]!.slot = rec.slot;
         if (Number.isFinite(rec.lastRatings)) save.episodes[id]!.lastRatings = rec.lastRatings as number;
+        if (Array.isArray(rec.lost)) save.episodes[id]!.lost = [...new Set(rec.lost.filter((x): x is number => Number.isInteger(x) && x >= 0 && x < GREYLINGS))];
         if (rec.ending === 'end' || rec.ending === 'record') save.episodes[id]!.ending = rec.ending;
         if (Array.isArray(rec.endings)) {
           const seen = rec.endings.filter((x): x is 'end' | 'record' => x === 'end' || x === 'record');
@@ -138,6 +143,13 @@ export function noteRatings(save: SaveData, episode: string, ratings: number): S
   const rec = save.episodes[episode];
   if (!rec) return save;
   return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, lastRatings: ratings } } };
+}
+
+/** R8.13: notes which Greylings the last won run destroyed. Needs the episode's record, so call it after recordRun. */
+export function noteLost(save: SaveData, episode: string, lost: readonly number[]): SaveData {
+  const rec = save.episodes[episode];
+  if (!rec) return save;
+  return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, lost: [...lost] } } };
 }
 
 /**

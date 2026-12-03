@@ -1,4 +1,4 @@
-import type { BattleState, FightDef } from '../sim/battle';
+import { COLOURS, moveRange, onGrid, type BattleState, type FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
 import { CAST, SHOW, speakerName, voiceUse, type EpisodeScript, type Line } from '../story';
@@ -20,6 +20,8 @@ import {
   giantCues,
   heroActions,
   heroCards,
+  heroMoves,
+  nextCursor,
   heroName,
   laughLine,
   gimmickLine,
@@ -111,6 +113,7 @@ export class PhaseScreen {
     return new Promise((resolve, reject) => {
       const off = onAbort(this.session?.signal, () => {
         this.setKeys(null);
+        this.clearBoardInput();
         this.menu.innerHTML = '';
         clearTimeout(auto);
         reject(new ExitToHome());
@@ -120,6 +123,7 @@ export class PhaseScreen {
       const done = (input: EpisodeInput) => {
         if (!('next' in input) && !('retry' in input)) timed();
         off();
+        this.clearBoardInput();
         this.setKeys(null);
         this.menu.innerHTML = '';
         resolve(input);
@@ -229,24 +233,63 @@ export class PhaseScreen {
   private chooseBattle(fight: FightDef, b: BattleState, state: EpisodeState, done: (i: EpisodeInput) => void): void {
     let hero = defaultHero(b);
     let picking: ActionOption | null = null;
+    /** R8.9: walking the keyboard cursor over the board (M), or -1. */
+    let cursor = -1;
+    let hover = -1;
+    const grid = onGrid(b);
+    const tileOf = (c: number) => b.heroes.find((h) => COLOURS.indexOf(h.colour) === c)?.tile;
+    const moves = () => (hero >= 0 ? heroMoves(fight, b, hero) : []);
+    const paint = () => {
+      if (!grid) return;
+      const reach = picking ? [] : moves();
+      this.stage.showReach(reach, cursor >= 0 ? cursor : hover);
+      this.stage.markHero(picking ? -1 : hero, hero >= 0 ? tileOf(hero) : undefined);
+    };
+    const finish = done;
+    const moveTo = (t: number): boolean => {
+      if (hero < 0 || !moves().includes(t)) return false;
+      finish({ hero, act: 'move', to: t });
+      return true;
+    };
     const draw = () => {
-      this.render(state, hero, picking);
+      this.render(state, hero, picking, cursor >= 0);
       this.menu.innerHTML = '';
+      paint();
       if (picking) {
-        this.menu.appendChild(span('rr-menu-title', `${picking.label.replace('...', '')}: pick a hero (or Esc)`));
+        const onKeys = picking.targets?.some((t) => t.key);
+        this.menu.appendChild(span('rr-menu-title', `${picking.label.replace('...', '')}: pick ${onKeys ? 'a target' : 'a hero'} (or Esc)`));
         for (const t of picking.targets ?? []) {
-          this.menu.appendChild(button(`${HERO_KEYS[t.colour]!.toUpperCase()}`, t.label, t.detail, () => done(t.input)));
+          this.menu.appendChild(button((t.key ?? HERO_KEYS[t.colour]!).toUpperCase(), t.label, t.detail, () => finish(t.input)));
         }
         return;
       }
       if (hero < 0) return;
+      if (cursor >= 0) {
+        this.menu.appendChild(span('rr-menu-title', `${heroName(hero)}: where to?`));
+        this.menu.appendChild(button('Enter', 'Move here', 'Arrows pick a cyan tile; Esc goes back', () => moveTo(cursor)));
+        return;
+      }
       this.menu.appendChild(span('rr-menu-title', `${heroName(hero)}'s move`));
-      for (const o of heroActions(b, hero)) {
+      const steps = moves();
+      if (steps.length) {
+        const h = b.heroes.find((x) => COLOURS.indexOf(x.colour) === hero)!;
+        const m = button('M', `Move first (up to ${moveRange(h)} tiles)`, '', () => startCursor());
+        m.classList.add('rr-act-small');
+        this.menu.appendChild(m);
+      }
+      for (const o of heroActions(b, hero, fight)) {
         this.menu.appendChild(button(o.key.toUpperCase(), o.label, o.detail, () => act(o)));
       }
     };
+    const startCursor = () => {
+      const steps = moves();
+      if (!steps.length) return;
+      const at = tileOf(hero) ?? steps[0]!;
+      cursor = steps.includes(at) ? at : nextCursor(steps, at, 0) === at ? steps[0]! : nextCursor(steps, at, 0);
+      draw();
+    };
     const act = (o: ActionOption) => {
-      if (o.input) done(o.input);
+      if (o.input) finish(o.input);
       else {
         picking = o;
         draw();
@@ -255,11 +298,12 @@ export class PhaseScreen {
     const pickHero = (c: number) => {
       if (picking) {
         const t = picking.targets?.find((x) => x.colour === c);
-        if (t) done(t.input);
+        if (t) finish(t.input);
         return;
       }
       if (heroCards(fight, b).some((card) => card.colour === c && card.ready)) {
         hero = c;
+        cursor = -1;
         draw();
       }
     };
@@ -267,21 +311,70 @@ export class PhaseScreen {
       const card = (e.target as HTMLElement).closest('[data-colour]');
       if (card) pickHero(Number((card as HTMLElement).dataset.colour));
     };
+    const canvas = this.stage.renderer.domElement;
+    // R8.9: on the board, a click on a cyan tile moves the picked hero there; a click on a ready hero picks them.
+    canvas.onpointermove = grid
+      ? (e) => {
+          const t = this.stage.pickTile(e.clientX, e.clientY);
+          if (t === hover) return;
+          hover = t;
+          canvas.style.cursor = !picking && moves().includes(t) ? 'pointer' : '';
+          paint();
+        }
+      : null;
+    canvas.onclick = grid
+      ? (e) => {
+          const t = this.stage.pickTile(e.clientX, e.clientY);
+          if (t < 0 || picking) return;
+          if (moveTo(t)) return;
+          const there = b.heroes.find((h) => h.tile === t);
+          if (there) pickHero(COLOURS.indexOf(there.colour));
+        }
+      : null;
     this.setKeys((e) => {
       const k = e.key.toLowerCase();
+      if (cursor >= 0) {
+        const dir = ({ arrowup: 0, arrowright: 1, arrowdown: 2, arrowleft: 3 } as Record<string, 0 | 1 | 2 | 3>)[k];
+        if (dir !== undefined) {
+          e.preventDefault();
+          cursor = nextCursor(moves(), cursor, dir);
+          return paint();
+        }
+        if (k === 'enter') return void moveTo(cursor);
+        if (k === 'escape' || k === 'm') {
+          cursor = -1;
+          return draw();
+        }
+        return;
+      }
       const c = HERO_KEYS.indexOf(k as (typeof HERO_KEYS)[number]);
       if (c >= 0) return pickHero(c);
       if (k === 'escape') {
-        // Esc backs out of a hero pick first, then pauses.
+        // Esc backs out of a pick first, then pauses.
         if (!picking) return this.session?.pause();
         picking = null;
         return draw();
       }
-      if (picking) return;
-      const o = heroActions(b, hero).find((x) => x.key === k);
+      if (picking) {
+        const t = picking.targets?.find((x) => x.key === k);
+        if (t) finish(t.input);
+        return;
+      }
+      if (k === 'm' && grid) return startCursor();
+      const o = heroActions(b, hero, fight).find((x) => x.key === k);
       if (o) act(o);
     });
     draw();
+  }
+
+  /** R8.9: takes the reach, the ring and the board's pointer handlers away once an input is made. */
+  private clearBoardInput(): void {
+    this.stage.showReach([]);
+    this.stage.markHero(-1, undefined);
+    const canvas = this.stage.renderer.domElement;
+    canvas.onpointermove = null;
+    canvas.onclick = null;
+    canvas.style.cursor = '';
   }
 
   // ---------- giant ----------
@@ -301,7 +394,7 @@ export class PhaseScreen {
 
   // ---------- drawing ----------
 
-  private render(state: EpisodeState, selected: number, picking: ActionOption | null = null): void {
+  private render(state: EpisodeState, selected: number, picking: ActionOption | null = null, walking = false): void {
     const phase = phaseOf(this.ep, state);
     const banked = state.banked;
     this.top.innerHTML = '';
@@ -338,7 +431,8 @@ export class PhaseScreen {
     const laugh = laughLine(b);
     if (laugh) {
       const ok = laugh.earned >= laugh.needed;
-      this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The pressure is on this round (${laugh.earned} ratings).` : `Keep the pressure on: ${laugh.earned} of ${laugh.needed} ratings this round, or Solvent's wax heals it.`));
+      const wax = b.wax ? ' and sets on the tiles around it (wax stops a walk; Sunburst melts it)' : '';
+      this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The pressure is on this round (${laugh.earned} ratings).` : `Keep the pressure on: ${laugh.earned} of ${laugh.needed} ratings this round, or Solvent's wax heals it${wax}.`));
     }
     const gimmick = gimmickLine(fight, b);
     if (gimmick) this.foe.appendChild(span('rr-laugh', gimmick));
@@ -354,9 +448,19 @@ export class PhaseScreen {
       if (picking?.targets?.some((t) => t.colour === card.colour)) c.classList.add('target');
       this.cards.appendChild(c);
     }
-    this.hint.textContent = picking
-      ? 'Pick a hero: click a card or press its letter. Esc goes back.'
-      : 'Pick who acts: click a card or press R, B, Y, G or P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
+    const board = onGrid(b);
+    if (board && b.outcome === 'ongoing' && (b.monster.aims?.length ?? 0) > 0) {
+      this.foe.appendChild(span('rr-laugh', `Red tiles: where ${fight.monster.name} hits at the end of the round.`));
+    }
+    this.hint.textContent = walking
+      ? 'Arrows move over the cyan tiles (orange: in a red aim), Enter moves there, Esc goes back.'
+      : picking
+        ? picking.targets?.some((t) => t.key)
+          ? 'Pick a target with its number. Esc goes back.'
+          : 'Pick a hero: click a card or press its letter. Esc goes back.'
+        : board
+          ? 'Pick who acts: a card, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, then act with 1 to 6 (F for the finale). Hold Space to speed up.'
+          : 'Pick who acts: click a card or press R, B, Y, G or P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
   }
 
   private addLog(text: string): void {
@@ -453,8 +557,8 @@ function styles(): HTMLStyleElement {
 .rr-ratings { text-align: right; display: flex; flex-direction: column; }
 .rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
 .rr-big { font-size: clamp(28px, 3.4vw, 52px); font-weight: 900; line-height: 1; }
-.rr-foe { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(44vw, 560px); text-align: center; display: flex; flex-direction: column; gap: 4px; }
-.rr-side { position: absolute; top: 96px; right: 16px; width: min(26vw, 300px); display: flex; flex-direction: column; gap: 6px; text-align: right; }
+.rr-foe { pointer-events: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(44vw, 560px); text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.rr-side { pointer-events: none; position: absolute; top: 96px; right: 16px; width: min(26vw, 300px); display: flex; flex-direction: column; gap: 6px; text-align: right; }
 .rr-bar { display: flex; flex-direction: column; gap: 2px; }
 .rr-bar-label { font-size: clamp(11px, 1vw, 14px); font-weight: 600; text-shadow: 0 1px 3px #000; }
 .rr-track { height: 8px; background: #ffffff22; border-radius: 4px; overflow: hidden; }
@@ -464,17 +568,19 @@ function styles(): HTMLStyleElement {
 .rr-laugh.ok { color: #9dffb0; }
 .rr-aim { font-weight: 700; color: #ff7b7b; font-size: clamp(12px, 1.1vw, 15px); }
 .rr-dim { font-size: 12px; opacity: 0.75; }
-.rr-bottom { position: absolute; left: 16px; right: 16px; bottom: 12px; display: grid; grid-template-columns: 1fr minmax(260px, 34%); grid-template-areas: "log menu" "cards menu" "hint hint"; gap: 8px; align-items: end; }
+.rr-bottom { pointer-events: none; position: absolute; left: 16px; right: 16px; bottom: 12px; display: grid; grid-template-columns: 1fr minmax(260px, 34%); grid-template-areas: "log menu" "cards menu" "hint hint"; gap: 8px; align-items: end; }
 .rr-log { grid-area: log; display: flex; flex-direction: column; gap: 2px; font-size: clamp(12px, 1.1vw, 15px); text-shadow: 0 1px 3px #000; }
 .rr-line:last-child { font-weight: 700; }
-.rr-menu { grid-area: menu; display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; }
+.rr-menu { pointer-events: auto; grid-area: menu; display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; }
 .rr-menu-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
-.rr-act { display: grid; grid-template-columns: 28px 1fr; grid-template-areas: "k l" "k d"; text-align: left; gap: 0 8px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ffffff30; background: #12121bdd; color: inherit; font: inherit; cursor: pointer; }
+.rr-act { display: grid; grid-template-columns: minmax(28px, auto) 1fr; grid-template-areas: "k l" "k d"; text-align: left; gap: 0 8px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ffffff30; background: #12121bdd; color: inherit; font: inherit; cursor: pointer; }
+.rr-act-small { padding: 3px 10px; grid-template-areas: "k l"; }
+.rr-act-small .rr-act-detail { display: none; }
 .rr-act:hover { border-color: #ffffffaa; background: #22223acc; }
-.rr-act-key { grid-area: k; align-self: center; font-weight: 800; font-size: 16px; text-align: center; border: 1px solid #ffffff55; border-radius: 6px; }
+.rr-act-key { grid-area: k; align-self: center; font-weight: 800; font-size: 16px; text-align: center; padding: 0 4px; border: 1px solid #ffffff55; border-radius: 6px; }
 .rr-act-label { grid-area: l; font-weight: 700; font-size: clamp(13px, 1.1vw, 15px); }
 .rr-act-detail { grid-area: d; font-size: 12px; opacity: 0.75; }
-.rr-cards { grid-area: cards; display: flex; gap: 8px; flex-wrap: wrap; }
+.rr-cards { pointer-events: auto; grid-area: cards; display: flex; gap: 8px; flex-wrap: wrap; }
 .rr-card { position: relative; width: clamp(110px, 11vw, 160px); padding: 8px 10px 8px 12px; border-radius: 10px; background: #12121bdd; border: 2px solid #ffffff22; border-left: 6px solid var(--hero); cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
 .rr-card.ready { border-color: #ffffff55; border-left-color: var(--hero); }
 .rr-card.sel { border-color: var(--hero); box-shadow: 0 0 0 2px var(--hero); }

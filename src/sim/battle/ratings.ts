@@ -8,10 +8,16 @@ export function addRatings(s: BattleState, points: number, why: RatingReason): v
   s.events.push({ e: 'ratings', points, why });
 }
 
-/** Rates one hero's action, with the risk bonus when they act hurt. */
+/**
+ * Rates one hero's action, with the risk bonus when they act hurt, and on the
+ * board (R8.7) when they act standing in the monster's shown aim: the cameras
+ * love a hero who holds their ground (not one stuck in wax).
+ */
 export function rateAction(s: BattleState, hero: HeroState, base: number): void {
   addRatings(s, base, 'action');
   if (hero.hp * 4 <= hero.maxHp * RATINGS.riskQuarters) addRatings(s, base >> 1, 'risk');
+  // Stuck in Solvent's wax is not holding your ground (R8.12).
+  if (hero.tile !== undefined && !s.wax?.includes(hero.tile) && s.monster.aims?.some((a) => a.includes(hero.tile!))) addRatings(s, base >> 1, 'risk');
 }
 
 /** Called after the monster acts: arms the comeback bonus when the team is low. */
@@ -29,6 +35,12 @@ export function laughTrackGimmick(s: BattleState): void {
   if (heal <= 0) return;
   s.monster.hp += heal;
   s.events.push({ e: 'laugh', heal });
+  // R8.12: on the board the wax that heals it pools where it stands, and stays when it walks on.
+  if (s.wax && s.monster.tile !== undefined && !s.wax.includes(s.monster.tile)) {
+    s.wax.push(s.monster.tile);
+    s.wax.sort((a, b) => a - b);
+    s.events.push({ e: 'wax', tiles: [s.monster.tile] });
+  }
 }
 
 /** Bonuses paid the moment the monster falls. */

@@ -23,8 +23,8 @@ const finale = EPISODES['series-finale']!;
 const rerunFight = (ep: EpisodeDef) => ep.phases.flatMap((p) => (p.kind === 'battle' && p.fight.monster.gimmick === 'rerun' ? [p.fight] : []))[0]!;
 
 describe('episode 4, "Series Finale"', () => {
-  it('is the wave, Loopwyrm with all five (Keisha at round 3), and a Garage giant, then the choice; on the dial', () => {
-    expect(finale.phases.map((p) => (p.kind === 'battle' ? p.fight.id : `giant-${p.giant.id}`))).toEqual(['studio-wave', 'rerun', 'giant-series-finale']);
+  it('is the wave, Loopwyrm with all five (Keisha at round 3), a Garage giant and Lord Achrom (R8.11), then the choice; on the dial', () => {
+    expect(finale.phases.map((p) => (p.kind === 'battle' ? p.fight.id : `giant-${p.giant.id}`))).toEqual(['studio-wave', 'rerun', 'giant-series-finale', 'achrom']);
     expect(rerunFight(finale).heroes).toEqual(['red', 'blue', 'yellow', 'green', 'pink']);
     expect(rerunFight(finale).arrivals).toEqual({ pink: 3 });
     expect(finale.phases[2]!.kind === 'giant' && finale.phases[2]!.giant.garage).toBe(true);
