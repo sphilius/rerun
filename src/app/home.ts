@@ -1,7 +1,7 @@
 import { assetUrl } from './assets/assets';
 import { audio, HOME_LOOP_FROM } from './audio';
 import { loadSave, type SaveData } from '../save/save';
-import { SHOW } from '../story';
+import { SHOW, cardOf } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
 import { ENDING_NAMES, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
@@ -18,12 +18,13 @@ const ART: Record<string, string> = {
   pilot: 'radial-gradient(circle at 70% 35%, #b45be0 0, #4a1f66 38%, #0d0a14 75%)',
   'previously-on': 'repeating-linear-gradient(0deg, #ffffff10 0 2px, transparent 2px 4px), linear-gradient(150deg, #5d6b7a, #1a1f27 70%)',
   cliffhanger: 'linear-gradient(170deg, #ff8a3d 0, #8a2b17 45%, #120806 80%)',
+  'finale-part-one': 'repeating-linear-gradient(90deg, #e6394633 0 6px, #2f6fde33 6px 12px, #f4c43033 12px 18px, #2fa84f33 18px 24px), radial-gradient(circle at 50% 45%, #d8c8a0, #0b0a10 70%)',
   'series-finale': 'linear-gradient(115deg, #e6394688, #2f6fde88, #f4c43088, #2fa84f88, #ee6fb088), radial-gradient(circle at 50% 50%, #ffffff, #1b1b24 70%)',
 };
 
 /** R7.7: an episode's fal title card over its gradient when the card ships; the gradient alone otherwise (and while it loads). */
 function artFor(id: string): string {
-  const url = assetUrl(`card:${id}`);
+  const url = assetUrl(`card:${cardOf(id)}`);
   const base = ART[id] ?? '#222';
   return url ? `url("${url}") center / cover no-repeat, ${base}` : base;
 }

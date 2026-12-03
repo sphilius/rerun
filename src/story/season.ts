@@ -53,16 +53,29 @@ export const SEASON: readonly SeasonEpisode[] = [
     phaseSeconds: [40, 230, 55],
   },
   {
-    id: 'series-finale',
-    par: 880,
+    id: 'finale-part-one',
+    par: 340,
     number: 4,
-    title: 'Series Finale',
-    synopsis: 'All five, for the first time. Loopwyrm knows every move you made this season.',
+    title: 'Series Finale, Part 1',
+    synopsis: 'Keisha has to choose a side. Loopwyrm knows every move you made this season, and the broadcast mast is next.',
     monster: 'Loopwyrm',
     teaser: 'All five suit up together for the first time. The monster has seen every episode.',
-    phaseSeconds: [40, 320, 55, 230],
+    phaseSeconds: [440, 55],
+  },
+  {
+    id: 'series-finale',
+    par: 270,
+    number: 5,
+    title: 'Series Finale, Part 2',
+    synopsis: 'The mask is back on every screen in the city. The villain who never got his ending wants one tonight.',
+    monster: 'Lord Achrom',
+    teaser: 'The mask is back on every screen in the city. Somebody has been waiting twenty years for this.',
+    phaseSeconds: [100, 210],
   },
 ];
+
+/** R12: the two parts of the finale share its title card. */
+export const cardOf = (id: string): string => (id === 'finale-part-one' ? 'series-finale' : id);
 
 export function scriptFor(id: string): EpisodeScript | undefined {
   return SCRIPTS[id];

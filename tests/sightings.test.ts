@@ -8,11 +8,11 @@ import { GREYLINGS } from '../src/save/save';
 describe('districts and sightings (R11.1)', () => {
   it('pins each episode to one district, and two more districts hold only sightings', () => {
     expect(DISTRICTS).toHaveLength(6);
-    expect(DISTRICTS.flatMap((d) => (d.episode ? [d.episode] : [])).sort()).toEqual(SEASON.map((e) => e.id).sort());
+    expect(DISTRICTS.flatMap((d) => d.episodes ?? []).sort()).toEqual(SEASON.map((e) => e.id).sort());
   });
 
-  it('opens two sightings after each won episode', () => {
-    for (const e of SEASON) expect(SIGHTINGS.filter((s) => s.after === e.id)).toHaveLength(2);
+  it('opens two sightings after each of the first three episodes and one after each part of the finale (R12)', () => {
+    expect(SEASON.map((e) => SIGHTINGS.filter((s) => s.after === e.id).length)).toEqual([2, 2, 2, 1, 1]);
     expect(openSightings(() => false)).toEqual([]);
     expect(openSightings((id) => id === 'pilot').map((s) => s.after)).toEqual(['pilot', 'pilot']);
   });

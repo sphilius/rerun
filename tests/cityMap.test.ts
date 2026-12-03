@@ -12,7 +12,7 @@ describe('the City map (R11.3)', () => {
   it('shows every district, the episodes pinned where they happen, and nothing sighted before the Pilot is won', () => {
     const m = cityModel(emptySave());
     expect(m.districts).toHaveLength(6);
-    expect(m.districts.filter((d) => d.episode).map((d) => d.episode!.ep.id)).toEqual(['pilot', 'previously-on', 'cliffhanger', 'series-finale']);
+    expect(m.districts.flatMap((d) => d.episodes.map((e) => e.ep.id))).toEqual(['pilot', 'previously-on', 'cliffhanger', 'finale-part-one', 'series-finale']);
     expect(m.sighted).toBe(0);
     expect(m.next).toBeNull();
     expect(m.districts.flatMap((d) => d.sightings).every((p) => p.state === 'unseen' && p.key === null)).toBe(true);
@@ -28,7 +28,7 @@ describe('the City map (R11.3)', () => {
     expect(pinByKey(m, 1)).toMatchObject({ state: 'cleared', best: 25, lost: 1 });
     expect(pinByKey(m, 2)).toMatchObject({ state: 'open', best: null });
     expect(pinByKey(m, 3)).toBeUndefined();
-    expect(m.districts.find((d) => d.def.id === 'backlot')!.episode!.best).toBe(180);
+    expect(m.districts.find((d) => d.def.id === 'backlot')!.episodes[0]!.best).toBe(180);
   });
 
   it('gives every sighting a script: a caption scene in its district, its one fight, and a caption as its people go home', () => {

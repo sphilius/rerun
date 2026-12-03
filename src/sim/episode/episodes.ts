@@ -38,16 +38,27 @@ export const EPISODES: Record<string, EpisodeDef> = {
     dial: true,
   },
   /**
-   * Episode 4, "Series Finale" (R6): the four against the Greylings on Stage 4 (beat 3), Loopwyrm with all five,
-   * Keisha running in (beat 4), the giant fight at the broadcast mast (beats 5 to 8), then the finale's choice
-   * (beat 9). On the dial, and Loopwyrm is built from your replays (its reel, `withReel`).
+   * Episode 4, "Series Finale, Part 1" (R12, split from R6's finale on the owner's card of 3 Dec): Loopwyrm with
+   * all five, Keisha running in (beats 3 and 4), then the giant fight at the broadcast mast with the real Chroma
+   * Colossus (beats 5 to 8), the Garage giant. On the dial, and Loopwyrm is built from your replays (`withReel`).
+   */
+  'finale-part-one': {
+    id: 'finale-part-one',
+    phases: [
+      { kind: 'battle', fight: FIGHTS.rerun! },
+      { kind: 'giant', giant: GIANTS['series-finale']! },
+    ],
+    retries: RETRIES,
+    dial: true,
+  },
+  /**
+   * Episode 5, "Series Finale, Part 2" (R12): the Greylings on Stage 4, then Lord Achrom (R8.11), then the
+   * finale's choice (beat 9). On the dial.
    */
   'series-finale': {
     id: 'series-finale',
     phases: [
-      { kind: 'battle', fight: WAVES['studio-wave']! },
-      { kind: 'battle', fight: FIGHTS.rerun! },
-      { kind: 'giant', giant: GIANTS['series-finale']! },
+      { kind: 'battle', fight: WAVES['mast-wave']! },
       { kind: 'battle', fight: BOSSES.achrom! },
     ],
     retries: RETRIES,

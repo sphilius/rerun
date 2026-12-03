@@ -20,7 +20,7 @@ describe('the mechs in each giant fight', () => {
 
   it('brings each mech in the episode whose script wakes it', () => {
     const woken: Record<string, string> = { 'kiln-mantis': 'red mantis', 'tide-whirligig': 'blue water-beetle', 'volt-firefly': 'yellow firefly', 'grove-weevil': 'green weevil', 'aurora-moth': 'pink moth' };
-    const order = ['pilot', 'previously-on', 'cliffhanger', 'series-finale'];
+    const order = ['pilot', 'previously-on', 'cliffhanger', 'finale-part-one'];
     order.forEach((ep, i) => {
       const fresh = mechsFor(ep).filter((m) => !(i > 0 && mechsFor(order[i - 1]!).includes(m)));
       const text = JSON.stringify(SCRIPTS[ep]);

@@ -7,7 +7,7 @@ import { emptySave, recordRun, type SaveData } from '../src/save/save';
 import { mixUses, reelFor, reelLine } from '../src/app/view/reel';
 
 /** R6: Loopwyrm's reel, from the saved best runs of episodes 1 to 3. */
-const finale = EPISODES['series-finale']!;
+const finale = EPISODES['finale-part-one']!;
 const codeOf = (ep: EpisodeDef, bot: number, seed: number) => {
   const run = runEpisodeBot(ep, EPISODE_BOTS[bot]!, seed);
   return { run, code: encodeShareCode({ rules: episodeRules(ep).id, version: EPISODE_VERSION, seed, inputs: run.inputs }, episodeCodec) };

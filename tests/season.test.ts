@@ -3,9 +3,10 @@ import { EPISODES } from '../src/sim/episode';
 import { SCRIPTS, SEASON, chapters, hasAired, nextEpisode } from '../src/story';
 
 describe('the season', () => {
-  it('lists four episodes numbered 1 to 4, ids unique', () => {
-    expect(SEASON.map((e) => e.number)).toEqual([1, 2, 3, 4]);
-    expect(new Set(SEASON.map((e) => e.id)).size).toBe(4);
+  // R12 changed this test on purpose: the finale is two episodes now.
+  it('lists five episodes numbered 1 to 5, ids unique', () => {
+    expect(SEASON.map((e) => e.number)).toEqual([1, 2, 3, 4, 5]);
+    expect(new Set(SEASON.map((e) => e.id)).size).toBe(5);
   });
 
   it('an episode has aired exactly when it has a script and a playable definition', () => {
@@ -20,6 +21,8 @@ describe('the season', () => {
 
   it('chains the episodes in order and ends after the finale', () => {
     expect(nextEpisode('pilot')?.id).toBe('previously-on');
+    expect(nextEpisode('cliffhanger')?.id).toBe('finale-part-one');
+    expect(nextEpisode('finale-part-one')?.id).toBe('series-finale');
     expect(nextEpisode('series-finale')).toBeUndefined();
   });
 

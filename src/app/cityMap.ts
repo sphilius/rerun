@@ -78,12 +78,11 @@ function summary(model: CityModel): string {
 }
 
 function districtEl(d: DistrictView, pick: (p: SightingPin) => void, choose: (c: MapChoice) => void): HTMLElement {
-  const box = div(`cm-district${d.episode ? ' ep' : ''}`);
+  const box = div(`cm-district${d.episodes.length ? ' ep' : ''}`);
   box.style.left = `${d.def.at[0]}%`;
   box.style.top = `${d.def.at[1]}%`;
   box.appendChild(text('cm-dname', d.def.name));
-  if (d.episode) {
-    const { ep, aired, best } = d.episode;
+  for (const { ep, aired, best } of d.episodes) {
     const pin = btn('cm-ep', `Episode ${ep.number}: ${ep.title}${best !== null ? ` · best ${best}` : ''}`, () => aired && choose({ kind: 'play', id: ep.id }));
     pin.disabled = !aired;
     box.appendChild(pin);

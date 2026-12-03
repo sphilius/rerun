@@ -1,4 +1,4 @@
-import { CAST, SHOW, type EpisodeScript } from '../story';
+import { CAST, SHOW, cardOf, type EpisodeScript } from '../story';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { startTitleCard } from './titleCard';
 import { audio } from './audio';
@@ -31,7 +31,7 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
   button.className = 'op-skip';
   button.textContent = 'Skip intro';
   const art = div('op-art');
-  const cardUrl = assetUrl(`card:${script.episode}`);
+  const cardUrl = assetUrl(`card:${cardOf(script.episode)}`);
   if (cardUrl) art.style.backgroundImage = `linear-gradient(0deg, #07070ccc 0, transparent 45%), url("${cardUrl}")`;
   el.append(art, logo, roll, word, card, button);
   root.appendChild(el);
