@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { COLOURS, SETS, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
-import { BoardView, approach, facingAngle, lookAngle, tileMarks, tileWorld } from './board';
+import { COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
+import { BoardView, LAMP_CHAIN, LAMP_OPACITY, approach, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
@@ -81,6 +81,9 @@ export class Stage {
   private aims: number[][] = [];
   private grey: number[] = [];
   private wax: number[] = [];
+  /** R9.2: the colours the standing violet shards drain, and the shards' crystals. */
+  private drained: number[] = [];
+  private shards: THREE.Mesh[] = [];
   private reach = new Set<number>();
   private cursor = -1;
   private readonly ray = new THREE.Raycaster();
@@ -187,6 +190,8 @@ export class Stage {
     this.aims = [];
     this.grey = [];
     this.wax = [];
+    this.drained = [];
+    this.shards = [];
     this.reach = new Set();
     this.cursor = -1;
   }
@@ -235,7 +240,22 @@ export class Stage {
       this.monster!.scale.setScalar(0.62);
     } else this.buildMonster(1.0, state.monster.id);
     this.squads = (state.squads ?? []).map((q) => this.buildSquad(q.bodies.map((b) => b.id)));
+    this.shards = (state.shards ?? []).map((sh) => this.buildShard(sh.tile));
     this.syncBattle(state);
+  }
+
+  /** R9.2: a violet shard of Achrom's mask, standing on its tile and draining the stripe it stands in. */
+  private buildShard(t: number): THREE.Mesh {
+    const m = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.42, 0),
+      new THREE.MeshStandardMaterial({ color: 0x8a3cff, emissive: 0x5a1aa8, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.3, transparent: true, opacity: 0.92 }),
+    );
+    m.scale.set(0.8, 1.7, 0.8);
+    m.position.copy(this.at(t)).add(new THREE.Vector3(0, 0.78, 0));
+    m.rotation.y = 0.4 + t * 0.37;
+    m.userData.puppet = true;
+    this.world.add(m);
+    return m;
   }
 
   /** Three Greylings on one tile, the front one toward the heroes. */
@@ -291,7 +311,11 @@ export class Stage {
   }
 
   private paintBoard(): void {
-    this.board?.paint(tileMarks(this.aims, this.grey, this.reach, this.cursor, this.wax));
+    if (!this.board) return;
+    const lit = litPanels(this.grey, this.drained);
+    const grey = lit.flatMap((on, t) => (on ? [] : [t]));
+    this.board.light(lit);
+    this.board.paint(tileMarks(this.aims, grey, this.reach, this.cursor, this.wax));
   }
 
   private at(t: number): THREE.Vector3 {
@@ -358,6 +382,11 @@ export class Stage {
     this.aims = (state.monster.aims ?? []).map((a) => [...a]);
     this.grey = [...(state.grey ?? [])];
     this.wax = [...(state.wax ?? [])];
+    this.drained = drainedColours(state);
+    (state.shards ?? []).forEach((sh, k) => {
+      const m = this.shards[k];
+      if (m) m.visible = sh.hp > 0;
+    });
     this.paintBoard();
   }
 
@@ -1159,6 +1188,72 @@ export class Stage {
         await this.walk(q.group, this.at(cue.to), 480);
         if (!this.grey.includes(cue.from)) this.grey.push(cue.from);
         this.paintBoard();
+        return;
+      }
+      case 'shard-hit': {
+        const rig = hero(cue.hero);
+        const sh = this.shards[cue.shard];
+        if (!rig || !sh) return;
+        act(rig.group, 'attack', 0.6);
+        await Promise.all([this.lunge(rig.group, approach(rig.group.position, sh.position, 0.8), 400), this.wait(200).then(() => this.shake(sh, 260))]);
+        void this.pulse(sh, 0xffffff, 300);
+        this.float(sh.position.clone().add(new THREE.Vector3(0, 1.1, 0)), cue.left > 0 ? `CRACK (${cue.left})` : 'SHATTER!', '#d7b8ff');
+        return;
+      }
+      case 'shatter': {
+        // R9.2: the shard bursts, and its colour runs back over the floor from it, nearest tiles first.
+        const sh = this.shards[cue.shard];
+        if (!this.board) return;
+        const hex = HERO_HEX[cue.colour]!;
+        this.flashScreen(`${hex}55`);
+        if (sh) {
+          const base = sh.scale.clone();
+          const mat = sh.material as THREE.MeshStandardMaterial;
+          void this.tween(380, (k) => {
+            sh.scale.copy(base).multiplyScalar(1 + k * 1.6);
+            mat.opacity = 0.92 * (1 - k);
+            if (k >= 1) sh.visible = false;
+          });
+        }
+        this.drained = this.drained.filter((c) => c !== cue.colour);
+        this.grey = this.grey.filter((t) => panelOf(t) !== cue.colour);
+        this.paintBoard();
+        const from = sh ? sh.position.clone().setY(0) : new THREE.Vector3();
+        const lamps = cue.tiles.map((t) => ({ lamp: this.board!.lamps[t]!, d: this.at(t).setY(0).distanceTo(from) }));
+        const far = Math.max(1, ...lamps.map((l) => l.d));
+        await this.tween(900, (k) => {
+          for (const { lamp, d } of lamps) {
+            const local = Math.min(1, Math.max(0, (k * 1.4 - (d / far) * 0.8) / 0.6));
+            lamp.material.opacity = LAMP_OPACITY + (LAMP_CHAIN - LAMP_OPACITY) * Math.sin(local * Math.PI);
+          }
+        });
+        lamps.forEach(({ lamp }) => (lamp.material.opacity = LAMP_OPACITY));
+        if (sh) this.float(sh.position.clone().add(new THREE.Vector3(0, 1.4, 0)), 'CHAIN!', hex);
+        if (cue.monster && this.monster) {
+          void this.shake(this.monster, 260);
+          this.float(this.monsterTop(), `-${cue.monster}`, hex);
+        }
+        return;
+      }
+      case 'throw': {
+        // R9.3: the thrower heaves, and the ally or the squad sails over the set in a high arc.
+        const rig = hero(cue.hero);
+        const thrown = cue.who < 5 ? hero(cue.who)?.group : this.squads[cue.who - 5]?.group;
+        if (!rig || !thrown || !this.board) return;
+        act(rig.group, 'attack', 0.5);
+        const from = thrown.position.clone();
+        const to = this.at(cue.to);
+        await this.tween(680, (k) => {
+          thrown.position.lerpVectors(from, to, k);
+          thrown.position.y = from.y + (to.y - from.y) * k + Math.sin(k * Math.PI) * 2.4;
+          thrown.rotation.x = cue.who >= 5 ? Math.sin(k * Math.PI) * 0.6 : 0;
+        });
+        thrown.rotation.x = 0;
+        if (cue.who < 5) hero(cue.who)!.home.copy(to);
+        else {
+          void this.shake(thrown, 260);
+          this.float(to.clone().add(new THREE.Vector3(0, 1.4, 0)), `-${THROW.squadDmg} each`, '#ffffff');
+        }
         return;
       }
       case 'titan-punch': {

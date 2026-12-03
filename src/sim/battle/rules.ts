@@ -1,10 +1,10 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
-import { SETS, angleOf, distance, facingToward, neighbours, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
+import { SETS, angleOf, distance, facingToward, neighbours, panelOf, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, SQUAD, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -80,6 +80,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
       state.grey = [];
     }
     if (fight.monster.id === 'laugh-track') state.wax = [];
+    if (fight.shards?.length) state.shards = fight.shards.map((tile) => ({ tile, hp: SHARDS.hp }));
     takeAim(fight, state);
   }
   return state;
@@ -97,6 +98,7 @@ export function occupied(s: BattleState): Set<number> {
   for (const h of s.heroes) if (h.tile !== undefined) out.add(h.tile);
   if (s.monster.tile !== undefined) out.add(s.monster.tile);
   for (const q of s.squads ?? []) if (squadUp(q)) out.add(q.tile);
+  for (const sh of s.shards ?? []) if (sh.hp > 0) out.add(sh.tile);
   return out;
 }
 
@@ -168,6 +170,70 @@ export function hitChance(fight: FightDef, s: BattleState, hero: HeroState, kind
   const up = heightOver(fight, s, hero);
   c += up > 0 ? up * GRID.heightChance : up < 0 ? -GRID.heightChance : 0;
   return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, c));
+}
+
+/** R9.2: the colours the standing violet shards drain from the floor. */
+export const drainedColours = (s: BattleState): number[] => (s.shards ?? []).filter((sh) => sh.hp > 0).map((sh) => panelOf(sh.tile));
+
+/** R9.1: the colour a tile is lit now (0 red to 4 pink), or -1 when it is grey: drained by a Greyling squad, or its colour by a violet shard (R9.2). */
+export function panelAt(s: BattleState, t: number): number {
+  if (s.grey?.includes(t)) return -1;
+  const c = panelOf(t);
+  return drainedColours(s).includes(c) ? -1 : c;
+}
+
+/** R9.2: whether a hero can strike this shard: it stands, and the hero is in strike reach of it. */
+export function canStrikeShard(fight: FightDef, hero: HeroState, sh: { tile: number; hp: number }): boolean {
+  return sh.hp > 0 && distance(hero.tile!, sh.tile) <= strikeReach(fight, hero.tile!, sh.tile);
+}
+
+/**
+ * R9.2: a hero strikes a violet shard. It always lands. At 0 HP it breaks, and
+ * its colour comes back across the floor in a chain: squads' grey tiles of that
+ * colour light up again, every Greyling standing on the colour takes the chain,
+ * and so does the monster if it stands on it. Returns whether the chain finished the monster.
+ */
+function strikeShard(fight: FightDef, s: BattleState, hero: HeroState, k: number, raw: number): boolean {
+  const sh = s.shards![k]!;
+  const dmg = Math.min(sh.hp, raw);
+  sh.hp -= dmg;
+  s.events.push({ e: 'shard-hit', hero: colourIndex(hero), shard: k, dmg, left: sh.hp });
+  rateAction(s, hero, RATINGS.strike);
+  if (sh.hp > 0) return false;
+  const colour = panelOf(sh.tile);
+  const tiles = setOf(fight)!.heights.map((_, t) => t).filter((t) => panelOf(t) === colour);
+  if (s.grey) s.grey = s.grey.filter((t) => panelOf(t) !== colour);
+  const bodies: number[] = [];
+  for (const q of s.squads ?? []) {
+    if (!squadUp(q) || panelOf(q.tile) !== colour) continue;
+    for (const b of q.bodies) {
+      if (b.fate !== 'standing') continue;
+      b.hp = Math.max(0, b.hp - SHARDS.chainBody);
+      if (b.hp === 0) b.fate = 'downed';
+      bodies.push(b.id);
+    }
+  }
+  const monster = panelOf(s.monster.tile!) === colour ? hitMonster(s, SHARDS.chainMonster) : 0;
+  s.events.push({ e: 'shatter', shard: k, colour, tiles, bodies, monster });
+  addRatings(s, SHARDS.chainRatings, 'chain');
+  return s.monster.hp <= 0;
+}
+
+/** R9.1: how a hero's panel changes their strike: 'own' on their suit's colour, 'grey' on a grey tile, else 'plain'. */
+export function panelFor(s: BattleState, hero: HeroState): 'own' | 'grey' | 'plain' {
+  if (!onGrid(s) || hero.tile === undefined) return 'plain';
+  const c = panelAt(s, hero.tile);
+  return c < 0 ? 'grey' : c === suitOf(hero) ? 'own' : 'plain';
+}
+
+/** R9.1: a strike's damage from the hero's panel (and the cameras' point for their own colour). */
+function panelDamage(s: BattleState, hero: HeroState, dmg: number): number {
+  const p = panelFor(s, hero);
+  if (p === 'own') {
+    addRatings(s, PANELS.ownRatings, 'panel');
+    return (dmg * PANELS.ownQuarters) >> 2;
+  }
+  return p === 'grey' ? Math.max(1, (dmg * PANELS.greyQuarters) >> 2) : dmg;
 }
 
 /** R8.11: Lord Achrom's mask takes a face-on blow: half the damage from the front. Any other monster takes it all. */
@@ -379,9 +445,11 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   const out: BattleInput[] = [];
   if (!f || canStrike(f, state, hero)) out.push({ hero: me, act: 'strike' });
   if (f) state.squads?.forEach((q, k) => canStrikeSquad(f, hero, q) && out.push({ hero: me, act: 'strike', target: k + 1 }));
+  if (f) state.shards?.forEach((sh, k) => canStrikeShard(f, hero, sh) && out.push({ hero: me, act: 'strike', target: k + 3 }));
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
   if (f) out.push({ hero: me, act: 'guard' });
+  if (f) out.push(...throwsFor(f, state, hero));
   for (const h of state.heroes) {
     if (h.down || h.hp >= h.maxHp) continue;
     if (f && distance(hero.tile!, h.tile!) > GRID.healReach) continue;
@@ -395,6 +463,51 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
     }
   }
   return out;
+}
+
+/**
+ * R9.3: the throws a hero standing where they are could make: an ally (standing)
+ * or a squad (with a body standing) on a tile next to them, onto a free tile up
+ * to THROW.reach steps from the thrower. Sorted by who, then tile.
+ */
+export function throwsFor(fight: FightDef, s: BattleState, hero: HeroState): BattleInput[] {
+  const set = setOf(fight);
+  if (!set || hero.tile === undefined) return [];
+  const me = colourIndex(hero);
+  const free = (t: number) => !taken.has(t);
+  const taken = occupied(s);
+  const spots = set.heights.map((_, t) => t).filter((t) => free(t) && distance(hero.tile!, t) <= THROW.reach);
+  const out: BattleInput[] = [];
+  for (const h of s.heroes) {
+    if (h === hero || h.down || distance(h.tile!, hero.tile!) !== 1) continue;
+    for (const to of spots) out.push({ hero: me, act: 'throw', who: colourIndex(h), to });
+  }
+  s.squads?.forEach((q, k) => {
+    if (!squadUp(q) || distance(q.tile, hero.tile!) !== 1) return;
+    for (const to of spots) out.push({ hero: me, act: 'throw', who: 5 + k, to });
+  });
+  return out;
+}
+
+/** R9.3: a throw lands. An ally keeps their turn; a squad's standing bodies take the fall. */
+function throwUnit(s: BattleState, hero: HeroState, who: number, to: number): void {
+  const me = colourIndex(hero);
+  if (who < 5) {
+    const ally = s.heroes.find((h) => colourIndex(h) === who)!;
+    s.events.push({ e: 'throw', hero: me, who, from: ally.tile!, to, dmg: 0 });
+    ally.tile = to;
+    addRatings(s, THROW.allyRatings, 'throw');
+    return;
+  }
+  const q = s.squads![who - 5]!;
+  s.events.push({ e: 'throw', hero: me, who, from: q.tile, to, dmg: THROW.squadDmg });
+  q.tile = to;
+  for (const b of q.bodies) {
+    if (b.fate !== 'standing') continue;
+    b.hp = Math.max(0, b.hp - THROW.squadDmg);
+    if (b.hp === 0) b.fate = 'downed';
+  }
+  addRatings(s, THROW.squadRatings, 'throw');
 }
 
 /** Whether a mix aims at the monster (and rolls to hit), by its reach on the board. */
@@ -411,7 +524,8 @@ export function mixInReach(s: BattleState, a: HeroState, b: HeroState): boolean 
 }
 
 export function inputKey(input: BattleInput): string {
-  const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown; to?: unknown };
+  const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown; to?: unknown; who?: unknown };
+  if (raw.act === 'throw') return `${String(raw.hero)}:throw:${String(raw.who)}:${String(raw.to)}`;
   return `${String(raw.hero)}:${String(raw.act)}:${String(raw.target ?? raw.partner ?? raw.to ?? '')}`;
 }
 
@@ -441,13 +555,17 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   switch (input.act) {
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+      if (input.target && input.target >= 3) {
+        strikeShard(fight, s, hero, input.target - 3, roll(s, lo, hi));
+        break;
+      }
       if (input.target) {
-        strikeSquad(fight, s, hero, input.target - 1, roll(s, lo, hi));
+        strikeSquad(fight, s, hero, input.target - 1, panelDamage(s, hero, roll(s, lo, hi)));
         break;
       }
       const angle = onGrid(s) ? gridAttack(fight, s, hero, 'strike') : 'front';
       if (angle === null) break;
-      const dmg = hitMonster(s, maskDamage(fight, flankDamage(roll(s, lo, hi), angle), angle));
+      const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, hero, roll(s, lo, hi)), angle), angle));
       s.events.push({ e: 'strike', hero: me, dmg });
       rateAction(s, hero, RATINGS.strike);
       if (onGrid(s)) teamUp(s, hero, dmg);
@@ -467,6 +585,9 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       rateAction(s, hero, hero.morphed ? RATINGS.pose : RATINGS.play);
       break;
     }
+    case 'throw':
+      throwUnit(s, hero, input.who, input.to);
+      break;
     case 'guard':
       hero.guard = true;
       s.events.push({ e: 'guard', hero: me });
@@ -712,6 +833,7 @@ function stalk(fight: FightDef, s: BattleState): void {
   const heights = setOf(fight)!.heights;
   const blocked = new Set(s.heroes.filter((h) => !h.down).map((h) => h.tile!));
   for (const q of s.squads ?? []) if (squadUp(q)) blocked.add(q.tile);
+  for (const sh of s.shards ?? []) if (sh.hp > 0) blocked.add(sh.tile);
   let at = s.monster.tile!;
   for (let k = 0; k < GRID.monsterMove; k++) {
     const next = stepToward(heights, at, target.tile!, blocked);
@@ -838,6 +960,7 @@ function clone(s: BattleState): BattleState {
     ...(s.squads ? { squads: s.squads.map((q) => ({ ...q, bodies: q.bodies.map((b) => ({ ...b })) })) } : {}),
     ...(s.grey ? { grey: [...s.grey] } : {}),
     ...(s.wax ? { wax: [...s.wax] } : {}),
+    ...(s.shards ? { shards: s.shards.map((sh) => ({ ...sh })) } : {}),
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
   };
 }

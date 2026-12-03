@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { GRID_H, GRID_W, TILES, tileX, tileY, type StageSet } from '../../sim/battle';
+import { GRID_H, GRID_W, TILES, panelOf, tileX, tileY, type StageSet } from '../../sim/battle';
+import { HERO_HEX } from '../battleText';
 
 /**
  * R8.8: the grid battle's board on the stage. Tiles 1.5 units wide, a level
@@ -57,6 +58,16 @@ export function tileMarks(aims: readonly (readonly number[])[], grey: readonly n
 }
 
 const FLOOR = [0x262633, 0x1f1f2a];
+
+/** R9.1: how strongly a lit Chroma Panel glows, and how much brighter while its colour comes back in a chain. */
+export const LAMP_OPACITY = 0.26;
+export const LAMP_CHAIN = 0.85;
+
+/** R9.1: whether each tile's panel is lit: not grey (drained by a squad) and its colour not drained by a standing shard. */
+export function litPanels(grey: readonly number[], drained: readonly number[]): boolean[] {
+  const g = new Set(grey);
+  return Array.from({ length: TILES }, (_, t) => !g.has(t) && !drained.includes(panelOf(t)));
+}
 const PIECE = [0, 0x6b4f2a, 0x4a5568];
 
 /** The board's meshes: a block per tile (floor, crate or scaffold) and a mark plate over each. */
@@ -64,6 +75,8 @@ export class BoardView {
   readonly group = new THREE.Group();
   readonly tops: THREE.Mesh[] = [];
   private readonly plates: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
+  /** R9.1: the Chroma Panel under each tile's mark, in the colour of its stripe. */
+  readonly lamps: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private readonly ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
 
   constructor(readonly set: StageSet) {
@@ -79,6 +92,14 @@ export class BoardView {
       if (h > 0) block.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: h === 1 ? 0x3a2a12 : 0x2a3038 })));
       this.group.add(block);
       this.tops.push(block);
+      const lamp = new THREE.Mesh(
+        new THREE.PlaneGeometry(TILE * 0.8, TILE * 0.8),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(HERO_HEX[panelOf(t)]!), transparent: true, opacity: LAMP_OPACITY, depthWrite: false }),
+      );
+      lamp.rotation.x = -Math.PI / 2;
+      lamp.position.set(at.x, at.y + 0.012, at.z);
+      this.group.add(lamp);
+      this.lamps.push(lamp);
       const plate = new THREE.Mesh(new THREE.PlaneGeometry(TILE * 0.9, TILE * 0.9), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
       plate.rotation.x = -Math.PI / 2;
       plate.position.set(at.x, at.y + 0.02, at.z);
@@ -104,6 +125,13 @@ export class BoardView {
       const mat = this.plates[t]!.material;
       mat.color.setHex(colour);
       mat.opacity = opacity;
+    });
+  }
+
+  /** R9.1: lights the panels that are lit and dims the grey ones. */
+  light(lit: readonly boolean[]): void {
+    lit.forEach((on, t) => {
+      this.lamps[t]!.material.opacity = on ? LAMP_OPACITY : 0;
     });
   }
 

@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 4;
+export const BATTLE_VERSION = 5;
 
 export const TUNING = {
   heroHp: 30,
@@ -189,3 +189,42 @@ export const GRID_RATINGS = {
   /** Finishing a downed Greyling for the cameras: it never comes home (R8.5). */
   finish: 4,
 } as const;
+
+/**
+ * R9.1, Chroma Panels: a hero striking from a panel of their suit's colour
+ * does a quarter more (and the cameras like it); from a grey tile, a quarter
+ * less. In quarters.
+ */
+export const PANELS = {
+  ownQuarters: 5,
+  greyQuarters: 3,
+  ownRatings: 1,
+} as const;
+
+/**
+ * R9.2, violet shards: a shard drains its tile's colour from the whole floor
+ * while it stands. A strike from next to it always lands. Breaking it repaints
+ * the colour in a chain: each Greyling standing on that colour takes
+ * `chainBody`, the monster `chainMonster` if it stands on it, and the cameras
+ * pay `chainRatings`.
+ */
+export const SHARDS = {
+  hp: 8,
+  chainBody: 3,
+  chainMonster: 6,
+  chainRatings: 6,
+} as const;
+
+/**
+ * R9.3, throwing: lift a unit next to you and throw it up to `reach` steps
+ * from you, onto a free tile. A thrown ally keeps their turn and pays
+ * `allyRatings`; a thrown squad's standing bodies take `squadDmg` each on
+ * landing and it pays `squadRatings`. A throw never misses.
+ */
+export const THROW = {
+  reach: 3,
+  allyRatings: 2,
+  squadDmg: 2,
+  squadRatings: 3,
+} as const;
+

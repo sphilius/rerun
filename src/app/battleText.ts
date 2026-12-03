@@ -101,6 +101,12 @@ function describe(e: BattleEvent): string {
       return `${name(e.hero)} jumps in for ${e.dmg}!`;
     case 'stalk':
       return `${FOE} takes aim.`;
+    case 'throw':
+      return e.who < 5 ? `${name(e.hero)} throws ${name(e.who)} across the set!` : `${name(e.hero)} hurls a squad of Greylings! They take ${e.dmg} each.`;
+    case 'shard-hit':
+      return e.left > 0 ? `${name(e.hero)} cracks a violet shard (${e.left} left).` : `${name(e.hero)} breaks the violet shard!`;
+    case 'shatter':
+      return `${HERO_NAMES[e.colour]} floods back across the floor!${e.bodies.length ? ` ${e.bodies.length} Greyling${e.bodies.length === 1 ? '' : 's'} caught in it.` : ''}${e.monster ? ` ${FOE} takes ${e.monster}.` : ''}`;
   }
 }
 
@@ -128,6 +134,8 @@ export function describeInput(state: BattleState, input: BattleInput): string {
       return 'Move';
     case 'guard':
       return 'Guard (halves its hits this round)';
+    case 'throw':
+      return input.who < 5 ? `Throw ${name(input.who)}` : `Throw Greyling squad ${input.who - 4}`;
   }
 }
 

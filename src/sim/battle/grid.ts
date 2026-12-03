@@ -68,6 +68,13 @@ export function angleOf(at: number, f: Facing, from: number): 'front' | 'side' |
 }
 
 /**
+ * R9.1, Chroma Panels: the studio floor is lit in the five colours in
+ * diagonal stripes, the same on every set. The colour index (0 red to 4 pink)
+ * of a tile's panel.
+ */
+export const panelOf = (t: number): number => (tileX(t) + 2 * tileY(t)) % 5;
+
+/**
  * A stage set: the heights of the 36 tiles (crates 1, scaffolds and catwalks 2),
  * where each hero starts (by colour, red to pink), where the monster starts and
  * where the Greyling squads start.

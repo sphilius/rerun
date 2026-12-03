@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { FIGHTS, THROW, battleRules, legalInputs, occupied, throwsFor, tileAt, distance } from '../src/sim/battle';
+import { battleCodec } from '../src/save/battleCodec';
+import { episodeCodec } from '../src/save/episodeCodec';
+
+/** R9.3: throwing allies and Greyling squads. */
+describe('throwing (R9.3)', () => {
+  const fight = FIGHTS.recap!;
+  const rules = battleRules(fight);
+
+  it('lifts only a unit next to the thrower, onto a free tile within reach', () => {
+    const s = rules.init(1);
+    const [cal, ingrid, dolly] = s.heroes;
+    cal!.tile = tileAt(2, 4);
+    ingrid!.tile = tileAt(2, 5);
+    dolly!.tile = tileAt(5, 5);
+    const throws = throwsFor(fight, s, cal!);
+    expect(throws.length).toBeGreaterThan(0);
+    for (const t of throws) {
+      if (t.act !== 'throw') throw new Error('not a throw');
+      expect(t.who).toBe(1);
+      expect(occupied(s).has(t.to)).toBe(false);
+      expect(distance(cal!.tile!, t.to)).toBeLessThanOrEqual(THROW.reach);
+    }
+    expect(legalInputs(s, fight)).toContainEqual(throws[0]);
+  });
+
+  it('moves a thrown ally who keeps their turn, and pays', () => {
+    const s = rules.init(1);
+    const [cal, ingrid] = s.heroes;
+    cal!.tile = tileAt(2, 4);
+    ingrid!.tile = tileAt(2, 5);
+    const to = tileAt(2, 2);
+    const after = rules.step(s, { hero: 0, act: 'throw', who: 1, to });
+    expect(after.heroes[1]!.tile).toBe(to);
+    expect(after.heroes[1]!.acted).toBe(false);
+    expect(after.heroes[0]!.acted).toBe(true);
+    expect(after.events).toContainEqual({ e: 'throw', hero: 0, who: 1, from: tileAt(2, 5), to, dmg: 0 });
+    expect(after.events).toContainEqual({ e: 'ratings', points: THROW.allyRatings, why: 'throw' });
+    expect(legalInputs(after, fight).some((i) => i.hero === 1)).toBe(true);
+  });
+
+  it('hurls a squad, whose standing bodies take the fall', () => {
+    const s = rules.init(1);
+    const q = s.squads![0]!;
+    const cal = s.heroes[0]!;
+    cal.tile = [q.tile - 6, q.tile + 6, q.tile - 1, q.tile + 1].find((t) => t >= 0 && t < 36 && !occupied(s).has(t))!;
+    const to = throwsFor(fight, s, cal).find((t) => t.act === 'throw' && t.who === 5)!;
+    const after = rules.step(s, to);
+    const moved = after.squads![0]!;
+    expect(moved.tile).toBe((to as { to: number }).to);
+    expect(moved.bodies.every((b) => b.hp === 6 - THROW.squadDmg)).toBe(true);
+    expect(after.events).toContainEqual({ e: 'ratings', points: THROW.squadRatings, why: 'throw' });
+  });
+
+  it('goes through a share code both ways, in the battle and the episode codecs', () => {
+    const input = { hero: 3, act: 'throw' as const, who: 6, to: 35 };
+    const bytes = battleCodec.encode(input) as number[];
+    expect(bytes).toHaveLength(2);
+    let k = 1;
+    expect(battleCodec.decode(bytes[0]!, () => bytes[k++]!)).toEqual(input);
+    k = 1;
+    expect(episodeCodec.decode(bytes[0]!, () => bytes[k++]!)).toEqual(input);
+    expect(() => battleCodec.encode({ hero: 0, act: 'throw', who: 7, to: 0 })).toThrow();
+  });
+});

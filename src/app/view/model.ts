@@ -19,6 +19,11 @@ import {
   GRID,
   tileX,
   tileY,
+  panelFor,
+  panelOf,
+  throwsFor,
+  SHARDS,
+  THROW,
   type BattleEvent,
   type BattleInput,
   type BattleState,
@@ -133,22 +138,32 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     out.push({ key: String(out.length + 1), label, detail, ...rest });
   const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
   const strikes = legal.filter((i) => i.act === 'strike');
+  const panel = grid ? panelFor(state, h) : 'plain';
+  const lit = panel === 'own' ? ', from your own panel: a quarter more' : panel === 'grey' ? ', from a grey tile: a quarter less' : '';
   const strikeDetail = (input: BattleInput): string => {
-    if (!grid || (input.act === 'strike' && input.target)) return `${lo} to ${hi} damage`;
+    const t = input.act === 'strike' ? (input.target ?? 0) : 0;
+    if (t >= 3) {
+      const sh = state.shards?.[t - 3];
+      const colour = sh ? CAST[panelOf(sh.tile)]!.colour : 'its';
+      return `Always lands, ${lo} to ${hi} of its ${sh?.hp ?? SHARDS.hp} HP. Breaking it brings ${colour} back in a chain`;
+    }
+    if (!grid) return `${lo} to ${hi} damage`;
+    if (t) return `${lo} to ${hi} damage${lit}`;
     const angle = angleTo(state, h);
     const from = angle === 'back' ? ', from behind: half again' : angle === 'side' ? ', from the side' : '';
-    return `${hitChance(fight!, state, h, 'strike')} % to hit, ${lo} to ${hi} damage${from}`;
+    return `${hitChance(fight!, state, h, 'strike')} % to hit, ${lo} to ${hi} damage${from}${lit}`;
   };
+  const targetName = (t: number): string =>
+    t === 0 ? `Strike ${state.monster.id === 'extras' ? 'the Greylings' : 'the monster'}` : t >= 3 ? `Strike violet shard ${t - 2}` : `Strike Greyling squad ${t}`;
   const strikeTarget = (input: BattleInput, k: number): TargetOption => {
     const t = input.act === 'strike' ? (input.target ?? 0) : 0;
-    const label = t === 0 ? `Strike ${state.monster.id === 'extras' ? 'the Greylings' : 'the monster'}` : `Strike Greyling squad ${t}`;
-    return { colour: -1, key: String(k + 1), label, detail: strikeDetail(input), input };
+    return { colour: -1, key: String(k + 1), label: targetName(t), detail: strikeDetail(input), input };
   };
   const weak = h.morphed ? 'Strike' : 'Strike (weak)';
   if (strikes.length === 1) {
     const only = strikes[0]!;
-    const t = only.act === 'strike' ? only.target : undefined;
-    add(t ? `${weak}: squad ${t}` : weak, strikeDetail(only), { input: only });
+    const t = only.act === 'strike' ? (only.target ?? 0) : 0;
+    add(t >= 3 ? `${weak}: violet shard ${t - 2}` : t ? `${weak}: squad ${t}` : weak, strikeDetail(only), { input: only });
   } else if (strikes.length > 1) {
     add(`${weak}...`, 'More than one target in reach: pick which', { targets: strikes.map(strikeTarget) });
   }
@@ -180,6 +195,36 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     out.push({ key: 'f', label: 'CHROMA FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
   }
   return out;
+}
+
+/** R9.3: one thing a hero can throw, and the tiles it can land on. */
+export interface ThrowPick {
+  /** The `who` of the throw: an ally's colour, or 5 and 6 for squads 1 and 2. */
+  who: number;
+  /** The ally's colour (picked by card or letter), or -1 for a squad (picked by its number key). */
+  colour: number;
+  key?: string;
+  label: string;
+  detail: string;
+  tiles: number[];
+}
+
+/** R9.3: who the hero can throw now (on T), each with its landing tiles. Empty off the board, after moving, or for a hero who cannot act. */
+export function heroThrows(fight: FightDef, state: BattleState, hero: number): ThrowPick[] {
+  if (!onGrid(state)) return [];
+  const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === hero);
+  if (!h || !legalInputs(state, fight).some((i) => i.hero === hero && i.act === 'throw')) return [];
+  const by = new Map<number, number[]>();
+  for (const i of throwsFor(fight, state, h)) if (i.act === 'throw') by.set(i.who, [...(by.get(i.who) ?? []), i.to]);
+  return [...by].map(([who, tiles]): ThrowPick => {
+    if (who >= 5) {
+      const k = who - 4;
+      return { who, colour: -1, key: String(k), label: `Throw Greyling squad ${k}`, detail: `${THROW.squadDmg} to every Greyling standing when it lands, up to ${THROW.reach} tiles away`, tiles };
+    }
+    const ally = state.heroes.find((x) => COLOURS.indexOf(x.colour) === who)!;
+    const turn = ally.acted ? 'they have already acted' : 'they still get their turn';
+    return { who, colour: who, label: `Throw ${heroName(who)}`, detail: `Onto a free tile up to ${THROW.reach} away; ${turn}`, tiles };
+  });
 }
 
 /**
@@ -312,6 +357,9 @@ export type Cue =
   | { kind: 'squad-hit'; hero: number; squad: number; body: number; dmg: number; fate: 'standing' | 'downed' | 'destroyed' }
   | { kind: 'squad-attack'; squad: number; target: number; dmg: number }
   | { kind: 'squad-move'; squad: number; from: number; to: number }
+  | { kind: 'shard-hit'; hero: number; shard: number; left: number }
+  | { kind: 'shatter'; shard: number; colour: number; tiles: number[]; monster: number }
+  | { kind: 'throw'; hero: number; who: number; from: number; to: number }
   | { kind: 'titan-punch'; dmg: number; charged: boolean }
   | { kind: 'titan-guard'; dmg: number }
   | { kind: 'titan-charge' }
@@ -385,6 +433,12 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'squad-attack', squad: e.squad, target: e.target, dmg: e.dmg }];
       case 'squad-move':
         return [{ kind: 'squad-move', squad: e.squad, from: e.from, to: e.to }];
+      case 'shard-hit':
+        return [{ kind: 'shard-hit', hero: e.hero, shard: e.shard, left: e.left }];
+      case 'shatter':
+        return [{ kind: 'shatter', shard: e.shard, colour: e.colour, tiles: e.tiles, monster: e.monster }];
+      case 'throw':
+        return [{ kind: 'throw', hero: e.hero, who: e.who, from: e.from, to: e.to }];
       default:
         return [];
     }

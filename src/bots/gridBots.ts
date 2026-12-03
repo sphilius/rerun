@@ -3,12 +3,16 @@ import {
   GRID,
   GRID_RATINGS,
   MIX,
+  PANELS,
   RATINGS,
   SQUAD,
   TUNING,
   angleOf,
   canStrike,
+  canStrikeShard,
   canStrikeSquad,
+  SHARDS,
+  panelOf,
   colourIndex,
   distance,
   finaleReady,
@@ -21,10 +25,13 @@ import {
   mixInReach,
   movesFor,
   onReel,
+  panelFor,
   readyHeroes,
   roundsToGimmick,
   squadUp,
   suitOf,
+  throwsFor,
+  THROW,
   type BattleInput,
   type BattleState,
   type Facing,
@@ -55,6 +62,7 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
   const out: BattleInput[] = [];
   if (canStrike(fight, s, me)) out.push({ hero: c, act: 'strike' });
   s.squads?.forEach((q, k) => canStrikeSquad(fight, me, q) && out.push({ hero: c, act: 'strike', target: k + 1 }));
+  s.shards?.forEach((sh, k) => canStrikeShard(fight, me, sh) && out.push({ hero: c, act: 'strike', target: k + 3 }));
   if (!me.morphed && s.meter >= TUNING.morphCost) out.push({ hero: c, act: 'morph' });
   out.push({ hero: c, act: 'play' }, { hero: c, act: 'distract' }, { hero: c, act: 'guard' });
   for (const h of s.heroes) {
@@ -69,6 +77,7 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
     }
   }
   if (!moved && finaleReady(s) && colourIndex(readyHeroes(s)[0]!) === c) out.push({ hero: c, act: 'finale' });
+  if (!moved) out.push(...throwsFor(fight, s, me));
   return out;
 }
 
@@ -107,7 +116,13 @@ const angleFrom = (s: BattleState, me: HeroState) => angleOf(s.monster.tile!, s.
 /** Expected damage of a strike on the monster from where the hero stands. */
 export function strikeExpect(s: BattleState, fight: FightDef, me: HeroState): number {
   const angle = angleFrom(s, me);
-  return (maskDamage(fight, flankDamage(strikeAvg(me.morphed), angle), angle) * hitChance(fight, s, me, 'strike')) / 100;
+  return (maskDamage(fight, flankDamage(panelStrike(s, me, strikeAvg(me.morphed)), angle), angle) * hitChance(fight, s, me, 'strike')) / 100;
+}
+
+/** R9.1: a strike's damage from the panel the hero stands on: a quarter more on their own colour, a quarter less on grey. */
+export function panelStrike(s: BattleState, me: HeroState, dmg: number): number {
+  const p = panelFor(s, me);
+  return p === 'own' ? (dmg * PANELS.ownQuarters) / 4 : p === 'grey' ? (dmg * PANELS.greyQuarters) / 4 : dmg;
 }
 
 /** Expected damage of a damage mix from where the hero stands (burn counted in full); 0 for the others. */
@@ -159,6 +174,44 @@ const squadValue = (s: BattleState, me: HeroState, k: number): number => {
 };
 
 /**
+ * R9.2: what breaking into a shard is worth now: the share of the shard a strike
+ * takes, times the chain (its damage to the monster and to Greylings standing on
+ * the colour, and the ratings for `style`). Heroes whose suit colour it drains get
+ * their bonus back, which counts a little.
+ */
+export function shardValue(s: BattleState, me: HeroState, k: number, style: boolean): number {
+  const sh = s.shards![k]!;
+  const colour = panelOf(sh.tile);
+  const share = Math.min(1, strikeAvg(me.morphed) / sh.hp);
+  const onIt = (s.squads ?? []).filter((q) => squadUp(q) && panelOf(q.tile) === colour).reduce((n, q) => n + q.bodies.filter((b) => b.fate === 'standing').length, 0);
+  const monster = panelOf(s.monster.tile!) === colour ? SHARDS.chainMonster : 0;
+  const owners = s.heroes.filter((h) => !h.down && suitOf(h) === colour).length;
+  const chain = monster + onIt * SHARDS.chainBody + owners * 2 + (style ? SHARDS.chainRatings : 0);
+  return share * chain;
+}
+
+/**
+ * R9.3: what a throw is worth to the showboat. An ally who has yet to act is
+ * worth throwing where their strike would do more (behind the monster, onto
+ * their colour), less the danger where they land; a squad, for its fall and
+ * for landing far from the team. Both pay the throw's ratings.
+ */
+export function throwValue(s: BattleState, fight: FightDef, who: number, to: number, w: number): number {
+  if (who < 5) {
+    const ally = heroAt(s, who);
+    if (ally.acted || ally.down) return -1;
+    const there = { ...ally, tile: to };
+    const gain = (canStrike(fight, s, there) ? strikeExpect(s, fight, there) : 0) - (canStrike(fight, s, ally) ? strikeExpect(s, fight, ally) : 0);
+    if (gain <= 0) return -1;
+    return THROW.allyRatings + w * gain - 0.8 * danger(s, fight, there, to);
+  }
+  const q = s.squads![who - 5]!;
+  const standing = q.bodies.filter((b) => b.fate === 'standing').length;
+  const away = Math.min(...s.heroes.filter((h) => !h.down).map((h) => distance(h.tile!, to)));
+  return THROW.squadRatings + w * THROW.squadDmg * standing * 0.5 + 0.5 * Math.min(away, 3);
+}
+
+/**
  * The safe, efficient player on the board: stays out of the shown aims, heals
  * at 10 HP, morphs, clears squads next to it, then takes the most expected
  * damage per turn. Never finishes a downed Greyling (there is nothing in it).
@@ -180,6 +233,7 @@ export const greedyTaste: Taste = {
         return perTurn > strikeExpect(s, fight, me) ? 20 + perTurn : -1;
       }
       case 'strike':
+        if (i.target && i.target >= 3) return 4 + shardValue(s, me, i.target - 3, false);
         if (i.target) return squadUp(s.squads![i.target - 1]!) ? 22 + 10 * squadValue(s, me, i.target - 1) : -5;
         return (me.morphed ? 20 : 0) + strikeExpect(s, fight, me);
       case 'play':
@@ -189,6 +243,7 @@ export const greedyTaste: Taste = {
       case 'distract':
         return 0;
       case 'move':
+      case 'throw':
         return -1;
     }
   },
@@ -243,17 +298,21 @@ export const styleTaste: Taste = {
       case 'play':
         return me.morphed ? (s.monster.hp <= strikeAvg(true) * 2 ? -1 : RATINGS.pose) : RATINGS.play + 3;
       case 'strike': {
+        if (i.target && i.target >= 3) return RATINGS.strike + shardValue(s, me, i.target - 3, true);
         if (i.target) return squadUp(s.squads![i.target - 1]!) ? 12 + 8 * squadValue(s, me, i.target - 1) : -5;
         const angle = angleFrom(s, me);
         const flair = angle === 'back' ? GRID_RATINGS.back : angle === 'side' ? GRID_RATINGS.side : 0;
         const allies = standing.filter((h) => h.colour !== me.colour && distance(h.tile!, me.tile!) === 1).length;
         const team = (allies * GRID.teamChance * (GRID_RATINGS.team + w * strikeAvg(me.morphed) * 0.5)) / 100;
-        return RATINGS.strike + flair + w * strikeExpect(s, fight, me) + team;
+        const lit = panelFor(s, me) === 'own' ? PANELS.ownRatings : 0;
+        return RATINGS.strike + flair + lit + w * strikeExpect(s, fight, me) + team;
       }
       case 'guard':
         return danger(s, fight, me, me.tile!) > 4 ? 2 : -1;
       case 'distract':
         return RATINGS.distract;
+      case 'throw':
+        return throwValue(s, fight, i.who, i.to, w);
       case 'move':
         return -1;
     }

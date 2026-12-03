@@ -20,6 +20,9 @@ const cues: Cue[] = [
   { kind: 'titan-finisher', dmg: 25 },
   { kind: 'giant-hit', target: 'titan', dmg: 8 },
   { kind: 'building-falls' },
+  { kind: 'shard-hit', hero: 0, shard: 0, left: 3 },
+  { kind: 'shatter', shard: 0, colour: 1, tiles: [1], monster: 0 },
+  { kind: 'throw', hero: 0, who: 1, from: 2, to: 3 },
 ];
 
 describe('cue sounds (R7.4)', () => {
