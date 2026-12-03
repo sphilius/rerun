@@ -77,6 +77,10 @@ function describe(e: BattleEvent): string {
       return e.why === 'wiped' ? 'The whole team is down.' : 'The network cuts the feed.';
     case 'move':
       return `${name(e.hero)} moves.`;
+    case 'miss':
+      return `${name(e.hero)} misses!`;
+    case 'flank':
+      return e.angle === 'back' ? `${name(e.hero)} hits it from behind!` : `${name(e.hero)} hits it from the side.`;
   }
 }
 

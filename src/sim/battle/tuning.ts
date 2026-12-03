@@ -126,4 +126,29 @@ export const GRID = {
   moveUnmorphed: 2,
   /** Patch up reaches an ally this many steps away. */
   healReach: 2,
+  /** R8.2: damage from the side and from behind, in quarters (5/4 and 6/4). */
+  sideQuarters: 5,
+  backQuarters: 6,
+  /** R8.3: chances to hit, in percent. */
+  strikeMorphed: 85,
+  strikeUnmorphed: 70,
+  mix: 90,
+  sideChance: 15,
+  backChance: 30,
+  /** Per level the attacker stands above the target; a target above the attacker costs this once. */
+  heightChance: 10,
+  chanceMin: 5,
+  chanceMax: 95,
+} as const;
+
+/** R8: ratings for playing the board well. */
+export const GRID_RATINGS = {
+  side: 1,
+  back: 3,
+  /** A hit from higher ground. */
+  height: 1,
+  /** Each ally who joins a strike (R8.5). */
+  team: 1,
+  /** Stepping out of a shown target (R8.4). */
+  dodge: 1,
 } as const;

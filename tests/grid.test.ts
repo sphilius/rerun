@@ -6,6 +6,10 @@ import {
   FIGHTS,
   SETS,
   angleOf,
+  angleTo,
+  flankDamage,
+  heightOver,
+  hitChance,
   battleRules,
   colourIndex,
   distance,
@@ -174,5 +178,84 @@ describe('grid fights', () => {
     const s = rules.init(1);
     const bad: BattleInput = { hero: 0, act: 'move', to: s.monster.tile! };
     expect(() => rules.step(s, bad)).toThrow(IllegalInput);
+  });
+});
+
+describe('facing, height and hit chances', () => {
+  /** A duo state with Red at `red` (and suited when asked), the monster facing `facing`. */
+  const placed = (red: number, facing: number, morphed = false, seed = 1): BattleState => {
+    const s = rules.init(seed);
+    return { ...s, monster: { ...s.monster, facing }, heroes: s.heroes.map((h, i) => (i === 0 ? { ...h, tile: red, morphed } : h)) };
+  };
+  const m = SETS.stage4!.monsterStart;
+  const below = m + 6;
+  const above = m - 6;
+  const left = m - 1;
+
+  it('reads front, side and back from the way the monster faces', () => {
+    expect(angleTo(placed(below, 2), placed(below, 2).heroes[0]!)).toBe('front');
+    expect(angleTo(placed(left, 2), placed(left, 2).heroes[0]!)).toBe('side');
+    expect(angleTo(placed(above, 2), placed(above, 2).heroes[0]!)).toBe('back');
+  });
+
+  it('gives strikes 70 % unsuited and 85 % suited from the front, more from the side and behind, capped at 95', () => {
+    const c = (t: number, morphed: boolean) => hitChance(gridDuo, placed(t, 2, morphed), placed(t, 2, morphed).heroes[0]!, 'strike');
+    expect(c(below, false)).toBe(70);
+    expect(c(below, true)).toBe(85);
+    expect(c(left, false)).toBe(85);
+    expect(c(above, false)).toBe(95);
+    expect(c(above, true)).toBe(95);
+    expect(hitChance(gridDuo, placed(below, 2), placed(below, 2).heroes[0]!, 'finale')).toBe(100);
+  });
+
+  it('adds 10 % a level of higher ground and takes 10 % when the monster stands higher', () => {
+    const high: FightDef = { ...gridDuo, id: 'grid-high', set: 'lobby' };
+    const r = battleRules(high);
+    const s0 = r.init(1);
+    const mon = s0.monster.tile!;
+    const onDesk = tileAt(2, 2);
+    const s = { ...s0, monster: { ...s0.monster, tile: tileAt(2, 1), facing: 2 }, heroes: s0.heroes.map((h, i) => (i === 0 ? { ...h, tile: onDesk } : h)) };
+    expect(mon).toBeDefined();
+    expect(heightOver(high, s, s.heroes[0]!)).toBe(1);
+    expect(hitChance(high, s, s.heroes[0]!, 'strike')).toBe(80);
+    const up = { ...s, monster: { ...s.monster, tile: tileAt(2, 0) }, heroes: s.heroes.map((h, i) => (i === 0 ? { ...h, tile: tileAt(2, 1) } : h)) };
+    expect(heightOver(high, up, up.heroes[0]!)).toBe(-2);
+    expect(hitChance(high, up, up.heroes[0]!, 'strike')).toBe(60);
+  });
+
+  it('hits a quarter harder from the side and half again from behind', () => {
+    expect(flankDamage(8, 'front')).toBe(8);
+    expect(flankDamage(8, 'side')).toBe(10);
+    expect(flankDamage(8, 'back')).toBe(12);
+  });
+
+  it('turns the monster toward whoever struck it, hit or miss, and pays for a hit from behind', () => {
+    let backs = 0;
+    let misses = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = placed(above, 2, true, seed);
+      const after = rules.step(s, { hero: 0, act: 'strike' });
+      expect(after.monster.facing).toBe(0);
+      if (after.events.some((e) => e.e === 'miss')) misses += 1;
+      if (after.events.some((e) => e.e === 'flank' && e.angle === 'back')) {
+        backs += 1;
+        expect(after.events.some((e) => e.e === 'ratings' && e.why === 'flank')).toBe(true);
+      }
+    }
+    expect(backs).toBeGreaterThan(30);
+    expect(misses).toBeGreaterThan(0);
+  });
+
+  it('misses about as often as the chance says, from a fixed seed every time', () => {
+    let hits = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const after = rules.step(placed(below, 2, false, seed), { hero: 0, act: 'strike' });
+      if (after.events.some((e) => e.e === 'strike')) hits += 1;
+    }
+    expect(hits).toBeGreaterThan(400 * 0.6);
+    expect(hits).toBeLessThan(400 * 0.8);
+    const a = rules.step(placed(below, 2, false, 7), { hero: 0, act: 'strike' });
+    const b = rules.step(placed(below, 2, false, 7), { hero: 0, act: 'strike' });
+    expect(hashState(a)).toBe(hashState(b));
   });
 });

@@ -101,6 +101,10 @@ export type BattleEvent =
   | { e: 'down'; hero: number }
   | { e: 'round'; round: number; meter: number }
   | { e: 'arrive'; hero: number }
+  /** R8: a hero's attack missed (grid fights roll to hit). */
+  | { e: 'miss'; hero: number }
+  /** R8: a hit from the side or from behind, which does more. */
+  | { e: 'flank'; hero: number; angle: 'side' | 'back' }
   /** R8: a hero walked from one tile to another. */
   | { e: 'move'; hero: number; from: number; to: number }
   | { e: 'ratings'; points: number; why: RatingReason }
@@ -121,7 +125,7 @@ export type BattleEvent =
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';

@@ -1,10 +1,10 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
-import { SETS, distance, reachable, type StageSet } from './grid';
+import { SETS, angleOf, distance, facingToward, reachable, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, MIX, RATINGS, TUNING } from './tuning';
+import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -115,6 +115,62 @@ export function movesFor(fight: FightDef, s: BattleState, hero: HeroState): numb
 export function strikeReach(fight: FightDef, from: number, to: number): number {
   const h = setOf(fight)!.heights;
   return 1 + Math.max(0, h[from]! - h[to]!);
+}
+
+/** Where a hero stands relative to the way the monster faces. */
+export const angleTo = (s: BattleState, hero: HeroState): 'front' | 'side' | 'back' =>
+  angleOf(s.monster.tile!, s.monster.facing as Facing, hero.tile!);
+
+/** Levels the hero stands above the monster (negative when below). */
+export function heightOver(fight: FightDef, s: BattleState, hero: HeroState): number {
+  const h = setOf(fight)!.heights;
+  return h[hero.tile!]! - h[s.monster.tile!]!;
+}
+
+/**
+ * The chance in percent that an attack by this hero lands (R8.3): strikes 85 in
+ * a suit and 70 without, mixes 90, the finale always. From the side +15, from
+ * behind +30; +10 a level of higher ground, -10 when the monster stands higher.
+ * Always 100 off the grid.
+ */
+export function hitChance(fight: FightDef, s: BattleState, hero: HeroState, kind: 'strike' | 'mix' | 'finale'): number {
+  if (!onGrid(s) || kind === 'finale') return 100;
+  let c = kind === 'mix' ? GRID.mix : hero.morphed ? GRID.strikeMorphed : GRID.strikeUnmorphed;
+  const angle = angleTo(s, hero);
+  if (angle === 'side') c += GRID.sideChance;
+  if (angle === 'back') c += GRID.backChance;
+  const up = heightOver(fight, s, hero);
+  c += up > 0 ? up * GRID.heightChance : up < 0 ? -GRID.heightChance : 0;
+  return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, c));
+}
+
+/** Damage from the side or from behind (R8.2), in whole points. */
+export function flankDamage(dmg: number, angle: 'front' | 'side' | 'back'): number {
+  if (angle === 'side') return (dmg * GRID.sideQuarters) >> 2;
+  if (angle === 'back') return (dmg * GRID.backQuarters) >> 2;
+  return dmg;
+}
+
+/**
+ * Rolls to hit for a grid attack, then turns the monster to face the attacker.
+ * Returns the angle the attack came from, or null on a miss (a miss turns it too).
+ */
+function gridAttack(fight: FightDef, s: BattleState, hero: HeroState, kind: 'strike' | 'mix'): 'front' | 'side' | 'back' | null {
+  const chance = hitChance(fight, s, hero, kind);
+  const angle = angleTo(s, hero);
+  const [r, rng] = nextInt(s.rng, 100);
+  s.rng = rng;
+  s.monster.facing = facingToward(s.monster.tile!, hero.tile!);
+  if (r >= chance) {
+    s.events.push({ e: 'miss', hero: colourIndex(hero) });
+    return null;
+  }
+  if (angle !== 'front') {
+    s.events.push({ e: 'flank', hero: colourIndex(hero), angle });
+    addRatings(s, angle === 'back' ? GRID_RATINGS.back : GRID_RATINGS.side, 'flank');
+  }
+  if (heightOver(fight, s, hero) > 0) addRatings(s, GRID_RATINGS.height, 'height');
+  return angle;
 }
 
 /** Whether a hero can strike the monster from where they stand. Always true off the grid. */
@@ -248,7 +304,9 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   switch (input.act) {
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
-      const dmg = hitMonster(s, roll(s, lo, hi));
+      const angle = onGrid(s) ? gridAttack(fight, s, hero, 'strike') : 'front';
+      if (angle === null) break;
+      const dmg = hitMonster(s, flankDamage(roll(s, lo, hi), angle));
       s.events.push({ e: 'strike', hero: me, dmg });
       rateAction(s, hero, RATINGS.strike);
       break;
