@@ -117,6 +117,8 @@ export type BattleEvent =
   | { e: 'miss'; hero: number }
   /** R8: a hit from the side or from behind, which does more. */
   | { e: 'flank'; hero: number; angle: 'side' | 'back' }
+  /** R8.4: an ally next to the striker joined in. */
+  | { e: 'team'; hero: number; dmg: number }
   /** R8.3: a hero braced. */
   | { e: 'guard'; hero: number }
   /** R8.3: the monster walked, then marked the tiles its next attacks will hit. */

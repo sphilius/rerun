@@ -23,6 +23,8 @@ export {
   initBattle,
   inputKey,
   isRerun,
+  mixAims,
+  mixInReach,
   legalInputs,
   mixOf,
   readyHeroes,

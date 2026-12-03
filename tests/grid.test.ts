@@ -330,3 +330,81 @@ describe('shown targets', () => {
     }
   });
 });
+
+describe('mixes, the finale and team attacks on the board', () => {
+  const gridFull: FightDef = { ...FIGHTS.full!, id: 'grid-full', set: 'stage4' };
+  const fullRules = battleRules(gridFull);
+  const m = SETS.stage4!.monsterStart;
+  /** A state with every hero suited at the given tiles (red first). */
+  const suited = (r: ReturnType<typeof battleRules>, tiles: number[], seed = 1): BattleState => {
+    const s = r.init(seed);
+    return { ...s, meter: 100, heroes: s.heroes.map((h, i) => ({ ...h, morphed: true, tile: tiles[i]! })) };
+  };
+
+  it('offers Violet Lance only with both heroes within 2 steps of the monster', () => {
+    const near = suited(rules, [m + 6, m - 1]);
+    expect(legalInputs(near, gridDuo).some((i) => i.act === 'mix')).toBe(true);
+    const far = suited(rules, [m + 6, m + 18]);
+    expect(legalInputs(far, gridDuo).some((i) => i.act === 'mix')).toBe(false);
+  });
+
+  it('offers a support mix only with the pair close together, wherever the monster is', () => {
+    const r = battleRules({ ...FIGHTS.trio!, id: 'grid-trio', set: 'stage4' });
+    const together = suited(r, [tileAt(0, 5), tileAt(1, 5), tileAt(2, 5)]);
+    const ids = legalInputs(together).filter((i) => i.act === 'mix' && i.hero === 1 && i.partner === 2);
+    expect(ids).toHaveLength(1);
+    const apart = suited(r, [tileAt(0, 5), tileAt(0, 3), tileAt(5, 5)]);
+    expect(legalInputs(apart).some((i) => i.act === 'mix' && i.hero === 1 && i.partner === 2)).toBe(false);
+  });
+
+  it('rolls an aimed mix to hit: a miss wastes both turns and pays nothing', () => {
+    let misses = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const s = suited(rules, [m + 6, m + 12], seed);
+      const after = rules.step(s, { hero: 0, act: 'mix', partner: 1 });
+      if (after.events.some((e) => e.e === 'miss')) {
+        misses += 1;
+        expect(after.monster.hp).toBe(s.monster.hp);
+        expect(after.mixesUsed).toEqual([]);
+      }
+    }
+    expect(misses).toBeGreaterThan(5);
+    expect(misses).toBeLessThan(40);
+  });
+
+  it('opens the finale only with all five within 2 steps of the lead', () => {
+    const close = [m + 6, m + 5, m + 7, m + 11, m + 13];
+    const s = { ...suited(fullRules, close), monster: { ...suited(fullRules, close).monster, hp: 40 } };
+    expect(legalInputs(s, gridFull).some((i) => i.act === 'finale')).toBe(true);
+    const spread = [m + 6, m + 5, m + 7, m + 11, tileAt(5, 5)];
+    const t = { ...suited(fullRules, spread), monster: { ...suited(fullRules, spread).monster, hp: 40 } };
+    expect(legalInputs(t, gridFull).some((i) => i.act === 'finale')).toBe(false);
+  });
+
+  it('lets an ally next to the striker join in about 30 % of the time, for half damage and a rating', () => {
+    let joins = 0;
+    let lands = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const s = suited(rules, [m + 6, m + 12], seed);
+      const after = rules.step(s, { hero: 0, act: 'strike' });
+      const strike = after.events.find((e) => e.e === 'strike') as { dmg: number } | undefined;
+      if (!strike) continue;
+      lands += 1;
+      const team = after.events.find((e) => e.e === 'team') as { dmg: number; hero: number } | undefined;
+      if (team) {
+        joins += 1;
+        expect(team.hero).toBe(1);
+        expect(after.events.some((e) => e.e === 'ratings' && e.why === 'team')).toBe(true);
+      }
+    }
+    expect(joins / lands).toBeGreaterThan(0.2);
+    expect(joins / lands).toBeLessThan(0.4);
+  });
+
+  it('never has a hero who is not next to the striker join in', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const after = rules.step(suited(rules, [m + 6, tileAt(0, 5)], seed), { hero: 0, act: 'strike' });
+      expect(after.events.some((e) => e.e === 'team')).toBe(false);
+    }
+  });
+});

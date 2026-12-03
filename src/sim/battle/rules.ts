@@ -174,6 +174,19 @@ function gridAttack(fight: FightDef, s: BattleState, hero: HeroState, kind: 'str
   return angle;
 }
 
+/** R8.4: each standing ally next to a striker who landed a hit may join in, for half the damage. */
+function teamUp(s: BattleState, striker: HeroState, dmg: number): void {
+  for (const ally of s.heroes) {
+    if (ally === striker || ally.down || s.monster.hp <= 0 || distance(ally.tile!, striker.tile!) !== 1) continue;
+    const [r, rng] = nextInt(s.rng, 100);
+    s.rng = rng;
+    if (r >= GRID.teamChance) continue;
+    const extra = hitMonster(s, Math.max(1, dmg >> 1));
+    s.events.push({ e: 'team', hero: colourIndex(ally), dmg: extra });
+    addRatings(s, GRID_RATINGS.team, 'team');
+  }
+}
+
 /** Whether a hero can strike the monster from where they stand. Always true off the grid. */
 export function canStrike(fight: FightDef, s: BattleState, hero: HeroState): boolean {
   if (!onGrid(s)) return true;
@@ -210,7 +223,9 @@ export function finaleReady(state: BattleState): boolean {
     state.heroes.length === COLOURS.length &&
     state.heroes.every((h) => h.morphed && !h.down && !h.acted) &&
     state.meter >= MIX.finaleCost &&
-    state.monster.hp <= MIX.finaleHit
+    state.monster.hp <= MIX.finaleHit &&
+    (!onGrid(state) || (state.moving ?? -1) < 0) &&
+    (!onGrid(state) || state.heroes.every((h) => distance(h.tile!, state.heroes[0]!.tile!) <= GRID.finaleReach))
   );
 }
 
@@ -270,10 +285,25 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   }
   if (hero.morphed) {
     for (const h of state.heroes) {
-      if (h !== hero && h.morphed && !h.down && !h.acted) out.push({ hero: me, act: 'mix', partner: colourIndex(h) });
+      if (h === hero || !h.morphed || h.down || h.acted) continue;
+      if (f && !mixInReach(state, hero, h)) continue;
+      out.push({ hero: me, act: 'mix', partner: colourIndex(h) });
     }
   }
   return out;
+}
+
+/** Whether a mix aims at the monster (and rolls to hit), by its reach on the board. */
+export const mixAims = (id: MixId): boolean => GRID.mixReach[id] !== undefined;
+
+/** R8.4: a mix aimed at the monster needs both heroes within its reach of it; any other mix needs the pair close together. */
+export function mixInReach(s: BattleState, a: HeroState, b: HeroState): boolean {
+  if (!onGrid(s)) return true;
+  const mix = mixFor(suitOf(a), suitOf(b));
+  const reach = GRID.mixReach[mix.id];
+  if (reach === undefined) return distance(a.tile!, b.tile!) <= GRID.pairReach;
+  const m = s.monster.tile!;
+  return distance(a.tile!, m) <= reach && distance(b.tile!, m) <= reach;
 }
 
 export function inputKey(input: BattleInput): string {
@@ -312,6 +342,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       const dmg = hitMonster(s, flankDamage(roll(s, lo, hi), angle));
       s.events.push({ e: 'strike', hero: me, dmg });
       rateAction(s, hero, RATINGS.strike);
+      if (onGrid(s)) teamUp(s, hero, dmg);
       break;
     }
     case 'morph':
@@ -349,7 +380,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       const partner = s.heroes.find((h) => colourIndex(h) === input.partner)!;
       partner.acted = true;
       // A rerun as the final blow gets no flair: the audience has seen it.
-      blow = applyMix(s, hero, partner) ? 'strike' : 'mix';
+      blow = applyMix(fight, s, hero, partner) ? 'strike' : 'mix';
       break;
     }
     case 'finale': {
@@ -373,8 +404,15 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
 }
 
 /** Applies the mix of two heroes' colours. Returns whether it was a rerun. */
-function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
+function applyMix(fight: FightDef, s: BattleState, a: HeroState, b: HeroState): boolean {
   const mix = mixFor(suitOf(a), suitOf(b));
+  let angle: 'front' | 'side' | 'back' = 'front';
+  if (onGrid(s) && mixAims(mix.id)) {
+    const landed = gridAttack(fight, s, a, 'mix');
+    if (landed === null) return true;
+    angle = landed;
+  }
+  const flank = (n: number): number => flankDamage(n, angle);
   const first = !s.mixesUsed.includes(mix.id);
   const rerun = isRerun(s, mix.id);
   if (first) s.mixesUsed.push(mix.id);
@@ -386,19 +424,19 @@ function applyMix(s: BattleState, a: HeroState, b: HeroState): boolean {
   let bonus = 0;
   switch (mix.id) {
     case 'violet':
-      dmg = hitMonster(s, roll(s, MIX.violetHit[0], MIX.violetHit[1]));
+      dmg = hitMonster(s, flank(roll(s, MIX.violetHit[0], MIX.violetHit[1])));
       break;
     case 'sunburst':
-      dmg = hitMonster(s, roll(s, MIX.sunburstHit[0], MIX.sunburstHit[1]));
+      dmg = hitMonster(s, flank(roll(s, MIX.sunburstHit[0], MIX.sunburstHit[1])));
       s.monster.burn = MIX.sunburstRounds;
       s.monster.burnDmg = MIX.sunburstBurn;
       break;
     case 'amber':
-      dmg = hitMonster(s, roll(s, MIX.amberHit[0], MIX.amberHit[1]));
+      dmg = hitMonster(s, flank(roll(s, MIX.amberHit[0], MIX.amberHit[1])));
       s.monster.stunned = true;
       break;
     case 'ruby':
-      dmg = hitMonster(s, MIX.rubyBase + MIX.rubyPerMix * s.mixesUsed.length);
+      dmg = hitMonster(s, flank(MIX.rubyBase + MIX.rubyPerMix * s.mixesUsed.length));
       break;
     case 'seafoam':
       s.monster.shield = MIX.seafoamHits;

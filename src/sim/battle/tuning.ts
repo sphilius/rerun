@@ -141,6 +141,13 @@ export const GRID = {
   chanceMax: 95,
   /** R8.3: steps the monster walks toward the nearest hero after it attacks. */
   monsterMove: 2,
+  /** R8.4: a mix aimed at the monster needs both heroes this close to it; any other mix needs the pair this close to each other. */
+  mixReach: { violet: 2, sunburst: 2, amber: 1, ruby: 1, lilac: 2 } as Partial<Record<string, number>>,
+  pairReach: 2,
+  /** The finale needs all five within this many steps of the lead hero. */
+  finaleReach: 2,
+  /** R8.4: when a strike lands, each ally next to the striker joins in this often (percent), for half its damage. */
+  teamChance: 30,
 } as const;
 
 /** R8: ratings for playing the board well. */
