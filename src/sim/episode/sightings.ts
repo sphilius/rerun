@@ -36,8 +36,8 @@ export interface SightingDef {
   district: DistrictId;
   /** Opens once this episode has been won. */
   after: string;
-  /** What the crew hears. */
-  line: string;
+  /** The ratings the style bot's median run earns: the end card grades against it (R11.3). */
+  par: number;
   ep: EpisodeDef;
 }
 
@@ -54,22 +54,22 @@ const CREW: Record<string, Colour[]> = {
 
 const SET_OF: Record<DistrictId, string> = { backlot: 'backlot', funland: 'garden', tower: 'lobby', stage4: 'stage4', arcade: 'lobby', depot: 'backlot' };
 
-function sighting(district: DistrictId, n: number, after: string, units: readonly [number, number], line: string): SightingDef {
+function sighting(district: DistrictId, n: number, after: string, units: readonly [number, number], par: number): SightingDef {
   const id = `side-${district}-${n}`;
   const fight: FightDef = { id, heroes: CREW[after]!, monster: extras(SIGHTING_HP), maxRounds: SIGHTING_ROUNDS, audience: 0, parts: [], set: SET_OF[district], squads: units };
-  return { id, district, after, line, ep: { id, phases: [{ kind: 'battle', fight }], retries: RETRIES } };
+  return { id, district, after, par, ep: { id, phases: [{ kind: 'battle', fight }], retries: RETRIES } };
 }
 
 /** Two sightings a week, in roster order. Units 0 to 5 belong to the episodes. */
 export const SIGHTINGS: readonly SightingDef[] = [
-  sighting('arcade', 1, 'pilot', [6, 7], 'Grey figures in the old arcade, standing at machines that have been dark for twenty years.'),
-  sighting('depot', 1, 'pilot', [8, 9], 'A tram full of grey passengers, waiting for a driver who never came.'),
-  sighting('funland', 1, 'previously-on', [10, 11], 'Greylings in party hats at Funland, singing to nobody.'),
-  sighting('tower', 1, 'previously-on', [12, 13], "Evermore's night guards report a crowd in the lobby. Nobody came through the doors."),
-  sighting('arcade', 2, 'cliffhanger', [14, 15], 'The arcade lights are on. The high score table says 2006.'),
-  sighting('depot', 2, 'cliffhanger', [16, 17], 'The grey tram is back, and this time it is moving.'),
-  sighting('backlot', 1, 'series-finale', [18, 19], 'After the finale, a last few wander the backlot, looking for the way out.'),
-  sighting('stage4', 1, 'series-finale', [20, 21], 'Stage 4 is dark. The bleachers are not empty.'),
+  sighting('arcade', 1, 'pilot', [6, 7], 20),
+  sighting('depot', 1, 'pilot', [8, 9], 60),
+  sighting('funland', 1, 'previously-on', [10, 11], 20),
+  sighting('tower', 1, 'previously-on', [12, 13], 28),
+  sighting('arcade', 2, 'cliffhanger', [14, 15], 34),
+  sighting('depot', 2, 'cliffhanger', [16, 17], 32),
+  sighting('backlot', 1, 'series-finale', [18, 19], 64),
+  sighting('stage4', 1, 'series-finale', [20, 21], 42),
 ];
 
 export const sightingById = (id: string): SightingDef | undefined => SIGHTINGS.find((s) => s.id === id);
