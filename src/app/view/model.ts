@@ -17,6 +17,8 @@ import {
   angleTo,
   legalInputs,
   GRID,
+  tileX,
+  tileY,
   type BattleEvent,
   type BattleInput,
   type BattleState,
@@ -178,6 +180,31 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     out.push({ key: 'f', label: 'CHROMA FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
   }
   return out;
+}
+
+/**
+ * R8.9: the keyboard cursor's next tile among `tiles` from `cursor` in a
+ * direction (0 up the screen toward the far row, 1 right, 2 down, 3 left):
+ * the nearest one that lies that way, the straightest first. Stays put when
+ * none does.
+ */
+export function nextCursor(tiles: readonly number[], cursor: number, dir: 0 | 1 | 2 | 3): number {
+  const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir]!;
+  const cx = tileX(cursor);
+  const cy = tileY(cursor);
+  let best = cursor;
+  let bestScore = Infinity;
+  for (const t of tiles) {
+    const along = (tileX(t) - cx) * dx! + (tileY(t) - cy) * dy!;
+    if (along <= 0) continue;
+    const across = Math.abs((tileX(t) - cx) * dy! - (tileY(t) - cy) * dx!);
+    const score = along + across * 2;
+    if (score < bestScore || (score === bestScore && t < best)) {
+      best = t;
+      bestScore = score;
+    }
+  }
+  return best;
 }
 
 /** R8.9: the tiles a hero may move to now (empty off the board, after moving, or while another hero is mid-turn). */

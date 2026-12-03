@@ -36,9 +36,9 @@ describe('the board on the stage (R8.8)', () => {
     expect(approach(to, to, 1).equals(to)).toBe(true);
   });
 
-  it('marks the cursor over the reach, the reach over the aim, the aim over grey', () => {
-    const marks = tileMarks([[1, 2]], [2, 3], new Set([2, 5]), 5);
-    expect(marks.slice(0, 6)).toEqual(['none', 'aim', 'reach', 'grey', 'none', 'cursor-reach']);
+  it('marks the cursor over the reach, the reach (orange in an aim) over the aim, the aim over grey', () => {
+    const marks = tileMarks([[1, 2]], [2, 3], new Set([2, 4, 5]), 5);
+    expect(marks.slice(0, 6)).toEqual(['none', 'aim', 'reach-aim', 'grey', 'reach', 'cursor-reach']);
     expect(tileMarks([], [], new Set(), 7)[7]).toBe('cursor');
   });
 

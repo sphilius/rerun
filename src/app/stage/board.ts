@@ -28,24 +28,25 @@ export function approach(from: THREE.Vector3, to: THREE.Vector3, gap: number): T
 }
 
 /** What a tile shows over its set piece, strongest first. */
-export type TileMark = 'none' | 'grey' | 'aim' | 'reach' | 'cursor' | 'cursor-reach';
+export type TileMark = 'none' | 'grey' | 'aim' | 'reach' | 'reach-aim' | 'cursor' | 'cursor-reach';
 
 const MARK_LOOK: Record<TileMark, [number, number]> = {
   none: [0x000000, 0],
   grey: [0x9a9aa6, 0.45],
   aim: [0xff2a2a, 0.42],
   reach: [0x3ad6ff, 0.32],
+  'reach-aim': [0xff8c3a, 0.5],
   cursor: [0xffffff, 0.35],
   'cursor-reach': [0x9af0ff, 0.7],
 };
 
-/** The marks of every tile: the cursor over a reachable tile, the reach, the monster's aim, grey drained tiles. */
+/** The marks of every tile: the cursor, the reach (orange where the monster aims), the monster's aim, grey drained tiles. */
 export function tileMarks(aims: readonly (readonly number[])[], grey: readonly number[], reach: ReadonlySet<number>, cursor: number): TileMark[] {
   const aimed = new Set(aims.flat());
   const greyed = new Set(grey);
   return Array.from({ length: TILES }, (_, t): TileMark => {
     if (t === cursor) return reach.has(t) ? 'cursor-reach' : 'cursor';
-    if (reach.has(t)) return 'reach';
+    if (reach.has(t)) return aimed.has(t) ? 'reach-aim' : 'reach';
     if (aimed.has(t)) return 'aim';
     if (greyed.has(t)) return 'grey';
     return 'none';
