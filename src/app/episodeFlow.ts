@@ -2,7 +2,7 @@ import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteEnding, noteLost, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
-import { needsFit, type GiantDef } from '../sim/giant';
+import { needsFit, type FitInput, type GiantDef } from '../sim/giant';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
 import { audio } from './audio';
@@ -16,7 +16,7 @@ import { autoplayPlan, type AfterEpisode } from './view/autoplay';
 import { reportRows } from './view/model';
 import { dialEffect } from './view/dial';
 import { endingLine, isLastAired, seasonSummary } from './view/season';
-import { budgetLine, nextGarageGiant, openingLoadout } from './view/garage';
+import { budgetLine, nextGarageGiant, preparedFit } from './view/garage';
 import { shareLink } from '../director/link';
 
 /**
@@ -57,7 +57,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     if (phase.kind !== 'giant' || !state.giant || !needsFit(phase.giant, state.giant)) return;
     if (watching) return apply(await autoInput(ep, state));
     const save = loadSave();
-    apply({ titan: 'fit', loadout: save.garage.prepared ? openingLoadout(save) : await chooseLoadout(root, phase.giant, session) });
+    apply(save.garage.prepared ? preparedFit(save, phase.giant) : await chooseLoadout(root, phase.giant, session));
   };
   // The won run is banked once: before the end-of-episode Garage (so tonight's ratings are in its budget), or at the end card.
   let banked = false;
@@ -198,7 +198,7 @@ function chooseEnding(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, 
 }
 
 /** The Garage's parts for a Garage giant (R5.5): the Garage screen, loaded when an episode first needs it. */
-async function chooseLoadout(root: HTMLElement, def: GiantDef, session?: Session, after = false): Promise<number> {
+async function chooseLoadout(root: HTMLElement, def: GiantDef, session?: Session, after = false): Promise<FitInput> {
   const { openGarage } = await import('./garage');
   return openGarage(root, def, session, after);
 }

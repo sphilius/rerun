@@ -16,7 +16,8 @@ const garageGiants: [string, number, GiantDef][] = Object.values(EPISODES).flatM
   ),
 );
 
-const fitting = (loadout: number): GiantBot => ({ ...styleGiant, fit: (_d, rng) => [loadout, rng] });
+// R10: parts are compared on the fight's default form, so the form choice (tests/formBalance.test.ts) does not blur them.
+const fitting = (loadout: number): GiantBot => ({ ...styleGiant, fit: (_d, rng) => [loadout, rng], form: () => undefined });
 const cache = new Map<string, GiantReport>();
 const play = (id: string, level: number, def: GiantDef, loadout: number): GiantReport => {
   const key = `${id}/${level}/${loadout}`;

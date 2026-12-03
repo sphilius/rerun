@@ -45,6 +45,8 @@ export function cueSound(cue: Cue): { use: string; delayMs: number } | null {
       return s('titan-punch', 250);
     case 'titan-guard':
       return s('guard', 150);
+    case 'domes':
+      return s('guard');
     case 'titan-finisher':
       return s('finisher');
     case 'building-falls':

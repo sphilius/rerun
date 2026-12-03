@@ -39,6 +39,8 @@ export const GIANTS: Record<string, GiantDef> = {
     titan: FOAM_TITAN,
     garage: true,
     block: 'the condemned studio annex',
+    /** R10: Pink is gone. The Broken Colossus, the Siege Shell or the Ground Knight. */
+    forms: [3, 4, 5],
     building: { name: 'Evermore Tower', hp: 20 },
     buildingAimQuarters: 2,
     finisherBelowPct: 40,
@@ -52,6 +54,8 @@ export const GIANTS: Record<string, GiantDef> = {
     titan: FOAM_TITAN,
     garage: true,
     block: 'the old Chroma Crew! backlot',
+    /** R10: all five mechs: the Chroma Colossus, the Guardian, the Sky Form, and the three smaller forms. */
+    forms: [0, 1, 2, 4, 5, 6],
     building: { name: 'the Evermore broadcast mast', hp: 20 },
     buildingAimQuarters: 2,
     finisherBelowPct: 40,

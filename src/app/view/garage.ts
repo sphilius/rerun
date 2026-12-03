@@ -1,8 +1,8 @@
-import { ownPart, setFitted, type SaveData } from '../../save/save';
-import { PARTS, SLOTS, isLoadout, partById, partsOf, type PartDef, type SlotId } from '../../sim/garage';
+import { ownPart, setFitted, setForm, type SaveData } from '../../save/save';
+import { FORMS, PARTS, SLOTS, isLoadout, partById, partsOf, type FormDef, type PartDef, type SlotId } from '../../sim/garage';
 import { seasonSummary } from './season';
 import { EPISODES } from '../../sim/episode';
-import type { GiantDef } from '../../sim/giant';
+import type { FitInput, GiantDef } from '../../sim/giant';
 import { SEASON } from '../../story';
 
 /**
@@ -17,8 +17,12 @@ export interface GarageBooks {
   budget: number;
 }
 
-/** What the owned parts cost. Unknown ids (a part renamed since) cost nothing. */
-export const spentOn = (owned: readonly string[]): number => owned.reduce((n, id) => n + (partById(id)?.cost ?? 0), 0);
+/** R10: a form's bay as the save keeps it among the owned parts. */
+export const bayId = (form: FormDef): string => `bay:${form.id}`;
+const bayCost = (id: string): number => (id.startsWith('bay:') ? (FORMS.find((f) => bayId(f) === id)?.cost ?? 0) : 0);
+
+/** What the owned parts and bays cost. Unknown ids (a part renamed since) cost nothing. */
+export const spentOn = (owned: readonly string[]): number => owned.reduce((n, id) => n + (partById(id)?.cost ?? bayCost(id)), 0);
 
 export function garageBooks(save: SaveData): GarageBooks {
   const season = seasonSummary(save).score;
@@ -46,6 +50,31 @@ export const fitLoadout = (save: SaveData, loadout: number): SaveData => (canFit
 
 /** The loadout the Garage opens on: the one fitted last, if it can still be fitted, else the foam prop. */
 export const openingLoadout = (save: SaveData): number => (canFit(save, save.garage.fitted) ? save.garage.fitted : 0);
+
+/** R10: whether a form's bay is open: a default form always is. */
+export const ownsForm = (save: SaveData, form: FormDef): boolean => form.cost === 0 || save.garage.owned.includes(bayId(form));
+
+export const canBuyForm = (save: SaveData, form: FormDef): boolean => !ownsForm(save, form) && form.cost <= garageBooks(save).budget;
+
+/** R10: opens a form's bay if the budget covers it, and picks the form; an open bay is just picked. Otherwise the save is unchanged. */
+export function pickForm(save: SaveData, form: FormDef): SaveData {
+  if (ownsForm(save, form)) return setForm(save, form.id);
+  if (!canBuyForm(save, form)) return save;
+  return setForm(ownPart(save, bayId(form)), form.id);
+}
+
+/** R10: the form a fight launches with: the one picked last if this fight offers it and its bay is open, else the fight's default. Undefined for a fight with no forms. */
+export function openingForm(save: SaveData, def: GiantDef): number | undefined {
+  if (!def.forms?.length) return undefined;
+  const k = FORMS.findIndex((f) => f.id === save.garage.form);
+  return k >= 0 && def.forms.includes(k) && ownsForm(save, FORMS[k]!) ? k : def.forms[0]!;
+}
+
+/** R10: the fit input a prepared crew launches with: the opening loadout, and the opening form where the fight has forms. */
+export function preparedFit(save: SaveData, def: GiantDef): FitInput {
+  const form = openingForm(save, def);
+  return form === undefined ? { titan: 'fit', loadout: openingLoadout(save) } : { titan: 'fit', loadout: openingLoadout(save), form };
+}
 
 /** The cheapest part not yet bought, for the end card's "enough for" line. Null when everything is bought. */
 export function nextPart(save: SaveData): PartDef | null {

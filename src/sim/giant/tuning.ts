@@ -1,5 +1,5 @@
 /** Bumped whenever a change would alter the outcome of an existing giant-fight replay. */
-export const GIANT_VERSION = 1;
+export const GIANT_VERSION = 2;
 
 /** Ratings in the giant fight. Placeholders for the bots to tune. */
 export const GIANT_RATINGS = {

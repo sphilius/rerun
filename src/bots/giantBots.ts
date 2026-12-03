@@ -1,6 +1,6 @@
 import { nextInt, seedRng, type RngState } from '../sim/rng';
 import { finisherOpen, giantDefFor, giantInputs, giantRules, isFit, needsFit, type GiantDef, type GiantInput, type GiantState } from '../sim/giant';
-import { LOADOUTS, loadoutFromIds } from '../sim/garage';
+import { LOADOUTS, formIndex, loadoutFromIds, type FormId } from '../sim/garage';
 import { SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, spread, type Spread } from './bots';
 
 /**
@@ -12,6 +12,14 @@ export interface GiantBot {
   name: string;
   choose(state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState];
   fit(def: GiantDef, rng: RngState): [number, RngState];
+  /** R10: the form it locks the mechs into, where the fight offers forms; absent or undefined is the fight's default. */
+  form?(def: GiantDef): number | undefined;
+}
+
+/** R10: the first of `likes` that the fight offers, else its default. */
+export function likedForm(def: GiantDef, likes: readonly FormId[]): number | undefined {
+  if (!def.forms?.length) return undefined;
+  return likes.map(formIndex).find((k) => def.forms!.includes(k)) ?? def.forms[0]!;
 }
 
 /** R5 loadouts (src/sim/garage): what each kind of player fits. */
@@ -22,7 +30,8 @@ export const SHOWY_LOADOUT = loadoutFromIds({ arms: 'wrecking-arm', body: 'steel
 export function chooseGiant(bot: GiantBot, state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState] {
   if (needsFit(def, state)) {
     const [loadout, next] = bot.fit(def, rng);
-    return [{ titan: 'fit', loadout }, next];
+    const form = bot.form?.(def);
+    return [form === undefined ? { titan: 'fit', loadout } : { titan: 'fit', loadout, form }, next];
   }
   return bot.choose(state, giantDefFor(def, state), rng);
 }
@@ -41,6 +50,7 @@ export const randomGiant: GiantBot = {
 export const greedyGiant: GiantBot = {
   name: 'greedy',
   fit: (_def, rng) => [SAFE_LOADOUT, rng],
+  form: (def) => likedForm(def, ['sky-form', 'ground-knight']),
   choose(state, def, rng) {
     if (finisherOpen(def, state)) return [{ titan: 'finisher' }, rng];
     return [{ titan: 'punch' }, rng];
@@ -51,13 +61,16 @@ export const greedyGiant: GiantBot = {
 export const styleGiant: GiantBot = {
   name: 'style',
   fit: (_def, rng) => [SHOWY_LOADOUT, rng],
+  form: (def) => likedForm(def, ['guardian', 'siege-shell']),
   choose(state, def, rng) {
     const maxHit = def.monster.hit[1];
     if (finisherOpen(def, state) && (def.finisherDmg >= state.monster.hp || state.titan.hp <= maxHit)) {
       return [{ titan: 'finisher' }, rng];
     }
     // A braced building can take a blow at half; guard it only when that half could bring it down.
-    const exposed = def.titan.brace ? state.building.hp <= maxHit - (maxHit >> 1) : true;
+    // R10: while the Guardian's domes hold, they take the blow at the building, and the Colossus can swing.
+    const domed = (def.titan.domes ?? 0) > (state.domed ?? 0);
+    const exposed = domed ? false : def.titan.brace ? state.building.hp <= maxHit - (maxHit >> 1) : true;
     if (state.aim === 'building' && state.building.hp > 0 && exposed) return [{ titan: 'guard' }, rng];
     if (state.titan.charged) return [{ titan: 'punch' }, rng];
     // A bounce core charges on a guard, which blocks too.

@@ -28,6 +28,10 @@ export interface GiantDef {
   block?: string;
   /** R5: extra flair ratings when the finisher lands the final blow (the studio spotlight). */
   flairBonus?: number;
+  /** R10: the forms this fight offers (indices into FORMS), the default first. Absent: the foam prop, no form step. */
+  forms?: readonly number[];
+  /** R10: the form this def was built with by `titanFor`. */
+  form?: number;
 }
 
 /** What the Colossus is made of: the foam prop's numbers by default, its parts' numbers once fitted (R5). */
@@ -45,6 +49,16 @@ export interface TitanBuild {
   guardCharges?: boolean;
   /** A charged punch throws the monster through the condemned block, once a fight. */
   knockThrough?: boolean;
+  /** R10, from the form: a charged punch hits this many times as hard (default 2). */
+  chargedTimes?: number;
+  /** R10: shoulder domes stop this many unguarded blows at the building a fight. */
+  domes?: number;
+  /** R10: every punch hits twice at three fifths. */
+  twin?: boolean;
+  /** R10: the monster's blows on the Colossus are a quarter harder. */
+  frail?: boolean;
+  /** R10: the monster aims at the building this many quarters less often. */
+  aloft?: number;
 }
 
 export type GiantAction = 'punch' | 'guard' | 'charge' | 'finisher';
@@ -54,6 +68,8 @@ export interface FitInput {
   titan: 'fit';
   /** The loadout, 0 to 26 (src/sim/garage). */
   loadout: number;
+  /** R10: the form (an index into FORMS), in a fight that offers forms. Absent is the fight's default. */
+  form?: number;
 }
 
 export type GiantEvent =
@@ -68,7 +84,9 @@ export type GiantEvent =
   | { e: 'round'; round: number }
   | { e: 'ratings'; amount: number; why: GiantRatingReason }
   /** R5: the parts are fitted; the Colossus stands up with their HP. */
-  | { e: 'fit'; loadout: number; hp: number }
+  | { e: 'fit'; loadout: number; hp: number; form?: number }
+  /** R10: the Guardian's shoulder domes stop a blow at the building. */
+  | { e: 'domes'; held: number }
   /** R5: the wrecking arm throws the monster through the condemned block. */
   | { e: 'knock-through'; dmg: number; city: number }
   /** R5: the scaffold brace takes half of an unguarded blow on the building. */
@@ -89,6 +107,10 @@ export interface GiantState {
   finisherUsed: boolean;
   /** R5, a Garage giant only: the fitted loadout, absent until the fit input. Absent keys leave R4 hashes as they were. */
   loadout?: number;
+  /** R10: the fitted form, in a fight that offers forms. */
+  form?: number;
+  /** R10: the domes used so far this fight. */
+  domed?: number;
   /** R5: the monster has been thrown through the condemned block (once a fight). */
   knocked?: boolean;
   ratings: number;

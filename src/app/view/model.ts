@@ -368,6 +368,7 @@ export type Cue =
   | { kind: 'building-falls' }
   | { kind: 'knock-through'; dmg: number }
   | { kind: 'brace'; held: number }
+  | { kind: 'domes'; held: number }
   | { kind: 'aim'; target: 'titan' | 'building' };
 
 export function battleCues(events: readonly BattleEvent[]): Cue[] {
@@ -464,6 +465,8 @@ export function giantCues(events: readonly GiantEvent[]): Cue[] {
         return [{ kind: 'knock-through', dmg: e.dmg }];
       case 'brace':
         return [{ kind: 'brace', held: e.held }];
+      case 'domes':
+        return [{ kind: 'domes', held: e.held }];
       case 'aim':
         return [{ kind: 'aim', target: e.target }];
       case 'won':
@@ -480,6 +483,8 @@ export function giantCues(events: readonly GiantEvent[]): Cue[] {
 export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null {
   switch (e.e) {
     case 'punch':
+      if (e.charged && (def.titan.chargedTimes ?? 2) > 2) return `The Siege Shell's drill bites! ${e.dmg} damage.`;
+      if (def.titan.twin) return e.charged ? `A charged double strike! ${e.dmg} damage.` : `The Sky Form strikes twice for ${e.dmg}.`;
       return e.charged ? `A charged punch! ${e.dmg} damage.` : `The Colossus punches for ${e.dmg}.`;
     case 'guard':
       return `The Colossus steps in front and shoves back for ${e.dmg}.`;
@@ -489,6 +494,8 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
       return def.flairBonus ? `Spotlight! The whole city sees it. ${e.dmg} damage.` : `The foam sword! ${e.dmg} damage. It will not do that again.`;
     case 'fit':
       return `${def.titan.name} stands up: ${e.hp} HP.`;
+    case 'domes':
+      return `The Guardian's shoulder domes take the blow: ${def.building.name} is untouched.`;
     case 'knock-through':
       return `The wrecking arm throws ${def.monster.name} clean through ${def.block ?? 'the empty block'}! ${e.dmg} more damage.`;
     case 'brace':
