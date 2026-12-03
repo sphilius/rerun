@@ -214,3 +214,12 @@ Plan: `second-game/r8-plan.md` in the project files, plus what the owner asked f
 ## Open with the owner
 - Art direction in one line.
 - X account for the Meshy post.
+
+## R10
+
+Branch `r10-garage` from main 0ca7783. The Mecha Garage and the seven forms. Plan: second-game/r10-plan.md.
+
+| Item | What | State |
+|---|---|---|
+| R10.1 | Forms in the giant sim. Seven forms (`FORMS`): Chroma Colossus, Guardian, Sky Form, Broken Colossus, Siege Shell, Ground Knight, Sky Trio, each with its mechs, bay cost and effect, applied by `titanFor` after the parts. A giant lists the forms its crew can make (`GiantDef.forms`, default first): episode 3 Broken Colossus, Siege Shell, Ground Knight; episode 4 Chroma Colossus, Guardian, Sky Form, Siege Shell, Ground Knight, Sky Trio; episodes 1 and 2 keep the foam prop. The fit input names the form (absent is the default). Effects: Siege Shell +12 HP, punch 2 softer, a charged punch 3 times; Ground Knight guards take a quarter; Guardian's domes stop the first unguarded blow at the building; Sky Form punches twice at three fifths and takes a quarter more; Sky Trio the building is aimed at a quarter less often, punch 1 softer. Codec: a fit with a form is 176 plus the form, then the fit byte. GIANT_VERSION 2. Tests | Done |
+<!-- r10-rows -->

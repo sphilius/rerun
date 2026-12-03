@@ -1,14 +1,14 @@
 import type { EpisodeInput } from '../sim/episode';
 import { isChoice, isGiantInput, isNext, isRetry } from '../sim/episode';
 import { GIANT_ACTIONS } from '../sim/giant';
-import { LOADOUTS, isLoadout } from '../sim/garage';
+import { FORMS, LOADOUTS, isForm, isLoadout } from '../sim/garage';
 import { MOVE_BASE, THROW_BASE, battleCodec } from './battleCodec';
 import { BadShareCode, type InputCodec } from './shareCode';
 
 /**
  * Episode inputs as bytes. Battle inputs keep their battle bytes (0 to 119,
  * and moves 224 to 228 plus a tile byte, R8.6; throws 229 to 233 plus a unit-and-tile byte, R9.3); the Colossus's punch, guard, charge and finisher are 128 to 131; fitting the
- * Garage's parts is 144 to 170 (R5); a retry
+ * Garage's parts is 144 to 170 (R5), and with a form (R10) two bytes, 176 plus the form, then the fit byte; a retry
  * after a lost phase is 240, going on after a won phase is 241, and the
  * finale's choice (R6) is 242 to end the broadcast and 243 for record ratings. Whether an input is legal is the
  * episode's call when the replay runs.
@@ -20,6 +20,8 @@ export const RECORD_BYTE = 0xf3;
 export const GIANT_BASE = 0x80;
 /** R5: fitting the Garage's parts is 144 plus the loadout (0 to 26). */
 export const FIT_BASE = 0x90;
+/** R10: a fit with a form is 176 plus the form (0 to 6), then the fit byte. */
+export const FORM_BASE = 0xb0;
 
 export const episodeCodec: InputCodec<EpisodeInput> = {
   encode(input) {
@@ -28,7 +30,9 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
     if (isChoice(input)) return input.ending === 'end' ? END_BYTE : RECORD_BYTE;
     if (isGiantInput(input) && input.titan === 'fit') {
       if (!isLoadout(input.loadout)) throw new Error(`cannot encode ${JSON.stringify(input)}`);
-      return FIT_BASE + input.loadout;
+      if (input.form === undefined) return FIT_BASE + input.loadout;
+      if (!isForm(input.form)) throw new Error(`cannot encode ${JSON.stringify(input)}`);
+      return [FORM_BASE + input.form, FIT_BASE + input.loadout];
     }
     if (isGiantInput(input)) {
       const k = GIANT_ACTIONS.indexOf(input.titan);
@@ -44,6 +48,11 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
     if (byte === RECORD_BYTE) return { ending: 'record' };
     if (byte >= GIANT_BASE && byte < GIANT_BASE + GIANT_ACTIONS.length) return { titan: GIANT_ACTIONS[byte - GIANT_BASE]! };
     if (byte >= FIT_BASE && byte < FIT_BASE + LOADOUTS) return { titan: 'fit', loadout: byte - FIT_BASE };
+    if (byte >= FORM_BASE && byte < FORM_BASE + FORMS.length) {
+      const fit = (take ? take() : -1) - FIT_BASE;
+      if (!isLoadout(fit)) throw new BadShareCode(`form ${byte - FORM_BASE} without a fit`);
+      return { titan: 'fit', loadout: fit, form: byte - FORM_BASE };
+    }
     if (byte >= MOVE_BASE && byte < MOVE_BASE + 5) return battleCodec.decode(byte, take);
     if (byte >= THROW_BASE && byte < THROW_BASE + 5) return battleCodec.decode(byte, take);
     if (byte >= 0x80) throw new BadShareCode(`byte ${byte} is not an episode input`);

@@ -1,4 +1,5 @@
 import type { GiantDef, TitanBuild } from '../giant/types';
+import { FORMS } from './forms';
 
 /**
  * The Garage (R5): the Chroma Colossus rebuilt for real one part at a time, from
@@ -130,10 +131,12 @@ export function loadoutFromIds(ids: Record<SlotId, string>): number {
  * code always give the same Colossus. A def that was already fitted is returned
  * as it is, so calling it twice is safe.
  */
-export function titanFor(def: GiantDef, code: number): GiantDef {
+export function titanFor(def: GiantDef, code: number, formAt?: number): GiantDef {
   if (def.fitted !== undefined) return def;
   const parts = partsOf(code);
-  const titan: TitanBuild = { name: `Chroma Colossus (${parts.map((p) => p.short).join(', ')})`, hp: def.titan.hp, punch: def.titan.punch };
+  const form = def.forms?.length ? (formAt ?? def.forms[0]!) : undefined;
+  const formName = form === undefined ? 'Chroma Colossus' : FORMS[form]!.name;
+  const titan: TitanBuild = { name: `${formName} (${parts.map((p) => p.short).join(', ')})`, hp: def.titan.hp, punch: def.titan.punch };
   let finisherBelowPct = def.finisherBelowPct;
   let finisherDmg = def.finisherDmg;
   let flairBonus = def.flairBonus;
@@ -144,7 +147,16 @@ export function titanFor(def: GiantDef, code: number): GiantDef {
     if (fd !== undefined) finisherDmg = fd;
     if (b !== undefined) flairBonus = b;
   }
-  const out: GiantDef = { ...def, fitted: code, titan, finisherBelowPct, finisherDmg };
+  let buildingAimQuarters = def.buildingAimQuarters;
+  if (form !== undefined) {
+    const { hp, punchLess, aloft, ...rest } = FORMS[form]!.build;
+    if (hp) titan.hp += hp;
+    if (punchLess) titan.punch = [Math.max(1, titan.punch[0] - punchLess), Math.max(1, titan.punch[1] - punchLess)];
+    if (aloft) buildingAimQuarters = Math.max(0, buildingAimQuarters - aloft);
+    Object.assign(titan, rest);
+  }
+  const out: GiantDef = { ...def, fitted: code, titan, finisherBelowPct, finisherDmg, buildingAimQuarters };
+  if (form !== undefined) out.form = form;
   if (flairBonus !== undefined) out.flairBonus = flairBonus;
   return out;
 }

@@ -489,6 +489,8 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
       return def.flairBonus ? `Spotlight! The whole city sees it. ${e.dmg} damage.` : `The foam sword! ${e.dmg} damage. It will not do that again.`;
     case 'fit':
       return `${def.titan.name} stands up: ${e.hp} HP.`;
+    case 'domes':
+      return `The Guardian's shoulder domes take the blow: ${def.building.name} is untouched.`;
     case 'knock-through':
       return `The wrecking arm throws ${def.monster.name} clean through ${def.block ?? 'the empty block'}! ${e.dmg} more damage.`;
     case 'brace':
