@@ -31,13 +31,14 @@ describe('the City map (R11.3)', () => {
     expect(m.districts.find((d) => d.def.id === 'backlot')!.episode!.best).toBe(180);
   });
 
-  it('gives every sighting a script: a caption scene in its district, then its one fight', () => {
+  it('gives every sighting a script: a caption scene in its district, its one fight, and a caption as its people go home', () => {
     expect(Object.keys(SIGHTING_SCRIPTS).sort()).toEqual(SIGHTINGS.map((s) => s.id).sort());
     for (const s of SIGHTINGS) {
       const script = playableScript(s.id)!;
       expect(script.episode).toBe(s.id);
       expect(script.order.filter((o) => 'phase' in o)).toHaveLength(s.ep.phases.length);
-      expect(script.scenes[0]!.lines.length).toBeGreaterThan(0);
+      expect(script.scenes.map((sc) => sc.id)).toEqual(['sighted', 'home']);
+      expect(script.order[script.order.length - 1]).toEqual({ scene: 'home' });
     }
     expect(playableScript('pilot')).toBe(SCRIPTS.pilot);
     for (const id of Object.keys(SIGHTING_SCRIPTS)) expect(SCRIPTS[id]).toBeUndefined();

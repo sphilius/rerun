@@ -32,7 +32,7 @@ export function openRoom(root: HTMLElement, opened?: string): Promise<RoomChoice
         } catch {
           // Storage blocked: the code still plays, it just is not kept.
         }
-        notice = { text: `Opened episode ${r.number}, "${r.title}". Re-run from its seed: ${runLine(r)}.`, bad: false, code: r.code };
+        notice = { text: `Opened ${r.number ? `episode ${r.number}, "${r.title}"` : `"${r.title}"`}. Re-run from its seed: ${runLine(r)}.`, bad: false, code: r.code };
       }
       draw();
     };
@@ -65,7 +65,7 @@ export function openRoom(root: HTMLElement, opened?: string): Promise<RoomChoice
       if (!shelves.length) el.appendChild(text('dr-empty', 'Nothing here yet. Win an episode, or paste a code someone sent you.'));
       for (const shelf of shelves) {
         const box = div('dr-shelf');
-        box.appendChild(text('dr-shelf-title', `Episode ${shelf.number}: ${shelf.title}`));
+        box.appendChild(text('dr-shelf-title', shelf.number ? `Episode ${shelf.number}: ${shelf.title}` : shelf.title));
         shelf.entries.forEach((entry, i) => {
           const row = div(`dr-row${notice?.code === entry.run.code ? ' dr-new' : ''}`);
           const info = div('dr-info');

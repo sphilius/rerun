@@ -1,7 +1,7 @@
 // Browser check (R3.10): the built game in headless Chromium with no network,
 // at OpenGame's five window sizes. For each size: time to Halcyon's first
 // frame, nothing wider than the window, the Play button in sight. Then a bot
-// plays the four aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8). Fails on any console error or
+// plays the four aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8), then a Greyling sighting from the City map (R11.4). Fails on any console error or
 // any request that leaves the page's own files.
 //
 // Needs Playwright with Chromium (not a project dependency, so verify stays
@@ -128,6 +128,25 @@ for (const [w, h] of SIZES) {
   console.log(`Garage: opened ${garages} times, parts bought: ${owned.join(', ') || 'none'}; Halcyon: ${garageLine ?? 'NO GARAGE LINE'}`);
   if (garages < names.length - 1 || owned.length === 0 || !garageLine) failures.push('garage');
   if (out) await p.screenshot({ path: join(out, `home-after-season-${w}x${h}.png`) });
+  // R11.4: the City map (C) has all eight sightings open after the season; the style bot answers the first, and the end card goes back to the map.
+  await p.keyboard.press('c');
+  const map = await p.waitForSelector('.cm-map', { timeout: 10_000 }).catch(() => null);
+  const before = map ? await p.evaluate(() => document.querySelector('.cm-sum')?.textContent ?? '') : '';
+  if (out && map) await p.screenshot({ path: join(out, `city-map-${w}x${h}.png`) });
+  await p.click('.cm-play').catch(() => null);
+  const t1 = Date.now();
+  const sideEnd = await p.waitForSelector('.rr-end', { timeout: 120_000 }).catch(() => null);
+  const sideTitle = sideEnd ? await p.evaluate(() => document.querySelector('.rr-end .rr-t-show')?.textContent ?? '') : '';
+  const sideScore = sideEnd ? await p.evaluate(() => document.querySelector('.rr-e-score')?.textContent ?? '') : '';
+  if (out && sideEnd) await p.screenshot({ path: join(out, `sighting-end-${w}x${h}.png`) });
+  await p.click('.rr-e-main').catch(() => null);
+  const back = await p.waitForSelector('.cm-map', { timeout: 10_000 }).catch(() => null);
+  const after = back ? await p.evaluate(() => document.querySelector('.cm-sum')?.textContent ?? '') : '';
+  await p.keyboard.press('Escape');
+  const seasonAfter = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
+  console.log(`City map: ${before || 'NO MAP'}; sighting: ${sideEnd ? `end card in ${((Date.now() - t1) / 1000).toFixed(1)} s, ${sideTitle}, ${sideScore}` : 'NO END CARD'}; map after: ${after || 'NOT BACK ON THE MAP'}${errors.length ? `, errors: ${errors.join(' | ')}` : ''}`);
+  const scoreOf = (line) => line?.match(/season score (\d+)/)?.[1];
+  if (!before.startsWith('0 of 8') || !sideTitle.includes('Sighting') || !after.startsWith('1 of 8') || scoreOf(seasonAfter) !== scoreOf(season) || errors.length) failures.push('sighting');
   await p.close();
 
   // R6.10: the finale's share link, opened in a fresh tab with nothing saved, re-runs in the Director's Room and is watched to the same score.
@@ -161,4 +180,4 @@ if (failures.length) {
   console.error(`check-browser: FAIL at ${failures.join(', ')}`);
   process.exit(1);
 }
-console.log('check-browser: all sizes, the four aired episodes and a shared finale link pass, with no network');
+console.log('check-browser: all sizes, the four aired episodes, a sighting and a shared finale link pass, with no network');

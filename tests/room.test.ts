@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EPISODES, EPISODE_VERSION, episodeRules, withAudience, withReel, type EpisodeDef, type EpisodeInput } from '../src/sim/episode';
+import { EPISODES, EPISODE_VERSION, SIGHTINGS, episodeRules, withAudience, withReel, type EpisodeDef, type EpisodeInput } from '../src/sim/episode';
 import { EPISODE_BOTS, runEpisodeBot } from '../src/bots/episodeBots';
 import { episodeCodec } from '../src/save/episodeCodec';
 import { encodeShareCode } from '../src/save/shareCode';
@@ -74,5 +74,17 @@ describe('the room (R6.8)', () => {
     expect(roomShelves(twice)[0]!.entries).toHaveLength(2);
     expect(roomShelves(twice)[0]!.entries.find((e) => e.run.code === p1.code)!.yours).toBe(true);
     expect(roomShelves(keepInRoom(emptySave(), 'ZZZZ'))).toEqual([]);
+  });
+});
+
+describe("a sighting in the Director's Room (R11.4)", () => {
+  it('checks its code, names it, and shelves it after the episodes', () => {
+    const side = SIGHTINGS[0]!;
+    const { run, code } = codeFor(side.ep, 2);
+    const r = checkCode(code);
+    expect(r).toMatchObject({ ok: true, number: 0, title: 'Sighting: The Old Arcade', won: true, score: run.score });
+    const pilot = codeFor(EPISODES.pilot!, 1);
+    const save = recordRun(recordRun(emptySave(), side.id, run.score, code), 'pilot', pilot.run.won ? 1 : 0, pilot.code);
+    expect(roomShelves(save).map((s) => s.title)).toEqual(['Pilot', 'Sighting: The Old Arcade']);
   });
 });
