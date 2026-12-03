@@ -1,7 +1,7 @@
 import { ownPart, setFitted, setForm, type SaveData } from '../../save/save';
 import { FORMS, PARTS, SLOTS, isLoadout, partById, partsOf, type FormDef, type PartDef, type SlotId } from '../../sim/garage';
 import { seasonSummary } from './season';
-import { EPISODES } from '../../sim/episode';
+import { EPISODES, SIGHTINGS } from '../../sim/episode';
 import type { FitInput, GiantDef } from '../../sim/giant';
 import { SEASON } from '../../story';
 
@@ -13,6 +13,8 @@ import { SEASON } from '../../story';
  */
 export interface GarageBooks {
   season: number;
+  /** R11: the best ratings of each won Greyling sighting, which go to the Garage only. */
+  sightings: number;
   spent: number;
   budget: number;
 }
@@ -24,10 +26,14 @@ const bayCost = (id: string): number => (id.startsWith('bay:') ? (FORMS.find((f)
 /** What the owned parts and bays cost. Unknown ids (a part renamed since) cost nothing. */
 export const spentOn = (owned: readonly string[]): number => owned.reduce((n, id) => n + (partById(id)?.cost ?? bayCost(id)), 0);
 
+/** R11: what the sightings have earned for the Garage, the sum of each sighting's best. */
+export const sightingRatings = (save: SaveData): number => SIGHTINGS.reduce((n, s) => n + (save.episodes[s.id]?.bestScore ?? 0), 0);
+
 export function garageBooks(save: SaveData): GarageBooks {
   const season = seasonSummary(save).score;
+  const sightings = sightingRatings(save);
   const spent = spentOn(save.garage.owned);
-  return { season, spent, budget: Math.max(0, season - spent) };
+  return { season, sightings, spent, budget: Math.max(0, season + sightings - spent) };
 }
 
 /** Whether a part is in hand: the foam prop's parts always are. */
