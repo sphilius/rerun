@@ -8,6 +8,7 @@ const EPISODE_VOICES: Record<string, Partial<Record<SpeakerId, string>>> = {
   pilot: { monster: 'laugh-track', guest: 'kid' },
   'previously-on': { monster: 'recap', guest: 'kid' },
   cliffhanger: { monster: 'static', guest: 'lawyer' },
+  'finale-part-one': { monster: 'rerun' },
   'series-finale': { monster: 'rerun' },
 };
 

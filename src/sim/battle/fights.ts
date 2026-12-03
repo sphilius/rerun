@@ -119,8 +119,8 @@ export const WAVES: Record<string, FightDef> = {
   'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS, undefined, { set: 'garden' }),
   /** Episode 3: the three in Evermore's lobby, a bigger crowd of Greylings. */
   'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(18), WAVE_ROUNDS, undefined, { set: 'lobby' }),
-  /** Episode 4 (R6): the four on Stage 4, before Keisha makes up her mind. */
-  'studio-wave': fight('studio-wave', ['red', 'blue', 'yellow', 'green'], extras(20), WAVE_ROUNDS, undefined, { set: 'stage4' }),
+  /** Episode 5 (R12): all five on Stage 4, the Greylings between the crew and Lord Achrom. Five heroes take a round more, as in a sighting. */
+  'mast-wave': fight('mast-wave', ['red', 'blue', 'yellow', 'green', 'pink'], extras(20), WAVE_ROUNDS + 1, undefined, { set: 'stage4' }),
 };
 
 /**
@@ -130,7 +130,7 @@ export const WAVES: Record<string, FightDef> = {
  */
 export const BOSS_ROUNDS = 6;
 export const BOSSES: Record<string, FightDef> = {
-  achrom: fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(60, 3), BOSS_ROUNDS, undefined, { set: 'stage4', shards: [tileAt(1, 3), tileAt(4, 2)] }),
+  achrom: fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(54, 3), BOSS_ROUNDS, undefined, { set: 'stage4', shards: [tileAt(1, 3), tileAt(4, 2)] }),
 };
 
 /** A fight as it played before the board (R1 to R7): no set, no squads. The off-board rules stay for tests of the battle's own maths. */

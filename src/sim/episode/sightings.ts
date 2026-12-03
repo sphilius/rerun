@@ -16,17 +16,17 @@ export interface DistrictDef {
   name: string;
   /** One line for the map. */
   blurb: string;
-  /** The episode that happens here, if any. */
-  episode?: string;
+  /** The episodes that happen here, if any. */
+  episodes?: readonly string[];
   /** Where it sits on the map, in percent of its width and height. */
   at: readonly [number, number];
 }
 
 export const DISTRICTS: readonly DistrictDef[] = [
-  { id: 'backlot', name: 'The Backlot', blurb: 'Where Chroma Crew! was shot, and where Solvent came back.', episode: 'pilot', at: [18, 64] },
-  { id: 'funland', name: 'Funland', blurb: 'Party halls, a car wash, and Dolly every Saturday.', episode: 'previously-on', at: [40, 80] },
-  { id: 'tower', name: 'Evermore Tower', blurb: "Royce Myers's glass tower, and its lobby.", episode: 'cliffhanger', at: [62, 30] },
-  { id: 'stage4', name: 'Stage 4', blurb: 'The stage where it all went wrong in 2006.', episode: 'series-finale', at: [82, 58] },
+  { id: 'backlot', name: 'The Backlot', blurb: 'Where Chroma Crew! was shot, and where Solvent came back.', episodes: ['pilot'], at: [18, 64] },
+  { id: 'funland', name: 'Funland', blurb: 'Party halls, a car wash, and Dolly every Saturday.', episodes: ['previously-on'], at: [40, 80] },
+  { id: 'tower', name: 'Evermore Tower', blurb: "Royce Myers's glass tower, and its lobby.", episodes: ['cliffhanger'], at: [62, 30] },
+  { id: 'stage4', name: 'Stage 4', blurb: 'The stage where it all went wrong in 2006.', episodes: ['finale-part-one', 'series-finale'], at: [82, 58] },
   { id: 'arcade', name: 'The Old Arcade', blurb: 'Shuttered since the year the show was cancelled.', at: [34, 26] },
   { id: 'depot', name: 'The Tram Depot', blurb: 'The last tram out of the studio district, 2006.', at: [12, 30] },
 ];
@@ -49,6 +49,7 @@ const CREW: Record<string, Colour[]> = {
   pilot: ['red', 'blue'],
   'previously-on': ['red', 'blue', 'yellow'],
   cliffhanger: ['red', 'blue', 'yellow', 'green'],
+  'finale-part-one': ['red', 'blue', 'yellow', 'green', 'pink'],
   'series-finale': ['red', 'blue', 'yellow', 'green', 'pink'],
 };
 
@@ -60,7 +61,7 @@ function sighting(district: DistrictId, n: number, after: string, units: readonl
   return { id, district, after, par, ep: { id, phases: [{ kind: 'battle', fight }], retries: RETRIES } };
 }
 
-/** Two sightings a week, in roster order. Units 0 to 5 belong to the episodes. */
+/** Two sightings after each of the first three episodes and one after each part of the finale, in roster order. Units 0 to 5 belong to the episodes. */
 export const SIGHTINGS: readonly SightingDef[] = [
   sighting('arcade', 1, 'pilot', [6, 7], 20),
   sighting('depot', 1, 'pilot', [8, 9], 60),
@@ -69,7 +70,7 @@ export const SIGHTINGS: readonly SightingDef[] = [
   sighting('arcade', 2, 'cliffhanger', [14, 15], 34),
   sighting('depot', 2, 'cliffhanger', [16, 17], 32),
   sighting('backlot', 1, 'series-finale', [18, 19], 64),
-  sighting('stage4', 1, 'series-finale', [20, 21], 42),
+  sighting('stage4', 1, 'finale-part-one', [20, 21], 42),
 ];
 
 export const sightingById = (id: string): SightingDef | undefined => SIGHTINGS.find((s) => s.id === id);

@@ -16,7 +16,7 @@ export const MECHS: readonly Mech[] = ['kiln-mantis', 'tide-whirligig', 'volt-fi
 /** Flying mechs come in from above, the rest along the ground. */
 export const FLIES: ReadonlySet<Mech> = new Set<Mech>(['volt-firefly', 'aurora-moth']);
 
-const CREW: Record<string, number> = { pilot: 2, 'previously-on': 3, cliffhanger: 4, 'series-finale': 5 };
+const CREW: Record<string, number> = { pilot: 2, 'previously-on': 3, cliffhanger: 4, 'finale-part-one': 5, 'series-finale': 5 };
 
 /** The mechs that arrive for a giant fight, in the order they came into the story. */
 export function mechsFor(giantId: string): Mech[] {

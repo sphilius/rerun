@@ -29,8 +29,8 @@ const play = (id: string, level: number, def: GiantDef, loadout: number): GiantR
 const alone = (slot: SlotId, k: number): number => loadoutCode([slot === 'arms' ? k : 0, slot === 'body' ? k : 0, slot === 'rig' ? k : 0]);
 
 describe('the Garage has Garage giants to test', () => {
-  it('in episodes 2, 3 and 4', () => {
-    expect(new Set(garageGiants.map(([id]) => id))).toEqual(new Set(['previously-on', 'cliffhanger', 'series-finale']));
+  it('in episodes 2, 3 and 4 (the finale\'s first part since R12)', () => {
+    expect(new Set(garageGiants.map(([id]) => id))).toEqual(new Set(['previously-on', 'cliffhanger', 'finale-part-one']));
   });
 });
 

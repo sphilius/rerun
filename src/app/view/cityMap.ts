@@ -22,7 +22,7 @@ export interface SightingPin {
 
 export interface DistrictView {
   def: DistrictDef;
-  episode: { ep: SeasonEpisode; aired: boolean; best: number | null } | null;
+  episodes: { ep: SeasonEpisode; aired: boolean; best: number | null }[];
   sightings: SightingPin[];
 }
 
@@ -46,10 +46,9 @@ export function cityModel(save: SaveData): CityModel {
     return { def, key: state === 'unseen' ? null : ++key, state, best: rec?.bestScore ?? null, lost: rec?.lost?.length ?? 0 };
   });
   const districts = DISTRICTS.map((def): DistrictView => {
-    const ep = def.episode ? SEASON.find((e) => e.id === def.episode) : undefined;
     return {
       def,
-      episode: ep ? { ep, aired: hasAired(ep.id), best: save.episodes[ep.id]?.bestScore ?? null } : null,
+      episodes: SEASON.filter((e) => def.episodes?.includes(e.id)).map((ep) => ({ ep, aired: hasAired(ep.id), best: save.episodes[ep.id]?.bestScore ?? null })),
       sightings: pins.filter((p) => p.def.district === def.id),
     };
   });

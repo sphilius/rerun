@@ -11,7 +11,7 @@ import type { GiantDef } from '../src/sim/giant';
  * green; retune the forms instead.
  */
 const SEEDS = 300;
-const formGiants: [string, number, GiantDef][] = ['cliffhanger', 'series-finale'].flatMap((id) =>
+const formGiants: [string, number, GiantDef][] = ['cliffhanger', 'finale-part-one'].flatMap((id) =>
   [0, 3].map((level) => [id, level, withAudience(EPISODES[id]!, level).phases.find((p) => p.kind === 'giant')!.giant] as [string, number, GiantDef]),
 );
 const players: [string, GiantBot][] = [

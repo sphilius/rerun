@@ -49,17 +49,18 @@ const variants: { name: string; ep: EpisodeDef }[] = SEASON.flatMap((s) => {
   const levels = base.dial ? [0, 1, 2, 3] : [0];
   return levels.flatMap((level) => {
     const ep = base.dial ? withAudience(base, level) : base;
-    if (s.id !== 'series-finale') return [{ name: `${s.id} audience ${level}`, ep }];
+    if (s.id !== 'finale-part-one') return [{ name: `${s.id} audience ${level}`, ep }];
     return Object.entries(REELS).map(([reel, letters]) => ({ name: `${s.id} audience ${level} reel ${reel}`, ep: reel === 'as written' ? ep : withReel(ep, letters) }));
   });
 });
 
 describe('the season is full (R6.9)', () => {
-  it('airs four episodes, the last with the choice and Loopwyrm', () => {
-    expect(SEASON.map((s) => s.id)).toEqual(['pilot', 'previously-on', 'cliffhanger', 'series-finale']);
+  // R12 changed this test on purpose: the finale is two episodes, Loopwyrm in the first and the choice in the second.
+  it('airs five episodes, the finale in two parts: Loopwyrm, then the choice', () => {
+    expect(SEASON.map((s) => s.id)).toEqual(['pilot', 'previously-on', 'cliffhanger', 'finale-part-one', 'series-finale']);
     expect(SEASON.every((s) => EPISODES[s.id])).toBe(true);
     expect(EPISODES['series-finale']!.choice).toBeTruthy();
-    expect(EPISODES['series-finale']!.phases.some((p) => p.kind === 'battle' && p.fight.reel)).toBe(true);
+    expect(EPISODES['finale-part-one']!.phases.some((p) => p.kind === 'battle' && p.fight.reel)).toBe(true);
   });
 });
 
@@ -97,7 +98,7 @@ describe('every code replays to the same run (R6.9)', () => {
 
 describe('a changed code is refused (R6.9)', () => {
   it('for every character of a finale code changed to any other', () => {
-    const ep = withReel(withAudience(EPISODES['series-finale']!, 2), REELS.long!);
+    const ep = withReel(withAudience(EPISODES['finale-part-one']!, 2), REELS.long!);
     const run = runEpisodeBot(ep, EPISODE_BOTS[2]!, 7);
     const code = encodeShareCode({ rules: episodeRules(ep).id, version: EPISODE_VERSION, seed: 7, inputs: run.inputs }, episodeCodec);
     const plain = code.replace(/-/g, '');

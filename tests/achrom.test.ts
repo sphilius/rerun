@@ -10,11 +10,11 @@ const achrom = BOSSES.achrom!;
 const rules = battleRules(achrom);
 
 describe('Lord Achrom (R8.11)', () => {
-  it('comes after the Colossus and before the choice in the finale', () => {
+  it('comes after the Greylings and before the choice in the finale\'s second part (R12)', () => {
     const ep = EPISODES['series-finale']!;
-    expect(ep.phases.map((p) => (p.kind === 'battle' ? p.fight.id : 'giant'))).toEqual(['studio-wave', 'rerun', 'giant', 'achrom']);
+    expect(ep.phases.map((p) => (p.kind === 'battle' ? p.fight.id : 'giant'))).toEqual(['mast-wave', 'achrom']);
     const order = SCRIPTS['series-finale']!.order;
-    const fight = order.findIndex((s) => 'phase' in s && s.phase === 3);
+    const fight = order.findIndex((s) => 'phase' in s && s.phase === 1);
     const choice = order.findIndex((s) => 'choice' in s);
     expect(fight).toBeGreaterThan(order.findIndex((s) => 'scene' in s && s.scene === 'on-air'));
     expect(choice).toBeGreaterThan(fight);
