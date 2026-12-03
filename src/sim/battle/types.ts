@@ -43,6 +43,14 @@ export interface MonsterDef {
    * `rerun` (R6): mixes on its reel are reruns, and every few rounds it airs one back at the team.
    */
   gimmick?: 'recap' | 'static' | 'rerun';
+  /**
+   * R8, grid fights: the shape of tiles each attack marks around the hero it
+   * aims at. `single` the hero's tile; `line` three along the monster's line
+   * of sight; `cross` the tile and its four neighbours; `cone` the tile, the
+   * one behind it and both sides; `pair` the hero's tile and another hero's.
+   * Absent means `single`.
+   */
+  pattern?: 'single' | 'line' | 'cross' | 'cone' | 'pair';
 }
 
 export interface HeroState {
@@ -63,6 +71,8 @@ export interface HeroState {
   tile?: number;
   /** R8: has moved this round (a hero moves at most once a round, before acting). */
   moved?: boolean;
+  /** R8.3: braced this round, so the monster's hits on them are halved. */
+  guard?: boolean;
 }
 
 export interface MonsterState {
@@ -83,6 +93,8 @@ export interface MonsterState {
   /** R8, grid fights only: the tile it stands on and the way it faces. */
   tile?: number;
   facing?: number;
+  /** R8.3: the tiles each of its next attacks will hit, shown to the player a round ahead. */
+  aims?: number[][];
 }
 
 export type MixId = 'violet' | 'sunburst' | 'amber' | 'ruby' | 'seafoam' | 'teal' | 'lilac' | 'lime' | 'coral' | 'mint';
@@ -105,6 +117,10 @@ export type BattleEvent =
   | { e: 'miss'; hero: number }
   /** R8: a hit from the side or from behind, which does more. */
   | { e: 'flank'; hero: number; angle: 'side' | 'back' }
+  /** R8.3: a hero braced. */
+  | { e: 'guard'; hero: number }
+  /** R8.3: the monster walked, then marked the tiles its next attacks will hit. */
+  | { e: 'stalk'; from: number; to: number; aims: number[][] }
   /** R8: a hero walked from one tile to another. */
   | { e: 'move'; hero: number; from: number; to: number }
   | { e: 'ratings'; points: number; why: RatingReason }
@@ -178,6 +194,8 @@ export type BattleAction =
   | { act: 'mix'; partner: number }
   /** The white finisher: all five morphed, the whole round. Called by the first hero in colour order. */
   | { act: 'finale' }
+  /** R8.3, grid fights only: brace against the monster's shown attack; its hits on this hero are halved this round. */
+  | { act: 'guard' }
   /** R8, grid fights only: walk to a tile, then act. Not an action of its own: the same hero acts next. */
   | { act: 'move'; to: number };
 

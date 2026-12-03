@@ -81,6 +81,10 @@ function describe(e: BattleEvent): string {
       return `${name(e.hero)} misses!`;
     case 'flank':
       return e.angle === 'back' ? `${name(e.hero)} hits it from behind!` : `${name(e.hero)} hits it from the side.`;
+    case 'guard':
+      return `${name(e.hero)} braces.`;
+    case 'stalk':
+      return `${FOE} takes aim.`;
   }
 }
 
@@ -106,6 +110,8 @@ export function describeInput(state: BattleState, input: BattleInput): string {
       return `Chroma Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
     case 'move':
       return 'Move';
+    case 'guard':
+      return 'Guard (halves its hits this round)';
   }
 }
 

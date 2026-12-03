@@ -139,6 +139,8 @@ export const GRID = {
   heightChance: 10,
   chanceMin: 5,
   chanceMax: 95,
+  /** R8.3: steps the monster walks toward the nearest hero after it attacks. */
+  monsterMove: 2,
 } as const;
 
 /** R8: ratings for playing the board well. */
@@ -149,6 +151,8 @@ export const GRID_RATINGS = {
   height: 1,
   /** Each ally who joins a strike (R8.5). */
   team: 1,
-  /** Stepping out of a shown target (R8.4). */
+  /** Stepping out of a shown target (R8.3). */
   dodge: 1,
+  /** Bracing (R8.3). */
+  guard: 1,
 } as const;

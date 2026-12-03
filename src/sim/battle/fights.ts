@@ -7,6 +7,7 @@ export const laughTrack = (hp: number, attacks = 1): MonsterDef => ({
   hp,
   hit: [6, 11],
   attacks,
+  pattern: 'cross',
 });
 
 /** Beat 3's foot soldiers: the faceless crowd from scripts never filmed. One group, one HP bar, no gimmick; they hit softly. */
@@ -26,6 +27,7 @@ export const theRecap = (hp: number, attacks = 1): MonsterDef => ({
   hit: [4, 7],
   attacks,
   gimmick: 'recap',
+  pattern: 'cone',
 });
 
 /** Episode 3's monster: the noise between channels, grown loud on thirty million viewers. Every third round it retunes the suits. */
@@ -36,6 +38,7 @@ export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
   hit: [3, 5],
   attacks,
   gimmick: 'static',
+  pattern: 'pair',
 });
 
 /** Episode 4's monster (R6): born from every episode ever aired, it knows the moves you made this season and plays them back at you. */
@@ -46,6 +49,7 @@ export const theRerun = (hp: number, attacks = 3): MonsterDef => ({
   hit: [3, 6],
   attacks,
   gimmick: 'rerun',
+  pattern: 'line',
 });
 
 const fight = (

@@ -137,6 +137,7 @@ export const greedyBot: Bot = {
         case 'distract':
           return 0;
         case 'move':
+        case 'guard':
           return -1;
       }
     };
@@ -205,6 +206,7 @@ export const styleBot: Bot = {
         case 'distract':
           return RATINGS.distract;
         case 'move':
+        case 'guard':
           return -1;
       }
     };

@@ -1,7 +1,7 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
-import { SETS, angleOf, distance, facingToward, reachable, type Facing, type StageSet } from './grid';
+import { SETS, angleOf, distance, facingToward, neighbours, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
 import { AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, RATINGS, TUNING } from './tuning';
@@ -69,6 +69,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     state.monster.tile = set.monsterStart;
     state.monster.facing = 2;
     for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
+    takeAim(fight, state);
   }
   return state;
 }
@@ -261,6 +262,7 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   if (!f || canStrike(f, state, hero)) out.push({ hero: me, act: 'strike' });
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
+  if (f) out.push({ hero: me, act: 'guard' });
   for (const h of state.heroes) {
     if (h.down || h.hp >= h.maxHp) continue;
     if (f && distance(hero.tile!, h.tile!) > GRID.healReach) continue;
@@ -294,6 +296,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
 
   if (input.act === 'move') {
     s.events.push({ e: 'move', hero: me, from: hero.tile!, to: input.to });
+    if (aimedAt(s, hero.tile!) && !aimedAt(s, input.to)) addRatings(s, GRID_RATINGS.dodge, 'dodge');
     hero.tile = input.to;
     hero.moved = true;
     s.moving = me;
@@ -325,6 +328,11 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       rateAction(s, hero, hero.morphed ? RATINGS.pose : RATINGS.play);
       break;
     }
+    case 'guard':
+      hero.guard = true;
+      s.events.push({ e: 'guard', hero: me });
+      rateAction(s, hero, GRID_RATINGS.guard);
+      break;
     case 'distract':
       s.monster.distractedBy = me;
       s.events.push({ e: 'distract', hero: me });
@@ -453,6 +461,9 @@ function endRound(fight: FightDef, s: BattleState): void {
     s.monster.stunned = false;
     s.monster.distractedBy = -1;
     s.events.push({ e: 'stunned' });
+    if (s.monster.aims) s.monster.aims = [];
+  } else if (onGrid(s)) {
+    strikeAims(fight, s);
   } else {
     for (let k = 0; k < fight.monster.attacks && s.heroes.some((h) => !h.down); k++) monsterAttack(fight, s);
   }
@@ -480,6 +491,7 @@ function endRound(fight: FightDef, s: BattleState): void {
   for (const h of s.heroes) {
     h.acted = false;
     if (h.moved) h.moved = false;
+    if (h.guard) h.guard = false;
   }
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
   for (const colour of fight.heroes) {
@@ -493,6 +505,102 @@ function endRound(fight: FightDef, s: BattleState): void {
     s.heroes.sort((a, b) => colourIndex(a) - colourIndex(b));
     s.events.push({ e: 'arrive', hero: COLOURS.indexOf(colour) });
   }
+  if (onGrid(s)) {
+    const was = s.monster.tile!;
+    stalk(fight, s);
+    takeAim(fight, s, was);
+  }
+}
+
+/** Whether any of the monster's shown attacks will hit this tile. */
+export const aimedAt = (s: BattleState, tile: number): boolean => s.monster.aims?.some((a) => a.includes(tile)) ?? false;
+
+/**
+ * The monster's shown attacks land (R8.3): each aim hits every standing hero on
+ * its tiles, halved in a suit and halved again for a hero who braced. A hero who
+ * drew its eye (Distract) takes the first aim alone, halved, wherever they stand.
+ */
+function strikeAims(fight: FightDef, s: BattleState): void {
+  const m = s.monster;
+  const aims = m.aims ?? [];
+  m.aims = [];
+  const distractor = s.heroes.find((h) => !h.down && colourIndex(h) === m.distractedBy);
+  m.distractedBy = -1;
+  aims.forEach((aim, k) => {
+    const targets = k === 0 && distractor ? [distractor] : s.heroes.filter((h) => !h.down && aim.includes(h.tile!));
+    for (const target of targets) {
+      let dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
+      if (k === 0 && distractor) dmg = halve(dmg);
+      if (target.morphed) dmg = halve(dmg);
+      if (target.guard) dmg = halve(dmg);
+      if (m.shield > 0) {
+        m.shield -= 1;
+        dmg = halve(dmg);
+        s.events.push({ e: 'shielded', dmg });
+      }
+      hurt(s, target, dmg);
+    }
+  });
+}
+
+/** The standing hero nearest the monster (ties to the earlier colour). */
+function nearestHero(s: BattleState): HeroState | undefined {
+  let best: HeroState | undefined;
+  for (const h of s.heroes) {
+    if (h.down) continue;
+    if (!best || distance(h.tile!, s.monster.tile!) < distance(best.tile!, s.monster.tile!)) best = h;
+  }
+  return best;
+}
+
+/** The monster walks up to its steps toward the nearest hero and turns to face them. */
+function stalk(fight: FightDef, s: BattleState): void {
+  const target = nearestHero(s);
+  if (!target) return;
+  const heights = setOf(fight)!.heights;
+  const blocked = new Set(s.heroes.filter((h) => !h.down).map((h) => h.tile!));
+  let at = s.monster.tile!;
+  for (let k = 0; k < GRID.monsterMove; k++) {
+    const next = stepToward(heights, at, target.tile!, blocked);
+    if (next < 0) break;
+    at = next;
+  }
+  s.monster.tile = at;
+  s.monster.facing = facingToward(at, target.tile!);
+}
+
+/** The monster marks the tiles its next attacks will hit, one aim per attack, each at a hero picked from the battle's generator. */
+function takeAim(fight: FightDef, s: BattleState, was = s.monster.tile!): void {
+  const from = s.monster.tile!;
+  const standing = s.heroes.filter((h) => !h.down);
+  const aims: number[][] = [];
+  for (let k = 0; k < fight.monster.attacks && standing.length > 0; k++) {
+    const t = standing[roll(s, 0, standing.length - 1)]!.tile!;
+    const d = facingToward(from, t);
+    let tiles: number[];
+    switch (fight.monster.pattern ?? 'single') {
+      case 'single':
+        tiles = [t];
+        break;
+      case 'line':
+        tiles = [stepFrom(t, ((d + 2) % 4) as Facing), t, stepFrom(t, d)];
+        break;
+      case 'cross':
+        tiles = [t, ...neighbours(t)];
+        break;
+      case 'cone':
+        tiles = [t, stepFrom(t, d), stepFrom(t, ((d + 1) % 4) as Facing), stepFrom(t, ((d + 3) % 4) as Facing)];
+        break;
+      case 'pair': {
+        const other = standing.length > 1 ? standing.filter((h) => h.tile !== t)[roll(s, 0, standing.length - 2)]!.tile! : t;
+        tiles = other === t ? [t] : [t, other];
+        break;
+      }
+    }
+    aims.push([...new Set(tiles.filter((x) => x >= 0 && x !== from))].sort((a, b) => a - b));
+  }
+  s.monster.aims = aims;
+  s.events.push({ e: 'stalk', from: was, to: from, aims: aims.map((a) => [...a]) });
 }
 
 function win(fight: FightDef, s: BattleState, blow: Blow): void {
@@ -573,7 +681,7 @@ function clone(s: BattleState): BattleState {
     ...(s.reel ? { reel: [...s.reel] } : {}),
     ...(s.freshMixes ? { freshMixes: [...s.freshMixes] } : {}),
     heroes: s.heroes.map((h) => ({ ...h })),
-    monster: { ...s.monster },
+    monster: { ...s.monster, ...(s.monster.aims ? { aims: s.monster.aims.map((a) => [...a]) } : {}) },
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
   };
 }

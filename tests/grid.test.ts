@@ -259,3 +259,74 @@ describe('facing, height and hit chances', () => {
     expect(hashState(a)).toBe(hashState(b));
   });
 });
+
+describe('shown targets', () => {
+  const dmgTo = (s: BattleState, hero: number) =>
+    s.events.filter((e) => e.e === 'monster-hit' && e.target === hero).reduce((n, e) => n + (e as { dmg: number }).dmg, 0);
+  /** Ends the round with both heroes doing `act` where they stand. */
+  const endRound = (s: BattleState, act: 'play' | 'guard' = 'play'): BattleState =>
+    rules.step(rules.step(s, { hero: 0, act }), { hero: 1, act });
+
+  it('marks one aim per attack before the round starts, each over a hero', () => {
+    const s = rules.init(5);
+    expect(s.monster.aims).toHaveLength(FIGHTS.duo!.monster.attacks);
+    const heroTiles = s.heroes.map((h) => h.tile!);
+    for (const aim of s.monster.aims!) expect(aim.some((t) => heroTiles.includes(t))).toBe(true);
+  });
+
+  it('hits only the heroes standing on an aimed tile', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = rules.init(seed);
+      const after = endRound(s);
+      s.heroes.forEach((h, i) => {
+        const aimed = s.monster.aims!.some((a) => a.includes(h.tile!));
+        expect(dmgTo(after, i) > 0).toBe(aimed);
+      });
+    }
+  });
+
+  it('halves the hit on a hero who braced', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = rules.init(seed);
+      const open = dmgTo(endRound(s, 'play'), 0);
+      const braced = dmgTo(endRound(s, 'guard'), 0);
+      if (open > 0) expect(braced).toBe(Math.max(1, open >> 1));
+    }
+  });
+
+  it('pays a hero who steps out of an aimed tile, and spares them', () => {
+    let checked = 0;
+    for (let seed = 1; seed <= 30 && checked < 5; seed++) {
+      const s = rules.init(seed);
+      const red = s.heroes[0]!;
+      if (!s.monster.aims!.some((a) => a.includes(red.tile!))) continue;
+      const safe = movesFor(gridDuo, s, red).find((t) => !s.monster.aims!.some((a) => a.includes(t)));
+      if (safe === undefined) continue;
+      const moved = rules.step(s, { hero: 0, act: 'move', to: safe });
+      expect(moved.events.some((e) => e.e === 'ratings' && e.why === 'dodge')).toBe(true);
+      const after = rules.step(rules.step(moved, { hero: 0, act: 'play' }), { hero: 1, act: 'play' });
+      if (!s.monster.aims!.some((a) => a.includes(safe)) && after.monster.distractedBy === -1) expect(dmgTo(after, 0)).toBe(0);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('walks the monster toward the nearest hero after it attacks, and aims again', () => {
+    const s = rules.init(2);
+    const before = Math.min(...s.heroes.map((h) => distance(h.tile!, s.monster.tile!)));
+    const after = endRound(s);
+    const now = Math.min(...after.heroes.map((h) => distance(h.tile!, after.monster.tile!)));
+    expect(now).toBeLessThan(before);
+    expect(after.events.some((e) => e.e === 'stalk')).toBe(true);
+    expect(after.monster.aims).toHaveLength(FIGHTS.duo!.monster.attacks);
+  });
+
+  it('sends the first aim at a hero who drew its eye, wherever they stand', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const s = rules.init(seed);
+      const after = rules.step(rules.step(s, { hero: 1, act: 'distract' }), { hero: 0, act: 'play' });
+      expect(dmgTo(after, 1)).toBeGreaterThan(0);
+      if (!s.monster.aims!.slice(1).some((a) => a.includes(s.heroes[0]!.tile!))) expect(dmgTo(after, 0)).toBe(0);
+    }
+  });
+});
