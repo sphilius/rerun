@@ -468,5 +468,6 @@ export function reportRows(report: import('../../sim/episode').ReportCard): [str
     ['Damage taken', `${report.damageTaken} HP`],
     ['City damage', String(report.cityDamage)],
     ['Buildings saved', `${report.buildingsSaved} saved, ${report.buildingsLost} lost`],
+    ...(report.greylings ? [['Greylings', `${report.greylings.met.length} met, ${report.greylings.lost.length} destroyed (they will not come home)`] as [string, string]] : []),
   ];
 }

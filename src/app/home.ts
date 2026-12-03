@@ -117,8 +117,8 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
       season.watched === 0
         ? `Season 1 · ${season.aired} episodes streaming now`
         : season.complete
-          ? `Season 1 complete · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}${season.ending ? ` · ${ENDING_NAMES[season.ending]}` : ''}`
-          : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}`,
+          ? `Season 1 complete · ${season.watched} of ${season.aired} episodes watched · season score ${season.score}${season.ending ? ` · ${ENDING_NAMES[season.ending]}` : ''} · ${season.comingHome} of 213 coming home`
+          : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score} · ${season.comingHome} of 213 coming home`,
     ),
     ...(season.watched > 0 ? [text('hc-garage', budgetLine(loadSave()))] : []),
   );

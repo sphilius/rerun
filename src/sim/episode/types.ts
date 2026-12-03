@@ -68,6 +68,12 @@ export interface ReportCard {
   cityDamage: number;
   buildingsSaved: number;
   buildingsLost: number;
+  /**
+   * R8.13, who comes home: the ids of the Greylings this run met on the board
+   * in its won fights, and of those it destroyed (finished for the cameras).
+   * Only the destroyed never come home. Absent in an episode with no squads.
+   */
+  greylings?: { met: number[]; lost: number[] };
   /** R6: the ending chosen in an episode that ends on a choice; absent otherwise, so earlier episodes hash as before. */
   ending?: Ending;
   /** R6: the record-ratings bonus, already counted in `ratings`. */

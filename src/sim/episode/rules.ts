@@ -130,7 +130,11 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     ...prev,
     seeds: [...prev.seeds],
     phaseScores: [...prev.phaseScores],
-    report: { ...prev.report, mixesFound: [...prev.report.mixesFound] },
+    report: {
+      ...prev.report,
+      mixesFound: [...prev.report.mixesFound],
+      ...(prev.report.greylings ? { greylings: { met: [...prev.report.greylings.met], lost: [...prev.report.greylings.lost] } } : {}),
+    },
   };
   if (isNext(input)) {
     if (!awaitingNext(s)) throw new IllegalInput('nothing to go on from');
@@ -176,6 +180,7 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
   noteStep(s);
   const outcome = phaseOutcome(s);
   if (outcome === 'won') {
+    if (s.battle?.squads?.length) noteGreylings(s.report, s.battle.squads);
     s.report.ratings += score;
     s.banked += score;
     s.phaseScores.push(score);
@@ -201,6 +206,18 @@ export function emptyReport(): ReportCard {
     buildingsSaved: 0,
     buildingsLost: 0,
   };
+}
+
+/** R8.13: the fates of a won fight's Greylings, onto the report card (a retaken fight's are forgotten with it). */
+function noteGreylings(r: ReportCard, squads: readonly { bodies: readonly { id: number; fate: string }[] }[]): void {
+  const g = (r.greylings ??= { met: [], lost: [] });
+  for (const q of squads)
+    for (const b of q.bodies) {
+      if (!g.met.includes(b.id)) g.met.push(b.id);
+      if (b.fate === 'destroyed' && !g.lost.includes(b.id)) g.lost.push(b.id);
+    }
+  g.met.sort((a, b) => a - b);
+  g.lost.sort((a, b) => a - b);
 }
 
 /** Adds what the last input did to the report card, from the phase's events. */
