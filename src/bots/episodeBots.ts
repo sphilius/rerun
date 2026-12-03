@@ -1,7 +1,7 @@
 import { LINE_SECONDS } from '../story/season';
 import { seedRng, type RngState } from '../sim/rng';
 import { episodeInputs, episodeRules, isChoice, isGiantInput, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
-import { greedyBot, randomBot, secondsFor, spread, styleBot, type Bot, type Spread } from './bots';
+import { attacksIn, greedyBot, randomBot, secondsFor, spread, styleBot, type Bot, type Spread } from './bots';
 import { chooseGiant, greedyGiant, randomGiant, styleGiant, type GiantBot } from './giantBots';
 
 /** A whole-episode player: one battle bot and one giant bot, going on after a won phase and retrying a lost one whenever it may. */
@@ -77,7 +77,7 @@ export function phaseTimes(ep: EpisodeDef, run: EpisodeRun, seed: number): Phase
     t.inputs += 1;
     if ('act' in input && input.act === 'move') t.moves += 1;
     t.monsterAttacks +=
-      (state.battle?.events.filter((e) => e.e === 'monster-hit' || e.e === 'squad-attack').length ?? 0) +
+      (state.battle ? attacksIn(state.battle.events) : 0) +
       (state.giant?.events.filter((e) => e.e === 'giant-hit').length ?? 0);
   }
   for (const t of out) t.minutes = secondsFor(t.inputs, t.monsterAttacks, t.moves) / 60;

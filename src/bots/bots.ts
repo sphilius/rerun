@@ -16,6 +16,7 @@ import {
   RERUN,
   roundsToGimmick,
   suitOf,
+  type BattleEvent,
   type BattleInput,
   type BattleState,
   type FightDef,
@@ -244,6 +245,24 @@ export const SECONDS_PER_MONSTER_INPUT = 1.5;
 /** R8.7: a move on the board is a click on a tile and a short walk, part of the same turn as the action that follows. */
 export const SECONDS_PER_MOVE = 2.5;
 
+/**
+ * The monster attacks a list of events shows, one playback each: every hit off
+ * the board, every squad attack, and on the board one per shown aim that
+ * landed (R8.10: its hits play at once).
+ */
+export function attacksIn(events: readonly BattleEvent[]): number {
+  const aims = new Set<number>();
+  let n = 0;
+  for (const e of events) {
+    if (e.e === 'squad-attack') n += 1;
+    else if (e.e === 'monster-hit') {
+      if (e.aim === undefined) n += 1;
+      else aims.add(e.aim);
+    }
+  }
+  return n + aims.size;
+}
+
 export function secondsFor(inputs: number, monsterAttacks: number, moves = 0): number {
   return (
     (inputs - moves) * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) +
@@ -271,7 +290,7 @@ export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
     [input, rng] = bot.choose(state, fight, rng);
     inputs.push(input);
     state = rules.step(state, input);
-    monsterAttacks += state.events.filter((e) => e.e === 'monster-hit' || e.e === 'squad-attack').length;
+    monsterAttacks += attacksIn(state.events);
   }
   const moves = inputs.filter((i) => i.act === 'move').length;
   return {

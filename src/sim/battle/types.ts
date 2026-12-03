@@ -128,7 +128,8 @@ export type BattleEvent =
   | { e: 'play'; hero: number; meter: number; pose: boolean }
   | { e: 'distract'; hero: number }
   | { e: 'heal'; hero: number; target: number; amount: number }
-  | { e: 'monster-hit'; target: number; dmg: number }
+  /** On the board (R8.10), `aim` is which shown aim landed it: the hits of one aim play together. */
+  | { e: 'monster-hit'; target: number; dmg: number; aim?: number }
   | { e: 'suit-break'; hero: number }
   | { e: 'down'; hero: number }
   | { e: 'round'; round: number; meter: number }

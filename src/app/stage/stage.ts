@@ -810,7 +810,37 @@ export class Stage {
 
   /** Plays cues one after another. Resolves when the last one ends. */
   async play(cues: readonly Cue[]): Promise<void> {
-    for (const cue of cues) await this.playOne(cue);
+    for (const group of playGroups(cues)) {
+      if (group.length === 1) await this.playOne(group[0]!);
+      else await this.aimLands(group);
+    }
+  }
+
+  /** R8.10: the hits of one shown aim land together: the monster slams down on its tiles and every hero in them flinches at once. */
+  private async aimLands(hits: readonly Cue[]): Promise<void> {
+    if (!this.monster) return;
+    const sound = cueSound(hits[0]!);
+    if (sound) void this.wait(sound.delayMs).then(() => audio.sfx(sound.use));
+    act(this.monster, 'attack', 0.7);
+    const y = this.monster.position.y;
+    await Promise.all([
+      this.tween(460, (k) => (this.monster!.position.y = y + Math.sin(k * Math.PI) * 0.9)),
+      this.wait(230).then(() =>
+        Promise.all(
+          hits.map((c) => {
+            const rig = c.kind === 'monster-hit' ? this.heroes[c.target] : null;
+            if (!rig) return undefined;
+            act(rig.group, 'hit', 0.6);
+            return this.pulse(this.skin(rig), 0xff2222, 300);
+          }),
+        ),
+      ),
+    ]);
+    for (const c of hits) {
+      const rig = c.kind === 'monster-hit' ? this.heroes[c.target] : null;
+      if (rig && c.kind === 'monster-hit') this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${c.dmg}`, '#ff6b6b');
+    }
+    for (const c of hits) if (c.kind !== 'monster-hit') await this.playOne(c);
   }
 
   private async playOne(cue: Cue): Promise<void> {
@@ -1144,6 +1174,19 @@ export class Stage {
         return;
     }
   }
+}
+
+/** Cues in playing order, with the hits of one shown aim gathered to play at once (other cues one by one). */
+export function playGroups(cues: readonly Cue[]): Cue[][] {
+  const out: Cue[][] = [];
+  for (const c of cues) {
+    const last = out[out.length - 1];
+    const head = last?.[0];
+    const inAim = head?.kind === 'monster-hit' && head.aim !== undefined;
+    if (inAim && ((c.kind === 'monster-hit' && c.aim === head.aim) || c.kind === 'suit-break' || c.kind === 'hero-down')) last!.push(c);
+    else out.push([c]);
+  }
+  return out;
 }
 
 /** The word on the building's sign: HOSPITAL for St. Lumen's, else the name's first word. */

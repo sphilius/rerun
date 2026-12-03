@@ -287,7 +287,7 @@ export type Cue =
   | { kind: 'hero-distract'; hero: number }
   | { kind: 'mix'; hero: number; partner: number; hex: string; dmg: number }
   | { kind: 'finale'; dmg: number }
-  | { kind: 'monster-hit'; target: number; dmg: number }
+  | { kind: 'monster-hit'; target: number; dmg: number; aim?: number }
   | { kind: 'hero-down'; hero: number }
   | { kind: 'suit-break'; hero: number }
   | { kind: 'arrive'; hero: number }
@@ -335,7 +335,7 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'finale':
         return [{ kind: 'finale', dmg: e.dmg }];
       case 'monster-hit':
-        return [{ kind: 'monster-hit', target: e.target, dmg: e.dmg }];
+        return [e.aim === undefined ? { kind: 'monster-hit', target: e.target, dmg: e.dmg } : { kind: 'monster-hit', target: e.target, dmg: e.dmg, aim: e.aim }];
       case 'down':
         return [{ kind: 'hero-down', hero: e.hero }];
       case 'suit-break':

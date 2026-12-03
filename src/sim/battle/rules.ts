@@ -678,7 +678,7 @@ function strikeAims(fight: FightDef, s: BattleState): void {
         dmg = halve(dmg);
         s.events.push({ e: 'shielded', dmg });
       }
-      hurt(s, target, dmg);
+      hurt(s, target, dmg, k);
     }
   });
 }
@@ -789,10 +789,10 @@ function heal(hero: HeroState, amount: number): number {
   return gained;
 }
 
-function hurt(s: BattleState, hero: HeroState, dmg: number): void {
+function hurt(s: BattleState, hero: HeroState, dmg: number, aim?: number): void {
   const c = colourIndex(hero);
   hero.hp -= dmg;
-  s.events.push({ e: 'monster-hit', target: c, dmg });
+  s.events.push(aim === undefined ? { e: 'monster-hit', target: c, dmg } : { e: 'monster-hit', target: c, dmg, aim });
   if (hero.hp > 0) return;
   if (hero.morphed) {
     hero.morphed = false;

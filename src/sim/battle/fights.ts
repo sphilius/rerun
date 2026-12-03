@@ -82,12 +82,12 @@ export const EXTRAS_HP = 12;
 
 /** The R1 test fights: the Pilot (Red alone, Blue runs in), the pair, the pair plus Yellow, and the whole team. */
 export const FIGHTS: Record<string, FightDef> = {
-  pilot: fight('pilot', ['red', 'blue'], laughTrack(66, 1), MAX_ROUNDS, { blue: 4 }, { set: 'backlot' }),
+  pilot: fight('pilot', ['red', 'blue'], laughTrack(74, 1), MAX_ROUNDS, { blue: 4 }, { set: 'backlot' }),
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS, undefined, { set: 'stage4' }),
   trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(100, 2), MAX_ROUNDS, undefined, { set: 'stage4' }),
   recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(88, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: [1] }),
   /** Episode 3: Cal, Ingrid and Dolly; Leon runs in at round 3, for his cut. */
-  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(86, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: [2, 3] }),
+  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(68, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: [2, 3] }),
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(185, 3), MAX_ROUNDS, undefined, { set: 'stage4' }),
   /** Episode 4 (R6): all five for the first time; Keisha runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
   rerun: {

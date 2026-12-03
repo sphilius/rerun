@@ -54,3 +54,31 @@ describe('the board on the stage (R8.8)', () => {
     expect(battleCues(s.events).some((c) => c.kind === 'stalk' && Array.isArray(c.aims))).toBe(true);
   });
 });
+
+describe('one aim, one playback (R8.10)', async () => {
+  const { attacksIn } = await import('../src/bots/bots');
+  const { playGroups } = await import('../src/app/stage/stage');
+
+  it('counts an aim that hits three heroes as one monster attack, and every squad attack on its own', () => {
+    expect(
+      attacksIn([
+        { e: 'monster-hit', target: 0, dmg: 3, aim: 0 },
+        { e: 'monster-hit', target: 1, dmg: 3, aim: 0 },
+        { e: 'monster-hit', target: 2, dmg: 3, aim: 1 },
+        { e: 'squad-attack', squad: 0, target: 1, dmg: 2 },
+        { e: 'monster-hit', target: 1, dmg: 3 },
+      ]),
+    ).toBe(4);
+  });
+
+  it("plays one aim's hits (and the suit breaks they cause) together", () => {
+    const groups = playGroups([
+      { kind: 'monster-hit', target: 0, dmg: 3, aim: 0 },
+      { kind: 'suit-break', hero: 0 },
+      { kind: 'monster-hit', target: 1, dmg: 3, aim: 0 },
+      { kind: 'monster-hit', target: 2, dmg: 3, aim: 1 },
+      { kind: 'won' },
+    ]);
+    expect(groups.map((g) => g.length)).toEqual([3, 1, 1]);
+  });
+});
