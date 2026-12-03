@@ -1,11 +1,15 @@
 import { loadSave, setPrepared, writeSave, type SaveData } from '../save/save';
-import { PARTS, SLOTS, SLOT_NAMES, loadoutCode, loadoutOf, titanFor, type PartDef } from '../sim/garage';
-import type { GiantDef } from '../sim/giant';
+import { FORMS, PARTS, SLOTS, SLOT_NAMES, loadoutCode, loadoutOf, titanFor, type FormDef, type PartDef } from '../sim/garage';
+import type { FitInput, GiantDef } from '../sim/giant';
 import { SHOW } from '../story';
 import { AUTO_BOT } from './autodrive';
 import { onAbort, ExitToHome, type Session } from './pause';
 import { stopwatch } from './timings';
-import { buyPart, canBuy, fitLoadout, garageBooks, openingLoadout, owns } from './view/garage';
+import { buyPart, canBuy, canBuyForm, fitLoadout, garageBooks, openingForm, openingLoadout, owns, ownsForm, pickForm } from './view/garage';
+import { CAST } from '../story';
+
+/** R10: the keys of the form bays, left to right. */
+const BAY_KEYS = ['q', 'w', 'e', 'r', 't', 'y'] as const;
 
 /**
  * The Garage (R5.5): bolt on what the ratings paid for. Three slots, three
@@ -14,15 +18,19 @@ import { buyPart, canBuy, fitLoadout, garageBooks, openingLoadout, owns } from '
  * Esc pauses. Since R8.15 (owner, 2 Dec) it opens at the end of an episode,
  * after the fight and before the stinger (`after`), and the next giant fight
  * launches with what was fitted; it opens before a fight only for a save that
- * has never been to it.
+ * has never been to it. R10: where the fight has forms, a row of bays picks
+ * the form the mechs lock into (Q to Y); a bay the budget covers opens and is
+ * picked.
  */
-export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, after = false): Promise<number> {
+export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, after = false): Promise<FitInput> {
   ensureStyles();
   const card = document.createElement('div');
   card.className = 'rr-panel rr-garage';
   root.appendChild(card);
   let save = loadSave();
   let fitted = openingLoadout(save);
+  let form = openingForm(save, def);
+  const forms = (def.forms ?? []).map((k) => FORMS[k]!);
   const timed = stopwatch('garage');
 
   const keep = (next: SaveData) => {
@@ -46,9 +54,17 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
     draw();
   };
 
+  const choose = (f: FormDef) => {
+    const next = pickForm(save, f);
+    if (next === save && !ownsForm(save, f)) return;
+    keep(next);
+    form = FORMS.indexOf(f);
+    draw();
+  };
+
   const draw = () => {
     const books = garageBooks(save);
-    const built = titanFor(def, fitted);
+    const built = titanFor(def, fitted, form);
     card.innerHTML = '';
     card.append(
       text('rr-g-where', after ? 'The Garage, after the fight' : 'The Garage'),
@@ -78,6 +94,26 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
       grid.appendChild(col);
     });
     card.appendChild(grid);
+    if (forms.length) {
+      card.appendChild(text('rr-label', 'Mecha bays: the form the mechs lock into'));
+      const bays = document.createElement('div');
+      bays.className = 'rr-g-bays';
+      forms.forEach((f, i) => {
+        const on = FORMS.indexOf(f) === form;
+        const have = ownsForm(save, f);
+        const affordable = canBuyForm(save, f);
+        const b = document.createElement('button');
+        b.className = `rr-g-part rr-g-bay${on ? ' fitted' : ''}${!have && !affordable ? ' short' : ''}`;
+        b.dataset.form = f.id;
+        b.disabled = !have && !affordable;
+        const price = f.cost === 0 ? 'Free' : have ? 'Open' : affordable ? `Open for ${f.cost}` : `Needs ${f.cost}`;
+        const crew = f.mechs.map((c) => CAST[c]!.colour).join(' + ');
+        b.append(text('rr-g-key', BAY_KEYS[i]!.toUpperCase()), text('rr-g-name', f.name), text('rr-g-price', on ? `Locked in · ${price}` : price), text('rr-g-does', f.does), text('rr-g-from', crew));
+        b.onclick = () => choose(f);
+        bays.appendChild(b);
+      });
+      card.appendChild(bays);
+    }
     const t = built.titan;
     card.append(
       text('rr-g-titan', built.titan.name),
@@ -106,7 +142,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
       keep(setPrepared(save));
       off();
       cleanup();
-      resolve(fitted);
+      resolve(form === undefined ? { titan: 'fit', loadout: fitted } : { titan: 'fit', loadout: fitted, form });
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return session?.pause();
@@ -114,6 +150,8 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
         e.preventDefault();
         return finish();
       }
+      const bay = BAY_KEYS.indexOf(e.key.toLowerCase() as (typeof BAY_KEYS)[number]);
+      if (bay >= 0 && forms[bay]) return choose(forms[bay]!);
       const n = Number(e.key);
       if (Number.isInteger(n) && n >= 1 && n <= 9) {
         const slot = SLOTS[Math.floor((n - 1) / 3)]!;
@@ -122,19 +160,21 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
     };
     window.addEventListener('keydown', onKey);
     draw();
-    if (AUTO_BOT) void autoFit(def).then((want) => {
+    if (AUTO_BOT) void autoFit(def).then(({ parts: want, form: f }) => {
       for (const p of want) pick(p);
+      if (f !== undefined) choose(FORMS[f]!);
       window.setTimeout(finish, 60);
     });
   });
 }
 
 /** The auto-driving bot buys and fits what its giant bot would fit, part by part, keeping the foam part where the budget falls short. */
-async function autoFit(def: GiantDef): Promise<PartDef[]> {
+async function autoFit(def: GiantDef): Promise<{ parts: PartDef[]; form?: number }> {
   const [{ EPISODE_BOTS }, { seedRng }, { partsOf }] = await Promise.all([import('../bots/episodeBots'), import('../sim/rng'), import('../sim/garage')]);
   const bot = EPISODE_BOTS.find((b) => b.name === AUTO_BOT) ?? EPISODE_BOTS[EPISODE_BOTS.length - 1]!;
   const [loadout] = bot.giant.fit(def, seedRng(1));
-  return partsOf(loadout);
+  const form = bot.giant.form?.(def);
+  return form === undefined ? { parts: partsOf(loadout) } : { parts: partsOf(loadout), form };
 }
 
 function text(cls: string, t: string): HTMLElement {
@@ -166,6 +206,7 @@ function ensureStyles(): void {
 .rr-g-price { font-size: 12px; color: #ffd27a; }
 .rr-g-does { font-size: 13px; opacity: 0.9; }
 .rr-g-from { font-size: 11px; opacity: 0.6; font-style: italic; }
+.rr-g-bays { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; width: min(1100px, 94vw); }
 .rr-g-titan { font-weight: 800; font-size: clamp(15px, 1.6vw, 20px); text-align: center; }
 .rr-g-stats { font-size: 13px; opacity: 0.85; }
 .rr-g-go { font: 700 15px system-ui, sans-serif; padding: 9px 18px; border-radius: 8px; cursor: pointer; }

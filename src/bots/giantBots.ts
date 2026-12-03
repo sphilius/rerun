@@ -1,6 +1,6 @@
 import { nextInt, seedRng, type RngState } from '../sim/rng';
 import { finisherOpen, giantDefFor, giantInputs, giantRules, isFit, needsFit, type GiantDef, type GiantInput, type GiantState } from '../sim/giant';
-import { LOADOUTS, loadoutFromIds } from '../sim/garage';
+import { LOADOUTS, formIndex, loadoutFromIds, type FormId } from '../sim/garage';
 import { SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, spread, type Spread } from './bots';
 
 /**
@@ -12,6 +12,14 @@ export interface GiantBot {
   name: string;
   choose(state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState];
   fit(def: GiantDef, rng: RngState): [number, RngState];
+  /** R10: the form it locks the mechs into, where the fight offers forms; absent or undefined is the fight's default. */
+  form?(def: GiantDef): number | undefined;
+}
+
+/** R10: the first of `likes` that the fight offers, else its default. */
+export function likedForm(def: GiantDef, likes: readonly FormId[]): number | undefined {
+  if (!def.forms?.length) return undefined;
+  return likes.map(formIndex).find((k) => def.forms!.includes(k)) ?? def.forms[0]!;
 }
 
 /** R5 loadouts (src/sim/garage): what each kind of player fits. */
@@ -22,7 +30,8 @@ export const SHOWY_LOADOUT = loadoutFromIds({ arms: 'wrecking-arm', body: 'steel
 export function chooseGiant(bot: GiantBot, state: GiantState, def: GiantDef, rng: RngState): [GiantInput, RngState] {
   if (needsFit(def, state)) {
     const [loadout, next] = bot.fit(def, rng);
-    return [{ titan: 'fit', loadout }, next];
+    const form = bot.form?.(def);
+    return [form === undefined ? { titan: 'fit', loadout } : { titan: 'fit', loadout, form }, next];
   }
   return bot.choose(state, giantDefFor(def, state), rng);
 }
