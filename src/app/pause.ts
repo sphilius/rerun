@@ -4,6 +4,7 @@
  * Evermore aborts the episode's session, and every screen waiting on the
  * player rejects with ExitToHome and cleans up (progress is already saved).
  */
+import { AUTO_BOT } from './autodrive';
 export class ExitToHome extends Error {
   constructor() {
     super('back to Evermore');
@@ -57,6 +58,8 @@ export function startSession(root: HTMLElement, opts: PauseOptions): Session & {
   let idle = 0;
   const arm = () => {
     clearTimeout(idle);
+    // A bot under `?bot=` never touches a key, so three idle minutes would pause a long bot run (the browser check's finale).
+    if (AUTO_BOT) return;
     if (!ctrl.signal.aborted) idle = window.setTimeout(() => pause('idle'), opts.idleMs ?? IDLE_MS);
   };
   const activity = () => {
