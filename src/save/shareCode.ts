@@ -5,17 +5,20 @@ import type { Replay } from '../sim/core';
  * survives being typed, read aloud or put in a QR code. Layout:
  *
  *   [format u8][rules id: len u8 + ASCII][rules version u8][seed u32 BE]
- *   [input count: varint][inputs: one byte each][CRC-16 over everything before it]
+ *   [input count: varint][inputs: one or more bytes each][CRC-16 over everything before it]
+ *
+ * Format 2 (R8.6) lets an input take more than one byte (a move on the board is
+ * two). A format 1 code, from before the grid battle, is refused.
  *
  * The checksum catches typos only. Cheating is caught elsewhere: the server
  * re-runs every replay before it accepts a score.
  */
-export const SHARE_FORMAT = 1;
+export const SHARE_FORMAT = 2;
 
-/** Maps a ruleset's inputs to single bytes and back. */
+/** Maps a ruleset's inputs to bytes and back. An input is usually one byte; `decode` calls `take` for any further bytes of the same input. */
 export interface InputCodec<I> {
-  encode(input: I): number;
-  decode(byte: number): I;
+  encode(input: I): number | number[];
+  decode(byte: number, take?: () => number): I;
 }
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -39,9 +42,11 @@ export function encodeShareCode<I>(replay: Replay<I>, codec: InputCodec<I>): str
   bytes.push((seed >>> 24) & 255, (seed >>> 16) & 255, (seed >>> 8) & 255, seed & 255);
   pushVarint(bytes, replay.inputs.length);
   for (const input of replay.inputs) {
-    const b = codec.encode(input);
-    if (!Number.isInteger(b) || b < 0 || b > 255) throw new Error(`input encodes to ${b}, not a byte`);
-    bytes.push(b);
+    const enc = codec.encode(input);
+    for (const b of Array.isArray(enc) ? enc : [enc]) {
+      if (!Number.isInteger(b) || b < 0 || b > 255) throw new Error(`input encodes to ${b}, not a byte`);
+      bytes.push(b);
+    }
   }
   const crc = crc16(bytes);
   bytes.push(crc >>> 8, crc & 255);
@@ -62,6 +67,7 @@ export function decodeShareCode<I>(code: string, codec: InputCodec<I>): Replay<I
     return b;
   };
   const format = take();
+  if (format < SHARE_FORMAT) throw new BadShareCode('this code was made with an older version of the game');
   if (format !== SHARE_FORMAT) throw new BadShareCode(`unknown code format ${format}`);
   const idLen = take();
   let rules = '';
@@ -77,9 +83,10 @@ export function decodeShareCode<I>(code: string, codec: InputCodec<I>): Replay<I
     shift += 7;
     if (shift > 21) throw new BadShareCode('input count is too large');
   }
-  if (body.length - i !== count) throw new BadShareCode('input count does not match the code length');
+  if (body.length - i < count) throw new BadShareCode('input count does not match the code length');
   const inputs: I[] = [];
-  for (let k = 0; k < count; k++) inputs.push(codec.decode(take()));
+  for (let k = 0; k < count; k++) inputs.push(codec.decode(take(), take));
+  if (i !== body.length) throw new BadShareCode('input count does not match the code length');
   return { rules, version, seed, inputs };
 }
 

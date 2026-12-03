@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 2;
+export const BATTLE_VERSION = 3;
 
 export const TUNING = {
   heroHp: 30,

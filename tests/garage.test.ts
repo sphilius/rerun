@@ -175,7 +175,7 @@ describe('the Garage in the giant fight', () => {
 
   it('writes a fit as one share-code byte and reads it back', () => {
     for (let loadout = 0; loadout < LOADOUTS; loadout++) {
-      const b = episodeCodec.encode({ titan: 'fit', loadout });
+      const b = episodeCodec.encode({ titan: 'fit', loadout }) as number;
       expect(b).toBe(FIT_BASE + loadout);
       expect(episodeCodec.decode(b)).toEqual({ titan: 'fit', loadout });
     }

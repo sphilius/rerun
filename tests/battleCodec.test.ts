@@ -2,10 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { IllegalInput, runReplay, type Replay } from '../src/sim/core';
 import { nextInt, seedRng } from '../src/sim/rng';
 import { FIGHTS, battleRules, legalInputs, type BattleInput } from '../src/sim/battle';
-import { battleCodec } from '../src/save/battleCodec';
+import { MOVE_BASE, battleCodec } from '../src/save/battleCodec';
 import { BadShareCode, decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 
 const full = battleRules(FIGHTS.full!);
+
+/** Encodes an input and decodes its bytes again. */
+function roundTrip(input: BattleInput): BattleInput {
+  const enc = battleCodec.encode(input);
+  const bytes = Array.isArray(enc) ? enc : [enc];
+  let k = 1;
+  return battleCodec.decode(bytes[0]!, () => bytes[k++]!);
+}
 
 /** A random legal fight, recording every legal input seen on the way. */
 function play(seed: number, seen?: BattleInput[]): Replay<BattleInput> {
@@ -31,7 +39,7 @@ describe('battle input codec', () => {
       { hero: 4, act: 'heal', target: 0 },
     ];
     for (let seed = 0; seed < 40; seed++) play(seed, seen);
-    for (const input of seen) expect(battleCodec.decode(battleCodec.encode(input))).toEqual(input);
+    for (const input of seen) expect(roundTrip(input)).toEqual(input);
   });
 
   it('decodes each byte to one well-formed input or refuses it', () => {
@@ -39,15 +47,17 @@ describe('battle input codec', () => {
     for (let b = 0; b < 256; b++) {
       let input: BattleInput;
       try {
-        input = battleCodec.decode(b);
+        input = battleCodec.decode(b, () => 7);
       } catch (e) {
         expect(e).toBeInstanceOf(BadShareCode);
         continue;
       }
       accepted += 1;
-      expect(battleCodec.encode(input)).toBe(b);
+      const enc = battleCodec.encode(input);
+      expect(Array.isArray(enc) ? enc[0] : enc).toBe(b);
     }
-    expect(accepted).toBe(5 * 15);
+    expect(accepted).toBe(5 * 18 + 5);
+    expect(() => battleCodec.decode(MOVE_BASE, () => 36)).toThrow(BadShareCode);
   });
 
   it('refuses to encode a colour outside the five', () => {
@@ -85,3 +95,70 @@ describe('a real fight through a share code', () => {
     expect(() => runReplay(full, back)).toThrow(IllegalInput);
   });
 });
+
+describe('codec 3: the board', () => {
+  const gridFull = { ...FIGHTS.full!, id: 'grid-codec', set: 'stage4', squads: [1, 2] };
+  const rules = battleRules(gridFull);
+
+  function playGrid(seed: number, seen?: BattleInput[]): Replay<BattleInput> {
+    let state = rules.init(seed);
+    let pick = seedRng(seed + 77);
+    const inputs: BattleInput[] = [];
+    while (!rules.isOver(state)) {
+      const legal = legalInputs(state, gridFull);
+      seen?.push(...legal);
+      let k: number;
+      [k, pick] = nextInt(pick, legal.length);
+      inputs.push(legal[k]!);
+      state = rules.step(state, legal[k]!);
+    }
+    return { rules: rules.id, version: rules.version, seed, inputs };
+  }
+
+  it('round-trips moves, guards and strikes on squads', () => {
+    const seen: BattleInput[] = [];
+    for (let seed = 0; seed < 10; seed++) playGrid(seed, seen);
+    expect(seen.some((i) => i.act === 'move')).toBe(true);
+    expect(seen.some((i) => i.act === 'guard')).toBe(true);
+    expect(seen.some((i) => i.act === 'strike' && i.target)).toBe(true);
+    for (const input of seen) expect(roundTrip(input)).toEqual(input);
+  });
+
+  it('replays a board fight through a share code to the same hash and score', () => {
+    for (const seed of [4, 21]) {
+      const replay = playGrid(seed);
+      const back = decodeShareCode(encodeShareCode(replay, battleCodec), battleCodec);
+      expect(back).toEqual(replay);
+      expect(runReplay(rules, back).hash).toBe(runReplay(rules, replay).hash);
+    }
+  });
+
+  it('refuses a code from before the grid battle with a plain message', () => {
+    expect(() => decodeShareCode(formatOne(), battleCodec)).toThrow(/older version/);
+  });
+});
+
+/** A minimal valid format 1 code (no inputs), as the R1 to R7 builds wrote them. */
+function formatOne(): string {
+  const bytes = [1, 1, 'x'.charCodeAt(0), 1, 0, 0, 0, 1, 0];
+  let crc = 0xffff;
+  for (const b of bytes) {
+    crc ^= b << 8;
+    for (let k = 0; k < 8; k++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  bytes.push(crc >>> 8, crc & 255);
+  const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  let bits = 0;
+  let value = 0;
+  let out = '';
+  for (const b of bytes) {
+    value = (value << 8) | b;
+    bits += 8;
+    while (bits >= 5) {
+      out += ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += ALPHABET[(value << (5 - bits)) & 31];
+  return out;
+}
