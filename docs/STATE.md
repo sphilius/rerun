@@ -228,3 +228,12 @@ Branch `r10-garage` from main 0ca7783. The Mecha Garage and the seven forms. Pla
 | R10.5 | Stage. The giant fight shows the form picked in the bays (`formFor` reads `def.form`, else the fight's default; a giant without forms keeps the R7.19 rule), and the docking shot flies in only that form's mechs (`dockingMechs`: the Siege Shell is the water-beetle and the weevil). The Guardian's domes throw a pale blue shield over the building with a guard clank (cue `domes`). The log names the Siege Shell's drill and the Sky Form's double strike. Tests | Done |
 | R10.6 | Close-out. check:browser plays all four episodes and a shared finale link offline (season 1468; the style bot opened the Guardian's bay). Guidebook R10 section in project files. Merged into main, pushed, Pages republished. | Done |
 <!-- r10-rows -->
+
+## R11
+
+Branch `r11-map` from main 38e5e78. The city map and Greyling sightings. Plan: second-game/r11-plan.md.
+
+| Item | What | State |
+|---|---|---|
+| R11.1 | Districts and sightings in the sim. Six districts of the city (`DISTRICTS`): the four episode sets (Backlot, Funland, Tower, Stage 4) plus the Arcade and the Depot. Eight Greyling sightings (`SIGHTINGS`), two opening after each episode (`openSightings`): a one-phase side fight of two squads at 12 HP for at most 5 rounds, on a district's set, with the crew the story has by then. Each names two roster audience members not met in the episodes. A sighting is an episode def with id `side-<district>-<n>`, so its share code and replay use the episode codec unchanged (`fromRulesId` finds it). Done-when: style and greedy win 90 % or more, random 30 % or less, style's median 5 rounds or fewer. Tests | Done |
+<!-- r11-rows -->

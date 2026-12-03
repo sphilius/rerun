@@ -1,5 +1,6 @@
 import { withAudience, audienceOfRulesId } from './audience';
 import { EPISODES } from './episodes';
+import { sightingById } from './sightings';
 import { reelOfRulesId, takesReel, withReel } from './reel';
 import { episodeRulesId } from './rules';
 import type { EpisodeDef } from './types';
@@ -14,7 +15,7 @@ import type { EpisodeDef } from './types';
 export function episodeFromRulesId(rulesId: string): EpisodeDef | null {
   const m = /^ep-([a-z0-9-]+?)(?:-a[0-9])?(?:-r[a-j]*)?$/.exec(rulesId);
   if (!m) return null;
-  const base = EPISODES[m[1]!];
+  const base = EPISODES[m[1]!] ?? sightingById(m[1]!)?.ep;
   if (!base) return null;
   let ep = withAudience(base, audienceOfRulesId(rulesId));
   const reel = reelOfRulesId(rulesId);
