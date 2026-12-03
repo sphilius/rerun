@@ -8,7 +8,14 @@ export function cueSound(cue: Cue): { use: string; delayMs: number } | null {
   const s = (name: string, delayMs = 0) => ({ use: `sfx:${name}`, delayMs });
   switch (cue.kind) {
     case 'hero-strike':
+    case 'squad-hit':
       return s('strike', 220);
+    case 'team':
+      return s('strike', 120);
+    case 'squad-attack':
+      return s('monster-hit', 200);
+    case 'guard':
+      return s('guard');
     case 'hero-morph':
       return s('morph');
     case 'hero-pose':
