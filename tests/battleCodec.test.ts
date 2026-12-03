@@ -56,7 +56,7 @@ describe('battle input codec', () => {
       const enc = battleCodec.encode(input);
       expect(Array.isArray(enc) ? enc[0] : enc).toBe(b);
     }
-    expect(accepted).toBe(5 * 20 + 5);
+    expect(accepted).toBe(5 * 20 + 5 + 5);
     expect(() => battleCodec.decode(MOVE_BASE, () => 36)).toThrow(BadShareCode);
   });
 

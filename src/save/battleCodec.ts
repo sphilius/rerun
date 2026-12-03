@@ -8,7 +8,9 @@ import { BadShareCode, type InputCodec } from './shareCode';
  * the monster, 1 and 2 strike Greyling squad 1 or 2, 3 morph, 4 play, 5
  * distract, 6 to 10 heal a colour, 11 to 15 mix with a colour, 16 finale, 17
  * guard, 18 and 19 strike violet shard 1 or 2 (R9.2). A move on the board is two bytes: 224 plus the hero, then the tile
- * (0 to 35). Only those bytes decode, so a code can only ever give
+ * (0 to 35). A throw (R9.3) is two bytes too: 229 plus the hero, then who
+ * times 36 plus the tile, where who is an ally's colour (0 to 4) or a squad
+ * (5 or 6). Only those bytes decode, so a code can only ever give
  * well-formed inputs; whether an input is legal is the battle's call when the
  * replay runs.
  */
@@ -21,6 +23,7 @@ const FINALE = 16;
 const SHARD = 18;
 const LAST = 19;
 export const MOVE_BASE = 0xe0;
+export const THROW_BASE = 0xe5;
 
 const colourOk = (c: unknown): c is number => Number.isInteger(c) && (c as number) >= 0 && (c as number) <= 4;
 
@@ -32,6 +35,9 @@ export const battleCodec: InputCodec<BattleInput> = {
       case 'move':
         if (!isTile(input.to)) throw new Error(`tile out of range in ${JSON.stringify(input)}`);
         return [MOVE_BASE + input.hero, input.to];
+      case 'throw':
+        if (!isTile(input.to) || !Number.isInteger(input.who) || input.who < 0 || input.who > 6) throw new Error(`throw out of range in ${JSON.stringify(input)}`);
+        return [THROW_BASE + input.hero, input.who * 36 + input.to];
       case 'strike': {
         const t = input.target ?? 0;
         if (!Number.isInteger(t) || t < 0 || t > 4) throw new Error(`target out of range in ${JSON.stringify(input)}`);
@@ -65,6 +71,13 @@ export const battleCodec: InputCodec<BattleInput> = {
       const to = take ? take() : -1;
       if (!isTile(to)) throw new BadShareCode(`move to ${to} is not a tile`);
       return { hero: byte - MOVE_BASE, act: 'move', to };
+    }
+    if (byte >= THROW_BASE && byte < THROW_BASE + 5) {
+      const n = take ? take() : -1;
+      const who = Math.floor(n / 36);
+      const to = n % 36;
+      if (!Number.isInteger(n) || n < 0 || who > 6) throw new BadShareCode(`throw byte ${n} is not a unit and a tile`);
+      return { hero: byte - THROW_BASE, act: 'throw', who, to };
     }
     const hero = Math.floor(byte / PER_HERO);
     const code = byte % PER_HERO;

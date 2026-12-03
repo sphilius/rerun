@@ -2,12 +2,12 @@ import type { EpisodeInput } from '../sim/episode';
 import { isChoice, isGiantInput, isNext, isRetry } from '../sim/episode';
 import { GIANT_ACTIONS } from '../sim/giant';
 import { LOADOUTS, isLoadout } from '../sim/garage';
-import { MOVE_BASE, battleCodec } from './battleCodec';
+import { MOVE_BASE, THROW_BASE, battleCodec } from './battleCodec';
 import { BadShareCode, type InputCodec } from './shareCode';
 
 /**
  * Episode inputs as bytes. Battle inputs keep their battle bytes (0 to 119,
- * and moves 224 to 228 plus a tile byte, R8.6); the Colossus's punch, guard, charge and finisher are 128 to 131; fitting the
+ * and moves 224 to 228 plus a tile byte, R8.6; throws 229 to 233 plus a unit-and-tile byte, R9.3); the Colossus's punch, guard, charge and finisher are 128 to 131; fitting the
  * Garage's parts is 144 to 170 (R5); a retry
  * after a lost phase is 240, going on after a won phase is 241, and the
  * finale's choice (R6) is 242 to end the broadcast and 243 for record ratings. Whether an input is legal is the
@@ -45,6 +45,7 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
     if (byte >= GIANT_BASE && byte < GIANT_BASE + GIANT_ACTIONS.length) return { titan: GIANT_ACTIONS[byte - GIANT_BASE]! };
     if (byte >= FIT_BASE && byte < FIT_BASE + LOADOUTS) return { titan: 'fit', loadout: byte - FIT_BASE };
     if (byte >= MOVE_BASE && byte < MOVE_BASE + 5) return battleCodec.decode(byte, take);
+    if (byte >= THROW_BASE && byte < THROW_BASE + 5) return battleCodec.decode(byte, take);
     if (byte >= 0x80) throw new BadShareCode(`byte ${byte} is not an episode input`);
     return battleCodec.decode(byte);
   },

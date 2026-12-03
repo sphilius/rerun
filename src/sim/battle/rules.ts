@@ -4,7 +4,7 @@ import { onReel, roundEndGimmick } from './gimmicks';
 import { SETS, angleOf, distance, facingToward, neighbours, panelOf, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -449,6 +449,7 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
   if (f) out.push({ hero: me, act: 'guard' });
+  if (f) out.push(...throwsFor(f, state, hero));
   for (const h of state.heroes) {
     if (h.down || h.hp >= h.maxHp) continue;
     if (f && distance(hero.tile!, h.tile!) > GRID.healReach) continue;
@@ -462,6 +463,51 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
     }
   }
   return out;
+}
+
+/**
+ * R9.3: the throws a hero standing where they are could make: an ally (standing)
+ * or a squad (with a body standing) on a tile next to them, onto a free tile up
+ * to THROW.reach steps from the thrower. Sorted by who, then tile.
+ */
+export function throwsFor(fight: FightDef, s: BattleState, hero: HeroState): BattleInput[] {
+  const set = setOf(fight);
+  if (!set || hero.tile === undefined) return [];
+  const me = colourIndex(hero);
+  const free = (t: number) => !taken.has(t);
+  const taken = occupied(s);
+  const spots = set.heights.map((_, t) => t).filter((t) => free(t) && distance(hero.tile!, t) <= THROW.reach);
+  const out: BattleInput[] = [];
+  for (const h of s.heroes) {
+    if (h === hero || h.down || distance(h.tile!, hero.tile!) !== 1) continue;
+    for (const to of spots) out.push({ hero: me, act: 'throw', who: colourIndex(h), to });
+  }
+  s.squads?.forEach((q, k) => {
+    if (!squadUp(q) || distance(q.tile, hero.tile!) !== 1) return;
+    for (const to of spots) out.push({ hero: me, act: 'throw', who: 5 + k, to });
+  });
+  return out;
+}
+
+/** R9.3: a throw lands. An ally keeps their turn; a squad's standing bodies take the fall. */
+function throwUnit(s: BattleState, hero: HeroState, who: number, to: number): void {
+  const me = colourIndex(hero);
+  if (who < 5) {
+    const ally = s.heroes.find((h) => colourIndex(h) === who)!;
+    s.events.push({ e: 'throw', hero: me, who, from: ally.tile!, to, dmg: 0 });
+    ally.tile = to;
+    addRatings(s, THROW.allyRatings, 'throw');
+    return;
+  }
+  const q = s.squads![who - 5]!;
+  s.events.push({ e: 'throw', hero: me, who, from: q.tile, to, dmg: THROW.squadDmg });
+  q.tile = to;
+  for (const b of q.bodies) {
+    if (b.fate !== 'standing') continue;
+    b.hp = Math.max(0, b.hp - THROW.squadDmg);
+    if (b.hp === 0) b.fate = 'downed';
+  }
+  addRatings(s, THROW.squadRatings, 'throw');
 }
 
 /** Whether a mix aims at the monster (and rolls to hit), by its reach on the board. */
@@ -478,7 +524,8 @@ export function mixInReach(s: BattleState, a: HeroState, b: HeroState): boolean 
 }
 
 export function inputKey(input: BattleInput): string {
-  const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown; to?: unknown };
+  const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown; to?: unknown; who?: unknown };
+  if (raw.act === 'throw') return `${String(raw.hero)}:throw:${String(raw.who)}:${String(raw.to)}`;
   return `${String(raw.hero)}:${String(raw.act)}:${String(raw.target ?? raw.partner ?? raw.to ?? '')}`;
 }
 
@@ -538,6 +585,9 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       rateAction(s, hero, hero.morphed ? RATINGS.pose : RATINGS.play);
       break;
     }
+    case 'throw':
+      throwUnit(s, hero, input.who, input.to);
+      break;
     case 'guard':
       hero.guard = true;
       s.events.push({ e: 'guard', hero: me });

@@ -30,6 +30,8 @@ import {
   roundsToGimmick,
   squadUp,
   suitOf,
+  throwsFor,
+  THROW,
   type BattleInput,
   type BattleState,
   type Facing,
@@ -75,6 +77,7 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
     }
   }
   if (!moved && finaleReady(s) && colourIndex(readyHeroes(s)[0]!) === c) out.push({ hero: c, act: 'finale' });
+  if (!moved) out.push(...throwsFor(fight, s, me));
   return out;
 }
 
@@ -188,6 +191,27 @@ export function shardValue(s: BattleState, me: HeroState, k: number, style: bool
 }
 
 /**
+ * R9.3: what a throw is worth to the showboat. An ally who has yet to act is
+ * worth throwing where their strike would do more (behind the monster, onto
+ * their colour), less the danger where they land; a squad, for its fall and
+ * for landing far from the team. Both pay the throw's ratings.
+ */
+export function throwValue(s: BattleState, fight: FightDef, who: number, to: number, w: number): number {
+  if (who < 5) {
+    const ally = heroAt(s, who);
+    if (ally.acted || ally.down) return -1;
+    const there = { ...ally, tile: to };
+    const gain = (canStrike(fight, s, there) ? strikeExpect(s, fight, there) : 0) - (canStrike(fight, s, ally) ? strikeExpect(s, fight, ally) : 0);
+    if (gain <= 0) return -1;
+    return THROW.allyRatings + w * gain - 0.8 * danger(s, fight, there, to);
+  }
+  const q = s.squads![who - 5]!;
+  const standing = q.bodies.filter((b) => b.fate === 'standing').length;
+  const away = Math.min(...s.heroes.filter((h) => !h.down).map((h) => distance(h.tile!, to)));
+  return THROW.squadRatings + w * THROW.squadDmg * standing * 0.5 + 0.5 * Math.min(away, 3);
+}
+
+/**
  * The safe, efficient player on the board: stays out of the shown aims, heals
  * at 10 HP, morphs, clears squads next to it, then takes the most expected
  * damage per turn. Never finishes a downed Greyling (there is nothing in it).
@@ -219,6 +243,7 @@ export const greedyTaste: Taste = {
       case 'distract':
         return 0;
       case 'move':
+      case 'throw':
         return -1;
     }
   },
@@ -286,6 +311,8 @@ export const styleTaste: Taste = {
         return danger(s, fight, me, me.tile!) > 4 ? 2 : -1;
       case 'distract':
         return RATINGS.distract;
+      case 'throw':
+        return throwValue(s, fight, i.who, i.to, w);
       case 'move':
         return -1;
     }

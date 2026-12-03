@@ -215,3 +215,16 @@ export const SHARDS = {
   chainRatings: 6,
 } as const;
 
+/**
+ * R9.3, throwing: lift a unit next to you and throw it up to `reach` steps
+ * from you, onto a free tile. A thrown ally keeps their turn and pays
+ * `allyRatings`; a thrown squad's standing bodies take `squadDmg` each on
+ * landing and it pays `squadRatings`. A throw never misses.
+ */
+export const THROW = {
+  reach: 3,
+  allyRatings: 2,
+  squadDmg: 2,
+  squadRatings: 3,
+} as const;
+
