@@ -49,6 +49,10 @@ function describe(e: BattleEvent): string {
       return `The fight goes slack, and Solvent's wax knits it back together: +${e.heal} HP.`;
     case 'retune':
       return `Inklash retunes the suits: ${e.heroes.map((h, i) => `${name(h)} in ${HERO_NAMES[e.suits[i]!]}`).join(', ')}. New colours, new mixes.`;
+    case 'wax':
+      return `Solvent's wax sets on ${e.tiles.length} tile${e.tiles.length === 1 ? '' : 's'} around it. Step onto wax and you stop there.`;
+    case 'melt':
+      return 'Sunburst melts the wax off the floor.';
     case 'drain':
       return e.held ? `Lord Achrom reaches for ${name(e.hero)}'s colour, but ${name(e.hero)} braced and keeps the suit.` : `Lord Achrom drains ${name(e.hero)}'s colour. The suit comes off.`;
     case 'recap':

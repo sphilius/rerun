@@ -165,6 +165,9 @@ export type BattleEvent =
   | { e: 'recap'; unsuited: number; mixes: number; poses: number; dull: boolean }
   /** Inklash retuned the suits: hero `heroes[i]` now wears `suits[i]` (colour indexes). */
   | { e: 'retune'; heroes: number[]; suits: number[] }
+  /** R8.12: Solvent's wax set on these tiles (`wax`), or Sunburst melted it all (`melt`). */
+  | { e: 'wax'; tiles: number[] }
+  | { e: 'melt'; tiles: number[] }
   /** R8.11: Lord Achrom drained a hero's colour and the suit came off (`held`: they braced, and kept it). */
   | { e: 'drain'; hero: number; held: boolean }
   /** R6: Loopwyrm airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
@@ -208,6 +211,8 @@ export interface BattleState {
   moving?: number;
   /** R8.5: the Greyling squads, and the tiles they have drained to grey. */
   squads?: SquadState[];
+  /** R8.12, Solvent on the board: the tiles its wax has set on. */
+  wax?: number[];
   grey?: number[];
   outcome: Outcome;
   events: BattleEvent[];

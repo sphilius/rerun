@@ -124,14 +124,15 @@ export const SETS: Record<string, StageSet> = {
   },
 };
 
-/** The tiles a unit at `from` can reach in up to `steps` steps, climbing or dropping at most one level a step, never through `blocked`. Excludes `from`. */
-export function reachable(heights: readonly number[], from: number, steps: number, blocked: ReadonlySet<number>, passable: ReadonlySet<number> = new Set()): number[] {
+/** The tiles a unit at `from` can reach in up to `steps` steps, climbing or dropping at most one level a step, never through `blocked`, and stopping on any `sticky` tile (R8.12: wax). Excludes `from`. */
+export function reachable(heights: readonly number[], from: number, steps: number, blocked: ReadonlySet<number>, passable: ReadonlySet<number> = new Set(), sticky: ReadonlySet<number> = new Set()): number[] {
   const seen = new Map<number, number>([[from, 0]]);
   const queue = [from];
   while (queue.length > 0) {
     const t = queue.shift()!;
     const d = seen.get(t)!;
     if (d === steps) continue;
+    if (t !== from && sticky.has(t)) continue;
     for (const n of neighbours(t)) {
       if (seen.has(n)) continue;
       if (blocked.has(n) && !passable.has(n)) continue;

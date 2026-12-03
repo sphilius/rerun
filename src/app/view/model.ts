@@ -232,6 +232,7 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
     return `Replays ${next} ${when}. ${air} Reel (half ratings): ${reel.map(name).join(', ') || 'nothing'}.`;
   }
   if (fight.monster.gimmick === 'achrom') return `Lord Achrom drains the nearest suit ${when}. Guard to keep it. His mask halves any blow from the front.`;
+  if (state.monster.tile !== undefined) return `Inklash touches the hero nearest it ${when}: their suit swaps with the suit of the hero nearest them. New colours, new mixes.`;
   return `Inklash retunes the suits ${when}: new colours, new mixes.`;
 }
 
@@ -297,6 +298,8 @@ export type Cue =
   | { kind: 'recap' }
   | { kind: 'retune' }
   | { kind: 'drain'; hero: number }
+  | { kind: 'wax'; tiles: number[] }
+  | { kind: 'melt' }
   | { kind: 'clip'; hex: string; booed: boolean }
   | { kind: 'won' }
   | { kind: 'lost' }
@@ -352,6 +355,10 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'recap' }];
       case 'retune':
         return [{ kind: 'retune' }];
+      case 'wax':
+        return [{ kind: 'wax', tiles: e.tiles }];
+      case 'melt':
+        return [{ kind: 'melt' }];
       case 'drain':
         return e.held ? [{ kind: 'guard', hero: e.hero }] : [{ kind: 'drain', hero: e.hero }];
       case 'clip':

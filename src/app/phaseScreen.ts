@@ -431,7 +431,8 @@ export class PhaseScreen {
     const laugh = laughLine(b);
     if (laugh) {
       const ok = laugh.earned >= laugh.needed;
-      this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The pressure is on this round (${laugh.earned} ratings).` : `Keep the pressure on: ${laugh.earned} of ${laugh.needed} ratings this round, or Solvent's wax heals it.`));
+      const wax = b.wax ? ' and sets on the tiles around it (wax stops a walk; Sunburst melts it)' : '';
+      this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The pressure is on this round (${laugh.earned} ratings).` : `Keep the pressure on: ${laugh.earned} of ${laugh.needed} ratings this round, or Solvent's wax heals it${wax}.`));
     }
     const gimmick = gimmickLine(fight, b);
     if (gimmick) this.foe.appendChild(span('rr-laugh', gimmick));

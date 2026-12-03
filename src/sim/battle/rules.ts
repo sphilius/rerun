@@ -79,6 +79,7 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
       }));
       state.grey = [];
     }
+    if (fight.monster.id === 'laugh-track') state.wax = [];
     takeAim(fight, state);
   }
   return state;
@@ -127,12 +128,13 @@ function startTile(set: StageSet, s: BattleState, colour: Colour): number {
 /** How far a hero walks in one move: further in a suit. */
 export const moveRange = (hero: HeroState): number => (hero.morphed ? GRID.moveMorphed : GRID.moveUnmorphed);
 
-/** The tiles a ready hero may walk to now: through allies, never onto them, never through the monster. */
+/** The tiles a ready hero may walk to now: through allies, never onto them, never through the monster; wax stops a walk (R8.12). */
 export function movesFor(fight: FightDef, s: BattleState, hero: HeroState): number[] {
   const set = setOf(fight);
   if (!set || hero.tile === undefined || hero.moved || hero.acted || hero.down) return [];
+  const wax = new Set(s.wax ?? []);
   const allies = new Set(s.heroes.filter((h) => h !== hero && h.tile !== undefined).map((h) => h.tile!));
-  return reachable(set.heights, hero.tile, moveRange(hero), occupied(s), allies);
+  return reachable(set.heights, hero.tile, moveRange(hero), occupied(s), allies, wax);
 }
 
 /** How far a strike reaches from one tile to another: one step, plus a step for each level the striker stands above the target. */
@@ -537,6 +539,10 @@ function applyMix(fight: FightDef, s: BattleState, a: HeroState, b: HeroState): 
       dmg = hitMonster(s, flank(roll(s, MIX.sunburstHit[0], MIX.sunburstHit[1])));
       s.monster.burn = MIX.sunburstRounds;
       s.monster.burnDmg = MIX.sunburstBurn;
+      if (s.wax?.length) {
+        s.events.push({ e: 'melt', tiles: [...s.wax] });
+        s.wax = [];
+      }
       break;
     case 'amber':
       dmg = hitMonster(s, flank(roll(s, MIX.amberHit[0], MIX.amberHit[1])));
@@ -831,6 +837,7 @@ function clone(s: BattleState): BattleState {
     monster: { ...s.monster, ...(s.monster.aims ? { aims: s.monster.aims.map((a) => [...a]) } : {}) },
     ...(s.squads ? { squads: s.squads.map((q) => ({ ...q, bodies: q.bodies.map((b) => ({ ...b })) })) } : {}),
     ...(s.grey ? { grey: [...s.grey] } : {}),
+    ...(s.wax ? { wax: [...s.wax] } : {}),
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
   };
 }

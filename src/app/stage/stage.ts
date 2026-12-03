@@ -80,6 +80,7 @@ export class Stage {
   private squads: { group: THREE.Group; bodies: Map<number, THREE.Mesh> }[] = [];
   private aims: number[][] = [];
   private grey: number[] = [];
+  private wax: number[] = [];
   private reach = new Set<number>();
   private cursor = -1;
   private readonly ray = new THREE.Raycaster();
@@ -185,6 +186,7 @@ export class Stage {
     this.squads = [];
     this.aims = [];
     this.grey = [];
+    this.wax = [];
     this.reach = new Set();
     this.cursor = -1;
   }
@@ -289,7 +291,7 @@ export class Stage {
   }
 
   private paintBoard(): void {
-    this.board?.paint(tileMarks(this.aims, this.grey, this.reach, this.cursor));
+    this.board?.paint(tileMarks(this.aims, this.grey, this.reach, this.cursor, this.wax));
   }
 
   private at(t: number): THREE.Vector3 {
@@ -354,6 +356,7 @@ export class Stage {
     });
     this.aims = (state.monster.aims ?? []).map((a) => [...a]);
     this.grey = [...(state.grey ?? [])];
+    this.wax = [...(state.wax ?? [])];
     this.paintBoard();
   }
 
@@ -1017,6 +1020,17 @@ export class Stage {
         this.float(this.monsterTop(), `+${cue.amount}`, '#7dff9e');
         return;
       }
+      case 'wax':
+        this.wax = [...new Set([...this.wax, ...cue.tiles])];
+        this.paintBoard();
+        await this.wait(350);
+        return;
+      case 'melt':
+        this.flashScreen('#ffb34755');
+        this.wax = [];
+        this.paintBoard();
+        await this.wait(300);
+        return;
       case 'drain': {
         const rig = hero(cue.hero);
         this.flashScreen('#6a6a7488');

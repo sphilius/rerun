@@ -28,11 +28,12 @@ export function approach(from: THREE.Vector3, to: THREE.Vector3, gap: number): T
 }
 
 /** What a tile shows over its set piece, strongest first. */
-export type TileMark = 'none' | 'grey' | 'aim' | 'reach' | 'reach-aim' | 'cursor' | 'cursor-reach';
+export type TileMark = 'none' | 'grey' | 'wax' | 'aim' | 'reach' | 'reach-aim' | 'cursor' | 'cursor-reach';
 
 const MARK_LOOK: Record<TileMark, [number, number]> = {
   none: [0x000000, 0],
   grey: [0x9a9aa6, 0.45],
+  wax: [0xe9d8a6, 0.55],
   aim: [0xff2a2a, 0.42],
   reach: [0x3ad6ff, 0.32],
   'reach-aim': [0xff8c3a, 0.5],
@@ -40,14 +41,16 @@ const MARK_LOOK: Record<TileMark, [number, number]> = {
   'cursor-reach': [0x9af0ff, 0.7],
 };
 
-/** The marks of every tile: the cursor, the reach (orange where the monster aims), the monster's aim, grey drained tiles. */
-export function tileMarks(aims: readonly (readonly number[])[], grey: readonly number[], reach: ReadonlySet<number>, cursor: number): TileMark[] {
+/** The marks of every tile: the cursor, the reach (orange where the monster aims), the monster's aim, Solvent's wax, grey drained tiles. */
+export function tileMarks(aims: readonly (readonly number[])[], grey: readonly number[], reach: ReadonlySet<number>, cursor: number, wax: readonly number[] = []): TileMark[] {
   const aimed = new Set(aims.flat());
   const greyed = new Set(grey);
+  const waxed = new Set(wax);
   return Array.from({ length: TILES }, (_, t): TileMark => {
     if (t === cursor) return reach.has(t) ? 'cursor-reach' : 'cursor';
     if (reach.has(t)) return aimed.has(t) ? 'reach-aim' : 'reach';
     if (aimed.has(t)) return 'aim';
+    if (waxed.has(t)) return 'wax';
     if (greyed.has(t)) return 'grey';
     return 'none';
   });
