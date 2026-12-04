@@ -187,6 +187,43 @@ export class Stage {
     this.board?.flatten(tiles);
   }
 
+  /** R24: the film build sizes the heroes and the monster for a held shot (the cover's painted plate draws them a touch larger than the board does). */
+  filmScale(heroes: number, monster = 1): void {
+    const size = (o: THREE.Object3D, k: number) => {
+      o.userData.filmBase ??= o.scale.x;
+      o.scale.setScalar((o.userData.filmBase as number) * k);
+    };
+    this.heroes.forEach((r) => r && size(r.group, heroes));
+    if (this.monster) size(this.monster, monster);
+  }
+
+  /** R24: the film build holds the monster in its modelled pose (Solvent's sculpt stands hunched with its tail curled round in front), over whatever clip it plays. */
+  filmRestMonster(): void {
+    this.monster?.updateMatrixWorld(true);
+    this.monster?.traverse((o) => {
+      const sm = o as THREE.SkinnedMesh;
+      if (!sm.isSkinnedMesh) return;
+      const arm = sm.skeleton.bones[0]?.parent;
+      const toBind = arm?.parent ? arm.parent.matrixWorld.clone() : new THREE.Matrix4();
+      const world = new Map<THREE.Object3D, THREE.Matrix4>();
+      sm.skeleton.bones.forEach((b, i) => world.set(b, toBind.clone().multiply(sm.skeleton.boneInverses[i]!.clone().invert())));
+      sm.skeleton.bones.forEach((b) => {
+        const parent = b.parent ? (world.get(b.parent) ?? b.parent.matrixWorld) : new THREE.Matrix4();
+        parent.clone().invert().multiply(world.get(b)!).decompose(b.position, b.quaternion, b.scale);
+      });
+      sm.skeleton.bones[0]?.parent?.updateMatrixWorld(true);
+    });
+  }
+
+  /** R24: the film build stands the cast alone in front of a painted plate: everything else in the world (set, board) hides. */
+  filmPlate(): void {
+    const keep = new Set<THREE.Object3D>(this.heroes.flatMap((r) => (r ? [r.group] : [])));
+    if (this.monster) keep.add(this.monster);
+    this.world.children.forEach((c) => {
+      c.visible = keep.has(c);
+    });
+  }
+
   /** R23: the film build turns the monster for a held shot (the cover has Solvent glaring at Marco). */
   filmFaceMonster(yaw: number): void {
     if (this.monster) this.monster.rotation.y = yaw;

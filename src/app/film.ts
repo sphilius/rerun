@@ -11,6 +11,7 @@ import { filmStage, setFilmHook } from './stage/stage';
 import { act, CLIP_TWEAKS, modelCopy, stepWalks, type Move } from './stage/models';
 import { buildSet } from './stage/cutscene';
 import { dressCity, halo } from './stage/dressing';
+import { assetUrl } from './assets/assets';
 import { setLook } from './view/shots';
 import type { Cue } from './view/model';
 
@@ -93,14 +94,26 @@ interface Shot {
   monsterFace?: number;
   /** R23: board tiles whose set pieces the shot hides. */
   clear?: readonly number[];
+  /** R24: a painted background plate (an asset use) the cast stands in front of, set and board hidden; cropped to the frame's shape. */
+  plate?: string;
+  /** R24: how much larger the heroes and the monster stand than on the board, for a held shot. */
+  scale?: readonly [number, number];
+  /** R24: hold the monster in its modelled pose. */
+  monsterRest?: boolean;
 }
 
 /** R23: the cover's facings: everyone toward the camera, Marco a touch to his right with his left arm out at Solvent, Dolly and Keisha turned toward the monster. */
 /** R23: the cover keeps one crate at the front left, as the concept does, and clears the scaffolds that hid Solvent and the crates that sat behind Keisha and Dolly. */
 const COVER_CLEAR = [0, 1, 4, 12, 25, 28] as const;
+/** R24: the painted Stage 4 plate (the locked target with the cast and Solvent taken out) behind cover A. */
+export const COVER_PLATE = 'art:stage4-plate';
+/** R24: the plate's figures stand a touch taller than the board's, Solvent most of all. */
+const COVER_SCALE = [1.1, 0.82] as const;
 /** R23: Solvent turned on Marco, so the cover sees the back and side of its head. */
 const COVER_MONSTER_FACE = -0.1;
-const COVER_FACE: Record<number, number> = { 0: Math.PI - 0.25, 1: Math.PI, 2: Math.PI + 0.35, 3: Math.PI + 0.12, 4: Math.PI + 0.3 };
+/** R24: a soft key from the lens side, so the cast reads as bright as the painted target's toys. */
+const COVER_KEY: Light[] = [{ pos: [-1.2, 3.4, -2.6], colour: 0xfff1e4, intensity: 34 }, { pos: [3.2, 2.6, -2.2], colour: 0xe8dcff, intensity: 10 }];
+const COVER_FACE: Record<number, number> = { 0: Math.PI - 0.25, 1: Math.PI, 2: Math.PI - 0.25, 3: Math.PI + 0.12, 4: Math.PI + 0.15 };
 
 const tile = (t: number): V => [((t % 6) - 2.5) * 1.5, 0, (Math.floor(t / 6) - 2.5) * 1.5];
 const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -225,6 +238,23 @@ const SHOTS: Record<string, Shot> = {
     face: COVER_FACE,
     monsterFace: COVER_MONSTER_FACE,
     clear: COVER_CLEAR,
+    plate: COVER_PLATE,
+    scale: COVER_SCALE,
+    monsterRest: true,
+    lights: COVER_KEY,
+    cam: [{ t: 0, pos: [1.2, 1.6, -6.4], look: [0.25, 1.15, 0.75], fov: 46 }],
+  },
+  /** R24: the cover on the modelled Stage 4 set instead of the painted plate (the owner compares the two). */
+  'cover-3d': {
+    ep: battleEp(FIGHTS.full!),
+    seed: 2,
+    setup: place(COVER_LINE, true, COVER_MONSTER),
+    face: COVER_FACE,
+    monsterFace: COVER_MONSTER_FACE,
+    clear: COVER_CLEAR,
+    scale: COVER_SCALE,
+    monsterRest: true,
+    lights: COVER_KEY,
     cam: [{ t: 0, pos: [1.2, 1.6, -6.4], look: [0.25, 1.15, 0.75], fov: 46 }],
   },
   /** The same at the itch cover's shape (630 by 500), pulled back so all five and Solvent fit. */
@@ -235,6 +265,9 @@ const SHOTS: Record<string, Shot> = {
     face: COVER_FACE,
     monsterFace: COVER_MONSTER_FACE,
     clear: COVER_CLEAR,
+    scale: COVER_SCALE,
+    monsterRest: true,
+    lights: COVER_KEY,
     cam: [{ t: 0, pos: [1.0, 2.0, -8.1], look: [0.1, 1.0, 0.75], fov: 46 }],
   },
   /** R22: all five side by side, each with their own idle, then two rounds of blows, a hit and a pose. */
@@ -572,14 +605,9 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
   }
 }
 
-/** `?film=turn&model=<id>[&bind=1][&move=<move>][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip). */
+/** `?film=turn&model=<id>[&bind=1][&move=<move>][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
 function turnShot(q: URLSearchParams): Shot {
   const use = `model:${q.get('model') ?? 'hero-red'}`;
-  const tw = q.get('tw');
-  if (tw) {
-    const [clip, ...bones] = tw.split(';');
-    CLIP_TWEAKS[clip!] = Object.fromEntries(bones.map((b) => { const [n, r] = b.split(':'); return [n!, r!.split(',').map(Number)]; }));
-  }
   const h = Number(q.get('h') ?? 2);
   const move = q.get('move') as Move | null;
   return {
@@ -595,7 +623,12 @@ function turnShot(q: URLSearchParams): Shot {
 }
 
 export async function startFilm(root: HTMLElement, name: string): Promise<void> {
-  const shot = name === 'turn' ? turnShot(new URLSearchParams(location.search)) : SHOTS[name];
+  const q = new URLSearchParams(location.search);
+  q.getAll('tw').forEach((tw) => {
+    const [clip, ...bones] = tw.split(';');
+    CLIP_TWEAKS[clip!] = Object.fromEntries(bones.filter(Boolean).map((b) => { const [n, r] = b.split(':'); return [n!, r!.split(',').map(Number)]; }));
+  });
+  const shot = name === 'turn' ? turnShot(q) : SHOTS[name];
   if (!shot) throw new Error(`film: no shot ${name}`);
   const style = document.createElement('style');
   style.textContent =
@@ -613,9 +646,13 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   screen.enter(state);
   const built = shot.set ? await buildStage(shot) : null;
   const title = shot.title ? buildTitle() : null;
+  const plateUrl = shot.plate ? assetUrl(shot.plate) : undefined;
+  const plate = plateUrl ? await new THREE.TextureLoader().loadAsync(plateUrl).catch(() => null) : null;
+  if (plate) plate.colorSpace = THREE.SRGBColorSpace;
   let t0 = -1;
   let last = -1;
   let home: Marks | null = null;
+  let keyed = false;
   const done = new Set<object>();
   setFilmHook({
     frame(cam, scene, t) {
@@ -632,6 +669,25 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
       if (shot.face && filmStage) for (const [c, yaw] of Object.entries(shot.face)) filmStage.filmFace(Number(c), yaw);
       if (shot.monsterFace !== undefined && filmStage) filmStage.filmFaceMonster(shot.monsterFace);
       if (shot.clear && filmStage) filmStage.filmClearTiles(shot.clear);
+      if (shot.scale && filmStage) filmStage.filmScale(shot.scale[0], shot.scale[1]);
+      if (shot.monsterRest && filmStage) filmStage.filmRestMonster();
+      if (!built && shot.lights && !keyed) {
+        keyed = true;
+        for (const l of shot.lights) {
+          const p = new THREE.PointLight(l.colour, l.intensity, 14, 1.6);
+          p.position.set(...l.pos);
+          scene.add(p);
+        }
+      }
+      if (plate && filmStage) {
+        filmStage.filmPlate();
+        scene.fog = null;
+        const img = plate.image as { width: number; height: number };
+        const k = cam.aspect / (img.width / img.height);
+        plate.repeat.set(Math.min(1, k), Math.min(1, 1 / k));
+        plate.offset.set((1 - plate.repeat.x) / 2, (1 - plate.repeat.y) / 2);
+        scene.background = plate;
+      }
       const now: Marks = filmStage?.filmMarks() ?? {};
       if (!live || !home) home = now;
       camAt(shot.cam, ms, cam, home, now);
