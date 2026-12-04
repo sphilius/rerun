@@ -8,6 +8,7 @@ import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { act, actTimed, firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
+import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { FLIES, dockingMechs, formFor } from '../view/mechs';
@@ -68,6 +69,9 @@ export class Stage {
   private lamp: THREE.Mesh | null = null;
   private blockSign: THREE.Mesh | null = null;
   private lastT = 0;
+  /** R18: draws fewer pixels while the machine cannot keep up (`FrameScale`). */
+  private readonly pixels = new FrameScale();
+  private lastDraw = -1;
   /** R14: until when the stage holds still for a blow's hit-stop. */
   private freezeUntil = 0;
   private mode: 'battle' | 'giant' | 'none' = 'none';
@@ -118,6 +122,9 @@ export class Stage {
 
   /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
   private draw(t: number): void {
+    const scale = this.lastDraw < 0 ? null : this.pixels.tick(t, t - this.lastDraw);
+    this.lastDraw = t;
+    if (scale !== null) this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * scale);
     if (!this.stopMotion) {
       this.renderer.render(this.scene, this.camera);
       return;
@@ -438,7 +445,7 @@ export class Stage {
   /** R16: the hero's own street clothes (a Meshy model moving with their suit's clips), in place of the capsule out of the suit. */
   private dressStreet(rig: HeroRig): void {
     const colour = COLOURS[rig.colour];
-    void modelCopy(`model:civ-${colour}`, 1.8, `model:hero-${colour}`).then((m) => {
+    void modelCopy(`model:civ-${colour}`, 1.8).then((m) => {
       if (!m || !this.heroes.includes(rig)) return;
       m.rotation.y = 0.65;
       m.visible = false;
@@ -530,7 +537,7 @@ export class Stage {
     this.monster = group;
     this.monsterBody = chest;
     // R16: his Meshy model, moving with the monsters' clips; the primitives stay as the stand-in.
-    void this.dressMonster(group, 'achrom', size * 2.8, 'model:laugh-track');
+    void this.dressMonster(group, 'achrom', size * 2.8);
   }
 
   /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */
@@ -691,8 +698,8 @@ export class Stage {
     const form = formFor(def);
     const [models, combo] = await Promise.all([
       Promise.all(mechs.map((m) => modelCopy(`model:mech-${m}`, FLIES.has(m) ? 2.2 : 2.6))),
-      // R16: the forms are rigged on the same skeleton as the suits, and fight with the suits' moves.
-      form ? modelCopy(form, 8.4, 'model:hero-red') : Promise.resolve(null),
+      // R16: the forms are rigged on the same skeleton as the suits, and fight with the suits' moves (clipsFor).
+      form ? modelCopy(form, 8.4) : Promise.resolve(null),
     ]);
     if (this.titan !== titan) return;
     const home = titan.position.clone();

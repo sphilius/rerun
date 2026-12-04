@@ -1,0 +1,29 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { ANISOTROPY, sharpen } from '../src/app/stage/models';
+
+describe('sharpen', () => {
+  it('turns on anisotropic filtering for every texture a model carries', () => {
+    const map = new THREE.Texture();
+    const normalMap = new THREE.Texture();
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map, normalMap })));
+    sharpen(root);
+    expect(map.anisotropy).toBe(ANISOTROPY);
+    expect(normalMap.anisotropy).toBe(ANISOTROPY);
+  });
+});
+
+describe('clipsFor', () => {
+  it('lends the suits, street clothes and mech forms the hero moves, and the monsters, Achrom and Greylings the monster moves', async () => {
+    const { clipsFor } = await import('../src/app/stage/models');
+    expect(clipsFor('model:hero-red')).toBe('clips:hero');
+    expect(clipsFor('model:civ-pink')).toBe('clips:hero');
+    expect(clipsFor('model:combo-a-colossus')).toBe('clips:hero');
+    expect(clipsFor('model:royce')).toBe('clips:hero');
+    expect(clipsFor('model:laugh-track')).toBe('clips:monster');
+    expect(clipsFor('model:achrom')).toBe('clips:monster');
+    expect(clipsFor('model:extra')).toBe('clips:monster');
+    expect(clipsFor('model:mech-kiln-mantis')).toBeNull();
+  });
+});
