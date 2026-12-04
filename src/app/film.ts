@@ -87,7 +87,12 @@ interface Shot {
   title?: { at: number; pos: P; rotY?: number };
   /** Extra lights on a built set. */
   lights?: Light[];
+  /** R23: how each hero (by colour index) faces while the shot holds them, in radians (Math.PI looks back at the camera behind the monster). */
+  face?: Record<number, number>;
 }
+
+/** R23: the cover's facings: everyone toward the camera, Marco a touch to his right with his left arm out at Solvent, Dolly and Keisha turned toward the monster. */
+const COVER_FACE: Record<number, number> = { 0: Math.PI - 0.25, 1: Math.PI, 2: Math.PI + 0.35, 3: Math.PI + 0.12, 4: Math.PI + 0.3 };
 
 const tile = (t: number): V => [((t % 6) - 2.5) * 1.5, 0, (Math.floor(t / 6) - 2.5) * 1.5];
 const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -132,7 +137,11 @@ const giantEp = (id: string): EpisodeDef => ({ id: `film-${id}`, phases: [{ kind
 
 const COLOUR = ['red', 'blue', 'yellow', 'green', 'pink'] as const;
 /** The cast line-up every fight shot uses: Leon, Ingrid, Marco, Dolly, Keisha left to right, the monster facing them. */
-const LINE: Record<number, number> = { 0: 27, 1: 26, 2: 28, 3: 25, 4: 29 };
+/** R23: the owner's line-up as the camera sees it over Solvent's shoulder, left to right: Green, Pink, Red, Blue, Yellow. */
+const LINE: Record<number, number> = { 0: 27, 1: 26, 2: 25, 3: 29, 4: 28 };
+/** R23: the cover's line-up one row nearer, with Solvent a row back, so no crate stands in front of anyone. */
+const COVER_LINE: Record<number, number> = { 0: 21, 1: 20, 2: 19, 3: 23, 4: 22 };
+const COVER_MONSTER = 7;
 const MONSTER = 13;
 const hero = (c: number): V => tile(LINE[c]!);
 const mon = tile(MONSTER);
@@ -204,15 +213,17 @@ const SHOTS: Record<string, Shot> = {
   cover: {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
-    setup: place(LINE, true),
-    cam: [{ t: 0, pos: [1.2, 1.55, -4.9], look: [0.25, 1.15, 2.25], fov: 46 }],
+    setup: place(COVER_LINE, true, COVER_MONSTER),
+    face: COVER_FACE,
+    cam: [{ t: 0, pos: [1.2, 1.6, -6.4], look: [0.25, 1.15, 0.75], fov: 46 }],
   },
   /** The same at the itch cover's shape (630 by 500), pulled back so all five and Solvent fit. */
   'cover-small': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
-    setup: place(LINE, true),
-    cam: [{ t: 0, pos: [1.0, 2.0, -6.6], look: [0.1, 1.0, 2.25], fov: 46 }],
+    setup: place(COVER_LINE, true, COVER_MONSTER),
+    face: COVER_FACE,
+    cam: [{ t: 0, pos: [1.0, 2.0, -8.1], look: [0.1, 1.0, 0.75], fov: 46 }],
   },
   /** R22: all five side by side, each with their own idle, then two rounds of blows, a hit and a pose. */
   moves: {
@@ -606,6 +617,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
         if (shot.sky !== undefined) scene.background = new THREE.Color(shot.sky);
         if (shot.fog) scene.fog = new THREE.Fog(shot.sky ?? 0x000000, shot.fog[0], shot.fog[1]);
       }
+      if (shot.face && filmStage) for (const [c, yaw] of Object.entries(shot.face)) filmStage.filmFace(Number(c), yaw);
       const now: Marks = filmStage?.filmMarks() ?? {};
       if (!live || !home) home = now;
       camAt(shot.cam, ms, cam, home, now);

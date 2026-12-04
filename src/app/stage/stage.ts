@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
-import { BoardView, LAMP_CHAIN, LAMP_OPACITY, approach, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
+import { BoardView, LAMP_CHAIN, LAMP_OPACITY, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
@@ -176,6 +176,12 @@ export class Stage {
     });
   }
 
+  /** R23: the film build turns a hero (by colour index) to face a set way while a shot holds them. */
+  filmFace(colour: number, yaw: number): void {
+    const rig = this.heroes[colour];
+    if (rig) rig.group.rotation.y = yaw;
+  }
+
   /** R19: where the film build's camera can aim: each hero by colour index (`hero:0`), the monster, the titan and the building, now. */
   filmMarks(): Record<string, THREE.Vector3> {
     const out: Record<string, THREE.Vector3> = {};
@@ -286,6 +292,9 @@ export class Stage {
       const h = state.heroes.find((x) => x.colour === colour);
       const at = h?.tile !== undefined ? tileWorld(set, h.tile) : tileWorld(set, set.heroStart[c]!);
       this.heroes[c] = this.buildHero(c, at);
+      const glow = heroGlow(new THREE.Color(HERO_HEX[c] ?? '#ffffff').getHex());
+      glow.scale.divideScalar(this.heroes[c]!.group.scale.x || 1);
+      this.heroes[c]!.group.add(glow);
     });
     if (state.monster.id === 'extras') {
       this.buildExtras();
@@ -363,6 +372,7 @@ export class Stage {
   markHero(hero: number, tile: number | undefined): void {
     if (!this.board) return;
     this.board.ringAt(hero >= 0 && tile !== undefined ? tile : null, new THREE.Color(HERO_HEX[hero] ?? '#ffffff').getHex());
+    this.board.focusPanels(hero >= 0 && tile !== undefined ? hero : -1);
   }
 
   /** The tile under a point on the canvas, or -1. */
@@ -1472,7 +1482,7 @@ export class Stage {
             lamp.material.opacity = LAMP_OPACITY + (LAMP_CHAIN - LAMP_OPACITY) * Math.sin(local * Math.PI);
           }
         });
-        lamps.forEach(({ lamp }) => (lamp.material.opacity = LAMP_OPACITY));
+        this.board.light();
         if (sh) this.float(sh.position.clone().add(new THREE.Vector3(0, 1.4, 0)), 'CHAIN!', hex);
         if (cue.monster && this.monster) {
           void this.shake(this.monster, 260);

@@ -59,9 +59,111 @@ export function tileMarks(aims: readonly (readonly number[])[], grey: readonly n
 
 const FLOOR = [0x262633, 0x1f1f2a];
 
-/** R9.1: how strongly a lit Chroma Panel glows, and how much brighter while its colour comes back in a chain. */
-export const LAMP_OPACITY = 0.26;
+/**
+ * R9.1: how strongly a lit Chroma Panel glows, and how much brighter while its colour comes back in a chain.
+ * R23: the owner's glass floor (concept r23-concepts/layer-C2): a see-through glass layer over the set's own floor,
+ * the colour carried by edge-lit seams along every tile line that mix where two colours meet, a faint tint inside
+ * each panel, the picked hero's own panels lit up (LAMP_FOCUS), and a glow under every hero.
+ */
+export const LAMP_OPACITY = 0.1;
+export const LAMP_FOCUS = 0.34;
 export const LAMP_CHAIN = 0.85;
+/** R23: how wide a seam's glow runs in from the tile's edge, how bright it is lit, and how bright when its panel is grey. */
+export const SEAM_WIDTH = 0.045;
+export const SEAM_LIT = 1.25;
+export const SEAM_DIM = 0.12;
+/** R23: the glass layer over the board. */
+export const GLASS = { color: 0xa8b0c4, opacity: 0.16 };
+
+/** R23: a square that fades out toward its edges (or a disc when `round`), in every channel (an alpha map reads green), for soft panels and glows. */
+export function softMask(size: number, round: boolean): Uint8Array {
+  const out = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = ((x + 0.5) / size) * 2 - 1;
+      const v = ((y + 0.5) / size) * 2 - 1;
+      const d = round ? Math.hypot(u, v) : Math.max(Math.abs(u), Math.abs(v));
+      const a = round ? Math.max(0, 1 - d) ** 2 : Math.min(1, Math.max(0, (1 - d) / 0.35));
+      const v8 = Math.round(a * 255);
+      out.set([v8, v8, v8, v8], (y * size + x) * 4);
+    }
+  }
+  return out;
+}
+
+function maskTexture(round: boolean): THREE.DataTexture {
+  const t = new THREE.DataTexture(softMask(64, round), 64, 64, THREE.RGBAFormat);
+  t.needsUpdate = true;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearFilter;
+  return t;
+}
+let panelMask: THREE.DataTexture | null = null;
+let glowMask: THREE.DataTexture | null = null;
+
+/** R23: the soft glow that stands under a hero on the glass floor, in their colour; added to the hero's own group. */
+export function heroGlow(hex: number): THREE.Mesh {
+  glowMask ??= maskTexture(true);
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(TILE * 1.1, TILE * 1.1),
+    new THREE.MeshBasicMaterial({ color: hex, alphaMap: glowMask, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.035;
+  m.renderOrder = 2;
+  m.userData.glow = true;
+  return m;
+}
+
+/**
+ * R23: the seams of every tile as one mesh: four strips inside each tile's edge, bright at the edge and fading
+ * inward, in the tile's panel colour. Two neighbouring tiles put their strips side by side, so a seam between two
+ * colours shows both, added together where they meet. Twenty vertices a tile, so `seamLight` can dim one tile.
+ */
+export function seamGeometry(set: StageSet): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+  const half = (TILE * 0.98) / 2;
+  const w = SEAM_WIDTH;
+  for (let t = 0; t < TILES; t++) {
+    const at = tileWorld(set, t);
+    const y = at.y + 0.016;
+    const c = new THREE.Color(HERO_HEX[panelOf(t)]!);
+    const ring = (r: number) => [[-r, -r], [r, -r], [r, r], [-r, r]] as const;
+    const outer = ring(half);
+    const inner = ring(half - w);
+    const base = pos.length / 3;
+    for (let k = 0; k < 4; k++) {
+      const a = outer[k]!, b = outer[(k + 1) % 4]!, bi = inner[(k + 1) % 4]!, ai = inner[k]!;
+      for (const [x, z, bright] of [[a[0], a[1], 1], [b[0], b[1], 1], [bi[0], bi[1], 0], [ai[0], ai[1], 0]] as const) {
+        pos.push(at.x + x, y, at.z + z);
+        col.push(c.r * bright, c.g * bright, c.b * bright);
+      }
+      const q = base + k * 4;
+      idx.push(q, q + 2, q + 1, q, q + 3, q + 2);
+    }
+    for (let k = 0; k < 4; k++) pos.push(at.x, y, at.z), col.push(0, 0, 0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('base', new THREE.Float32BufferAttribute(col.slice(), 3));
+  g.setIndex(idx);
+  return g;
+}
+
+/** R23: dims the seams of grey tiles and keeps the rest lit, scaling each tile's colours from its own. */
+export function seamLight(g: THREE.BufferGeometry, lit: readonly boolean[]): void {
+  const col = g.getAttribute('color') as THREE.BufferAttribute;
+  const base = g.getAttribute('base') as THREE.BufferAttribute;
+  const per = 20;
+  lit.forEach((on, t) => {
+    const k = on ? SEAM_LIT : SEAM_DIM;
+    for (let i = t * per; i < (t + 1) * per; i++) col.setXYZ(i, base.getX(i) * k, base.getY(i) * k, base.getZ(i) * k);
+  });
+  col.needsUpdate = true;
+}
 
 /** R9.1: whether each tile's panel is lit: not grey (drained by a squad) and its colour not drained by a standing shard. */
 export function litPanels(grey: readonly number[], drained: readonly number[]): boolean[] {
@@ -85,6 +187,10 @@ export class BoardView {
   /** R9.1: the Chroma Panel under each tile's mark, in the colour of its stripe. */
   readonly lamps: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private readonly ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  /** R23: the edge-lit seams of every tile, one mesh. */
+  readonly seams: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  private lit: readonly boolean[] = Array.from({ length: TILES }, () => true);
+  private focus = -1;
 
   constructor(
     readonly set: StageSet,
@@ -105,9 +211,10 @@ export class BoardView {
       if (h > 0) block.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: h === 1 ? 0x3a2a12 : 0x2a3038 })));
       this.group.add(block);
       this.tops.push(block);
+      panelMask ??= maskTexture(false);
       const lamp = new THREE.Mesh(
-        new THREE.PlaneGeometry(TILE * 0.8, TILE * 0.8),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(HERO_HEX[panelOf(t)]!), transparent: true, opacity: LAMP_OPACITY, depthWrite: false }),
+        new THREE.PlaneGeometry(TILE * 0.96, TILE * 0.96),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(HERO_HEX[panelOf(t)]!), alphaMap: panelMask, transparent: true, opacity: LAMP_OPACITY, depthWrite: false }),
       );
       lamp.rotation.x = -Math.PI / 2;
       lamp.position.set(at.x, at.y + 0.012, at.z);
@@ -120,12 +227,19 @@ export class BoardView {
       this.group.add(plate);
       this.plates.push(plate);
     }
-    const grid = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(TILE * GRID_W, 0.001, TILE * GRID_H)),
-      new THREE.LineBasicMaterial({ color: 0x3a3a50 }),
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(TILE * GRID_W, TILE * GRID_H),
+      new THREE.MeshStandardMaterial({ color: GLASS.color, transparent: true, opacity: GLASS.opacity, roughness: 0.08, metalness: 0.2, depthWrite: false }),
     );
-    grid.position.y = 0.005;
-    this.group.add(grid);
+    glass.rotation.x = -Math.PI / 2;
+    glass.position.y = 0.008;
+    this.group.add(glass);
+    this.seams = new THREE.Mesh(
+      seamGeometry(set),
+      new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+    );
+    this.seams.renderOrder = 1;
+    this.group.add(this.seams);
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.48, 0.6, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.visible = false;
@@ -141,11 +255,20 @@ export class BoardView {
     });
   }
 
-  /** R9.1: lights the panels that are lit and dims the grey ones. */
-  light(lit: readonly boolean[]): void {
+  /** R9.1: lights the panels that are lit and dims the grey ones. R23: the picked hero's own panels light up, and grey seams dim. */
+  light(lit: readonly boolean[] = this.lit): void {
+    this.lit = lit;
     lit.forEach((on, t) => {
-      this.lamps[t]!.material.opacity = on ? LAMP_OPACITY : 0;
+      this.lamps[t]!.material.opacity = !on ? 0 : panelOf(t) === this.focus ? LAMP_FOCUS : LAMP_OPACITY;
     });
+    seamLight(this.seams.geometry, lit);
+  }
+
+  /** R23: whose panels stand out (a hero's colour index), or -1 for none. */
+  focusPanels(colour: number): void {
+    if (colour === this.focus) return;
+    this.focus = colour;
+    this.light();
   }
 
   /** A ring under the hero who is picking a move, in their colour; null hides it. */

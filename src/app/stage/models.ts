@@ -240,7 +240,7 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
  * cocks her hip with both hands out front; Solvent stands up into his hunch).
  */
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
-  Stance_Red: { LeftArm: [-25, 0, 20], RightArm: [0, 0, -40], RightForeArm: [0, 0, 90] },
+  Stance_Red: { LeftArm: [-25, 0, 20], LeftForeArm: [0, -40, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90] },
   Stance_Pink: { LeftArm: [-40, 0, 0], Spine: [-30, 0, -15], neck: [-25, 0, 0] },
   Stance_Yellow: { RightArm: [-50, 0, 0], RightForeArm: [0, 0, -70], LeftArm: [35, 0, 0], Hips: [0, 0, 8], neck: [0, 0, 12] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
