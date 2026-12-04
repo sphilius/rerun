@@ -20,7 +20,8 @@ import { budgetLine, nextGarageGiant, preparedFit } from './view/garage';
 import { shareLink } from '../director/link';
 import { playColdOpen } from './coldOpen';
 import { cutsceneStage } from './stage/cutscene';
-import { suitedIn } from './view/shots';
+import { HERO_SPEAKERS, suitedIn } from './view/shots';
+import { HERO_HEX } from './battleText';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -268,6 +269,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
     card.classList.add('rr-staged');
     staged.open(card, scene, script?.episode ?? '', script ? suitedIn(script, scene.id) : false);
   }
+  wipe(card, scene);
   return new Promise((resolve, reject) => {
     let i = 0;
     const cleanup = () => {
@@ -322,6 +324,18 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       const tick = window.setInterval(() => (card.isConnected ? (i += 1, show()) : clearInterval(tick)), autoLineMs());
     }
   });
+}
+
+/** R17.4: a wipe across the screen as a scene comes in, in the colour of its first speaker (white for a caption). */
+function wipe(card: HTMLElement, scene: Scene): void {
+  const first = scene.lines[0]?.who;
+  const hero = first ? HERO_SPEAKERS.indexOf(first) : -1;
+  const el = document.createElement('div');
+  el.className = 'rr-wipe';
+  el.style.background = hero >= 0 ? HERO_HEX[hero]! : '#f4f1ea';
+  card.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+  window.setTimeout(() => el.remove(), 900);
 }
 
 /**
@@ -519,6 +533,9 @@ function ensureStyles(): void {
 @keyframes rr-bars { from { transform: scaleY(0); } }
 .rr-staged .rr-s-where { top: calc(7vh + 14px); }
 .rr-staged .rr-s-skip { top: calc(7vh + 10px); }
+.rr-wipe { position: absolute; inset: 0; z-index: 3; pointer-events: none; transform-origin: right; animation: rr-wipe 0.55s cubic-bezier(.7,0,.3,1) both; }
+@keyframes rr-iris { from { clip-path: circle(0% at 50% 45%); } to { clip-path: circle(150% at 50% 45%); } }
+@keyframes rr-wipe { 0% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
 .rr-s-where { position: absolute; top: 24px; left: 28px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.8; }
 .rr-s-box { width: min(76vw, 900px); padding: 16px 20px; border-radius: 12px; background: #000000b0; border: 1px solid #ffffff33; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
 .rr-s-box .rr-who { font-weight: 800; color: #f4c430; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }
@@ -527,7 +544,7 @@ function ensureStyles(): void {
 .rr-s-box .rr-more { align-self: flex-end; font-size: 11px; opacity: 0.6; }
 .rr-s-skip { position: absolute; top: 18px; right: 22px; padding: 6px 12px; border-radius: 8px; border: 1px solid #ffffff55; background: #00000088; color: inherit; font: inherit; cursor: pointer; }
 .rr-e-share .rr-s-skip { position: static; }
-.rr-end { background: radial-gradient(circle at 50% 30%, #23233a, #07070c 75%); overflow-y: auto; justify-content: safe center; gap: 10px; }
+.rr-end { background: radial-gradient(circle at 50% 30%, #23233a, #07070c 75%); overflow-y: auto; animation: rr-iris 0.6s cubic-bezier(.2,.8,.2,1) both; justify-content: safe center; gap: 10px; }
 .rr-e-score { font-size: clamp(22px, 2.6vw, 40px); font-weight: 800; }
 .rr-e-table { border-collapse: collapse; font-size: clamp(13px, 1.2vw, 16px); }
 .rr-e-table th { text-align: left; font-weight: 500; opacity: 0.75; padding: 3px 18px 3px 0; }
