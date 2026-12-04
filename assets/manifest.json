@@ -539,45 +539,45 @@
       "file": "models/combo-no-pink.glb",
       "use": "model:combo-no-pink",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Four-mech form (no Aurora Moth), R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from four-v2.jpg, the four new mech renders side by side; prompt: Combine the four robot mechs shown side by side in the reference picture (red mantis, blue water-beetle, yellow firefly, green weevil) into one giant humanoid super robot standing in a heroic pose, with an empty glowing socket in the middle of its back where a fifth mech is missing. The red mantis forms the chest, torso and head, its orange heat-blades folded into a crest. The blue beetle forms the left arm with its shell as a shield. The yellow firefly forms the right arm with its blue tesla lamp as a fist cannon and its clear wing blades on the shoulders. The green weevil forms both legs, its drill as a lance at the side. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-18c4-7016-a9ff-4432bea743fc",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-18c4-7016-a9ff-4432bea743fc, rigging 01a24067-31ab-7270-bac8-2b430aace868",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-a-colossus.glb",
       "use": "model:combo-a-colossus",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Chroma Colossus five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one giant humanoid super robot standing in a heroic pose. The red mantis forms the chest, torso and helmeted head, its orange heat-blades folded into a crest. The blue water-beetle forms the left arm with its shell as a shield and the water cannons on the forearm. The yellow firefly forms the right arm, its glowing blue tesla lamp as a fist cannon. The green weevil forms both legs and the drill snout is a lance held at the side. The pink moth's wing panels spread from the back like a cape of wings. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-1ab4-71f5-bbb0-25632ecefb88",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-1ab4-71f5-bbb0-25632ecefb88, rigging 01a24067-31cb-77d7-8b43-c72c3968098d",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-b-guardian.glb",
       "use": "model:combo-b-guardian",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Guardian five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one heavy, broad-shouldered giant guardian robot, wide stance, fists down. The green weevil forms the massive chest and hips, its drill snout jutting from the chest. The blue water-beetle splits into two big angular shoulder pauldrons. The red mantis forms both arms, its orange heat-blades as forearm swords. The yellow firefly forms the head and helmet, its lightning-bolt wing cases as a horned crest. The pink moth's wing panels form a fan of armour behind the shoulders. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-1db8-777a-9269-65c268f054f2",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-1db8-777a-9269-65c268f054f2, rigging 01a24067-31c8-7704-9904-c0f2e982e503",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-c-skyform.glb",
       "use": "model:combo-c-skyform",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Skyform five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one sleek flying humanoid super robot hovering upright, arms slightly out, ready to fight. The yellow firefly forms the slim torso and the jet pack, with glowing blue thrusters. The pink moth forms four big angular wings on the back. The red mantis forms the head and the arms, heat-blades on the wrists. The blue water-beetle forms the hips and a belly shield. The green weevil forms the lower legs and the drill is a heel spike. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-1ce9-73b9-bedb-0cdb64630181",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-1ce9-73b9-bedb-0cdb64630181, rigging 01a24067-31c8-75f5-a075-5b88e089b500",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "voice/director-ef3411e2.mp3",
@@ -1818,34 +1818,34 @@
       "file": "models/combo-siege-shell.glb",
       "use": "model:combo-siege-shell",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Siege Shell form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only two of the robot mechs shown in the reference picture, the blue water-beetle and the green weevil, combine them into one low, heavy siege tank robot on four stubby armoured legs, crouched and braced. The blue water-beetle forms the domed armoured shell over the whole back and the twin water cannons on top. The green weevil forms the body underneath, the four legs, and its long drill snout juts forward as a battering drill. Leave out the red, yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a23a42-8311-75eb-bbee-49c518fc72bc",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a23a42-8311-75eb-bbee-49c518fc72bc, rigging 01a24067-31ad-714e-b4c9-4c0789d51b8d",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-ground-knight.glb",
       "use": "model:combo-ground-knight",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the red mantis, the blue water-beetle and the green weevil, combine them into one standing knight robot holding a sword and a shield, feet planted. The green weevil forms both legs and the hips, its drill snout as a spiked knee guard. The red mantis forms the chest, the arms and the helmeted head, one orange heat-blade held out as a long sword. The blue water-beetle forms a big angular shield on the left arm. Leave out the yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a23a42-8446-722a-8c7e-9380f4ffddb8",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a23a42-8446-722a-8c7e-9380f4ffddb8, rigging 01a24067-3187-731d-840c-cd90d45c1ce9",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-sky-trio.glb",
       "use": "model:combo-sky-trio",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Sky Trio form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the blue water-beetle, the yellow firefly and the pink moth, combine them into one flying gunship robot hovering upright with its arms forward. The pink moth forms four big angular wings spread on the back. The yellow firefly forms the slim torso, the head and a blaster in both hands, its blue tesla lamp glowing at the muzzle. The blue water-beetle forms the hips and the lower legs, with thrusters glowing under the feet. Leave out the red and green mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a23a42-8770-7673-8bc8-1e9f040da554",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a23a42-8770-7673-8bc8-1e9f040da554, rigging 01a24067-3191-7502-b766-485cf7421b58",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "voice/announcer-da395d4c.mp3",
@@ -1880,7 +1880,7 @@
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a2405e-55eb-7051-a5cb-71a94a50b99f, rigging 01a24060-477e-703e-9287-c5790c264304",
-      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/civ-yellow.glb",
@@ -1924,7 +1924,7 @@
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a2405e-5053-7390-81c1-9f9bfc60c447, rigging 01a24060-46e4-7351-b676-6a56ab266d44",
-      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     }
   ]
 }

@@ -691,7 +691,8 @@ export class Stage {
     const form = formFor(def);
     const [models, combo] = await Promise.all([
       Promise.all(mechs.map((m) => modelCopy(`model:mech-${m}`, FLIES.has(m) ? 2.2 : 2.6))),
-      form ? modelCopy(form, 8.4) : Promise.resolve(null),
+      // R16: the forms are rigged on the same skeleton as the suits, and fight with the suits' moves.
+      form ? modelCopy(form, 8.4, 'model:hero-red') : Promise.resolve(null),
     ]);
     if (this.titan !== titan) return;
     const home = titan.position.clone();
@@ -1169,6 +1170,7 @@ export class Stage {
         }
         return;
       case 'won':
+        if (this.titan) act(this.titan, 'cheer', 1.4);
         if (this.monster) {
           const m = this.monster;
           await this.tween(700, (k) => {
@@ -1341,7 +1343,8 @@ export class Stage {
         const to = this.monster.position.clone().add(new THREE.Vector3(-3.4, 0, 0));
         if (cue.charged) this.flashScreen('#ffb34766');
         const titan = this.titan;
-        await this.strike(titan, to, 300, () => {
+        const contact = (actTimed(titan, 'attack', 0.75) ?? 0.3) * 1000;
+        await this.strike(titan, to, contact, () => {
           this.hitStop(cue.charged ? 120 : 80);
           void this.shake(this.monster!, 360, titan.position);
           this.float(this.monsterTop(), `-${cue.dmg}`, cue.charged ? '#ffb347' : '#ffffff');
@@ -1368,6 +1371,7 @@ export class Stage {
         if (this.lamp) void this.beam(this.titan.position.clone().add(new THREE.Vector3(-1, 7, 0)), this.monsterTop(), 0xfff2c0, 900);
         this.flashScreen('#ffffffaa');
         const t = this.titan;
+        act(t, 'attack', 0.7);
         await Promise.all([this.tween(700, (k) => (t.rotation.z = -Math.sin(k * Math.PI) * 0.5)), this.wait(350).then(() => this.shake(this.monster!, 500))]);
         this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
         this.sword.visible = false;

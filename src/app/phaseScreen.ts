@@ -705,7 +705,7 @@ function styles(): HTMLStyleElement {
 .rr-act.rr-glow { outline: 3px solid #ffd27a; outline-offset: 2px; animation: rr-glow 1s ease-in-out infinite alternate; }
 @keyframes rr-glow { from { box-shadow: 0 0 0 #ffd27a00; } to { box-shadow: 0 0 22px #ffd27acc; } }
 .rr-ratings.up .rr-big { animation: rr-bump 0.6s ease-out; }
-.rr-pop { position: absolute; right: 16px; top: 78px; font-weight: 900; font-size: clamp(18px, 2vw, 28px); color: #ffd27a; text-shadow: 0 2px 6px #000; opacity: 0; pointer-events: none; }
+.rr-pop { position: absolute; right: clamp(110px, 10vw, 150px); top: 34px; font-weight: 900; font-size: clamp(18px, 2vw, 28px); color: #ffd27a; text-shadow: 0 2px 6px #000; opacity: 0; pointer-events: none; }
 .rr-pop.on { animation: rr-pop 1.8s ease-out forwards; }
 @keyframes rr-bump { 0% { transform: scale(1); } 30% { transform: scale(1.35); color: #ffd27a; } 100% { transform: scale(1); } }
 @keyframes rr-pop { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
