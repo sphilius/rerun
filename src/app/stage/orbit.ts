@@ -3,14 +3,14 @@ import * as THREE from 'three';
 /**
  * R25: the grid fight's camera, turned round the board in eighths of a turn
  * (Q and E, the left and right arrows, or a drag). The board stays centred at
- * every turn.
+ * every turn; R25.2 brings it lower than R8.8's, so the set pieces read as pieces.
  * Pure: where the camera sits for a turn, and which way on the board a screen
  * arrow points, so the cursor still goes where the arrow says.
  */
 export const VIEW_STEPS = 8;
 /** Where the camera looks at turn 0, and where it sits from there. */
-export const GRID_LOOK = new THREE.Vector3(0.8, 0, 1.6);
-export const GRID_OFFSET = new THREE.Vector3(0, 10.4, 9);
+export const GRID_LOOK = new THREE.Vector3(0.6, 0.2, 1.1);
+export const GRID_OFFSET = new THREE.Vector3(0, 8.2, 11.2);
 
 const UP = new THREE.Vector3(0, 1, 0);
 

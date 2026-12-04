@@ -12,6 +12,13 @@ describe('R25 the turning grid camera', () => {
     }
   });
 
+  it('sits lower than the old camera (10.4 up over 9 back)', () => {
+    const v = gridView(0);
+    const pitch = Math.atan2(v.pos.y - v.look.y, Math.hypot(v.pos.x - v.look.x, v.pos.z - v.look.z));
+    expect(pitch).toBeLessThan(Math.atan2(10.4, 9) - 0.1);
+    expect(v.pos.z).toBeGreaterThan(0);
+  });
+
   it('points the arrows the way the screen says at every turn', () => {
     expect([0, 1, 2, 3].map((s) => boardDir(s as 0, 0))).toEqual([0, 1, 2, 3]);
     // A quarter turn puts the camera on the east side, looking west.
