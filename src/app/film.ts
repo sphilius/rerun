@@ -8,7 +8,7 @@ import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } f
 import { PILOT } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { setFilmHook } from './stage/stage';
-import { modelCopy } from './stage/models';
+import { act, modelCopy, type Move } from './stage/models';
 
 /**
  * R19: the trailer's film build, behind `?film=<shot>`. One shot of the real
@@ -33,6 +33,8 @@ interface Shot {
   /** Inputs and when they start, in ms from the start of the shot. */
   inputs?: { t: number; input: EpisodeInput }[];
   cam: Key[];
+  /** Moves every puppet on stage plays at set times (ms), to show the moves side by side. */
+  acts?: { t: number; move: Move; seconds: number }[];
   title?: { at: number; pos: V; rotY?: number };
 }
 
@@ -78,6 +80,33 @@ const SHOTS: Record<string, Shot> = {
     seed: 2,
     setup: place({ 0: 20, 1: 19 }, true),
     cam: [{ t: 0, pos: [0.8, 10.4, 10.6], look: [0.8, 0, 1.6], fov: 42 }],
+  },
+  /** R22: all five side by side, each with their own idle, then two rounds of blows, a hit and a pose. */
+  moves: {
+    ep: battleEp(FIGHTS.full!),
+    seed: 2,
+    setup: place({ 0: 27, 1: 26, 2: 28, 3: 25, 4: 29 }, true, 13),
+    acts: [
+      { t: 2000, move: 'attack', seconds: 0.8 },
+      { t: 4000, move: 'attack', seconds: 0.8 },
+      { t: 6000, move: 'hit', seconds: 1.0 },
+      { t: 8000, move: 'cheer', seconds: 1.4 },
+      { t: 10500, move: 'attack', seconds: 0.8 },
+    ],
+    cam: [{ t: 0, pos: [1.2, 1.55, -4.9], look: [0.25, 1.15, 2.25], fov: 46 }],
+  },
+  /** Side on: Marco and Ingrid trade blows with Solvent, to judge the moves. */
+  brawl: {
+    ep: battleEp(FIGHTS.pilot!),
+    seed: 2,
+    setup: place({ 0: 20, 1: 19 }, true, 14),
+    inputs: [
+      { t: 300, input: { hero: 0, act: 'strike' } },
+      { t: 1800, input: { hero: 1, act: 'strike' } },
+      { t: 4200, input: { hero: 0, act: 'strike' } },
+      { t: 5700, input: { hero: 1, act: 'strike' } },
+    ],
+    cam: [{ t: 0, pos: [3.6, 1.7, 0.6], look: [-1.0, 0.9, 0.2], fov: 40 }],
   },
   /** Marco's strike on Solvent, low and close, pushing in. */
   strike: {
@@ -167,10 +196,17 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   screen.enter(state);
   const title = shot.title ? buildTitle() : null;
   let t0 = -1;
+  const done = new Set<object>();
   setFilmHook({
     frame(cam, scene, t) {
       const ms = t0 < 0 ? 0 : t - t0;
       camAt(shot.cam, ms, cam);
+      for (const a of shot.acts ?? []) {
+        if (t0 >= 0 && ms >= a.t && !done.has(a)) {
+          done.add(a);
+          act(scene, a.move, a.seconds);
+        }
+      }
       if (title && shot.title) {
         if (!title.parent) scene.add(title);
         const u = Math.min(1, Math.max(0, (ms - shot.title.at) / 900));
