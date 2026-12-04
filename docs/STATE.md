@@ -345,3 +345,5 @@ Owner, 4 Dec, while playtesting: the overworld map, investigative and rescue sid
 | R20.8 | `check:browser` plays the investigation (clues shown, the right call, the ambush saved under its own id) and a rescue from their pins, back to the map each time, and counts eleven sightings | Done |
 | R20.9 | Royce Myers on his model in the cutscenes (R18's `model:royce`, on the crew's clips) in place of the drawn puppet | Done |
 <!-- r20-rows -->
+
+**R20 result (2026-12-04):** verify green, 763 tests, build 37.96 MB; `check:browser` (five episodes, a sighting, the investigation with its ambush, a rescue, the shared finale watched in 134 s) and `check:first-clicks` (hit at click 2, mix at click 5) green. Rebased on R18 (a624e16).
