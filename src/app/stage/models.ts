@@ -110,8 +110,49 @@ export interface Puppet {
   current: Move | null;
   /** A one-shot move playing, which the walk and the idle wait for. */
   once: Move | null;
+  /** Where in its clip the one-shot ends: the end of its slice. */
+  until: number;
   last: THREE.Vector3 | null;
+  /** R14: one-shots played so far, to take turns between a clip's slices. */
+  count: number;
 }
+
+/**
+ * R14: the part of a long Meshy clip a move plays, and the moment in it that
+ * lands (a fist at full reach, read from the hands' and feet's distance from
+ * the hips). The hero punch clip is a 7-second routine; one slice of it at
+ * near its own speed reads as a blow, where the whole clip squeezed into half
+ * a second read as a twitch.
+ */
+export interface Slice {
+  from: number;
+  to: number;
+  hit: number;
+}
+
+export const SLICES: Record<string, readonly Slice[]> = {
+  Kung_Fu_Punch: [
+    { from: 1.1, to: 2.0, hit: 1.6 },
+    { from: 2.5, to: 3.35, hit: 2.93 },
+    { from: 3.35, to: 4.2, hit: 3.8 },
+  ],
+  Attack: [{ from: 0.35, to: 1.75, hit: 1.05 }],
+  Hit_Reaction: [{ from: 0, to: 1.1, hit: 0.43 }],
+  Victory_Cheer: [{ from: 0, to: 1.5, hit: 0.4 }],
+  Chest_Pound_Taunt: [{ from: 3.3, to: 4.6, hit: 3.93 }],
+};
+
+/** The slice a clip plays the `n`th time, or the whole clip with its middle as the blow. */
+export function sliceOf(clip: THREE.AnimationClip, n: number): Slice {
+  const list = SLICES[clip.name];
+  return list?.length ? list[n % list.length]! : { from: 0, to: clip.duration, hit: clip.duration / 2 };
+}
+
+/** How far a one-shot may be sped up or slowed to fit the time the stage gives it. */
+export const RATE_RANGE: readonly [number, number] = [0.8, 1.5];
+
+/** Seconds two moves blend over, so a puppet never pops from one pose to the next. */
+export const BLEND = 0.18;
 
 /** Hands a model its moves and stands it in its stance (or its first walk pose). */
 export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationClip[]): Puppet {
@@ -125,19 +166,26 @@ export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationCl
     }
     actions[m as Move] = a;
   });
-  const p: Puppet = { mixer, actions, current: null, once: null, last: null };
-  show(p, actions.idle ? 'idle' : 'walk');
+  const p: Puppet = { mixer, actions, current: null, once: null, until: 0, last: null, count: 0 };
+  show(p, actions.idle ? 'idle' : 'walk', 1, 0, 0);
   mixer.update(0);
   return p;
 }
 
-function show(p: Puppet, m: Move, rate = 1): void {
+/** Starts a move from `from` seconds into its clip, blending out of the last one over `blend` seconds. */
+function show(p: Puppet, m: Move, rate = 1, from = 0, blend = BLEND): void {
   const next = p.actions[m];
   if (!next) return;
-  if (p.current && p.current !== m) p.actions[p.current]?.stop();
+  const prev = p.current ? p.actions[p.current] : undefined;
   next.reset();
   next.timeScale = rate;
+  next.time = from;
+  next.setEffectiveWeight(1);
   next.play();
+  if (prev && prev !== next) {
+    if (blend > 0) next.crossFadeFrom(prev, blend, false);
+    else prev.stop();
+  }
   p.current = m;
 }
 
@@ -157,15 +205,29 @@ function puppets(root: THREE.Object3D): Puppet[] {
  * Returns whether any puppet made it.
  */
 export function act(root: THREE.Object3D, move: Move, seconds: number): boolean {
-  let any = false;
+  return actTimed(root, move, seconds) !== null;
+}
+
+/**
+ * R14: plays one slice of a one-shot move on every puppet under `root`,
+ * at near its own speed (sped up or slowed only within RATE_RANGE to come
+ * near `seconds`). Returns the stage seconds until its blow lands, so the
+ * stage can land the damage on it, or null when no puppet has the move.
+ */
+export function actTimed(root: THREE.Object3D, move: Move, seconds: number): number | null {
+  let hit: number | null = null;
   puppets(root).forEach((p) => {
     const a = p.actions[move];
     if (!a) return;
-    show(p, move, a.getClip().duration / Math.max(0.05, seconds));
+    const s = sliceOf(a.getClip(), p.count);
+    p.count += 1;
+    const rate = Math.min(RATE_RANGE[1], Math.max(RATE_RANGE[0], (s.to - s.from) / Math.max(0.05, seconds)));
+    show(p, move, rate, s.from);
     p.once = move;
-    any = true;
+    p.until = s.to;
+    hit ??= (s.hit - s.from) / rate;
   });
-  return any;
+  return hit;
 }
 
 /**
@@ -185,17 +247,17 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
     if (p.once) {
       const a = p.actions[p.once]!;
       p.mixer.update(dt);
-      if (a.time < a.getClip().duration - 1e-3) return;
+      if (a.time < Math.min(p.until, a.getClip().duration) - 1e-3) return;
       p.once = null;
     }
     if (moved > 0.001) {
-      if (p.current !== 'walk') show(p, 'walk');
-      p.mixer.update(dt * WALK_RATE);
+      if (p.current !== 'walk') show(p, 'walk', WALK_RATE);
+      p.mixer.update(dt);
     } else if (p.actions.idle) {
       if (p.current !== 'idle') show(p, 'idle');
       p.mixer.update(dt);
     } else if (p.mixer.time !== 0 || p.current !== 'walk') {
-      show(p, 'walk');
+      show(p, 'walk', 1, 0, 0);
       p.mixer.setTime(0);
     }
   });
