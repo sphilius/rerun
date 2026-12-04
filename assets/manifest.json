@@ -323,7 +323,7 @@
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a24273-9038-752c-9dc8-6049a672e398, rigging 01a24275-496e-7678-a066-b7238b38a1f4",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/curl-tail.py 0.12 0.18 5 2.5 9 (R26.2, owner: curl it): tail bent from its fifth joint down to the floor and round to his left front so the crystal rests in front of him, on its own floor bone, weight eased from the hips over nine joints, torn drip triangles dropped; then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/recap.glb",

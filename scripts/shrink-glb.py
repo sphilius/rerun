@@ -111,6 +111,7 @@ def quantise(j, data):
                 tri = read(ix).reshape(-1).astype(np.uint32); nv = acc[at['POSITION']]['count']
                 opt = np.zeros_like(tri); mo.optimize_vertex_cache(opt, tri, len(tri), nv)
                 remap = np.zeros(nv, np.uint32); mo.optimize_vertex_fetch_remap(remap, opt, len(opt), nv)
+                unused = remap == 0xFFFFFFFF; remap[unused] = np.arange(nv - unused.sum(), nv, dtype=np.uint32)
                 order = np.zeros(nv, np.int64); order[remap] = np.arange(nv)
                 newtri = remap[opt]
             for k, a in list(at.items()):
