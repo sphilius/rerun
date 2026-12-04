@@ -39,7 +39,7 @@ export const INVESTIGATIONS: Record<string, Investigation> = {
     intro: "The Old Arcade, shutter down. Ingrid has the owner's missing-person form. Leon has a torch.",
     clues: [
       { label: 'The change machine', at: [22, 46], text: 'Empty. Every token in the place has been fed into something, and the tokens are all 2006 issue.' },
-      { label: 'Footprints', at: [50, 70], text: 'Grey dust, in a line, all going one way: toward the back. None coming out.' },
+      { label: 'Footprints', at: [50, 56], text: 'Grey dust, in a line, all going one way: toward the back. None coming out.' },
       { label: 'The prize counter', at: [78, 40], text: 'The prize shelf is untouched. Whoever is playing is not playing to win anything.' },
     ],
     witness: {
