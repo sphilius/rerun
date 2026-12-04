@@ -60,7 +60,8 @@ export function sharpen(root: THREE.Object3D): void {
  */
 export function clipsFor(use: string): string[] {
   const id = use.replace(/^model:/, '');
-  if (/^(hero|combo)-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
+  if (/^hero-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight', 'clips:stance'];
+  if (/^combo-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
   if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
   if (/^(laugh-track|recap|static|rerun|extra|achrom)$/.test(id)) return ['clips:monster'];
   return [];
@@ -70,8 +71,17 @@ export function clipsFor(use: string): string[] {
 export const SUIT_IDLES: readonly string[] = ['Combat_Idle', 'Idle', 'Long_Breathe_and_Look_Around', 'Idle_03', 'Combat_Stance'];
 export const CIV_IDLES: readonly string[] = ['Idle_02', 'Stand_and_Chat', 'Happy_Sway_Standing', 'Idle_3', 'Talk_with_Left_Hand_on_Hip', 'Look_Around_Dumbfounded'];
 
-/** R22: which idles a model takes. */
+/** R23: each suit's own stance, the owner's approved pose for who they are; a suit without one keeps the R22 idles. */
+export const STANCE_OF: Readonly<Record<string, string>> = {
+  'model:hero-red': 'Stance_Red',
+  'model:hero-blue': 'Stance_Blue',
+  'model:hero-green': 'Stance_Green',
+};
+
+/** R22: which idles a model takes. R23: a suit with a stance stands in it. */
 export function idlesFor(use: string): readonly string[] {
+  const stance = STANCE_OF[use.startsWith('model:') ? use : `model:${use}`];
+  if (stance) return [stance];
   const id = use.replace(/^model:/, '');
   if (/^civ-/.test(id) || id === 'royce') return CIV_IDLES;
   if (/^(hero|combo)-/.test(id)) return SUIT_IDLES;

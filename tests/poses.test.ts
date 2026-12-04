@@ -51,7 +51,7 @@ describe('R22 posing pass', () => {
   });
 
   it('gives the suits and the street clothes their own idles', () => {
-    expect(idlesFor('model:hero-blue')).toBe(SUIT_IDLES);
+    expect(idlesFor('model:combo-a-colossus')).toBe(SUIT_IDLES);
     expect(idlesFor('model:civ-blue')).toBe(CIV_IDLES);
     expect(idlesFor('model:royce')).toBe(CIV_IDLES);
     expect(idlesFor('model:laugh-track')).toEqual([]);
