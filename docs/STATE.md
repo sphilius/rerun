@@ -379,3 +379,12 @@ Owner (4 Dec): "The posing still needs work, so that it looks more human/organic
 <!-- r21-rows -->
 
 **R21 result (2026-12-04):** verify green, 774 tests, build 38.78 MB; `check:browser` (five episodes, a sighting, the investigation, a rescue, the shared finale watched in 134 s) and `check:first-clicks` (hit at click 2, mix at click 5) green. Rebased on R22 (5d07d4a).
+
+## Batch R23: the owner's cover notes (branch `r23-look`, cut from `main` at b012572, started 2026-12-04)
+
+Owner's notes on the itch banner: a real set and floor with personality, the legs, Solvent from behind, a stance per hero. Process: a Gemini target concept first, the owner signs it off, the game is built to it and checked against it, the owner approves, then the cover, banner, screenshots and trailer are re-shot and itch re-uploaded. Concepts in second-game/r23-concepts/.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R23.1 | The five suits rebuilt on Meshy from clean A-pose front views (legs straight and apart, arms clear of the body) re-rendered from the owner-locked suit lineup, then rigged; the R18 builds stretched the hip flaps between the legs in wide stances. Shrunk with `@2048wq` (0.92 to 1.05 MB each); turntables checked clean | Done |
+<!-- r23-rows -->
