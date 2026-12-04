@@ -1914,6 +1914,17 @@
       "ownAccount": true,
       "task": "01a2405e-5817-75e1-8743-f9304a5c264b, rigging 01a24060-47ac-740c-8dac-b8bce38cf046",
       "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "models/achrom.glb",
+      "use": "model:achrom",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton Solvent model (model:laugh-track)",
+      "prompt": "Lord Achrom, the owner-locked villain (concepts-v6/villain-locked.png, front view cropped), turned into a collector toy render with fal-ai/flux-pro/kontext on the owner's fal account: cracked white porcelain mask with glowing violet eyes, spiky horn-like silver headpiece, purple hood and robes, ornate silver chest and shoulder armour, one hooked staff with a dark violet crystal, plain light grey background.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-5053-7390-81c1-9f9bfc60c447, rigging 01a24060-46e4-7351-b676-6a56ab266d44",
+      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
     }
   ]
 }

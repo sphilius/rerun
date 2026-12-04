@@ -494,7 +494,7 @@ export class Stage {
   }
 
   /**
-   * R8.11: Lord Achrom, code-drawn until his model is made: a regal purple
+   * R8.11: Lord Achrom, code-drawn until his model loads (R16): a regal purple
    * sorcerer, broad in the chest, the cracked porcelain mask, a low horned
    * crest and a soldier's staff.
    */
@@ -529,6 +529,8 @@ export class Stage {
     this.world.add(group);
     this.monster = group;
     this.monsterBody = chest;
+    // R16: his Meshy model, moving with the monsters' clips; the primitives stay as the stand-in.
+    void this.dressMonster(group, 'achrom', size * 2.8, 'model:laugh-track');
   }
 
   /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */

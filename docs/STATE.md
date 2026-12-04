@@ -294,5 +294,6 @@ Owner's card (4 Dec): code fixes for the animation first (R14), then models. Ren
 | Item | What | Status |
 | --- | --- | --- |
 | R16.1 | The five heroes in street clothes. A Meshy model each (fal collector-toy render, image-to-3d, rigging; 12,000 triangles) replaces the peg puppet out of the suit: Cal's red work jacket and knee pads, Ingrid's navy blazer and lanyard, Dolly's yellow hoodie and knee brace, Leon's olive overcoat and folder, Keisha's pink jacket and torn lanyard. They move with their own suit's clips: every Meshy rig names its 24 bones alike, so `modelCopy(use, height, clipsFrom)` lends a model another's clips (`borrowed`: turns and the hips only, the hips scaled to the body). The peg stays as the stand-in while a model loads. Textures shrunk to 1024 JPEG by `scripts/shrink-glb.py` (about 1.2 MB a model). Tests: tests/borrowed.test.ts, street clothes in tests/wardrobe.test.ts | Done |
+| R16.2 | Lord Achrom's Meshy model in place of the primitive shapes: the owner-locked design (cracked porcelain mask, horned silver headpiece, purple robes, silver armour, one hooked staff), turned into a collector-toy render with fal Kontext, then image-to-3d and rigging (about 1 MB). He moves with Solvent's clips (attack, hit, taunt, walk) on the same skeleton; the primitives stay as the stand-in while it loads | Done |
 <!-- r16-rows -->
 

@@ -4,6 +4,7 @@ export const ASSET_INDEX: Record<string, string> = {
   "card:pilot": "cards/pilot.webp",
   "card:previously-on": "cards/previously-on.webp",
   "card:series-finale": "cards/series-finale.webp",
+  "model:achrom": "models/achrom.glb",
   "model:civ-blue": "models/civ-blue.glb",
   "model:civ-green": "models/civ-green.glb",
   "model:civ-pink": "models/civ-pink.glb",
