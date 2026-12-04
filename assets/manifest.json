@@ -879,19 +879,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/priya-b4784fe1.mp3",
-      "use": "voice:priya-b4784fe1",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "I am supposed to be assessing your stunt, Cal. Not your funeral.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "XGUV2bWGkeITRqOt9dPy",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-c371d1ec.mp3",
       "use": "voice:dex-c371d1ec",
       "provider": "elevenlabs",
@@ -1399,19 +1386,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/achrom-565e1fec.mp3",
-      "use": "voice:achrom-565e1fec",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Cal's eyes, and that much hasn't changed. That's why I cast you, Keisha.",
-      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "1 Dec Achrom takes (second-game/r7/voice/achrom/v4/lines/L3a)",
-      "generation": "L3a",
-      "post": "owner-approved 1 Dec take L3a with the Achrom chain, padding trimmed, then mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/announcer-6224cb70.mp3",
       "use": "voice:announcer-6224cb70",
       "provider": "elevenlabs",
@@ -1501,19 +1475,6 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "2EqdfEP4wECKDvv7is0K",
       "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/sunny-7b010518.mp3",
-      "use": "voice:sunny-7b010518",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "The whole street is grey, Cal. The whole street.",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "hoNLRMFt1T8jwd6FPDUr",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/rerun-8c741add.mp3",
@@ -1620,32 +1581,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/achrom-6afca319.mp3",
-      "use": "voice:achrom-6afca319",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[slowly, with cold menace] You broke me, Cal. It took twenty years to pull myself back together. Twenty years to work out exactly how to repay you. So let us give the people an ending they will never ",
-      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "6kVPkRGZQYLlQ2836722",
-      "post": "trimmed to one read of the line, then ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-8d502701.mp3",
-      "use": "voice:bea-8d502701",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "He is lying about one of those. Cal, I do not know which.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "mAS754vJoywhmxREWVy6",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-295f7e35.mp3",
       "use": "voice:dex-295f7e35",
       "provider": "elevenlabs",
@@ -1734,19 +1669,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "0uKYPsQdJ1QEEyTd6oHF",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-c700a93b.mp3",
-      "use": "voice:bea-c700a93b",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "He has my sister, Cal. He has all of them.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "5IIUVWCnuA4UnVPZSQXv",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1865,11 +1787,11 @@
       "use": "model:civ-red",
       "provider": "meshy",
       "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-red)",
-      "prompt": "Cal Reyes in street clothes: a 43-year-old stuntman, short beard, worn red canvas work jacket, grey t-shirt, dark jeans, knee pads, stunt boots, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "prompt": "Marco Reyes in street clothes: a 43-year-old Hispanic man, a Mexican-American stuntman and the former red hero of a cancelled 2006 TV show, rugged and fit, short dark hair greying at the temples, a short beard, wearing a worn red canvas work jacket over a grey t-shirt, dark jeans, knee pads and scuffed stunt boots. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a2405e-5597-73fd-895e-47cb6e6c91f4, rigging 01a24060-47d2-7163-a85b-b33944a8dfa2",
-      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+      "task": "01a240d8-3df3-7635-aee0-b02933a3d8c5, rigging 01a240d9-396c-7760-95b1-732a20fd490a",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
     },
     {
       "file": "models/civ-blue.glb",
@@ -1887,33 +1809,33 @@
       "use": "model:civ-yellow",
       "provider": "meshy",
       "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-yellow)",
-      "prompt": "Dolly Albright in street clothes: a mid-forties birthday-party performer, curly hair in a yellow scarf, mustard hoodie with a homemade star patch, black leggings, knee brace, white sneakers, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "prompt": "Dolly Albright in street clothes: a grown Hispanic woman in her mid-forties, Puerto Rican, a former TV hero who now performs at children's birthday parties, warm and tired face with laugh lines, long dark wavy hair tied up with a yellow scarf, wearing an adult mustard yellow hoodie with a homemade star patch, black leggings, a knee brace on one knee and white sneakers. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a2405e-522d-7558-83a5-77b9dab159f9, rigging 01a24060-47bc-71c6-8046-06bc05212d91",
-      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+      "task": "01a240d8-408f-748e-b6f7-73714f08385b, rigging 01a240d9-63b1-726c-b3ad-9eb2b82b0f17",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
     },
     {
       "file": "models/civ-green.glb",
       "use": "model:civ-green",
       "provider": "meshy",
       "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-green)",
-      "prompt": "Leon Thompson in street clothes: a bitter former actor, stubble, olive green overcoat over a sweater, brown trousers, loafers, a folder of papers under one arm, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "prompt": "Leon Thompson in street clothes: a 46-year-old Black man, a bitter former TV actor, lean, close-cropped greying hair and a short beard, wearing a rumpled olive green overcoat over a sweater, brown trousers and loafers, holding a thick folder of papers under one arm. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a2405e-51c4-7382-8c0b-483108e712ed, rigging 01a24060-47a4-75b7-95da-0e0ddb65c9f4",
-      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+      "task": "01a240d8-38e1-7460-b547-bec456e248fc, rigging 01a240d9-2f83-7180-937e-909e1aea4d42",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
     },
     {
       "file": "models/civ-pink.glb",
       "use": "model:civ-pink",
       "provider": "meshy",
       "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-pink)",
-      "prompt": "Keisha Moore in street clothes: an executive assistant at Evermore, long dark hair, rose pink suit jacket, black top and trousers, torn lanyard, phone in hand, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "prompt": "Keisha Moore in street clothes: a 42-year-old Black woman, an executive assistant at a streaming company, poised, shoulder-length natural hair, wearing a tailored rose pink suit jacket, black top, black trousers and low heels, a torn lanyard around her neck and a phone in one hand. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a2405e-5817-75e1-8743-f9304a5c264b, rigging 01a24060-47ac-740c-8dac-b8bce38cf046",
-      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+      "task": "01a240d8-3bef-73b6-99fa-37662add7976, rigging 01a240d9-3297-754b-903f-bb95581eb9f3",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
     },
     {
       "file": "models/achrom.glb",
@@ -1925,6 +1847,71 @@
       "ownAccount": true,
       "task": "01a2405e-5053-7390-81c1-9f9bfc60c447, rigging 01a24060-46e4-7351-b676-6a56ab266d44",
       "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "voice/priya-bdd3f2bf.mp3",
+      "use": "voice:priya-bdd3f2bf",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "I am supposed to be assessing your stunt, Marco. Not your funeral.",
+      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "6WIYUSlDm8u3ru9rGScu",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-6634a859.mp3",
+      "use": "voice:bea-6634a859",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "He has my sister, Marco. He has all of them.",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "inRbm2gFO2aC3mK1IEAq",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-00dd2277.mp3",
+      "use": "voice:bea-00dd2277",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "He is lying about one of those. Marco, I do not know which.",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "5RFL13YuuB9KgzYs75CL",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/achrom-05e8b062.mp3",
+      "use": "voice:achrom-05e8b062",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Marco's eyes, and that much hasn't changed. That's why I cast you, Keisha.",
+      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "9wC1pnJ3YghVILgtANVe",
+      "post": "Achrom chain (second-game/r7/handoff.md: pitch 0.87, reverb, whisper, sub, guttural layers, loudnorm), then mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/achrom-7ca51447.mp3",
+      "use": "voice:achrom-7ca51447",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[slowly, with cold menace] You broke me, Marco. It took twenty years to pull myself back together. Twenty years to work out exactly how to repay you. So let us give the people an ending they will never forget!",
+      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "fJ3bvtBpDsZcQQJwQOD7",
+      "post": "Achrom chain (second-game/r7/handoff.md: pitch 0.87, reverb, whisper, sub, guttural layers, loudnorm), then mono 44.1 kHz 64 kbps"
     }
   ]
 }

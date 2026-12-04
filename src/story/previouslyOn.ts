@@ -3,9 +3,9 @@ import type { EpisodeScript } from './types';
 /**
  * Episode 2, "Previously On", on the owner's ten classic beats. R7 rewrite
  * from the owner's commentary (2 Dec): the episode gathers the crew. Dolly
- * morphs at a party when Greylings step out of a park gone grey; Cal and
+ * morphs at a party when Greylings step out of a park gone grey; Marco and
  * Ingrid arrive with an Evermore camera crew and Keisha, the network's new
- * liaison (her history with Cal starts here); Leon turns them down and goes
+ * liaison (her history with Marco starts here); Leon turns them down and goes
  * quiet at a seat number on a ticket stub. No recap jokes, no TV doorway.
  */
 export const PREVIOUSLY_ON: EpisodeScript = {
@@ -39,7 +39,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 4,
       art: 'recap',
       lines: [
-        { who: 'caption', text: 'Cal and Ingrid come through the fire door. Behind them, an Evermore camera crew, and a woman in an Evermore lanyard with a clipboard. A red light comes on. They are live.' },
+        { who: 'caption', text: 'Marco and Ingrid come through the fire door. Behind them, an Evermore camera crew, and a woman in an Evermore lanyard with a clipboard. A red light comes on. They are live.' },
         { who: 'sunny', text: 'You brought a camera crew to a five-year-old\'s party?' },
         { who: 'dex', text: 'Evermore is paying for the damage.' },
         { who: 'sunny', text: 'Then I want a new bouncy castle.' },

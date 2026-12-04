@@ -2,7 +2,7 @@ import type { SpeakerId } from './types';
 
 /** Who says what, by colour index for the heroes. Placeholders from the spine until the owner rewrites them. */
 export const CAST = [
-  { colour: 'Red', name: 'Cal Reyes', short: 'Cal', id: 'dex' },
+  { colour: 'Red', name: 'Marco Reyes', short: 'Marco', id: 'dex' },
   { colour: 'Blue', name: 'Ingrid Lundorf', short: 'Ingrid', id: 'priya' },
   { colour: 'Yellow', name: 'Dolores "Dolly" Albright', short: 'Dolly', id: 'sunny' },
   { colour: 'Green', name: 'Leon Thompson', short: 'Leon', id: 'theo' },
@@ -13,7 +13,7 @@ export const SHOW = { name: 'Chroma Crew!', word: 'Shine bright!', service: 'Eve
 
 export const SPEAKERS: Record<SpeakerId, string> = {
   caption: '',
-  dex: 'Cal',
+  dex: 'Marco',
   priya: 'Ingrid',
   sunny: 'Dolly',
   theo: 'Leon',

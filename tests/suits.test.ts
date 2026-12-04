@@ -42,7 +42,7 @@ describe('suits (R4.1)', () => {
     const late: FightDef = { ...def, heroes: ['red', 'blue', 'yellow', 'green'], arrivals: { green: 2 } };
     const r = battleRules(late);
     let s = r.init(2);
-    s.heroes[0]!.suit = 3; // Cal already in Green
+    s.heroes[0]!.suit = 3; // Marco already in Green
     for (const h of [0, 1, 2]) s = r.step(s, { hero: h, act: 'play' });
     const theo = s.heroes.find((h) => h.colour === 'green')!;
     expect(suitOf(theo)).toBe(0);

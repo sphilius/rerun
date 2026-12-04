@@ -87,7 +87,7 @@ const fight = (
 /** Every fight's round cap for now (owner's answer, a placeholder): after round 10 the feed is cut. */
 export const MAX_ROUNDS = 10;
 
-/** The Pilot's wave: enough HP that Cal morphs, then needs two or so suited strikes. */
+/** The Pilot's wave: enough HP that Marco morphs, then needs two or so suited strikes. */
 /** A wave's round cap: the Greylings are a short scene, so posing through it cannot farm ratings. */
 export const WAVE_ROUNDS = 4;
 
@@ -99,7 +99,7 @@ export const FIGHTS: Record<string, FightDef> = {
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS, undefined, { set: 'stage4' }),
   trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(116, 2), MAX_ROUNDS, undefined, { set: 'stage4' }),
   recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(88, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: [1] }),
-  /** Episode 3: Cal, Ingrid and Dolly; Leon runs in at round 3, for his cut. */
+  /** Episode 3: Marco, Ingrid and Dolly; Leon runs in at round 3, for his cut. */
   static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(68, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: [2, 3], shards: [tileAt(1, 3)] }),
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(200, 3), MAX_ROUNDS, undefined, { set: 'stage4' }),
   /** Episode 4 (R6): all five for the first time; Keisha runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */

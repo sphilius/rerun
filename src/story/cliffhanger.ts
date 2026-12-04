@@ -4,7 +4,7 @@ import type { EpisodeScript } from './types';
  * Episode 3, "Cliffhanger", on the owner's ten classic beats. R7 rewrite
  * from the owner's commentary (2 Dec): the crew under strain. Leon joins for
  * a cut; Inklash's brush tentacles swap the crew's colours; Keisha keeps
- * taking Royce's calls and Cal defends her; the crew works out who the
+ * taking Royce's calls and Marco defends her; the crew works out who the
  * Greylings are from evidence (ticket stubs against Leon's sealed
  * settlements); the episode ends on Keisha in Royce's office when the mask
  * shows in the glass and Achrom speaks to her face.
@@ -31,7 +31,7 @@ export const CLIFFHANGER: EpisodeScript = {
       art: 'static',
       lines: [
         { who: 'caption', text: 'Downstairs, every screen in the lobby bleeds black ink at once. The Greylings wade out of it.' },
-        { who: 'caption', text: 'Cal, Ingrid and Dolly arrive with an Evermore camera crew already filming them. Keisha is on the phone, again.' },
+        { who: 'caption', text: 'Marco, Ingrid and Dolly arrive with an Evermore camera crew already filming them. Keisha is on the phone, again.' },
         { who: 'sunny', text: 'Is that Leon on the mezzanine?' },
         { who: 'theo', text: 'Do not wave. I am on the clock, and you are not my client.' },
       ],
@@ -93,7 +93,7 @@ export const CLIFFHANGER: EpisodeScript = {
         { who: 'vance', text: 'You want your sister back, Keisha. I want my son. One more episode, and we both get what we were promised.' },
         { who: 'bea', text: 'They are people, Royce. All of them.' },
         { who: 'caption', text: 'The office lights die. In the dark window, Royce Myers\'s reflection is a cracked porcelain mask, and it is smiling at her.' },
-        { who: 'achrom', text: 'Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Cal\'s eyes, and that much hasn\'t changed. That\'s why I cast you, Keisha.' },
+        { who: 'achrom', text: 'Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Marco\'s eyes, and that much hasn\'t changed. That\'s why I cast you, Keisha.' },
       ],
     },
     {

@@ -27,7 +27,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     par: 180,
     number: 1,
     title: 'Pilot',
-    synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Cal Reyes still has the morpher.',
+    synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Marco Reyes still has the morpher.',
     monster: 'Solvent',
     teaser: 'A stunt double, a laugh track, and a robot made of foam.',
     phaseSeconds: [30, 120, 55],
