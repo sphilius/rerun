@@ -53,16 +53,57 @@ export function sharpen(root: THREE.Object3D): void {
 
 /**
  * R18: where a model without moves of its own borrows them. The sharper rebuilt models come from Meshy
- * rigged but without moves; the moves the old ones had are kept as two small skeleton-and-clips files,
- * one for the suits (which the street clothes and the mech forms share) and one for the monsters
- * (which Lord Achrom and the Greylings share).
+ * rigged but without moves; the moves are kept as small skeleton-and-clips files on the same 24 bones.
+ * R22: the suits (and the mech forms) also take the relaxed idles, poses and the varied blows of `clips:pose`
+ * and `clips:fight`; the street clothes and Royce take everyday idles and a plain walk from `clips:civ`
+ * first, and the fight moves after it.
  */
-export function clipsFor(use: string): string | null {
+export function clipsFor(use: string): string[] {
   const id = use.replace(/^model:/, '');
-  if (/^(hero|civ|combo)-/.test(id) || id === 'royce') return 'clips:hero';
-  if (/^(laugh-track|recap|static|rerun|extra|achrom)$/.test(id)) return 'clips:monster';
-  return null;
+  if (/^(hero|combo)-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
+  if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
+  if (/^(laugh-track|recap|static|rerun|extra|achrom)$/.test(id)) return ['clips:monster'];
+  return [];
 }
+
+/** R22: the idles a body picks from, by kind: each copy keeps one, so a line of heroes never breathes in step. */
+export const SUIT_IDLES: readonly string[] = ['Combat_Idle', 'Idle', 'Long_Breathe_and_Look_Around', 'Idle_03', 'Combat_Stance'];
+export const CIV_IDLES: readonly string[] = ['Idle_02', 'Stand_and_Chat', 'Happy_Sway_Standing', 'Idle_3', 'Talk_with_Left_Hand_on_Hip', 'Look_Around_Dumbfounded'];
+
+/** R22: which idles a model takes. */
+export function idlesFor(use: string): readonly string[] {
+  const id = use.replace(/^model:/, '');
+  if (/^civ-/.test(id) || id === 'royce') return CIV_IDLES;
+  if (/^(hero|combo)-/.test(id)) return SUIT_IDLES;
+  return [];
+}
+
+/**
+ * R22: the cast's own idles, by their place in SUIT_IDLES or CIV_IDLES: Marco ready, Ingrid composed, Dolly
+ * catching her breath, Leon in his old stance, Keisha restless; out of the suit, much the same people.
+ */
+export const IDLE_OF: Readonly<Record<string, number>> = {
+  'model:hero-red': 0,
+  'model:hero-blue': 1,
+  'model:hero-yellow': 2,
+  'model:hero-green': 4,
+  'model:hero-pink': 3,
+  'model:civ-red': 0,
+  'model:civ-blue': 3,
+  'model:civ-yellow': 2,
+  'model:civ-green': 1,
+  'model:civ-pink': 5,
+  'model:royce': 4,
+};
+
+/** R22: a small number from a name, so each body's idle and timing differ but stay the same from run to run. */
+export function seedOf(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+const copies = new Map<string, number>();
 
 /**
  * A copy of the model for `use`, standing on y = 0, centred, `height` tall; null when there is none.
@@ -73,9 +114,11 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
   if (!hasAsset(use)) return null;
   const src = await load(use);
   if (!src) return null;
-  const lendUse = clipsFrom ?? (Object.keys(movesOf(src.clips)).length ? null : clipsFor(use));
-  const lender = lendUse && hasAsset(lendUse) ? await load(lendUse) : null;
-  const clips = lender && lender.clips.length ? lender.clips.map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(lender.scene) || 1))) : src.clips;
+  const lendUses = clipsFrom ? [clipsFrom] : Object.keys(movesOf(src.clips)).length ? [] : clipsFor(use);
+  const lenders = (await Promise.all(lendUses.filter((u) => hasAsset(u)).map((u) => load(u)))).filter((l): l is Loaded => !!l && l.clips.length > 0);
+  const clips = lenders.length ? lenders.flatMap((l) => l.clips.map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(l.scene) || 1)))) : src.clips;
+  const n = copies.get(use) ?? 0;
+  copies.set(use, n + 1);
   const copy = cloneSkinned(src.scene);
   copy.traverse((o) => {
     if (o instanceof THREE.Mesh) {
@@ -83,7 +126,7 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
       o.material = Array.isArray(o.material) ? o.material.map((m: THREE.Material) => m.clone()) : (o.material as THREE.Material).clone();
     }
   });
-  const rig = clips.length ? puppetOf(copy, clips) : null;
+  const rig = clips.length ? puppetOf(copy, clips, { idles: idlesFor(use), seed: (IDLE_OF[use] ?? seedOf(use)) + n * 7 }) : null;
   copy.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(copy, true);
   const size = box.getSize(new THREE.Vector3());
@@ -131,6 +174,34 @@ const MOVE_NAMES: Record<Move, RegExp> = {
   cheer: /taunt|cheer|victory/i,
 };
 
+/**
+ * R22: the clips a one-shot move takes turns with, by name, in order; a model plays those it has. The new
+ * Meshy library moves (jabs, hooks, an uppercut, a kick, a combo, reactions and victory poses) mean a hero
+ * no longer throws the same punch twice in a row.
+ */
+export const POOLS: Readonly<Partial<Record<Move, readonly string[]>>> = {
+  walk: ['Walking', 'Walk_Fight_Forward'],
+  attack: ['Kung_Fu_Punch', 'Left_Jab_from_Guard', 'Right_Uppercut_from_Guard', 'Roundhouse_Kick', 'Left_Hook_from_Guard', 'Right_Jab_from_Guard', 'Punch_Combo'],
+  hit: ['Hit_Reaction', 'Face_Punch_Reaction', 'Hit_Reaction_2'],
+  cheer: ['Punch_Pose', 'Victory_Fist_Pump', 'Relax_arms_then_strike_battle_pose', 'Victory_Cheer', 'Victory'],
+};
+
+/**
+ * R22: every clip a move can play, in turn order: the named pool first (`idles` for the idle), else the
+ * first clip whose name fits the move, as before.
+ */
+export function poolsOf(clips: readonly THREE.AnimationClip[], idles: readonly string[] = []): Partial<Record<Move, THREE.AnimationClip[]>> {
+  const out: Partial<Record<Move, THREE.AnimationClip[]>> = {};
+  const first = movesOf(clips);
+  (Object.keys(MOVE_NAMES) as Move[]).forEach((m) => {
+    const names = m === 'idle' ? idles : (POOLS[m] ?? []);
+    const named = names.map((n) => clips.find((c) => c.name === n)).filter((c): c is THREE.AnimationClip => !!c);
+    const list = named.length ? named : first[m] ? [first[m]] : [];
+    if (list.length) out[m] = list;
+  });
+  return out;
+}
+
 /** Which clip plays each move: by name, with a lone clip taken as the walk. */
 export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<Move, THREE.AnimationClip>> {
   const out: Partial<Record<Move, THREE.AnimationClip>> = {};
@@ -172,6 +243,11 @@ export interface Puppet {
   last: THREE.Vector3 | null;
   /** R14: one-shots played so far, to take turns between a clip's slices. */
   count: number;
+  /** R22: every clip each move can play, and the action playing now. */
+  pool: Partial<Record<Move, THREE.AnimationAction[]>>;
+  playing: THREE.AnimationAction | null;
+  /** R22: this copy's own number: which idle it keeps, and where its turns start. */
+  seed: number;
 }
 
 /**
@@ -197,6 +273,19 @@ export const SLICES: Record<string, readonly Slice[]> = {
   Hit_Reaction: [{ from: 0, to: 1.1, hit: 0.43 }],
   Victory_Cheer: [{ from: 0, to: 1.5, hit: 0.4 }],
   Chest_Pound_Taunt: [{ from: 3.3, to: 4.6, hit: 3.93 }],
+  // R22: the blow of each library move, read from the farthest reach of a hand or foot from the hips.
+  Left_Jab_from_Guard: [{ from: 0, to: 1.1, hit: 0.5 }],
+  Left_Hook_from_Guard: [{ from: 0, to: 0.85, hit: 0.33 }],
+  Right_Jab_from_Guard: [{ from: 0, to: 1.2, hit: 0.57 }],
+  Right_Uppercut_from_Guard: [{ from: 0, to: 1.0, hit: 0.63 }],
+  Roundhouse_Kick: [{ from: 0.3, to: 2.2, hit: 1.4 }],
+  Punch_Combo: [{ from: 0.6, to: 2.0, hit: 1.37 }],
+  Hit_Reaction_2: [{ from: 0, to: 1.3, hit: 0.25 }],
+  Face_Punch_Reaction: [{ from: 0, to: 1.6, hit: 0.2 }],
+  Victory_Fist_Pump: [{ from: 0, to: 1.5, hit: 0.4 }],
+  Punch_Pose: [{ from: 0.8, to: 3.2, hit: 2.2 }],
+  Victory: [{ from: 0, to: 2.6, hit: 0.9 }],
+  Relax_arms_then_strike_battle_pose: [{ from: 2.4, to: 4.0, hit: 3.73 }],
 };
 
 /** The slice a clip plays the `n`th time, or the whole clip with its middle as the blow. */
@@ -211,29 +300,48 @@ export const RATE_RANGE: readonly [number, number] = [0.8, 1.5];
 /** Seconds two moves blend over, so a puppet never pops from one pose to the next. */
 export const BLEND = 0.18;
 
-/** Hands a model its moves and stands it in its stance (or its first walk pose). */
-export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationClip[]): Puppet {
+/**
+ * Hands a model its moves and stands it in its stance (or its first walk pose). R22: a copy keeps one idle
+ * from `idles` by its `seed`, starts it part way through and breathes at its own pace, so bodies side by
+ * side never move in step.
+ */
+export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationClip[], opts: { idles?: readonly string[]; seed?: number } = {}): Puppet {
   const mixer = new THREE.AnimationMixer(copy);
-  const actions: Puppet['actions'] = {};
-  Object.entries(movesOf(clips)).forEach(([m, clip]) => {
-    const a = mixer.clipAction(pinRoot(clip));
-    if (m !== 'walk' && m !== 'idle') {
-      a.setLoop(THREE.LoopOnce, 1);
-      a.clampWhenFinished = true;
-    }
-    actions[m as Move] = a;
+  const seed = opts.seed ?? 0;
+  const pool: Puppet['pool'] = {};
+  Object.entries(poolsOf(clips, opts.idles)).forEach(([m, list]) => {
+    pool[m as Move] = list.map((clip) => {
+      const a = mixer.clipAction(pinRoot(clip));
+      if (m !== 'walk' && m !== 'idle') {
+        a.setLoop(THREE.LoopOnce, 1);
+        a.clampWhenFinished = true;
+      }
+      return a;
+    });
   });
-  const p: Puppet = { mixer, actions, current: null, once: null, until: 0, last: null, count: 0 };
-  show(p, actions.idle ? 'idle' : 'walk', 1, 0, 0);
+  const actions: Puppet['actions'] = {};
+  (Object.keys(pool) as Move[]).forEach((m) => {
+    const list = pool[m]!;
+    actions[m] = list[m === 'idle' ? seed % list.length : 0];
+  });
+  const p: Puppet = { mixer, actions, current: null, once: null, until: 0, last: null, count: 0, pool, playing: null, seed };
+  if (actions.idle) {
+    show(p, 'idle', idleRate(seed), (seed % 97) / 97 * actions.idle.getClip().duration, 0);
+  } else show(p, 'walk', 1, 0, 0);
   mixer.update(0);
   return p;
+}
+
+/** R22: a copy's idle pace, a little either side of the clip's own. */
+export function idleRate(seed: number): number {
+  return 0.9 + ((seed >>> 3) % 5) * 0.05;
 }
 
 /** Starts a move from `from` seconds into its clip, blending out of the last one over `blend` seconds. */
 function show(p: Puppet, m: Move, rate = 1, from = 0, blend = BLEND): void {
   const next = p.actions[m];
   if (!next) return;
-  const prev = p.current ? p.actions[p.current] : undefined;
+  const prev = p.playing;
   next.reset();
   next.timeScale = rate;
   next.time = from;
@@ -244,6 +352,7 @@ function show(p: Puppet, m: Move, rate = 1, from = 0, blend = BLEND): void {
     else prev.stop();
   }
   p.current = m;
+  p.playing = next;
 }
 
 /** Every puppet under `root`. */
@@ -274,9 +383,12 @@ export function act(root: THREE.Object3D, move: Move, seconds: number): boolean 
 export function actTimed(root: THREE.Object3D, move: Move, seconds: number): number | null {
   let hit: number | null = null;
   puppets(root).forEach((p) => {
-    const a = p.actions[move];
-    if (!a) return;
-    const s = sliceOf(a.getClip(), p.count);
+    const list = p.pool[move];
+    if (!list?.length) return;
+    const turn = p.count + p.seed;
+    const a = list[turn % list.length]!;
+    p.actions[move] = a;
+    const s = sliceOf(a.getClip(), Math.floor(turn / list.length));
     p.count += 1;
     const rate = Math.min(RATE_RANGE[1], Math.max(RATE_RANGE[0], (s.to - s.from) / Math.max(0.05, seconds)));
     show(p, move, rate, s.from);
@@ -311,7 +423,7 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
       if (p.current !== 'walk') show(p, 'walk', WALK_RATE);
       p.mixer.update(dt);
     } else if (p.actions.idle) {
-      if (p.current !== 'idle') show(p, 'idle');
+      if (p.current !== 'idle') show(p, 'idle', idleRate(p.seed));
       p.mixer.update(dt);
     } else if (p.mixer.time !== 0 || p.current !== 'walk') {
       show(p, 'walk', 1, 0, 0);

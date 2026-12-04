@@ -347,3 +347,24 @@ Owner, 4 Dec, while playtesting: the overworld map, investigative and rescue sid
 <!-- r20-rows -->
 
 **R20 result (2026-12-04):** verify green, 763 tests, build 37.96 MB; `check:browser` (five episodes, a sighting, the investigation with its ambush, a rescue, the shared finale watched in 134 s) and `check:first-clicks` (hit at click 2, mix at click 5) green. Rebased on R18 (a624e16).
+
+## Batch R19: trailer (branch `r19-trailer`, cut from `main` at a624e16, started 2026-12-04)
+
+Owner-approved plan (second-game/trailer/plan/PLAN.md): 30 to 45 s cut to the theme song, the real game on a film build, an announcer, a 3D title, saved as second-game/itch/rerun-trailer.mp4 at 1080p.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R19.1 | The film build behind `?film=<shot>` (`src/app/film.ts`): one shot of the real game on the real stage with the HUD hidden, the stop-motion look and the dynamic resolution off, a scripted camera every frame (`setFilmHook` in the stage) and scripted inputs at set times; a 3D extruded title for the end. `scripts/film-capture.mjs` steps the page clock 1/60 s at a time and saves every frame, at any window size. First use: the itch cover and banner (all five suited, over Solvent's shoulder) | Done |
+<!-- r19-rows -->
+
+## Batch R22: posing (branch `r22-posing`, cut from `r19-trailer` at eaba1ac, started 2026-12-04)
+
+Owner (4 Dec): "The posing still needs work, so that it looks more human/organic and not so stiff". Every hero stood in the same crouched combat stance in step with the others, threw the one punch, and the street clothes stood in that fighting crouch too, even talking in a lobby.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R22.1 | 29 moves from Meshy's animation library, retargeted on the owner's account onto the hero-red rig (idles, poses, blows, reactions) and the civ-red rig (everyday idles, talking, a plain walk), 90 credits. `scripts/pack-clips.py` keeps only what the game plays (every bone's turn as 16-bit quaternions, one key for a still bone, the hips' position), meshopt-compressed: `clips:pose` 224 KB, `clips:fight` 259 KB, `clips:civ` 281 KB, each under the 300 KB clip cap. Suits and mech forms borrow hero, pose and fight moves; street clothes and Royce civ first, then hero and fight (`clipsFor`) | Done |
+| R22.2 | Each body moves as its own person (`poolsOf`, `puppetOf`). Every move has a pool of clips in turn order; blows rotate through a kung-fu punch, left and right jabs, a hook, an uppercut, a roundhouse kick and a combo, so no hero throws the same blow twice in a row, each with its contact frame measured from the clip (`SLICES`). Hits take turns between three reactions; a pose or a win between a punch pose, a fist pump, a strike-a-pose and two victories. Each copy keeps one idle and starts it part way through at its own pace: Marco ready, Ingrid composed, Dolly catching her breath, Leon in his old stance, Keisha restless (`IDLE_OF`); out of the suit, everyday idles (a sway, a chat, hand on hip, looking around) and a plain walk. Greylings of one squad no longer breathe in step. A `moves` film shot shows all five side by side (second-game/r22-moves-test.mp4). Tests: tests/poses.test.ts | Done |
+<!-- r22-rows -->
+
+**R22 result (2026-12-04):** verify green, 770 tests, build 38.77 MB; `check:browser` (five episodes, a sighting, the investigation, a rescue, the shared finale watched in 98 s) and `check:first-clicks` green. Merged with R20 (e3a2e58), carrying R19.1's film build.

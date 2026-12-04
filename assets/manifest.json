@@ -1936,6 +1936,39 @@
       "post": "scripts/clips-glb.py: meshes, materials and textures dropped, the meshopt-compressed clips kept as they were"
     },
     {
+      "file": "models/clips-pose.glb",
+      "use": "clips:pose",
+      "provider": "meshy",
+      "model": "meshy animation library (retarget onto the hero-red rig)",
+      "prompt": "Meshy animation library actions retargeted with POST /openapi/v1/animations onto model:hero-red's rig: Combat Idle (89, as Combat_Idle), Idle (0), Idle 2 (12), Long Breathe and Look Around (336), Relax Arms Then Strike Battle Pose (377), Punch Pose (376), Victory Fist Pump (403), Victory (412). The suits' relaxed idles and poses.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "animation 01a24151-6184-772f-b0f9-0bf8eb85cc20, rigging 01a240ef-49e9-76a3-ac71-5b1d118e03aa",
+      "post": "scripts/pack-clips.py: skeleton nodes and, per clip, every bone's turn (16-bit normalised quaternions, one key for a bone that never turns) and the hips' position; meshopt-compressed"
+    },
+    {
+      "file": "models/clips-fight.glb",
+      "use": "clips:fight",
+      "provider": "meshy",
+      "model": "meshy animation library (retarget onto the hero-red rig)",
+      "prompt": "Meshy animation library actions retargeted with POST /openapi/v1/animations onto model:hero-red's rig: Left Jab from Guard (191), Left Hook from Guard (193), Roundhouse Kick (207), Punch Combo (198), Hit Reaction (178, as Hit_Reaction_2), Face Punch Reaction (174), Knock Down (187), Spin Down and Stand Up (100), Right Jab from Guard (192), Right Uppercut from Guard (194), Stand Dodge (156), Block1 (138, as Block). Varied blows and reactions.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "animations 01a24151-6184-772f-b0f9-0bf8eb85cc20 and 01a24151-6179-75ee-b1c6-b4480995aca0, rigging 01a240ef-49e9-76a3-ac71-5b1d118e03aa",
+      "post": "scripts/pack-clips.py: skeleton nodes and, per clip, every bone's turn (16-bit normalised quaternions, one key for a bone that never turns) and the hips' position; meshopt-compressed"
+    },
+    {
+      "file": "models/clips-civ.glb",
+      "use": "clips:civ",
+      "provider": "meshy",
+      "model": "meshy animation library (retarget onto the civ-red rig) + meshy rigging walk",
+      "prompt": "Meshy animation library actions retargeted with POST /openapi/v1/animations onto model:civ-red's rig: Idle 1 (11), Idle 3 (243), Stand and Chat (56), Talk Passionately (308), Talk with Left Hand on Hip (309), Talk with Hands Open (313), Shrug (317), Happy Sway Standing (415), Look Around Dumbfounded (333); plus the rig's own walking clip (as Walking). Everyday idles for the street clothes and Royce.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "animation 01a24151-6188-73c6-afad-e6afccda3880, rigging 01a240ef-7e7d-7644-b76b-f1fff8278718",
+      "post": "scripts/pack-clips.py: skeleton nodes and, per clip, every bone's turn (16-bit normalised quaternions, one key for a bone that never turns) and the hips' position; meshopt-compressed"
+    },
+    {
       "file": "models/royce.glb",
       "use": "model:royce",
       "provider": "meshy",
