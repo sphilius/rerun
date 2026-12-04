@@ -47,10 +47,13 @@ export interface Settings {
   timings: boolean;
   /** R7.13: fights drawn on held frames with a hand-set wobble, like stop-motion; off draws every frame. */
   stopMotion: boolean;
+  /** R20.6: Royce's rehearsal tips in the Pilot, and the ones already shown. */
+  tips: boolean;
+  tipsSeen: string[];
 }
 
 export function defaultSettings(): Settings {
-  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false };
+  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false, tips: true, tipsSeen: [] };
 }
 
 /** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */
@@ -105,6 +108,8 @@ export function parseSave(text: string | null): SaveData {
   if (settings.textSize === 'normal' || settings.textSize === 'large') save.settings.textSize = settings.textSize;
   if (typeof settings.timings === 'boolean') save.settings.timings = settings.timings;
   if (typeof settings.stopMotion === 'boolean') save.settings.stopMotion = settings.stopMotion;
+  if (typeof settings.tips === 'boolean') save.settings.tips = settings.tips;
+  if (Array.isArray(settings.tipsSeen)) save.settings.tipsSeen = [...new Set(settings.tipsSeen.filter((x): x is string => typeof x === 'string' && x.length < 20))].slice(0, 20);
   if (isRecord(raw.episodes)) {
     for (const [id, rec] of Object.entries(raw.episodes)) {
       if (isRecord(rec) && Number.isFinite(rec.bestScore) && typeof rec.bestCode === 'string') {
