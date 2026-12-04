@@ -200,23 +200,23 @@ export function floorOf(kind: Surface, base: number, tiles: number): THREE.Textu
   return t;
 }
 
-/** Building facade with lit windows, as an emissive map and a colour map. */
-export function facade(seed: number, base: number): { map: THREE.CanvasTexture; glow: THREE.CanvasTexture } {
-  const draw = (lit: boolean) => (g: CanvasRenderingContext2D, w: number, h: number) => {
-    g.fillStyle = lit ? '#000' : hex(base);
+/** A facade as it looks at night in one texture: the walls, dark windows and lit ones, for an unlit material. */
+function nightFacade(seed: number, base: number): THREE.CanvasTexture {
+  return painted(`fac-night-${seed}-${base}`, 128, 256, (g, w, h) => {
+    g.fillStyle = hex(base);
     g.fillRect(0, 0, w, h);
     for (let y = 8; y < h - 8; y += 20) {
       for (let x = 8; x < w - 8; x += 16) {
         const on = hash(x * 31 + y * 17 + seed) < 0.32;
-        g.fillStyle = lit ? (on ? (hash(x + y + seed) > 0.8 ? '#9fc4ff' : '#ffcf7a') : '#000') : on ? '#3a3020' : '#0c0e16';
+        g.fillStyle = on ? (hash(x + y + seed) > 0.8 ? '#9fc4ff' : '#ffcf7a') : '#0c0e16';
         g.fillRect(x, y, 9, 12);
       }
     }
-  };
-  return { map: painted(`fac-${seed}-${base}`, 128, 256, draw(false)), glow: painted(`fac-glow-${seed}`, 128, 256, draw(true)) };
+  });
 }
 
-const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.8, ...o });
+/** Set dressing is lit the cheap way (Lambert): it is most of the screen, and software GL draws it pixel by pixel. Roughness and metalness are dropped. */
+const std = ({ roughness: _r, metalness: _m, ...o }: THREE.MeshStandardMaterialParameters) => new THREE.MeshLambertMaterial(o as THREE.MeshLambertMaterialParameters);
 
 /** A painted backdrop flat behind a set: a wide curved card with the skyline on it. */
 export function backdrop(world: THREE.Object3D, tint: number, radius: number, height: number, y0 = -0.5, seed = 1): THREE.Mesh {
@@ -229,15 +229,11 @@ export function backdrop(world: THREE.Object3D, tint: number, radius: number, he
 
 /** A tower block with lit windows. */
 export function tower(world: THREE.Object3D, x: number, z: number, w: number, h: number, d: number, seed: number, base = 0x2a2e3a): THREE.Mesh {
-  const f = facade(seed % 5, base);
-  const tex = (t: THREE.CanvasTexture) => {
-    const c = t.clone();
-    c.wrapS = c.wrapT = THREE.RepeatWrapping;
-    c.repeat.set(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 4)));
-    c.needsUpdate = true;
-    return c;
-  };
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std({ map: tex(f.map), emissiveMap: tex(f.glow), emissive: 0xffffff, emissiveIntensity: 0.9 }));
+  const map = nightFacade(seed % 5, base).clone();
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 4)));
+  map.needsUpdate = true;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ map }));
   m.position.set(x, h / 2, z);
   world.add(m);
   const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 1.04, 0.2, d * 1.04), std({ color: 0x15171f }));
@@ -472,9 +468,13 @@ function apron(world: THREE.Object3D, colour: number): void {
   world.add(halo(-half, 0.3, -half, colour, 1.2), halo(half, 0.3, -half, colour, 1.2), halo(-half, 0.3, half, colour, 1.2), halo(half, 0.3, half, colour, 1.2));
 }
 
-/** A big textured ground plane. */
-function ground(world: THREE.Object3D, kind: Surface, base: number, size: number): void {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), std({ map: floorOf(kind, base, size / 4), roughness: kind === 'marble' ? 0.35 : 0.9 }));
+/**
+ * The ground round a set: one flat colour, unlit. It covers half the screen,
+ * and a textured floor that size halves the frame rate on software graphics;
+ * the board and its rim carry the set's texture where the eye is.
+ */
+function ground(world: THREE.Object3D, _kind: Surface, base: number, size: number): void {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color: new THREE.Color(base).multiplyScalar(0.8) }));
   m.rotation.x = -Math.PI / 2;
   m.position.y = -0.04;
   world.add(m);
