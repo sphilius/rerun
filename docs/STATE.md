@@ -286,3 +286,13 @@ OpenGame's automated playtest passed every category but stopped at its 15th acti
 <!-- r15-rows -->
 
 **R15 result (2026-12-04):** verify green, 723 tests; `check:browser` and `check:first-clicks` green. A new player of the Pilot hears sound on the first click, lands a coached strike and sees the ratings jump on the second, and plays Violet Lance on the fifth, before the titles. Merged to `main` and published to GitHub Pages.
+
+## Batch R16: Meshy models (branch `r16-models`, cut from `main` at bd2d2ec, started 2026-12-04)
+
+Owner's card (4 Dec): code fixes for the animation first (R14), then models. Renders and Meshy runs on the owner's own fal and Meshy accounts, through the PC scripts in Downloads\rerun-r7\tools. Renders: second-game/r16/.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R16.1 | The five heroes in street clothes. A Meshy model each (fal collector-toy render, image-to-3d, rigging; 12,000 triangles) replaces the peg puppet out of the suit: Cal's red work jacket and knee pads, Ingrid's navy blazer and lanyard, Dolly's yellow hoodie and knee brace, Leon's olive overcoat and folder, Keisha's pink jacket and torn lanyard. They move with their own suit's clips: every Meshy rig names its 24 bones alike, so `modelCopy(use, height, clipsFrom)` lends a model another's clips (`borrowed`: turns and the hips only, the hips scaled to the body). The peg stays as the stand-in while a model loads. Textures shrunk to 1024 JPEG by `scripts/shrink-glb.py` (about 1.2 MB a model). Tests: tests/borrowed.test.ts, street clothes in tests/wardrobe.test.ts | Done |
+<!-- r16-rows -->
+

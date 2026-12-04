@@ -430,7 +430,22 @@ export class Stage {
     group.position.copy(home);
     group.rotation.y = 0.35;
     this.world.add(group);
-    return { group, body, head, visor, sash, home: home.clone(), colour: c, morphed: false, wardrobe: { capsule: [body, head], trim: [visor, sash], suits: new Map(), suit: null } };
+    const rig: HeroRig = { group, body, head, visor, sash, home: home.clone(), colour: c, morphed: false, wardrobe: { capsule: [body, head], trim: [visor, sash], suits: new Map(), suit: null } };
+    this.dressStreet(rig);
+    return rig;
+  }
+
+  /** R16: the hero's own street clothes (a Meshy model moving with their suit's clips), in place of the capsule out of the suit. */
+  private dressStreet(rig: HeroRig): void {
+    const colour = COLOURS[rig.colour];
+    void modelCopy(`model:civ-${colour}`, 1.8, `model:hero-${colour}`).then((m) => {
+      if (!m || !this.heroes.includes(rig)) return;
+      m.rotation.y = 0.65;
+      m.visible = false;
+      rig.group.add(m);
+      rig.wardrobe.street = m;
+      wear(rig.wardrobe, rig.wardrobe.suit ? [...rig.wardrobe.suits].find(([, v]) => v === rig.wardrobe.suit)![0] : null);
+    });
   }
 
   /** R7.16: puts the hero in the Meshy suit of `colour` (null: street clothes), loading it the first time. */
@@ -448,7 +463,7 @@ export class Stage {
 
   /** The mesh a flash on this hero lights: the suit when worn, else the capsule. */
   private skin(rig: HeroRig): THREE.Mesh {
-    return (rig.wardrobe.suit && firstMesh(rig.wardrobe.suit)) ?? rig.body;
+    return (rig.wardrobe.suit && firstMesh(rig.wardrobe.suit)) ?? (rig.wardrobe.street?.visible ? firstMesh(rig.wardrobe.street) : null) ?? rig.body;
   }
 
   private buildMonster(size: number, id: string): void {
@@ -517,8 +532,8 @@ export class Stage {
   }
 
   /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */
-  private async dressMonster(group: THREE.Group, id: string, height: number): Promise<void> {
-    const model = await modelCopy(`model:${id}`, height);
+  private async dressMonster(group: THREE.Group, id: string, height: number, clipsFrom?: string): Promise<void> {
+    const model = await modelCopy(`model:${id}`, height, clipsFrom);
     if (!model || this.monster !== group) return;
     group.children.forEach((c) => (c.visible = false));
     group.add(model);

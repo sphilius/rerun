@@ -11,6 +11,8 @@ export interface Wardrobe {
   /** Suit models by colour; null while one loads or when there is none. */
   suits: Map<number, THREE.Object3D | null>;
   suit: THREE.Object3D | null;
+  /** R16: the Meshy street-clothes model, once loaded; worn out of the suit in place of the capsule. */
+  street?: THREE.Object3D | null;
 }
 
 /**
@@ -25,7 +27,9 @@ export function wear(w: Wardrobe, colour: number | null): boolean {
   if (fetch) w.suits.set(colour, null);
   w.suits.forEach((m) => m && (m.visible = m === model));
   w.suit = model ?? null;
-  w.capsule.forEach((o) => (o.visible = !w.suit));
-  if (w.suit) w.trim.forEach((o) => (o.visible = false));
+  const street = !w.suit && w.street ? w.street : null;
+  if (w.street) w.street.visible = !!street;
+  w.capsule.forEach((o) => (o.visible = !w.suit && !street));
+  if (w.suit || street) w.trim.forEach((o) => (o.visible = false));
   return fetch;
 }

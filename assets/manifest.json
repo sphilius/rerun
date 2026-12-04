@@ -1859,6 +1859,61 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "prkDkMwomHVtOLv9sMV1",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "models/civ-red.glb",
+      "use": "model:civ-red",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "prompt": "Cal Reyes in street clothes: a 43-year-old stuntman, short beard, worn red canvas work jacket, grey t-shirt, dark jeans, knee pads, stunt boots, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-5597-73fd-895e-47cb6e6c91f4, rigging 01a24060-47d2-7163-a85b-b33944a8dfa2",
+      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "models/civ-blue.glb",
+      "use": "model:civ-blue",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-blue)",
+      "prompt": "Ingrid Lundorf in street clothes: an insurance assessor, blonde low bun, navy blazer, white shirt, grey trousers, lanyard and badge, tablet at the hip, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-55eb-7051-a5cb-71a94a50b99f, rigging 01a24060-477e-703e-9287-c5790c264304",
+      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "models/civ-yellow.glb",
+      "use": "model:civ-yellow",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-yellow)",
+      "prompt": "Dolly Albright in street clothes: a mid-forties birthday-party performer, curly hair in a yellow scarf, mustard hoodie with a homemade star patch, black leggings, knee brace, white sneakers, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-522d-7558-83a5-77b9dab159f9, rigging 01a24060-47bc-71c6-8046-06bc05212d91",
+      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "models/civ-green.glb",
+      "use": "model:civ-green",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-green)",
+      "prompt": "Leon Thompson in street clothes: a bitter former actor, stubble, olive green overcoat over a sweater, brown trousers, loafers, a folder of papers under one arm, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-51c4-7382-8c0b-483108e712ed, rigging 01a24060-47a4-75b7-95da-0e0ddb65c9f4",
+      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "models/civ-pink.glb",
+      "use": "model:civ-pink",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-pink)",
+      "prompt": "Keisha Moore in street clothes: an executive assistant at Evermore, long dark hair, rose pink suit jacket, black top and trousers, torn lanyard, phone in hand, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-5817-75e1-8743-f9304a5c264b, rigging 01a24060-47ac-740c-8dac-b8bce38cf046",
+      "post": "textures resized to 1024 and re-encoded as JPEG (scripts/shrink-glb.py)"
     }
   ]
 }
