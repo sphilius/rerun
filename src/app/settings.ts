@@ -45,7 +45,7 @@ export function openSettings(root: HTMLElement): Promise<void> {
         choice('Animation speed', 'Hold Space in a fight to go faster still.', [['1', 'Normal'], ['2', 'Fast']], String(s.speed), (v) => commit(setSetting(save, 'speed', v === '2' ? 2 : 1))),
         toggle('Stop-motion look', 'Fights drawn on held frames, like puppets set by hand. Off is smooth.', s.stopMotion, (v) => commit(setSetting(save, 'stopMotion', v))),
         choice('Text size', '', [['normal', 'Normal'], ['large', 'Large']], s.textSize, (v) => commit(setSetting(save, 'textSize', v === 'large' ? 'large' : 'normal'))),
-        slider('Volume', 'M mutes or unmutes anywhere.', s.volume, (v) => commit(setSetting(save, 'volume', v))),
+        slider('Volume', 'M mutes or unmutes (in a fight M moves; the sound button at the top works anywhere).', s.volume, (v) => commit(setSetting(save, 'volume', v))),
         slider('Music', '', s.music, (v) => commit(setSetting(save, 'music', v))),
         slider('Voices', '', s.voice, (v) => commit(setSetting(save, 'voice', v))),
         slider('Effects', '', s.sfx, (v) => commit(setSetting(save, 'sfx', v))),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PILOT } from '../src/story/pilot';
+import { muteKey, soundLabel } from '../src/app/audio';
 import { episodeRules, type EpisodeState } from '../src/sim/episode';
 import { heroActions } from '../src/app/view/model';
 import { COLD_OPEN, COLD_OPEN_FIGHT, COLD_OPEN_PATH, coachFor, coldOpenOver, coldOpenStart } from '../src/app/view/coldOpen';
@@ -67,5 +68,20 @@ describe('R15.2 cold open', () => {
   it('ends after a few turns even off the guided path', () => {
     expect(coldOpenOver(coldOpenStart(), 4)).toBe(true);
     expect(coldOpenOver(coldOpenStart(), 0)).toBe(false);
+  });
+});
+
+describe('R15.3 sound button and M', () => {
+  it('M mutes outside a fight and a text box; in a fight M moves the hero', () => {
+    expect(muteKey('m', 'BODY', false)).toBe(true);
+    expect(muteKey('M', 'DIV', false)).toBe(true);
+    expect(muteKey('m', 'BODY', true)).toBe(false);
+    expect(muteKey('m', 'INPUT', false)).toBe(false);
+    expect(muteKey('n', 'BODY', false)).toBe(false);
+  });
+
+  it('the sound button says whether sound is on', () => {
+    expect(soundLabel(false)).toMatch(/Sound on/);
+    expect(soundLabel(true)).toBe('Sound off');
   });
 });

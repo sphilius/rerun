@@ -51,8 +51,11 @@ export class PhaseScreen {
   private readonly speech: HTMLElement;
   private readonly hint: HTMLElement;
   private readonly coachBox: HTMLElement;
+  private readonly pop: HTMLElement;
   /** R15.2: the guided cold open's coach, a banner and a lit button for where the fight stands. */
   coach: ((b: BattleState, picking: string | null) => { text: string; match: RegExp } | null) | null = null;
+  /** R15.3: the ratings on screen, so a rise shows as a "+N" pop; -1 when a phase has just been entered. */
+  private ratingsShown = -1;
   private readonly baseSpeed = loadSave().settings.speed;
   private shown = -1;
   private shownAttempt = -1;
@@ -81,9 +84,10 @@ export class PhaseScreen {
     this.speech = div('rr-speech');
     this.hint = div('rr-hint');
     this.coachBox = div('rr-coach');
+    this.pop = div('rr-pop');
     const bottom = div('rr-bottom');
     bottom.append(this.log, this.menu, this.cards, this.hint);
-    this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, bottom);
+    this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, this.pop, bottom);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
     this.stage.speed = this.baseSpeed;
@@ -106,6 +110,7 @@ export class PhaseScreen {
     this.shown = state.phase;
     this.shownAttempt = state.attempt;
     this.log.innerHTML = '';
+    this.ratingsShown = -1;
     const phase = phaseOf(this.ep, state);
     if (phase.kind === 'giant') this.stage.setGiant(giantDefFor(phase.giant, state.giant!), state.giant!);
     else this.stage.setBattle(phase.fight, state.battle!);
@@ -488,6 +493,7 @@ export class PhaseScreen {
       const g = state.giant;
       const def = giantDefFor(phase.giant, g);
       rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + g.ratings)));
+      this.popRatings(rate, g.ratings);
       this.top.appendChild(rate);
       this.foe.innerHTML = '';
       this.foe.append(bar(def.monster.name, g.monster.hp, g.monster.maxHp, '#a05bd0'), roundLine(g.round, def.maxRounds));
@@ -505,6 +511,7 @@ export class PhaseScreen {
     const b = state.battle!;
     const fight = (phase as { fight: FightDef }).fight;
     rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + b.ratings)));
+    this.popRatings(rate, b.ratings);
     this.top.appendChild(rate);
     this.foe.innerHTML = '';
     this.foe.append(bar(fight.monster.name, b.monster.hp, b.monster.maxHp, '#a05bd0'), roundLine(b.round, fight.maxRounds));
@@ -543,6 +550,19 @@ export class PhaseScreen {
         : board
           ? 'Pick who acts: a card, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, T to throw someone next to you, then act with 1 to 6 (F for the finale). Your own colour\'s panel hits harder; grey tiles hit softer. Hold Space to speed up.'
           : 'Pick who acts: click a card or press R, B, Y, G or P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
+  }
+
+  /** R15.3: a rise in the ratings since the last draw shows as a "+N" that pops and fades by the number. */
+  private popRatings(rate: HTMLElement, now: number): void {
+    const before = this.ratingsShown;
+    this.ratingsShown = now;
+    if (before < 0 || now <= before) return;
+    rate.classList.add('up');
+    // The pop lives outside the top bar, which is drawn again on every pick.
+    this.pop.textContent = `+${now - before} ratings`;
+    this.pop.classList.remove('on');
+    void this.pop.offsetWidth;
+    this.pop.classList.add('on');
   }
 
   private showCoach(text: string | null): void {
@@ -641,10 +661,10 @@ function styles(): HTMLStyleElement {
 .rr-logo { font-weight: 900; font-size: clamp(18px, 2.2vw, 30px); letter-spacing: 0.04em; background: linear-gradient(90deg,#e63946,#2f6fde,#f4c430,#2fa84f,#ee6fb0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .rr-ep { font-size: clamp(12px, 1.1vw, 16px); opacity: 0.8; }
 .rr-dial { font-size: clamp(11px, 1vw, 14px); color: #ffd27a; max-width: calc(50vw - min(22vw, 280px) - 28px); }
-.rr-ratings { text-align: right; display: flex; flex-direction: column; }
+.rr-ratings { position: relative; text-align: right; display: flex; flex-direction: column; }
 .rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
 .rr-big { font-size: clamp(28px, 3.4vw, 52px); font-weight: 900; line-height: 1; }
-.rr-foe { pointer-events: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(44vw, 560px); text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.rr-foe { pointer-events: none; position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: min(44vw, 560px); text-align: center; display: flex; flex-direction: column; gap: 4px; }
 .rr-side { pointer-events: none; position: absolute; top: 96px; right: 16px; width: min(26vw, 300px); display: flex; flex-direction: column; gap: 6px; text-align: right; }
 .rr-bar { display: flex; flex-direction: column; gap: 2px; }
 .rr-bar-label { font-size: clamp(11px, 1vw, 14px); font-weight: 600; text-shadow: 0 1px 3px #000; }
@@ -684,6 +704,11 @@ function styles(): HTMLStyleElement {
 .rr-coach.on { display: block; }
 .rr-act.rr-glow { outline: 3px solid #ffd27a; outline-offset: 2px; animation: rr-glow 1s ease-in-out infinite alternate; }
 @keyframes rr-glow { from { box-shadow: 0 0 0 #ffd27a00; } to { box-shadow: 0 0 22px #ffd27acc; } }
+.rr-ratings.up .rr-big { animation: rr-bump 0.6s ease-out; }
+.rr-pop { position: absolute; right: 16px; top: 78px; font-weight: 900; font-size: clamp(18px, 2vw, 28px); color: #ffd27a; text-shadow: 0 2px 6px #000; opacity: 0; pointer-events: none; }
+.rr-pop.on { animation: rr-pop 1.8s ease-out forwards; }
+@keyframes rr-bump { 0% { transform: scale(1); } 30% { transform: scale(1.35); color: #ffd27a; } 100% { transform: scale(1); } }
+@keyframes rr-pop { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
 .rr-who { font-weight: 800; color: #f4c430; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }
 .rr-said { font-size: clamp(15px, 1.5vw, 20px); }
 .rr-cap { font-size: clamp(14px, 1.4vw, 18px); font-style: italic; opacity: 0.9; }

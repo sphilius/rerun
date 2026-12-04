@@ -34,6 +34,8 @@ class Engine {
   private voice: AudioBufferSourceNode | null = null;
   private voiceDone: (() => void) | null = null;
   private wanted: { use: string; loop: boolean; from: number; length?: number } | null = null;
+  /** R15.3: told whenever a sound starts, so the sound button can pulse with it. */
+  onPlay: (() => void) | null = null;
 
   /** Opens the context on a user gesture. Safe to call any number of times. */
   unlock(): void {
@@ -113,6 +115,7 @@ class Engine {
       gain.gain.linearRampToValueAtTime(0, end);
       src.start(0, from, opts.length);
     } else src.start(0, from);
+    this.onPlay?.();
     this.music = { use, src, gain };
     src.onended = () => {
       if (this.music?.src === src) this.music = null;
@@ -155,6 +158,7 @@ class Engine {
         resolve();
       };
       src.start();
+      this.onPlay?.();
     });
   }
 
@@ -185,6 +189,7 @@ class Engine {
       src.playbackRate.value = rate;
       src.connect(this.gains.sfx);
       src.start();
+      this.onPlay?.();
     });
   }
 }
@@ -203,11 +208,63 @@ export function installAudio(): void {
     if ((e.target as HTMLElement | null)?.closest?.('button')) audio.sfx('sfx:ui');
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key !== 'm' && e.key !== 'M') return;
     const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (!muteKey(e.key, t?.tagName ?? '', !!document.querySelector('.rr-screen'))) return;
     toggleMute();
+    showSound();
   });
+  // R15.3: a sound button in sight from the first click: it says sound is on, pulses as sounds play, and mutes.
+  window.addEventListener('pointerdown', showSound, true);
+  window.addEventListener('keydown', showSound, true);
+  window.addEventListener('click', showSound);
+  audio.onPlay = () => {
+    const b = soundButton();
+    if (!b) return;
+    b.classList.remove('live');
+    void b.offsetWidth;
+    b.classList.add('live');
+  };
+}
+
+/** M mutes anywhere but a text box and the battle screen, where M moves the hero (R15.3); the sound button works everywhere. */
+export function muteKey(key: string, tag: string, battleOpen: boolean): boolean {
+  return (key === 'm' || key === 'M') && tag !== 'INPUT' && tag !== 'TEXTAREA' && !battleOpen;
+}
+
+/** What the sound button says. */
+export function soundLabel(muted: boolean): string {
+  return muted ? 'Sound off' : '\u266A Sound on';
+}
+
+function soundButton(): HTMLButtonElement | null {
+  return document.querySelector<HTMLButtonElement>('.rr-sound');
+}
+
+function showSound(): void {
+  let b = soundButton();
+  if (!b) {
+    b = document.createElement('button');
+    b.className = 'rr-sound';
+    b.title = 'Mute or unmute (M outside a fight)';
+    b.onclick = (e) => {
+      e.stopPropagation();
+      toggleMute();
+      showSound();
+    };
+    const s = document.createElement('style');
+    s.textContent = `
+.rr-sound { position: fixed; left: 50%; top: 4px; transform: translateX(-50%); z-index: 50; padding: 2px 10px; border-radius: 999px; border: 1px solid #ffffff40; background: #0b0a10b3; color: #f4f1ea; font: 600 11px system-ui, sans-serif; cursor: pointer; opacity: 0.75; }
+.rr-sound:hover { opacity: 1; }
+.rr-sound.off { color: #ffffff88; }
+.rr-sound.live { animation: rr-sound-live 0.6s ease-out; }
+@keyframes rr-sound-live { 0% { box-shadow: 0 0 0 0 #ffd27aaa; opacity: 1; } 100% { box-shadow: 0 0 0 10px #ffd27a00; } }
+`;
+    document.head.appendChild(s);
+    document.body.appendChild(b);
+  }
+  const muted = loadSave().settings.muted;
+  b.textContent = soundLabel(muted);
+  b.classList.toggle('off', muted);
 }
 
 export function toggleMute(): boolean {
