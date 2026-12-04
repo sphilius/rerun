@@ -15,7 +15,8 @@ import { FLIES, dockingMechs, formFor } from '../view/mechs';
 import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
 import { cutAway, dressBattle, dressCity, surface } from './dressing';
-import { boardDir, gridView, nearestYaw, wrapTurn, yawOf } from './orbit';
+import { buildPiece } from './pieces';
+import { blocksBoard, boardDir, gridView, nearestYaw, wrapTurn, yawOf } from './orbit';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -118,6 +119,8 @@ export class Stage {
   private viewTurn = 0;
   private viewYaw = 0;
   private camBusy = 0;
+  /** R25: the set's dressing with its bounds, so whatever stands between the turned camera and the board can step aside. */
+  private occluders: { obj: THREE.Object3D; box: THREE.Box3 }[] = [];
 
   constructor(
     private readonly root: HTMLElement,
@@ -150,6 +153,7 @@ export class Stage {
   /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
   private draw(t: number): void {
     if (film) {
+      if (this.occluders.length) this.standBack();
       film.frame(this.camera, this.scene, t);
       this.renderer.render(this.scene, this.camera);
       return;
@@ -227,6 +231,7 @@ export class Stage {
 
   private clear(): void {
     this.tweens = [];
+    this.occluders = [];
     this.camBusy = 0;
     this.sparks.reset();
     this.backdrop(0x0b0b12, 18, 60);
@@ -297,11 +302,12 @@ export class Stage {
     this.clear();
     this.mode = 'battle';
     const dressed = dressBattle(this.world, set.id);
+    this.occluders = this.world.children.map((obj) => ({ obj, box: new THREE.Box3().setFromObject(obj) })).filter((o) => !o.box.isEmpty());
+    this.backdrop(dressed.fog, dressed.near ?? 20, dressed.far ?? 48);
+    this.board = new BoardView(set, { floor: dressed.floor, crate: surface('wood', 0x8a6a40), scaffold: surface('metal', 0x5a6474), piece: (t) => buildPiece(set, t) });
+    this.world.add(this.board.group);
     this.viewYaw = yawOf(this.viewTurn);
     this.placeGridCamera();
-    this.backdrop(dressed.fog, dressed.near ?? 20, dressed.far ?? 48);
-    this.board = new BoardView(set, { floor: dressed.floor, crate: surface('wood', 0x8a6a40), scaffold: surface('metal', 0x5a6474) });
-    this.world.add(this.board.group);
     this.heroes = COLOURS.map(() => null);
     fight.heroes.forEach((colour) => {
       const c = COLOURS.indexOf(colour);
@@ -401,11 +407,26 @@ export class Stage {
     return this.viewTurn;
   }
 
+  /** R25: the film build shoots from its own angles, so everything the game view moved aside comes back. */
+  private standBack(): void {
+    for (const o of this.occluders) o.obj.visible = true;
+    this.occluders = [];
+    this.world.traverse((o) => {
+      if (o.userData.cutaway) o.visible = true;
+    });
+  }
+
   private placeGridCamera(): void {
     const v = gridView(this.viewYaw);
     this.camera.position.copy(v.pos);
     this.camera.lookAt(v.look);
+    // The film build shoots the set from its own angles, so nothing steps aside for it.
+    if (film) return;
     cutAway(this.world, v.pos);
+    for (const o of this.occluders) {
+      const walled = o.obj.userData.cutaway ? o.obj.visible : true;
+      o.obj.visible = walled && !blocksBoard(o.box, v.pos);
+    }
   }
 
   /** A ring under the hero choosing now; -1 for none. */

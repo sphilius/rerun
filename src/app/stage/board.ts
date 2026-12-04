@@ -177,6 +177,8 @@ export interface BoardSkin {
   floor: THREE.Texture;
   crate: THREE.Texture;
   scaffold: THREE.Texture;
+  /** R25: the set's own piece for a raised tile (a fire escape, a desk, a bouncy castle...), built on the floor round the tile's centre; the plain block stays as the tile's invisible pick target. */
+  piece?: (t: number) => THREE.Object3D | null;
 }
 
 /** The board's meshes: a block per tile (floor, crate or scaffold) and a mark plate over each. */
@@ -208,7 +210,12 @@ export class BoardView {
       const at = tileWorld(set, t);
       block.position.set(at.x, h === 0 ? -0.03 : tall / 2, at.z);
       block.userData.tile = t;
-      if (h > 0) block.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: h === 1 ? 0x3a2a12 : 0x2a3038 })));
+      const piece = h > 0 ? skin?.piece?.(t) : null;
+      if (piece) {
+        (block.material as THREE.Material).visible = false;
+        piece.position.y = -block.position.y;
+        block.add(piece);
+      } else if (h > 0) block.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: h === 1 ? 0x3a2a12 : 0x2a3038 })));
       this.group.add(block);
       this.tops.push(block);
       panelMask ??= maskTexture(false);

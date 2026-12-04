@@ -54,3 +54,24 @@ export function boardDir(screen: 0 | 1 | 2 | 3, yaw: number): 0 | 1 | 2 | 3 {
   });
   return best as 0 | 1 | 2 | 3;
 }
+
+/** Points on the board the camera must see: its corners and edges (a little in), its middle, and the same at a hero's chest. */
+const SIGHTS: THREE.Vector3[] = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((z) => [0, 1.4].map((y) => new THREE.Vector3(x * 4, y, z * 4))));
+const ray = new THREE.Ray();
+const hit = new THREE.Vector3();
+
+/**
+ * R25: whether a piece of set dressing (its bounds) stands between the camera at `eye` and the board, so the
+ * turned view would look through it: the line to any sight point enters the box more than a step short of the point.
+ * Anything within a few steps of the lens blocks too. A box the camera stands inside (a wall round the whole set) is
+ * entered behind the board, so it never blocks.
+ */
+export function blocksBoard(box: THREE.Box3, eye: THREE.Vector3): boolean {
+  if (box.containsPoint(eye)) return false;
+  if (box.distanceToPoint(eye) < 3) return true;
+  return SIGHTS.some((p) => {
+    const far = eye.distanceTo(p);
+    ray.set(eye, p.clone().sub(eye).normalize());
+    return ray.intersectBox(box, hit) !== null && eye.distanceTo(hit) < far - 1.2;
+  });
+}

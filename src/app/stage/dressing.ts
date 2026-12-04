@@ -79,7 +79,7 @@ export function skyline(tint: number, seed = 1): THREE.CanvasTexture {
 }
 
 /** Floors and surfaces, by kind. */
-export type Surface = 'studio' | 'asphalt' | 'marble' | 'grass' | 'wood' | 'metal' | 'carpet' | 'tile';
+export type Surface = 'studio' | 'asphalt' | 'marble' | 'grass' | 'wood' | 'metal' | 'carpet' | 'tile' | 'brick' | 'grate' | 'hazard' | 'diamond' | 'stripes';
 
 export function surface(kind: Surface, base: number): THREE.CanvasTexture {
   return painted(
@@ -175,6 +175,59 @@ export function surface(kind: Surface, base: number): THREE.CanvasTexture {
             g.strokeRect(i * 16, i * 16, w - i * 32, h - i * 32);
           }
           break;
+        // R25: the set pieces' own surfaces.
+        case 'brick':
+          for (let row = 0; row < 8; row++) {
+            for (let k = -1; k < 5; k++) {
+              const x = k * 64 + (row % 2) * 32;
+              g.fillStyle = tone(0.8 + hash(row * 7 + k) * 0.4);
+              g.fillRect(x + 3, row * 32 + 3, 58, 26);
+            }
+          }
+          g.fillStyle = 'rgba(200,190,170,0.35)';
+          for (let row = 0; row <= 8; row++) g.fillRect(0, row * 32 - 1, w, 3);
+          break;
+        case 'grate':
+          g.fillStyle = tone(0.35);
+          for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) g.fillRect(x + 3, y + 3, 10, 10);
+          g.strokeStyle = tone(1.3, 0.6);
+          g.lineWidth = 6;
+          g.strokeRect(0, 0, w, h);
+          break;
+        case 'hazard':
+          g.fillStyle = '#1a1a1a';
+          for (let i = -4; i < 8; i++) {
+            g.beginPath();
+            g.moveTo(i * 64, h);
+            g.lineTo(i * 64 + 32, h);
+            g.lineTo(i * 64 + 32 + h, 0);
+            g.lineTo(i * 64 + h, 0);
+            g.fill();
+          }
+          break;
+        case 'diamond':
+          for (let y = 0; y < h; y += 32) {
+            for (let x = 0; x < w; x += 32) {
+              g.fillStyle = tone(1.45, 0.8);
+              g.save();
+              g.translate(x + 16 + ((y / 32) % 2) * 0, y + 16);
+              g.rotate((y / 32) % 2 ? 0.7 : -0.7);
+              g.fillRect(-9, -2, 18, 4);
+              g.restore();
+            }
+          }
+          g.strokeStyle = tone(0.6);
+          g.lineWidth = 6;
+          g.strokeRect(0, 0, w, h);
+          break;
+        case 'stripes':
+          for (let i = 0; i < 8; i++) {
+            g.fillStyle = i % 2 ? '#f4f1ea' : tone(1);
+            g.fillRect((i * w) / 8, 0, w / 8, h);
+          }
+          g.fillStyle = 'rgba(255,255,255,0.18)';
+          g.fillRect(0, h * 0.2, w, h * 0.12);
+          break;
         case 'tile':
           g.strokeStyle = tone(0.55);
           g.lineWidth = 4;
@@ -239,12 +292,12 @@ export function cutaway(world: THREE.Object3D, nx: number, nz: number, d: number
   return g;
 }
 
-/** R25: shows each cut-away wall under `root` only while `eye` stands inside it. */
+/** R25: shows each cut-away wall under `root` (at any depth: a set piece can carry one) only while `eye` stands inside it. */
 export function cutAway(root: THREE.Object3D, eye: THREE.Vector3): void {
-  for (const g of root.children) {
+  root.traverse((g) => {
     const c = g.userData.cutaway as { nx: number; nz: number; d: number } | undefined;
     if (c) g.visible = c.nx * eye.x + c.nz * eye.z > c.d;
-  }
+  });
 }
 
 /** A tower block with lit windows. */
