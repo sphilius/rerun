@@ -19,6 +19,9 @@ import { endingLine, isLastAired, seasonSummary } from './view/season';
 import { budgetLine, nextGarageGiant, preparedFit } from './view/garage';
 import { shareLink } from '../director/link';
 import { playColdOpen } from './coldOpen';
+import { cutsceneStage } from './stage/cutscene';
+import { HERO_SPEAKERS, suitedIn } from './view/shots';
+import { HERO_HEX } from './battleText';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -260,11 +263,19 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
   skip.className = 'rr-s-skip';
   skip.textContent = 'Skip scene (S)';
   card.append(where, box, skip);
+  // R17.3: the scene plays on a set with its speakers, the camera on each line's shot; the card is the fallback.
+  const staged = scene.lines.length ? cutsceneStage() : null;
+  if (staged) {
+    card.classList.add('rr-staged');
+    staged.open(card, scene, script?.episode ?? '', script ? suitedIn(script, scene.id) : false);
+  }
+  wipe(card, scene);
   return new Promise((resolve, reject) => {
     let i = 0;
     const cleanup = () => {
       window.removeEventListener('keydown', onKey);
       audio.hush();
+      staged?.close();
       card.remove();
     };
     const off = onAbort(session?.signal, () => {
@@ -283,6 +294,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       if (line.who !== 'caption') box.appendChild(text('rr-who', speakerName(script, line.who)));
       box.appendChild(text(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
       box.appendChild(text('rr-more', 'Click or Enter'));
+      staged?.line(i);
       if (script) void audio.say(voiceUse(script.episode, line));
     };
     let line = stopwatch('line');
@@ -312,6 +324,18 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       const tick = window.setInterval(() => (card.isConnected ? (i += 1, show()) : clearInterval(tick)), autoLineMs());
     }
   });
+}
+
+/** R17.4: a wipe across the screen as a scene comes in, in the colour of its first speaker (white for a caption). */
+function wipe(card: HTMLElement, scene: Scene): void {
+  const first = scene.lines[0]?.who;
+  const hero = first ? HERO_SPEAKERS.indexOf(first) : -1;
+  const el = document.createElement('div');
+  el.className = 'rr-wipe';
+  el.style.background = hero >= 0 ? HERO_HEX[hero]! : '#f4f1ea';
+  card.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+  window.setTimeout(() => el.remove(), 900);
 }
 
 /**
@@ -499,6 +523,19 @@ function ensureStyles(): void {
 .rr-t-go { font-size: 14px; opacity: 0.75; animation: rr-blink 1.6s infinite; }
 @keyframes rr-blink { 50% { opacity: 0.3; } }
 .rr-scene { justify-content: flex-end; padding-bottom: 10vh; }
+.rr-staged { background: #000 !important; }
+.rr-staged > .rr-s-box { position: relative; z-index: 1; }
+.rr-staged > .rr-s-where, .rr-staged > .rr-s-skip { z-index: 2; }
+.rr-cut-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.rr-staged::before, .rr-staged::after { content: ''; position: absolute; left: 0; right: 0; height: 7vh; background: #000; z-index: 1; pointer-events: none; animation: rr-bars 0.5s ease-out both; }
+.rr-staged::before { top: 0; transform-origin: top; }
+.rr-staged::after { bottom: 0; transform-origin: bottom; }
+@keyframes rr-bars { from { transform: scaleY(0); } }
+.rr-staged .rr-s-where { top: calc(7vh + 14px); }
+.rr-staged .rr-s-skip { top: calc(7vh + 10px); }
+.rr-wipe { position: absolute; inset: 0; z-index: 3; pointer-events: none; transform-origin: right; animation: rr-wipe 0.55s cubic-bezier(.7,0,.3,1) both; }
+@keyframes rr-iris { from { clip-path: circle(0% at 50% 45%); } to { clip-path: circle(150% at 50% 45%); } }
+@keyframes rr-wipe { 0% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
 .rr-s-where { position: absolute; top: 24px; left: 28px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.8; }
 .rr-s-box { width: min(76vw, 900px); padding: 16px 20px; border-radius: 12px; background: #000000b0; border: 1px solid #ffffff33; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
 .rr-s-box .rr-who { font-weight: 800; color: #f4c430; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }
@@ -507,7 +544,7 @@ function ensureStyles(): void {
 .rr-s-box .rr-more { align-self: flex-end; font-size: 11px; opacity: 0.6; }
 .rr-s-skip { position: absolute; top: 18px; right: 22px; padding: 6px 12px; border-radius: 8px; border: 1px solid #ffffff55; background: #00000088; color: inherit; font: inherit; cursor: pointer; }
 .rr-e-share .rr-s-skip { position: static; }
-.rr-end { background: radial-gradient(circle at 50% 30%, #23233a, #07070c 75%); overflow-y: auto; justify-content: safe center; gap: 10px; }
+.rr-end { background: radial-gradient(circle at 50% 30%, #23233a, #07070c 75%); overflow-y: auto; animation: rr-iris 0.6s cubic-bezier(.2,.8,.2,1) both; justify-content: safe center; gap: 10px; }
 .rr-e-score { font-size: clamp(22px, 2.6vw, 40px); font-weight: 800; }
 .rr-e-table { border-collapse: collapse; font-size: clamp(13px, 1.2vw, 16px); }
 .rr-e-table th { text-align: left; font-weight: 500; opacity: 0.75; padding: 3px 18px 3px 0; }
