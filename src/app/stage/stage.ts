@@ -8,6 +8,7 @@ import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { act, actTimed, firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
+import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { FLIES, dockingMechs, formFor } from '../view/mechs';
@@ -68,6 +69,9 @@ export class Stage {
   private lamp: THREE.Mesh | null = null;
   private blockSign: THREE.Mesh | null = null;
   private lastT = 0;
+  /** R18: draws fewer pixels while the machine cannot keep up (`FrameScale`). */
+  private readonly pixels = new FrameScale();
+  private lastDraw = -1;
   /** R14: until when the stage holds still for a blow's hit-stop. */
   private freezeUntil = 0;
   private mode: 'battle' | 'giant' | 'none' = 'none';
@@ -118,6 +122,9 @@ export class Stage {
 
   /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
   private draw(t: number): void {
+    const scale = this.lastDraw < 0 ? null : this.pixels.tick(t, t - this.lastDraw);
+    this.lastDraw = t;
+    if (scale !== null) this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * scale);
     if (!this.stopMotion) {
       this.renderer.render(this.scene, this.camera);
       return;
