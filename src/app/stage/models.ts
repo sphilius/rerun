@@ -36,12 +36,17 @@ function load(use: string): Promise<Loaded | null> {
   return p;
 }
 
-/** A copy of the model for `use`, standing on y = 0, centred, `height` tall; null when there is none. */
-export async function modelCopy(use: string, height: number): Promise<THREE.Group | null> {
+/**
+ * A copy of the model for `use`, standing on y = 0, centred, `height` tall; null when there is none.
+ * R16: `clipsFrom` lends a model its moves from another on the same Meshy skeleton (every Meshy rig
+ * names its 24 bones alike): the street clothes move like the suits, Lord Achrom like the monsters.
+ */
+export async function modelCopy(use: string, height: number, clipsFrom?: string): Promise<THREE.Group | null> {
   if (!hasAsset(use)) return null;
   const src = await load(use);
   if (!src) return null;
-  const clips = src.clips;
+  const lender = clipsFrom && hasAsset(clipsFrom) ? await load(clipsFrom) : null;
+  const clips = lender ? lender.clips.map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(lender.scene) || 1))) : src.clips;
   const copy = cloneSkinned(src.scene);
   copy.traverse((o) => {
     if (o instanceof THREE.Mesh) {
@@ -61,6 +66,29 @@ export async function modelCopy(use: string, height: number): Promise<THREE.Grou
   g.add(copy);
   if (rig) g.userData.rig = rig;
   return g;
+}
+
+/**
+ * R16: a clip made for another body of the same skeleton keeps its turns but
+ * not its bone lengths: only the hips may move, so a taller or shorter body is
+ * never stretched.
+ */
+export function borrowed(clip: THREE.AnimationClip, hipsScale = 1): THREE.AnimationClip {
+  const tracks = clip.tracks
+    .filter((t) => t.name.endsWith('.quaternion') || t.name === 'Hips.position')
+    .map((t) => {
+      if (t.name !== 'Hips.position' || hipsScale === 1) return t;
+      const c = t.clone();
+      c.values = c.values.map((v) => v * hipsScale);
+      return c;
+    });
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+}
+
+/** R16: how high the hips sit in the model's rest pose, in its own units (0 without a Hips bone). */
+function hipsHeight(scene: THREE.Object3D): number {
+  const hips = scene.getObjectByName('Hips');
+  return hips ? Math.abs(hips.position.y) : 0;
 }
 
 /** R7.15: the moves a rigged model can make, read from its clip names. */

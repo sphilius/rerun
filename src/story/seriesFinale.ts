@@ -31,7 +31,7 @@ export const SERIES_FINALE: EpisodeScript = {
         { who: 'achrom', text: 'Surprised? The villain always comes back for the finale. Two hundred and thirteen people, and you called it a fire.' },
         { who: 'achrom', text: 'Best house I ever had, fully seated, and I kept every last one. Including Royce\'s son. Royce wanted his boy back. I needed a face, and a body.' },
         { who: 'dex', text: 'Achrom. You never got your ending. That changes today!' },
-        { who: 'achrom', text: 'You broke me, Cal. It took twenty years to pull myself back together. Twenty years to work out exactly how to repay you. So let us give the people an ending they will never forget!' },
+        { who: 'achrom', text: 'You broke me, Marco. It took twenty years to pull myself back together. Twenty years to work out exactly how to repay you. So let us give the people an ending they will never forget!' },
       ],
     },
     {
@@ -43,7 +43,7 @@ export const SERIES_FINALE: EpisodeScript = {
         { who: 'achrom', text: 'Stay on air, and they all come home.' },
         { who: 'achrom', text: 'What\'s left of them.' },
         { who: 'achrom', text: 'Or, pull the plug, and you cancel them, too.' },
-        { who: 'bea', text: 'He is lying about one of those. Cal, I do not know which.' },
+        { who: 'bea', text: 'He is lying about one of those. Marco, I do not know which.' },
       ],
     },
     {

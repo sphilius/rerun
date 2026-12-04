@@ -21,7 +21,7 @@ describe('battle screen model', () => {
     const pilot = battleRules(FIGHTS.pilot!).init(1);
     const cards = heroCards(FIGHTS.pilot!, pilot);
     expect(cards.map((c) => [c.name, c.present, c.ready])).toEqual([
-      ['Cal', true, true],
+      ['Marco', true, true],
       ['Ingrid', false, false],
     ]);
     expect(defaultHero(pilot)).toBe(0);

@@ -38,7 +38,7 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       slot: 'arms',
       name: 'Wrecking arm',
       short: 'wrecking arm',
-      from: 'Cal, from a stunt yard',
+      from: 'Marco, from a stunt yard',
       cost: 160,
       does: 'Punch 7 to 10, but the first charged punch throws the monster through the condemned block: extra damage and ratings, and the block comes down.',
       build: { punch: [7, 10], knockThrough: true },

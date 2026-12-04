@@ -286,3 +286,18 @@ OpenGame's automated playtest passed every category but stopped at its 15th acti
 <!-- r15-rows -->
 
 **R15 result (2026-12-04):** verify green, 723 tests; `check:browser` and `check:first-clicks` green. A new player of the Pilot hears sound on the first click, lands a coached strike and sees the ratings jump on the second, and plays Violet Lance on the fifth, before the titles. Merged to `main` and published to GitHub Pages.
+
+## Batch R16: Meshy models (branch `r16-models`, cut from `main` at bd2d2ec, started 2026-12-04)
+
+Owner's card (4 Dec): code fixes for the animation first (R14), then models. Renders and Meshy runs on the owner's own fal and Meshy accounts, through the PC scripts in Downloads\rerun-r7\tools. Renders: second-game/r16/.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R16.1 | The five heroes in street clothes. A Meshy model each (fal collector-toy render, image-to-3d, rigging; 12,000 triangles) replaces the peg puppet out of the suit: Cal's red work jacket and knee pads, Ingrid's navy blazer and lanyard, Dolly's yellow hoodie and knee brace, Leon's olive overcoat and folder, Keisha's pink jacket and torn lanyard. They move with their own suit's clips: every Meshy rig names its 24 bones alike, so `modelCopy(use, height, clipsFrom)` lends a model another's clips (`borrowed`: turns and the hips only, the hips scaled to the body). The peg stays as the stand-in while a model loads. Textures shrunk to 1024 JPEG by `scripts/shrink-glb.py` (about 1.2 MB a model). Tests: tests/borrowed.test.ts, street clothes in tests/wardrobe.test.ts | Done |
+| R16.2 | Lord Achrom's Meshy model in place of the primitive shapes: the owner-locked design (cracked porcelain mask, horned silver headpiece, purple robes, silver armour, one hooked staff), turned into a collector-toy render with fal Kontext, then image-to-3d and rigging (about 1 MB). He moves with Solvent's clips (attack, hit, taunt, walk) on the same skeleton; the primitives stay as the stand-in while it loads | Done |
+| R16.3 | The seven mech combination forms rigged on Meshy (one rigging task each), so the giant robot moves instead of standing as a statue: it walks in on the hero suit's clips (same 24-bone skeleton, `modelCopy(form, 8.4, 'model:hero-red')`), its punch lands on the clip's own contact frame (`actTimed`), the finisher swings, and it cheers on a win. Textures at 768 JPEG to keep each form under the 1.5 MB model budget (about 1.4 MB each); `scripts/shrink-glb.py` now also drops unused tangents, stores skin weights as bytes and drops unreferenced buffer views, which also shrank Achrom and the street clothes. The ratings pop moved clear of the morph meter and the giant fight's side panels | Done |
+| R16.4 | The owner's recast: the red hero is now Marco Reyes (was Cal), a Mexican-American stuntman; Dolly Albright is a Puerto Rican woman; Leon Thompson and Keisha Moore are a Black man and woman. New collector-toy renders and new rigged Meshy street-clothes models for Marco, Dolly, Leon and Keisha (same outfits and colours, same borrowed suit clips). The name changes in the cast, every episode script, the cold open, the garage parts and the tests; the five voiced lines that said "Cal" are re-recorded with "Marco" (Ingrid's and Keisha's voices plain, Achrom's two through his locked effects chain), and the old takes are gone | Done |
+<!-- r16-rows -->
+
+R16 result (2026-12-04): the five heroes out of the suit, Lord Achrom and the seven mech forms are rigged Meshy models moving on borrowed clips; the owner's recast (Marco, Dolly, Leon, Keisha) is in models, text and voice. 726 tests, verify, check:browser and check:first-clicks green (first hit at click 2, mix at click 5). Build 27.7 MB.
+

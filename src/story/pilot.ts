@@ -21,7 +21,7 @@ export const PILOT: EpisodeScript = {
       beat: 1,
       art: 'studio',
       lines: [
-        { who: 'caption', text: 'Stage 4, the Evermore lot. Evermore is taping a reunion special for a show it cancelled twenty years ago. Cal Reyes, once the Red lead, is doubling for the twenty-three-year-old who plays him now.' },
+        { who: 'caption', text: 'Stage 4, the Evermore lot. Evermore is taping a reunion special for a show it cancelled twenty years ago. Marco Reyes, once the Red lead, is doubling for the twenty-three-year-old who plays him now.' },
         { who: 'director', text: 'Reyes! The kid\'s knees are insured. Yours are not. Go.' },
         { who: 'dex', text: 'Story of my life.' },
       ],
@@ -97,7 +97,7 @@ export const PILOT: EpisodeScript = {
       beat: 10,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Evermore tower, the top floor. Royce Myers watches the clip of Cal again. Something small and violet taps against his window. He opens it.' },
+        { who: 'caption', text: 'Evermore tower, the top floor. Royce Myers watches the clip of Marco again. Something small and violet taps against his window. He opens it.' },
         { who: 'vance', text: 'Twenty years of dead air, rotting away, fading from memory, only to return and find him looking like this?' },
         { who: 'vance', text: 'Places, everyone. I want them happy. Confident. I want them feeling like their old selves again. And I want all of them back here, together again, shining bright.' },
       ],
@@ -120,7 +120,7 @@ export const PILOT: EpisodeScript = {
       beat: 3,
       chapter: 'The Greylings',
       intro: [
-        { who: 'caption', text: 'All at once, they stand. In Cal\'s kit bag, the old morpher, twenty years in a shoebox and dead since the night of the fire, is warm.' },
+        { who: 'caption', text: 'All at once, they stand. In Marco\'s kit bag, the old morpher, twenty years in a shoebox and dead since the night of the fire, is warm.' },
         { who: 'dex', text: 'You have got to be kidding me. Shine bright!' },
       ],
     },
@@ -149,7 +149,7 @@ export const PILOT: EpisodeScript = {
   arrivals: {
     1: [
       { who: 'caption', text: 'Ingrid Lundorf, Evermore\'s insurance assessor for tonight\'s stunt, comes through the stage door with her own morpher buzzing in her hand.' },
-      { who: 'priya', text: 'I am supposed to be assessing your stunt, Cal. Not your funeral.' },
+      { who: 'priya', text: 'I am supposed to be assessing your stunt, Marco. Not your funeral.' },
       { who: 'dex', text: 'Then help me lower the premium.' },
     ],
   },

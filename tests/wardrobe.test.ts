@@ -58,4 +58,18 @@ describe('a hero wears one thing at a time', () => {
     expect(wear(w, 3)).toBe(false);
     expect(w.body.visible).toBe(true);
   });
+
+  it('R16: out of the suit, wears the street-clothes model in place of the capsule once it loads', () => {
+    const w = hero();
+    const street = new THREE.Group();
+    w.street = street;
+    wear(w, null);
+    expect([street.visible, w.body.visible, w.visor.visible]).toEqual([true, false, false]);
+    const suit = new THREE.Group();
+    w.suits.set(0, suit);
+    wear(w, 0);
+    expect([suit.visible, street.visible, w.body.visible]).toEqual([true, false, false]);
+    wear(w, null);
+    expect([suit.visible, street.visible, w.body.visible]).toEqual([false, true, false]);
+  });
 });

@@ -539,45 +539,45 @@
       "file": "models/combo-no-pink.glb",
       "use": "model:combo-no-pink",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Four-mech form (no Aurora Moth), R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from four-v2.jpg, the four new mech renders side by side; prompt: Combine the four robot mechs shown side by side in the reference picture (red mantis, blue water-beetle, yellow firefly, green weevil) into one giant humanoid super robot standing in a heroic pose, with an empty glowing socket in the middle of its back where a fifth mech is missing. The red mantis forms the chest, torso and head, its orange heat-blades folded into a crest. The blue beetle forms the left arm with its shell as a shield. The yellow firefly forms the right arm with its blue tesla lamp as a fist cannon and its clear wing blades on the shoulders. The green weevil forms both legs, its drill as a lance at the side. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-18c4-7016-a9ff-4432bea743fc",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-18c4-7016-a9ff-4432bea743fc, rigging 01a24067-31ab-7270-bac8-2b430aace868",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-a-colossus.glb",
       "use": "model:combo-a-colossus",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Chroma Colossus five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one giant humanoid super robot standing in a heroic pose. The red mantis forms the chest, torso and helmeted head, its orange heat-blades folded into a crest. The blue water-beetle forms the left arm with its shell as a shield and the water cannons on the forearm. The yellow firefly forms the right arm, its glowing blue tesla lamp as a fist cannon. The green weevil forms both legs and the drill snout is a lance held at the side. The pink moth's wing panels spread from the back like a cape of wings. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-1ab4-71f5-bbb0-25632ecefb88",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-1ab4-71f5-bbb0-25632ecefb88, rigging 01a24067-31cb-77d7-8b43-c72c3968098d",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-b-guardian.glb",
       "use": "model:combo-b-guardian",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Guardian five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one heavy, broad-shouldered giant guardian robot, wide stance, fists down. The green weevil forms the massive chest and hips, its drill snout jutting from the chest. The blue water-beetle splits into two big angular shoulder pauldrons. The red mantis forms both arms, its orange heat-blades as forearm swords. The yellow firefly forms the head and helmet, its lightning-bolt wing cases as a horned crest. The pink moth's wing panels form a fan of armour behind the shoulders. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-1db8-777a-9269-65c268f054f2",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-1db8-777a-9269-65c268f054f2, rigging 01a24067-31c8-7704-9904-c0f2e982e503",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-c-skyform.glb",
       "use": "model:combo-c-skyform",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Skyform five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one sleek flying humanoid super robot hovering upright, arms slightly out, ready to fight. The yellow firefly forms the slim torso and the jet pack, with glowing blue thrusters. The pink moth forms four big angular wings on the back. The red mantis forms the head and the arms, heat-blades on the wrists. The blue water-beetle forms the hips and a belly shield. The green weevil forms the lower legs and the drill is a heel spike. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a239bf-1ce9-73b9-bedb-0cdb64630181",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a239bf-1ce9-73b9-bedb-0cdb64630181, rigging 01a24067-31c8-75f5-a075-5b88e089b500",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "voice/director-ef3411e2.mp3",
@@ -876,19 +876,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "e4BMoXC0ETKf1hL0caR7",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/priya-b4784fe1.mp3",
-      "use": "voice:priya-b4784fe1",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "I am supposed to be assessing your stunt, Cal. Not your funeral.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "XGUV2bWGkeITRqOt9dPy",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1399,19 +1386,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/achrom-565e1fec.mp3",
-      "use": "voice:achrom-565e1fec",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Cal's eyes, and that much hasn't changed. That's why I cast you, Keisha.",
-      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "1 Dec Achrom takes (second-game/r7/voice/achrom/v4/lines/L3a)",
-      "generation": "L3a",
-      "post": "owner-approved 1 Dec take L3a with the Achrom chain, padding trimmed, then mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/announcer-6224cb70.mp3",
       "use": "voice:announcer-6224cb70",
       "provider": "elevenlabs",
@@ -1501,19 +1475,6 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "2EqdfEP4wECKDvv7is0K",
       "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/sunny-7b010518.mp3",
-      "use": "voice:sunny-7b010518",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "The whole street is grey, Cal. The whole street.",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "hoNLRMFt1T8jwd6FPDUr",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/rerun-8c741add.mp3",
@@ -1620,32 +1581,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/achrom-6afca319.mp3",
-      "use": "voice:achrom-6afca319",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[slowly, with cold menace] You broke me, Cal. It took twenty years to pull myself back together. Twenty years to work out exactly how to repay you. So let us give the people an ending they will never ",
-      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "6kVPkRGZQYLlQ2836722",
-      "post": "trimmed to one read of the line, then ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-8d502701.mp3",
-      "use": "voice:bea-8d502701",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "He is lying about one of those. Cal, I do not know which.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "mAS754vJoywhmxREWVy6",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-295f7e35.mp3",
       "use": "voice:dex-295f7e35",
       "provider": "elevenlabs",
@@ -1737,19 +1672,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/bea-c700a93b.mp3",
-      "use": "voice:bea-c700a93b",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "He has my sister, Cal. He has all of them.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "5IIUVWCnuA4UnVPZSQXv",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-023b7c30.mp3",
       "use": "voice:dex-023b7c30",
       "provider": "elevenlabs",
@@ -1818,34 +1740,34 @@
       "file": "models/combo-siege-shell.glb",
       "use": "model:combo-siege-shell",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Siege Shell form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only two of the robot mechs shown in the reference picture, the blue water-beetle and the green weevil, combine them into one low, heavy siege tank robot on four stubby armoured legs, crouched and braced. The blue water-beetle forms the domed armoured shell over the whole back and the twin water cannons on top. The green weevil forms the body underneath, the four legs, and its long drill snout juts forward as a battering drill. Leave out the red, yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a23a42-8311-75eb-bbee-49c518fc72bc",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a23a42-8311-75eb-bbee-49c518fc72bc, rigging 01a24067-31ad-714e-b4c9-4c0789d51b8d",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-ground-knight.glb",
       "use": "model:combo-ground-knight",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the red mantis, the blue water-beetle and the green weevil, combine them into one standing knight robot holding a sword and a shield, feet planted. The green weevil forms both legs and the hips, its drill snout as a spiked knee guard. The red mantis forms the chest, the arms and the helmeted head, one orange heat-blade held out as a long sword. The blue water-beetle forms a big angular shield on the left arm. Leave out the yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a23a42-8446-722a-8c7e-9380f4ffddb8",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a23a42-8446-722a-8c7e-9380f4ffddb8, rigging 01a24067-3187-731d-840c-cd90d45c1ce9",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "models/combo-sky-trio.glb",
       "use": "model:combo-sky-trio",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
       "prompt": "Sky Trio form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the blue water-beetle, the yellow firefly and the pink moth, combine them into one flying gunship robot hovering upright with its arms forward. The pink moth forms four big angular wings spread on the back. The yellow firefly forms the slim torso, the head and a blaster in both hands, its blue tesla lamp glowing at the muzzle. The blue water-beetle forms the hips and the lower legs, with thrusters glowing under the feet. Leave out the red and green mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
       "date": "2026-12-03",
       "ownAccount": true,
-      "task": "01a23a42-8770-7673-8bc8-1e9f040da554",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a23a42-8770-7673-8bc8-1e9f040da554, rigging 01a24067-3191-7502-b766-485cf7421b58",
+      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
     },
     {
       "file": "voice/announcer-da395d4c.mp3",
@@ -1859,6 +1781,137 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "prkDkMwomHVtOLv9sMV1",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "models/civ-red.glb",
+      "use": "model:civ-red",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "prompt": "Marco Reyes in street clothes: a 43-year-old Hispanic man, a Mexican-American stuntman and the former red hero of a cancelled 2006 TV show, rugged and fit, short dark hair greying at the temples, a short beard, wearing a worn red canvas work jacket over a grey t-shirt, dark jeans, knee pads and scuffed stunt boots. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a240d8-3df3-7635-aee0-b02933a3d8c5, rigging 01a240d9-396c-7760-95b1-732a20fd490a",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+    },
+    {
+      "file": "models/civ-blue.glb",
+      "use": "model:civ-blue",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-blue)",
+      "prompt": "Ingrid Lundorf in street clothes: an insurance assessor, blonde low bun, navy blazer, white shirt, grey trousers, lanyard and badge, tablet at the hip, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-55eb-7051-a5cb-71a94a50b99f, rigging 01a24060-477e-703e-9287-c5790c264304",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "models/civ-yellow.glb",
+      "use": "model:civ-yellow",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-yellow)",
+      "prompt": "Dolly Albright in street clothes: a grown Hispanic woman in her mid-forties, Puerto Rican, a former TV hero who now performs at children's birthday parties, warm and tired face with laugh lines, long dark wavy hair tied up with a yellow scarf, wearing an adult mustard yellow hoodie with a homemade star patch, black leggings, a knee brace on one knee and white sneakers. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a240d8-408f-748e-b6f7-73714f08385b, rigging 01a240d9-63b1-726c-b3ad-9eb2b82b0f17",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+    },
+    {
+      "file": "models/civ-green.glb",
+      "use": "model:civ-green",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-green)",
+      "prompt": "Leon Thompson in street clothes: a 46-year-old Black man, a bitter former TV actor, lean, close-cropped greying hair and a short beard, wearing a rumpled olive green overcoat over a sweater, brown trousers and loafers, holding a thick folder of papers under one arm. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a240d8-38e1-7460-b547-bec456e248fc, rigging 01a240d9-2f83-7180-937e-909e1aea4d42",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+    },
+    {
+      "file": "models/civ-pink.glb",
+      "use": "model:civ-pink",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-pink)",
+      "prompt": "Keisha Moore in street clothes: a 42-year-old Black woman, an executive assistant at a streaming company, poised, shoulder-length natural hair, wearing a tailored rose pink suit jacket, black top, black trousers and low heels, a torn lanyard around her neck and a phone in one hand. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a240d8-3bef-73b6-99fa-37662add7976, rigging 01a240d9-3297-754b-903f-bb95581eb9f3",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+    },
+    {
+      "file": "models/achrom.glb",
+      "use": "model:achrom",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton Solvent model (model:laugh-track)",
+      "prompt": "Lord Achrom, the owner-locked villain (concepts-v6/villain-locked.png, front view cropped), turned into a collector toy render with fal-ai/flux-pro/kontext on the owner's fal account: cracked white porcelain mask with glowing violet eyes, spiky horn-like silver headpiece, purple hood and robes, ornate silver chest and shoulder armour, one hooked staff with a dark violet crystal, plain light grey background.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a2405e-5053-7390-81c1-9f9bfc60c447, rigging 01a24060-46e4-7351-b676-6a56ab266d44",
+      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+    },
+    {
+      "file": "voice/priya-bdd3f2bf.mp3",
+      "use": "voice:priya-bdd3f2bf",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "I am supposed to be assessing your stunt, Marco. Not your funeral.",
+      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "6WIYUSlDm8u3ru9rGScu",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-6634a859.mp3",
+      "use": "voice:bea-6634a859",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "He has my sister, Marco. He has all of them.",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "inRbm2gFO2aC3mK1IEAq",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-00dd2277.mp3",
+      "use": "voice:bea-00dd2277",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "He is lying about one of those. Marco, I do not know which.",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "5RFL13YuuB9KgzYs75CL",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/achrom-05e8b062.mp3",
+      "use": "voice:achrom-05e8b062",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Every season needs a betrayal. Pink always was the brightest thing in the room, especially to Marco's eyes, and that much hasn't changed. That's why I cast you, Keisha.",
+      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "9wC1pnJ3YghVILgtANVe",
+      "post": "Achrom chain (second-game/r7/handoff.md: pitch 0.87, reverb, whisper, sub, guttural layers, loudnorm), then mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/achrom-7ca51447.mp3",
+      "use": "voice:achrom-7ca51447",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[slowly, with cold menace] You broke me, Marco. It took twenty years to pull myself back together. Twenty years to work out exactly how to repay you. So let us give the people an ending they will never forget!",
+      "voice": "achrom (WzVKtqQpTUUQ2JNx8YxI)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "fJ3bvtBpDsZcQQJwQOD7",
+      "post": "Achrom chain (second-game/r7/handoff.md: pitch 0.87, reverb, whisper, sub, guttural layers, loudnorm), then mono 44.1 kHz 64 kbps"
     }
   ]
 }

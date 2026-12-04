@@ -106,7 +106,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
   arrivals: {
     4: [
       { who: 'caption', text: 'The studio doors bang open. Keisha Moore, lanyard torn off, the pink morpher in her hand.' },
-      { who: 'bea', text: 'He has my sister, Cal. He has all of them.' },
+      { who: 'bea', text: 'He has my sister, Marco. He has all of them.' },
       { who: 'bea', text: 'Shine bright!' },
     ],
   },
