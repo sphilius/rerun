@@ -16,6 +16,7 @@
     "models-used": "node scripts/models-used.mjs",
     "bots": "vite-node scripts/bots.ts --",
     "check:browser": "node scripts/check-browser.mjs",
+    "check:first-clicks": "node scripts/first-clicks.mjs",
     "package": "node scripts/package.mjs",
     "assets:index": "node scripts/asset-index.mjs",
     "voice:status": "vite-node scripts/voice-status.ts --"
