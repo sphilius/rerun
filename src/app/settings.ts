@@ -47,6 +47,7 @@ export function openSettings(root: HTMLElement): Promise<void> {
           commit(setSetting(save, 'tips', v));
           if (v) commit(setSetting(save, 'tipsSeen', []));
         }),
+        toggle('Reduce motion', 'No camera kicks, flashes or slow-motion finishers in fights, and fewer sparks.', s.reducedMotion, (v) => commit(setSetting(save, 'reducedMotion', v))),
         toggle('Stop-motion look', 'Fights drawn on held frames, like puppets set by hand. Off is smooth.', s.stopMotion, (v) => commit(setSetting(save, 'stopMotion', v))),
         choice('Text size', '', [['normal', 'Normal'], ['large', 'Large']], s.textSize, (v) => commit(setSetting(save, 'textSize', v === 'large' ? 'large' : 'normal'))),
         slider('Volume', 'M mutes or unmutes (in a fight M moves; the sound button at the top works anywhere).', s.volume, (v) => commit(setSetting(save, 'volume', v))),

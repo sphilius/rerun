@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { defaultSettings, emptySave, parseSave, recordRun, resetProgress, setInProgress, setSetting } from '../src/save/save';
 
 describe('settings', () => {
-  it('default to autoplay on, intro shown, normal speed and text, timings on, sound on (R7), stop-motion off (R14), rehearsal tips on with none seen (R20.6)', () => {
-    expect(defaultSettings()).toEqual({ volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false, tips: true, tipsSeen: [] });
+  it('default to autoplay on, intro shown, normal speed and text, timings on, sound on (R7), stop-motion off (R14), rehearsal tips on with none seen (R20.6), motion not reduced (R21)', () => {
+    expect(defaultSettings()).toEqual({ volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false, tips: true, tipsSeen: [], reducedMotion: false });
   });
 
   it('each setting survives a save, and bad values fall back to the default', () => {

@@ -368,3 +368,13 @@ Owner (4 Dec): "The posing still needs work, so that it looks more human/organic
 <!-- r22-rows -->
 
 **R22 result (2026-12-04):** verify green, 770 tests, build 38.77 MB; `check:browser` (five episodes, a sighting, the investigation, a rescue, the shared finale watched in 98 s) and `check:first-clicks` green. Merged with R20 (e3a2e58), carrying R19.1's film build.
+
+## Batch R21: fight juice (branch `r21-juice`, cut from `main` at e3a2e58, rebased on 5d07d4a after R22, started 2026-12-04)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R21.1 | Juice on the stage (`src/app/stage/juice.ts`): sparks fly from every blow that lands (more for a bigger hit, the hit's own colour, one pooled point cloud, larger in the giant fight), and from a rescue, a chain or a shatter; a win throws the crew's five colours up; the finisher (the team finale and the Colossus's) plays at under half speed with the camera leaning in on the monster, then eases back | Done |
+| R21.2 | The fight screen: a red vignette that throbs round the edges while a standing hero (or the Colossus) is at 30 % HP or less; the ratings count up to their new total instead of jumping; a Reduce motion setting (and the system's own reduced-motion preference) turns off camera kicks, flashes, the punch-in, the slow finisher and the count-up, cuts the sparks to a third and holds the vignette still. Tests: tests/juice.test.ts | Done |
+<!-- r21-rows -->
+
+**R21 result (2026-12-04):** verify green, 774 tests, build 38.78 MB; `check:browser` (five episodes, a sighting, the investigation, a rescue, the shared finale watched in 134 s) and `check:first-clicks` (hit at click 2, mix at click 5) green. Rebased on R22 (5d07d4a).
