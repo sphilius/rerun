@@ -1,6 +1,7 @@
 import { GREYLINGS, type SaveData } from '../../save/save';
 import { SEASON, hasAired } from '../../story';
 import { SIGHTINGS } from '../../sim/episode';
+import { sightingRecord } from './sightingRecord';
 
 /**
  * The season so far (R4.9): the aired episodes, which have been watched, and
@@ -33,7 +34,7 @@ export function seasonSummary(save: SaveData): SeasonSummary {
     complete: episodes.length > 0 && watched === episodes.length,
     episodes,
     ending: SEASON.map((e) => save.episodes[e.id]?.ending).find((x) => x !== undefined) ?? null,
-    comingHome: GREYLINGS - new Set([...SEASON, ...SIGHTINGS].flatMap((e) => save.episodes[e.id]?.lost ?? [])).size,
+    comingHome: GREYLINGS - new Set([...SEASON.flatMap((e) => save.episodes[e.id]?.lost ?? []), ...SIGHTINGS.flatMap((s) => sightingRecord(save, s)?.lost ?? [])]).size,
   };
 }
 

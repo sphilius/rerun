@@ -84,7 +84,32 @@ export const SIGHTING_SCRIPTS: Record<string, EpisodeScript> = {
     'Two squads in the bleachers of Stage 4, where it began. Bring them down, and bring them home.',
     'The bleachers empty, the way they should have in 2006.',
   ),
+  // R20.4: an investigation and two rescues.
+  'side-arcade-3': sighting(
+    'side-arcade-3',
+    'The Old Arcade',
+    'arcade',
+    "The arcade's owner has not been seen in three days. His shutter is down, and somebody inside is still playing.",
+    'Two squads among the cabinets. Mind the aisles, and bring them down gently.',
+    'The owner comes out blinking, and asks who has been feeding his machines.',
+  ),
+  'side-funland-2': sighting(
+    'side-funland-2',
+    'Funland',
+    'party',
+    'A Saturday party at Funland. The grey came in through the bouncy castle, and three guests are stuck where they stood.',
+    'Three guests trapped on the floor, gold rings round them. Step onto each one to get them out before a squad gets next to them.',
+    'The party guests go home with their goody bags. Dolly signs a cast on the way out.',
+  ),
+  'side-depot-3': sighting(
+    'side-depot-3',
+    'The Tram Depot',
+    'tram',
+    'The night tram stopped between stations, and the grey is walking down the platform toward three passengers who cannot move.',
+    'Three passengers frozen on the platform. Reach them first: a squad that gets next to one greys them.',
+    'The passengers sit on a bench under the depot clock, wrapped in Evermore blankets, waiting for a cab.',
+  ),
 };
 
-/** The script for anything playable: a season episode or a sighting. */
-export const playableScript = (id: string): EpisodeScript | undefined => SCRIPTS[id] ?? SIGHTING_SCRIPTS[id];
+/** The script for anything playable: a season episode or a sighting (an investigation's ambush plays its sighting's script). */
+export const playableScript = (id: string): EpisodeScript | undefined => SCRIPTS[id] ?? SIGHTING_SCRIPTS[id] ?? SIGHTING_SCRIPTS[id.replace(/-ambush$/, '')];

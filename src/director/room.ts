@@ -136,7 +136,7 @@ export function roomShelves(save: SaveData): RoomShelf[] {
     if (run.ok) entries.push({ run, yours });
   };
   // R11: the sightings get shelves after the episodes, numbered 0.
-  const playable = [...SEASON.map((e) => ({ id: e.id, number: e.number, title: e.title })), ...SIGHTINGS.map((s) => ({ id: s.id, number: 0, title: SIGHTING_SCRIPTS[s.id]?.title ?? s.id }))];
+  const playable = [...SEASON.map((e) => ({ id: e.id, number: e.number, title: e.title })), ...SIGHTINGS.flatMap((s) => [{ id: s.id, number: 0, title: SIGHTING_SCRIPTS[s.id]?.title ?? s.id }, ...(s.ambush ? [{ id: s.ambush.id, number: 0, title: `${SIGHTING_SCRIPTS[s.id]?.title ?? s.id} (ambush)` }] : [])])];
   for (const e of playable) {
     const best = save.episodes[e.id]?.bestCode;
     if (best) add(best, true);

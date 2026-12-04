@@ -1,7 +1,8 @@
 import type { SaveData } from '../../save/save';
-import { DISTRICTS, SIGHTINGS, type DistrictDef, type SightingDef } from '../../sim/episode';
+import { DISTRICTS, SIGHTINGS, type DistrictDef, type DistrictId, type SightingDef } from '../../sim/episode';
 import { SEASON, hasAired, type SeasonEpisode } from '../../story';
 import { sightingRatings } from './garage';
+import { sightingRecord } from './sightingRecord';
 
 /**
  * What the City map (R11.3) shows, from the season and the save: each district
@@ -41,7 +42,7 @@ export function cityModel(save: SaveData): CityModel {
   const won = (id: string) => (save.episodes[id]?.bestScore ?? null) !== null;
   let key = 0;
   const pins = SIGHTINGS.map((def): SightingPin => {
-    const rec = save.episodes[def.id];
+    const rec = sightingRecord(save, def);
     const state: SightingState = !won(def.after) ? 'unseen' : rec ? 'cleared' : 'open';
     return { def, key: state === 'unseen' ? null : ++key, state, best: rec?.bestScore ?? null, lost: rec?.lost?.length ?? 0 };
   });
@@ -64,3 +65,46 @@ export function cityModel(save: SaveData): CityModel {
 /** A sighting's pin by its number key. */
 export const pinByKey = (model: CityModel, key: number): SightingPin | undefined =>
   model.districts.flatMap((d) => d.sightings).find((p) => p.key === key);
+
+/**
+ * R20.1: the city's roads between districts (both ways), and the tram line.
+ * The crew's van drives these from the district it was last in to the one
+ * picked. Positions come from DISTRICTS[].at.
+ */
+export const ROADS: readonly (readonly [DistrictId, DistrictId])[] = [
+  ['depot', 'arcade'],
+  ['depot', 'backlot'],
+  ['arcade', 'tower'],
+  ['arcade', 'backlot'],
+  ['backlot', 'funland'],
+  ['funland', 'stage4'],
+  ['tower', 'stage4'],
+];
+export const TRAM: readonly DistrictId[] = ['depot', 'arcade', 'tower', 'stage4'];
+
+/** The districts the van passes through from `from` to `to`, both ends included (fewest roads). */
+export function routeBetween(from: DistrictId, to: DistrictId): DistrictId[] {
+  const prev = new Map<DistrictId, DistrictId | null>([[from, null]]);
+  const queue: DistrictId[] = [from];
+  while (queue.length) {
+    const at = queue.shift()!;
+    if (at === to) break;
+    for (const [a, b] of ROADS) {
+      const next = a === at ? b : b === at ? a : null;
+      if (next && !prev.has(next)) {
+        prev.set(next, at);
+        queue.push(next);
+      }
+    }
+  }
+  if (!prev.has(to)) return [from];
+  const path: DistrictId[] = [];
+  for (let at: DistrictId | null = to; at; at = prev.get(at) ?? null) path.unshift(at);
+  return path;
+}
+
+/** A district is in fog until an episode there has aired or a sighting there has come in. */
+export const fogged = (d: DistrictView): boolean => !d.episodes.some((e) => e.aired) && d.sightings.every((p) => p.state === 'unseen');
+
+/** The week the season is in: one more than the episodes won. */
+export const weekOf = (save: SaveData): number => SEASON.filter((e) => (save.episodes[e.id]?.bestScore ?? null) !== null).length + 1;

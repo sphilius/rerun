@@ -2,6 +2,7 @@ import { ownPart, setFitted, setForm, type SaveData } from '../../save/save';
 import { FORMS, PARTS, SLOTS, isLoadout, partById, partsOf, type FormDef, type PartDef, type SlotId } from '../../sim/garage';
 import { seasonSummary } from './season';
 import { EPISODES, SIGHTINGS } from '../../sim/episode';
+import { sightingRecord } from './sightingRecord';
 import type { FitInput, GiantDef } from '../../sim/giant';
 import { SEASON } from '../../story';
 
@@ -27,7 +28,7 @@ const bayCost = (id: string): number => (id.startsWith('bay:') ? (FORMS.find((f)
 export const spentOn = (owned: readonly string[]): number => owned.reduce((n, id) => n + (partById(id)?.cost ?? bayCost(id)), 0);
 
 /** R11: what the sightings have earned for the Garage, the sum of each sighting's best. */
-export const sightingRatings = (save: SaveData): number => SIGHTINGS.reduce((n, s) => n + (save.episodes[s.id]?.bestScore ?? 0), 0);
+export const sightingRatings = (save: SaveData): number => SIGHTINGS.reduce((n, s) => n + (sightingRecord(save, s)?.bestScore ?? 0), 0);
 
 export function garageBooks(save: SaveData): GarageBooks {
   const season = seasonSummary(save).score;

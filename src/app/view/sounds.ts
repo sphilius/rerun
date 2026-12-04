@@ -13,6 +13,10 @@ export function cueSound(cue: Cue): { use: string; delayMs: number } | null {
       return s('strike', 220);
     case 'shatter':
       return s('mix');
+    case 'rescue':
+      return s('pose');
+    case 'greyed':
+      return s('monster-hit');
     case 'throw':
       return s('strike', 640);
     case 'team':

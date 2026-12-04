@@ -1,7 +1,7 @@
 // Browser check (R3.10): the built game in headless Chromium with no network,
 // at OpenGame's five window sizes. For each size: time to Halcyon's first
 // frame, nothing wider than the window, the Play button in sight. Then a bot
-// plays the five aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8), then a Greyling sighting from the City map (R11.4). Fails on any console error or
+// plays the five aired episodes in a row from Halcyon, end card to end card (R4.10), buying and fitting parts in the Garage (R5.8), then a Greyling sighting from the City map (R11.4), an investigation and a rescue (R20). Fails on any console error or
 // any request that leaves the page's own files.
 //
 // Needs Playwright with Chromium (not a project dependency, so verify stays
@@ -93,8 +93,10 @@ for (const [w, h] of SIZES) {
   // R5.8: count every time the Garage opens.
   await p.addInitScript(() => {
     window.__garages = 0;
+    window.__investigations = 0;
     new MutationObserver((list) => {
       for (const m of list) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('rr-garage')) window.__garages += 1;
+      for (const m of list) for (const n of m.addedNodes) if (n instanceof HTMLElement && n.classList.contains('rr-inv')) window.__investigations += 1;
     }).observe(document, { childList: true, subtree: true });
   });
   await p.goto('http://rerun.local/?bot=style');
@@ -128,7 +130,7 @@ for (const [w, h] of SIZES) {
   console.log(`Garage: opened ${garages} times, parts bought: ${owned.join(', ') || 'none'}; Halcyon: ${garageLine ?? 'NO GARAGE LINE'}`);
   if (garages < 3 || owned.length === 0 || !garageLine) failures.push('garage');
   if (out) await p.screenshot({ path: join(out, `home-after-season-${w}x${h}.png`) });
-  // R11.4: the City map (C) has all eight sightings open after the season; the style bot answers the first, and the end card goes back to the map.
+  // R11.4: the City map (C) has all eleven sightings open after the season; the style bot answers the first, and the end card goes back to the map.
   await p.keyboard.press('c');
   const map = await p.waitForSelector('.cm-map', { timeout: 10_000 }).catch(() => null);
   const before = map ? await p.evaluate(() => document.querySelector('.cm-sum')?.textContent ?? '') : '';
@@ -142,11 +144,30 @@ for (const [w, h] of SIZES) {
   await p.click('.rr-e-main').catch(() => null);
   const back = await p.waitForSelector('.cm-map', { timeout: 10_000 }).catch(() => null);
   const after = back ? await p.evaluate(() => document.querySelector('.cm-sum')?.textContent ?? '') : '';
+  // R20: an investigation (the bot looks at the clues, makes the right call and plays the ambush) and a rescue, each from its pin, each back on the map.
+  const side = async (id) => {
+    await p.click(`[data-sighting="${id}"]`).catch(() => null);
+    await p.click('.cm-play').catch(() => null);
+    const t = Date.now();
+    const end = await p.waitForSelector('.rr-end', { timeout: 120_000 }).catch(() => null);
+    const title = end ? await p.evaluate(() => document.querySelector('.rr-end .rr-t-show')?.textContent ?? '') : '';
+    if (out && end) await p.screenshot({ path: join(out, `${id}-end-${w}x${h}.png`) });
+    await p.click('.rr-e-main').catch(() => null);
+    await p.waitForSelector('.cm-map', { timeout: 10_000 }).catch(() => null);
+    const saved = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('rerun.save') ?? '{}').episodes ?? {}));
+    const asked = (await p.evaluate(() => window.__investigations)) > 0;
+    return { asked, end: !!end, title, secs: ((Date.now() - t) / 1000).toFixed(1), saved };
+  };
+  const inv = await side('side-arcade-3');
+  const res = await side('side-funland-2');
+  const final = await p.evaluate(() => document.querySelector('.cm-sum')?.textContent ?? '');
+  console.log(`Investigation: ${inv.asked ? 'clues and call shown' : 'NO INVESTIGATION SCREEN'}, ${inv.end ? `end card in ${inv.secs} s, ${inv.title}` : 'NO END CARD'}, ambush saved: ${inv.saved.includes('side-arcade-3-ambush')}; rescue: ${res.end ? `end card in ${res.secs} s, ${res.title}` : 'NO END CARD'}; map after: ${final}`);
+  if (!inv.asked || !inv.end || !inv.saved.includes('side-arcade-3-ambush') || !res.end || !res.saved.includes('side-funland-2') || !final.startsWith('3 of 11')) failures.push('side missions');
   await p.keyboard.press('Escape');
   const seasonAfter = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
   console.log(`City map: ${before || 'NO MAP'}; sighting: ${sideEnd ? `end card in ${((Date.now() - t1) / 1000).toFixed(1)} s, ${sideTitle}, ${sideScore}` : 'NO END CARD'}; map after: ${after || 'NOT BACK ON THE MAP'}${errors.length ? `, errors: ${errors.join(' | ')}` : ''}`);
   const scoreOf = (line) => line?.match(/season score (\d+)/)?.[1];
-  if (!before.startsWith('0 of 8') || !sideTitle.includes('Sighting') || !after.startsWith('1 of 8') || scoreOf(seasonAfter) !== scoreOf(season) || errors.length) failures.push('sighting');
+  if (!before.startsWith('0 of 11') || !sideTitle.includes('Sighting') || !after.startsWith('1 of 11') || scoreOf(seasonAfter) !== scoreOf(season) || errors.length) failures.push('sighting');
   await p.close();
 
   // R6.10: the finale's share link, opened in a fresh tab with nothing saved, re-runs in the Director's Room and is watched to the same score.
@@ -180,4 +201,4 @@ if (failures.length) {
   console.error(`check-browser: FAIL at ${failures.join(', ')}`);
   process.exit(1);
 }
-console.log('check-browser: all sizes, the five aired episodes, a sighting and a shared finale link pass, with no network');
+console.log('check-browser: all sizes, the five aired episodes, a sighting, an investigation, a rescue and a shared finale link pass, with no network');
