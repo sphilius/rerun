@@ -9,6 +9,8 @@ import { describeEvent } from './battleText';
 import { loadSave, setSetting, writeSave, type SaveData } from '../save/save';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
+import { portrait } from './stage/portraits';
+import { HUD_CSS } from './hud';
 import { dialEffect } from './view/dial';
 import { battleTip, giantTip, type Tip, type TipId } from './view/rehearsal';
 import { reducedMotion } from './stage/juice';
@@ -29,6 +31,7 @@ import {
   heroName,
   laughLine,
   gimmickLine,
+  gimmickChip,
   type ActionOption,
   type ThrowPick,
 } from './view/model';
@@ -57,6 +60,11 @@ export class PhaseScreen {
   private readonly hint: HTMLElement;
   private readonly coachBox: HTMLElement;
   private readonly tipBox: HTMLElement;
+  /** R26: the "?" chip by the move tray: the full controls, on hover. */
+  private readonly help: HTMLElement;
+  /** R26: the badges' portraits by model, once drawn, and the ones asked for. */
+  private readonly faces = new Map<string, string>();
+  private readonly facesAsked = new Set<string>();
   /** R20.6: the Pilot's rehearsal, built from the save's tips seen (null when tips are off, in a replay or under the bot). */
   static rehearsalFor(ep: EpisodeDef): PhaseScreen['rehearsal'] {
     const save = loadSave();
@@ -152,8 +160,18 @@ export class PhaseScreen {
     this.coachBox = div('rr-coach');
     this.tipBox = div('rr-tip');
     this.pop = div('rr-pop');
+    this.help = span('rr-help', '?');
     const bottom = div('rr-bottom');
-    bottom.append(this.log, this.menu, this.cards, this.hint);
+    const tray = div('rr-tray');
+    const say = div('rr-say');
+    tray.append(this.hint, say, this.menu, this.help);
+    // R26: a move's one-line detail shows above the tray while the pointer is on it, in place of a second line on every button.
+    this.menu.addEventListener('pointerover', (e) => {
+      const act = (e.target as HTMLElement | null)?.closest?.('.rr-act');
+      say.textContent = act?.querySelector('.rr-act-detail')?.textContent ?? '';
+    });
+    this.menu.addEventListener('pointerleave', () => (say.textContent = ''));
+    bottom.append(this.log, this.cards, tray);
     this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, this.tipBox, this.pop, bottom);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
@@ -437,7 +455,7 @@ export class PhaseScreen {
       const steps = moves();
       if (steps.length) {
         const h = b.heroes.find((x) => COLOURS.indexOf(x.colour) === hero)!;
-        const m = button('M', `Move first (up to ${moveRange(h)} tiles)`, '', () => startCursor());
+        const m = button('M', 'Move', `Move first, up to ${moveRange(h)} tiles`, () => startCursor());
         m.classList.add('rr-act-small');
         this.menu.appendChild(m);
       }
@@ -576,76 +594,123 @@ export class PhaseScreen {
   private render(state: EpisodeState, selected: number, picking: ActionOption | null = null, walking = false, throwing = false): void {
     const phase = phaseOf(this.ep, state);
     const banked = state.banked;
+    // R26: the broadcast bug, top left: the show's logo and a short episode tag; the audience dial is one more tag.
     this.top.innerHTML = '';
     const show = div('rr-show');
-    show.append(span('rr-logo', SHOW.name), span('rr-ep', this.script.number ? `Episode ${this.script.number}: ${this.script.title}` : this.script.title));
-    // The ratings-feed dial (R4.8): from episode 3, tonight's audience is always in sight.
-    if (this.ep.dial) show.appendChild(span('rr-dial', `Audience: ${AUDIENCE_NAMES[this.ep.audience ?? 0]} (${this.ep.audience ?? 0} of 3) · ${dialEffect(this.ep.audience ?? 0)}`));
+    const ep = this.script.number ? `Ep ${this.script.number} · ${this.script.title}` : this.script.title;
+    const logo = span('rr-logo', SHOW.name.replace(' ', '\n'));
+    logo.dataset.text = logo.textContent ?? '';
+    show.append(logo, span('rr-ep', ep));
+    if (this.ep.dial) {
+      const a = this.ep.audience ?? 0;
+      const dial = span('rr-dial', `${AUDIENCE_NAMES[a]} ${a}/3`);
+      dial.title = `Tonight's audience: ${AUDIENCE_NAMES[a]} (${a} of 3). ${dialEffect(a)}`;
+      show.appendChild(dial);
+    }
     this.top.appendChild(show);
     const rate = div('rr-ratings');
+    this.side.innerHTML = '';
+    this.side.appendChild(rate);
+    this.foe.innerHTML = '';
     if (phase.kind === 'giant' && state.giant) {
       const g = state.giant;
       const def = giantDefFor(phase.giant, g);
       rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + g.ratings)));
       this.popRatings(rate, g.ratings, banked);
       this.el.classList.toggle('rr-danger', g.outcome === 'ongoing' && dangerOf([{ hp: g.titan.hp, maxHp: g.titan.maxHp }]));
-      this.top.appendChild(rate);
-      this.foe.innerHTML = '';
-      this.foe.append(bar(def.monster.name, g.monster.hp, g.monster.maxHp, '#a05bd0'), roundLine(g.round, def.maxRounds));
-      this.side.innerHTML = '';
-      this.side.append(
-        bar(def.titan.name, g.titan.hp, g.titan.maxHp, '#f3b3b3'),
-        bar(def.building.name, g.building.hp, g.building.maxHp, '#d9d6cf'),
-        span('rr-aim', g.outcome !== 'ongoing' ? '' : g.aim === 'building' && g.building.hp > 0 ? `${def.monster.name} is aiming at ${def.building.name}!` : `${def.monster.name} is aiming at the Colossus.`),
-        span('rr-dim', `${g.titan.charged ? 'Charged: the next punch doubles. ' : ''}${finisherHint(def, g)}`),
-      );
+      this.foe.append(chyron(def.monster.name, g.monster.hp, g.monster.maxHp, g.round, def.maxRounds));
+      rate.append(meter(def.titan.name, g.titan.hp, g.titan.maxHp, 'rr-m-titan'), meter(def.building.name, g.building.hp, g.building.maxHp, 'rr-m-building'));
+      if (g.outcome === 'ongoing') {
+        const atBuilding = g.aim === 'building' && g.building.hp > 0;
+        this.foe.append(chip(atBuilding ? `Aiming at ${def.building.name}!` : 'Aiming at the Colossus', atBuilding ? 'warn' : ''));
+      }
+      const extra = `${g.titan.charged ? 'Charged: the next punch doubles. ' : ''}${finisherHint(def, g)}`.trim();
+      if (extra) this.foe.append(chip(extra, 'dim'));
       this.cards.innerHTML = '';
-      this.hint.textContent = 'Watch where it aims, then press 1 to 4. Hold Space to speed up.';
+      this.hint.textContent = '';
+      this.hint.title = '';
       return;
     }
     const b = state.battle!;
     const fight = (phase as { fight: FightDef }).fight;
-    rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + b.ratings)));
+    rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + b.ratings)), meter('Morph', b.meter, 100, 'rr-m-morph'));
     this.popRatings(rate, b.ratings, banked);
     this.el.classList.toggle('rr-danger', b.outcome === 'ongoing' && dangerOf(b.heroes.filter((h) => h.tile !== undefined || !onGrid(b)).filter((h) => !h.down && h.maxHp > 0)));
-    this.top.appendChild(rate);
-    this.foe.innerHTML = '';
-    this.foe.append(bar(fight.monster.name, b.monster.hp, b.monster.maxHp, '#a05bd0'), roundLine(b.round, fight.maxRounds));
+    this.foe.append(chyron(fight.monster.name, b.monster.hp, b.monster.maxHp, b.round, fight.maxRounds));
+    // R26: what the monster does between rounds, as short chips under the nameplate; the whole rule is in the hover text.
     const laugh = laughLine(b);
-    if (laugh) {
+    if (laugh && b.outcome === 'ongoing') {
       const ok = laugh.earned >= laugh.needed;
       const wax = b.wax ? ' and sets on the tiles around it (wax stops a walk; Sunburst melts it)' : '';
-      this.foe.appendChild(span(ok ? 'rr-laugh ok' : 'rr-laugh', ok ? `The pressure is on this round (${laugh.earned} ratings).` : `Keep the pressure on: ${laugh.earned} of ${laugh.needed} ratings this round, or Solvent's wax heals it${wax}.`));
+      const c = chip(ok ? `Pressure on · ${laugh.earned} ratings` : `Keep the pressure on · ${laugh.earned}/${laugh.needed}`, ok ? 'ok' : '');
+      c.title = ok ? `The pressure is on this round (${laugh.earned} ratings).` : `Keep the pressure on: ${laugh.earned} of ${laugh.needed} ratings this round, or Solvent's wax heals it${wax}.`;
+      this.foe.appendChild(c);
     }
-    const gimmick = gimmickLine(fight, b);
-    if (gimmick) this.foe.appendChild(span('rr-laugh', gimmick));
-    this.side.innerHTML = '';
-    this.side.appendChild(bar('Morph meter', b.meter, 100, '#f4f1ea'));
-    this.cards.innerHTML = '';
-    for (const card of heroCards(fight, b)) {
-      const c = div(`rr-card${card.colour === selected ? ' sel' : ''}${card.ready ? ' ready' : ''}${!card.present ? ' away' : ''}${card.down ? ' down' : ''}`);
-      c.dataset.colour = String(card.colour);
-      c.style.setProperty('--hero', card.suitHex);
-      const status = !card.present ? 'Not here yet' : card.down ? 'Down' : card.acted ? 'Done this round' : card.morphed ? 'Suited' : 'Street clothes';
-      c.append(span('rr-key', card.key.toUpperCase()), span('rr-name', `${card.name}`), span('rr-col', card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`), bar('', card.hp, card.maxHp, card.hex), span('rr-status', status));
-      if (picking?.targets?.some((t) => t.colour === card.colour)) c.classList.add('target');
-      this.cards.appendChild(c);
+    const gimmick = gimmickChip(fight, b);
+    if (gimmick) {
+      const c = chip(gimmick, '');
+      c.title = gimmickLine(fight, b) ?? '';
+      this.foe.appendChild(c);
     }
     const board = onGrid(b);
     if (board && b.outcome === 'ongoing' && (b.monster.aims?.length ?? 0) > 0) {
-      this.foe.appendChild(span('rr-laugh', `Red tiles: where ${fight.monster.name} hits at the end of the round.`));
+      const c = chip('Red tiles get hit at round end', 'warn');
+      c.title = `Red tiles: where ${fight.monster.name} hits at the end of the round.`;
+      this.foe.appendChild(c);
     }
+    // R26: the cast as badges, bottom left: a portrait in a ring that is their health, their key, and the name of the one picked.
+    this.cards.innerHTML = '';
+    for (const card of heroCards(fight, b)) {
+      const c = div(`rr-card${card.colour === selected ? ' sel' : ''}${card.ready ? ' ready' : ''}${!card.present ? ' away' : ''}${card.down ? ' down' : ''}${card.acted ? ' acted' : ''}${card.morphed ? ' suited' : ''}`);
+      c.dataset.colour = String(card.colour);
+      c.style.setProperty('--hero', card.suitHex);
+      c.style.setProperty('--hp', String(card.maxHp > 0 ? Math.max(0, Math.min(1, card.hp / card.maxHp)) : 0));
+      const status = !card.present ? 'Not here yet' : card.down ? 'Down' : card.acted ? 'Done this round' : card.morphed ? 'Suited' : 'Street clothes';
+      c.title = `${card.name} (${card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`}): ${card.hp}/${card.maxHp}, ${status.toLowerCase()}. Press ${card.key.toUpperCase()}.`;
+      const face = div('rr-face');
+      this.paintFace(face, card.colour, card.morphed);
+      c.append(face, span('rr-key', card.key.toUpperCase()), span('rr-name', card.name), span('rr-status', card.present && !card.down ? `${card.hp}/${card.maxHp}` : status));
+      if (picking?.targets?.some((t) => t.colour === card.colour)) c.classList.add('target');
+      this.cards.appendChild(c);
+    }
+    // R26: no paragraph of controls on screen; a short line only while a pick or a walk needs one, and the full list on the "?" chip.
     this.hint.textContent = throwing
-      ? 'Arrows move over the cyan tiles (or click one), Enter throws there, Esc goes back.'
+      ? 'Arrows or a click pick the landing · Enter throws · Esc back'
       : walking
-      ? 'Arrows move over the cyan tiles (orange: in a red aim), Enter moves there, Esc goes back.'
-      : picking
-        ? picking.targets?.some((t) => t.key)
-          ? 'Pick a target with its number. Esc goes back.'
-          : 'Pick a hero: click a card or press its letter. Esc goes back.'
-        : board
-          ? 'Pick who acts: a card, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, T to throw someone next to you, then act with 1 to 6 (F for the finale). Your own colour\'s panel hits harder; grey tiles hit softer. Q and E (or a drag) turn the view. Hold Space to speed up.'
-          : 'Pick who acts: click a card or press R, B, Y, G or P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
+        ? 'Arrows or a click pick a cyan tile · Enter moves · Esc back'
+        : picking
+          ? picking.targets?.some((t) => t.key)
+            ? 'Pick a target with its number · Esc back'
+            : 'Pick a hero: a badge or their letter · Esc back'
+          : '';
+    this.help.title = board
+      ? "Pick who acts: a badge, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, T to throw someone next to you, then act with 1 to 6 (F for the finale). Your own colour's panel hits harder; grey tiles hit softer. Q and E (or a drag) turn the view. Hold Space to speed up."
+      : 'Pick who acts: a badge or R, B, Y, G, P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
+  }
+
+  /** R26: a badge's portrait: the hero's suit once morphed, their street clothes before; their letter until the picture is drawn. */
+  private paintFace(face: HTMLElement, colour: number, suited: boolean): void {
+    const use = suited ? `model:hero-${COLOURS[colour]}` : `model:civ-${COLOURS[colour]}`;
+    const known = this.faces.get(use);
+    if (known) {
+      face.style.backgroundImage = `url(${known})`;
+      return;
+    }
+    face.classList.add('none');
+    if (this.facesAsked.has(use)) return;
+    this.facesAsked.add(use);
+    void portrait(this.stage.renderer, use).then((url) => {
+      if (!url) return;
+      this.faces.set(use, url);
+      for (const el of this.cards.querySelectorAll<HTMLElement>('.rr-card')) {
+        const c = Number(el.dataset.colour);
+        const f = el.querySelector<HTMLElement>('.rr-face');
+        if (f && c === colour && el.classList.contains('suited') === suited) {
+          f.classList.remove('none');
+          f.style.backgroundImage = `url(${url})`;
+        }
+      }
+    });
   }
 
   /** R15.3: a rise in the ratings since the last draw shows as a "+N" that pops and fades by the number. */
@@ -753,113 +818,51 @@ function span(cls: string, text: string): HTMLElement {
   return s;
 }
 
-function bar(label: string, value: number, max: number, colour: string): HTMLElement {
-  const wrap = div('rr-bar');
-  if (label) wrap.appendChild(span('rr-bar-label', `${label} ${value}/${max}`));
+/** R26: the monster's nameplate, top centre: its name, a slim health bar with the numbers in it, and the round on a disc. */
+function chyron(name: string, hp: number, maxHp: number, round: number, maxRounds: number): HTMLElement {
+  const plate = div('rr-chyron');
+  const body = div('rr-chy-body');
+  const track = div('rr-track');
+  const fill = div('rr-fill');
+  fill.style.width = `${Math.max(0, Math.min(100, (hp / Math.max(1, maxHp)) * 100))}%`;
+  track.append(fill, span('rr-chy-hp', `${hp}/${maxHp}`));
+  body.append(span('rr-chy-name', name), track);
+  const disc = div('rr-round');
+  disc.style.setProperty('--left', String(Math.max(0, Math.min(1, 1 - (round - 1) / Math.max(1, maxRounds)))));
+  disc.append(span('rr-round-label', 'Round'), span('rr-round-n', `${round}/${maxRounds}`));
+  disc.title = `Round ${round} of ${maxRounds}`;
+  plate.append(body, disc);
+  return plate;
+}
+
+/** R26: a slim labelled meter inside the ratings card (the morph meter, the Colossus, the building). */
+function meter(label: string, value: number, max: number, cls: string): HTMLElement {
+  const wrap = div(`rr-meter ${cls}`);
   const track = div('rr-track');
   const fill = div('rr-fill');
   fill.style.width = `${Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100))}%`;
-  fill.style.background = colour;
   track.appendChild(fill);
-  wrap.appendChild(track);
+  wrap.append(track, span('rr-meter-label', `${label} ${value}/${max}`));
   return wrap;
 }
 
-function roundLine(round: number, max: number): HTMLElement {
-  return span('rr-round', `Round ${round} of ${max}`);
+/** R26: a short note under the nameplate; `tone` is "", "ok", "warn" or "dim". */
+function chip(text: string, tone: string): HTMLElement {
+  return span(`rr-chip${tone ? ` ${tone}` : ''}`, text);
 }
 
 function button(key: string, label: string, detail: string, onClick: () => void): HTMLElement {
   const b = document.createElement('button');
   b.className = 'rr-act';
-  b.append(span('rr-act-key', key), span('rr-act-label', label), span('rr-act-detail', detail));
+  b.append(span(key.length > 1 ? 'rr-act-key wide' : 'rr-act-key', key), span('rr-act-label', label.replace(/^"|"$/g, '').replace(/\.\.\.$/, '…')), span('rr-act-detail', detail));
+  b.dataset.key = key.toLowerCase();
+  if (detail) b.title = detail;
   b.onclick = onClick;
   return b;
 }
 
 function styles(): HTMLStyleElement {
   const s = document.createElement('style');
-  s.textContent = `
-.rr-screen { position: absolute; inset: 0; overflow: hidden; font-family: system-ui, sans-serif; color: #f4f1ea; user-select: none; }
-.rr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.rr-overlay { position: absolute; inset: 0; pointer-events: none; }
-.rr-float { position: absolute; transform: translate(-50%, -50%); font-weight: 800; font-size: clamp(18px, 2.4vw, 34px); text-shadow: 0 2px 6px #000; animation: rr-up linear forwards; }
-@keyframes rr-up { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -60px; } }
-.rr-flash { position: absolute; inset: 0; animation: rr-fade ease-out forwards; }
-@keyframes rr-fade { from { opacity: 1; } to { opacity: 0; } }
-.rr-top { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-.rr-show { display: flex; flex-direction: column; }
-.rr-logo { font-weight: 900; font-size: clamp(18px, 2.2vw, 30px); letter-spacing: 0.04em; background: linear-gradient(90deg,#e63946,#2f6fde,#f4c430,#2fa84f,#ee6fb0); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.rr-ep { font-size: clamp(12px, 1.1vw, 16px); opacity: 0.8; }
-.rr-dial { font-size: clamp(11px, 1vw, 14px); color: #ffd27a; max-width: calc(50vw - min(22vw, 280px) - 28px); }
-.rr-ratings { position: relative; text-align: right; display: flex; flex-direction: column; }
-.rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
-.rr-big { font-size: clamp(28px, 3.4vw, 52px); font-weight: 900; line-height: 1; }
-.rr-foe { pointer-events: none; position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: min(44vw, 560px); text-align: center; display: flex; flex-direction: column; gap: 4px; }
-.rr-side { pointer-events: none; position: absolute; top: 96px; right: 16px; width: min(26vw, 300px); display: flex; flex-direction: column; gap: 6px; text-align: right; }
-.rr-bar { display: flex; flex-direction: column; gap: 2px; }
-.rr-bar-label { font-size: clamp(11px, 1vw, 14px); font-weight: 600; text-shadow: 0 1px 3px #000; }
-.rr-track { height: 8px; background: #ffffff22; border-radius: 4px; overflow: hidden; }
-.rr-fill { height: 100%; transition: width 0.3s; }
-.rr-round { font-size: 12px; opacity: 0.8; }
-.rr-laugh { font-size: clamp(11px, 1vw, 14px); color: #ffcf6b; }
-.rr-laugh.ok { color: #9dffb0; }
-.rr-aim { font-weight: 700; color: #ff7b7b; font-size: clamp(12px, 1.1vw, 15px); }
-.rr-dim { font-size: 12px; opacity: 0.75; }
-.rr-bottom { pointer-events: none; position: absolute; left: 16px; right: 16px; bottom: 12px; display: grid; grid-template-columns: 1fr minmax(260px, 34%); grid-template-areas: "log menu" "cards menu" "hint hint"; gap: 8px; align-items: end; }
-.rr-log { grid-area: log; display: flex; flex-direction: column; gap: 2px; font-size: clamp(12px, 1.1vw, 15px); text-shadow: 0 1px 3px #000; }
-.rr-line:last-child { font-weight: 700; }
-.rr-menu { pointer-events: auto; grid-area: menu; display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; }
-.rr-menu-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
-.rr-act { display: grid; grid-template-columns: minmax(28px, auto) 1fr; grid-template-areas: "k l" "k d"; text-align: left; gap: 0 8px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ffffff30; background: #12121bdd; color: inherit; font: inherit; cursor: pointer; }
-.rr-act-small { padding: 3px 10px; grid-template-areas: "k l"; }
-.rr-act-small .rr-act-detail { display: none; }
-.rr-act:hover { border-color: #ffffffaa; background: #22223acc; }
-.rr-act-key { grid-area: k; align-self: center; font-weight: 800; font-size: 16px; text-align: center; padding: 0 4px; border: 1px solid #ffffff55; border-radius: 6px; }
-.rr-act-label { grid-area: l; font-weight: 700; font-size: clamp(13px, 1.1vw, 15px); }
-.rr-act-detail { grid-area: d; font-size: 12px; opacity: 0.75; }
-.rr-cards { pointer-events: auto; grid-area: cards; display: flex; gap: 8px; flex-wrap: wrap; }
-.rr-card { position: relative; width: clamp(110px, 11vw, 160px); padding: 8px 10px 8px 12px; border-radius: 10px; background: #12121bdd; border: 2px solid #ffffff22; border-left: 6px solid var(--hero); cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
-.rr-card.ready { border-color: #ffffff55; border-left-color: var(--hero); }
-.rr-card.sel { border-color: var(--hero); box-shadow: 0 0 0 2px var(--hero); }
-.rr-card.target { box-shadow: 0 0 0 3px #fff; }
-.rr-card.away, .rr-card.down { opacity: 0.45; }
-.rr-key { position: absolute; top: 6px; right: 8px; font-weight: 800; opacity: 0.7; }
-.rr-name { font-weight: 800; }
-.rr-col { font-size: 11px; opacity: 0.7; }
-.rr-status { font-size: 11px; opacity: 0.85; }
-.rr-hint { grid-area: hint; font-size: 12px; opacity: 0.7; }
-.rr-turn { position: absolute; left: 12px; top: 44%; display: none; gap: 6px; pointer-events: auto; }
-.rr-turn.on { display: flex; }
-.rr-turn .rr-act { padding: 3px 8px; }
-.rr-turn .rr-act-label { font-size: 18px; }
-.rr-speech { position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%); width: min(70vw, 820px); padding: 14px 18px; border-radius: 12px; background: #000000cc; border: 1px solid #ffffff33; display: none; flex-direction: column; gap: 4px; cursor: pointer; }
-.rr-speech.on { display: flex; }
-.rr-coach { position: absolute; left: 50%; bottom: clamp(150px, 25vh, 240px); transform: translateX(-50%); max-width: min(80vw, 760px); padding: 10px 18px; border-radius: 10px; background: #0b0a10e6; border: 2px solid #ffd27a; color: #fff6dc; font-weight: 700; font-size: clamp(15px, 1.4vw, 20px); text-align: center; display: none; pointer-events: none; box-shadow: 0 0 24px #ffd27a55; }
-.rr-coach.on { display: block; }
-.rr-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 0.4s; background: radial-gradient(ellipse at center, transparent 68%, #c0101a2e 86%, #8a00108c 100%); }
-.rr-screen.rr-danger::after { opacity: 1; animation: rr-throb 1.1s ease-in-out infinite; }
-.rr-screen.rr-still.rr-danger::after { animation: none; opacity: 0.8; }
-@keyframes rr-throb { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
-.rr-tip { position: absolute; left: 16px; top: clamp(110px, 18vh, 150px); width: min(340px, 30vw); padding: 12px 14px; border-radius: 10px; background: #0b0a10ee; border: 1px solid #9cc4ff88; border-left: 4px solid #9cc4ff; color: #e8eefc; display: none; flex-direction: column; gap: 6px; z-index: 4; box-shadow: 0 6px 24px #0008; animation: rr-tip-in 0.3s ease-out; }
-.rr-tip.on { display: flex; }
-.rr-tip-who { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #9cc4ff; font-weight: 800; }
-.rr-tip-text { font-size: clamp(13px, 1.1vw, 16px); line-height: 1.35; font-style: italic; }
-.rr-tip-row { display: flex; gap: 8px; margin-top: 2px; }
-.rr-tip-row button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid #ffffff33; background: #ffffff14; color: inherit; cursor: pointer; }
-.rr-tip-row button:first-child { background: #9cc4ff; color: #0b0a10; border-color: #9cc4ff; font-weight: 700; }
-@keyframes rr-tip-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-.rr-act.rr-glow { outline: 3px solid #ffd27a; outline-offset: 2px; animation: rr-glow 1s ease-in-out infinite alternate; }
-@keyframes rr-glow { from { box-shadow: 0 0 0 #ffd27a00; } to { box-shadow: 0 0 22px #ffd27acc; } }
-.rr-ratings.up .rr-big { animation: rr-bump 0.6s ease-out; }
-.rr-pop { position: absolute; right: clamp(110px, 10vw, 150px); top: 34px; font-weight: 900; font-size: clamp(18px, 2vw, 28px); color: #ffd27a; text-shadow: 0 2px 6px #000; opacity: 0; pointer-events: none; }
-.rr-pop.on { animation: rr-pop 1.8s ease-out forwards; }
-@keyframes rr-bump { 0% { transform: scale(1); } 30% { transform: scale(1.35); color: #ffd27a; } 100% { transform: scale(1); } }
-@keyframes rr-pop { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
-.rr-who { font-weight: 800; color: #f4c430; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }
-.rr-said { font-size: clamp(15px, 1.5vw, 20px); }
-.rr-cap { font-size: clamp(14px, 1.4vw, 18px); font-style: italic; opacity: 0.9; }
-.rr-more { align-self: flex-end; font-size: 11px; opacity: 0.6; }
-`;
+  s.textContent = HUD_CSS;
   return s;
 }
