@@ -328,3 +328,12 @@ Owner's card (4 Dec): "Test on Marco, then all", which approves the higher caps 
 <!-- r18-rows -->
 
 **R18 result (2026-12-04):** verify green, 742 tests; `check:browser` (five episodes, a sighting, the shared finale watched in 78 s) and `check:first-clicks` (hit at click 2, mix at click 5) green. Every model is a 40,000-triangle Meshy rebuild with PBR maps at up to 2048 px, Royce Myers included; the build is 37.9 MB. Merged to `main` and published to GitHub Pages.
+
+## Batch R19: trailer (branch `r19-trailer`, cut from `main` at a624e16, started 2026-12-04)
+
+Owner-approved plan (second-game/trailer/plan/PLAN.md): 30 to 45 s cut to the theme song, the real game on a film build, an announcer, a 3D title, saved as second-game/itch/rerun-trailer.mp4 at 1080p.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R19.1 | The film build behind `?film=<shot>` (`src/app/film.ts`): one shot of the real game on the real stage with the HUD hidden, the stop-motion look and the dynamic resolution off, a scripted camera every frame (`setFilmHook` in the stage) and scripted inputs at set times; a 3D extruded title for the end. `scripts/film-capture.mjs` steps the page clock 1/60 s at a time and saves every frame, at any window size. First use: the itch cover and banner (all five suited, over Solvent's shoulder) | Done |
+<!-- r19-rows -->

@@ -21,6 +21,15 @@ import { audio } from '../audio';
  * and animates cues; it never decides anything about the game.
  */
 
+/** R19: the trailer's film build takes the camera every frame and draws without the stop-motion look or the dynamic resolution. */
+export interface FilmHook {
+  frame(camera: THREE.PerspectiveCamera, scene: THREE.Scene, t: number): void;
+}
+let film: FilmHook | null = null;
+export function setFilmHook(hook: FilmHook | null): void {
+  film = hook;
+}
+
 const STREET = 0x5d6270;
 const FOAM = [0xf3b3b3, 0xb3cdf3, 0xf3e2a6, 0xb3e3bf, 0xf3c3dc];
 
@@ -122,6 +131,11 @@ export class Stage {
 
   /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
   private draw(t: number): void {
+    if (film) {
+      film.frame(this.camera, this.scene, t);
+      this.renderer.render(this.scene, this.camera);
+      return;
+    }
     const scale = this.lastDraw < 0 ? null : this.pixels.tick(t, t - this.lastDraw);
     this.lastDraw = t;
     if (scale !== null) this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * scale);

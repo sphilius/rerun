@@ -22,6 +22,9 @@ if (params.get('debug') === 'battle') {
     const ids = params.get('scene') ? [params.get('scene')!] : script.scenes.map((x) => x.id);
     for (;;) for (const id of ids) await m.playScene(root, script.scenes.find((x) => x.id === id)!, undefined, script);
   });
+} else if (params.get('film')) {
+  // R19: the trailer's film build, one shot with the HUD off and a scripted camera. Never reached from the game.
+  void import('./app/film').then((m) => m.startFilm(root, params.get('film')!));
 } else {
   // Evermore's home screen: plain DOM, drawn at once with no network. Episodes load when chosen.
   void startApp(root);
