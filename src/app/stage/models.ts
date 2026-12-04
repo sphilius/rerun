@@ -63,7 +63,8 @@ export function clipsFor(use: string): string[] {
   if (/^hero-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight', 'clips:stance'];
   if (/^combo-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
   if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
-  if (/^(laugh-track|recap|static|rerun|extra|achrom)$/.test(id)) return ['clips:monster'];
+  if (id === 'laugh-track') return ['clips:monster', 'clips:stance'];
+  if (/^(recap|static|rerun|extra|achrom)$/.test(id)) return ['clips:monster'];
   return [];
 }
 
@@ -76,6 +77,9 @@ export const STANCE_OF: Readonly<Record<string, string>> = {
   'model:hero-red': 'Stance_Red',
   'model:hero-blue': 'Stance_Blue',
   'model:hero-green': 'Stance_Green',
+  'model:hero-pink': 'Stance_Pink',
+  'model:hero-yellow': 'Stance_Yellow',
+  'model:laugh-track': 'Stance_Solvent',
 };
 
 /** R22: which idles a model takes. R23: a suit with a stance stands in it. */
@@ -228,8 +232,46 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
  * spot and the stage alone decides where a puppet stands (a hit reaction
  * otherwise carries the model a metre out of its mark).
  */
-export function pinRoot(clip: THREE.AnimationClip): THREE.AnimationClip {
+/**
+ * R23: hand-set turns laid over a stance, per clip and bone, in degrees about the bone's own axes (x, y, z); a
+ * fourth number on `Hips` lowers or raises the hips by that many metres. Text-to-motion gets a stance's attitude,
+ * these set the hands and the lean where the owner's approved pose puts them (Marco's left arm points at the monster
+ * with his right fist on his hip; Keisha's lunge stands upright with her hand out; Dolly, on Ingrid's calm stance,
+ * cocks her hip with both hands out front; Solvent stands up into his hunch).
+ */
+export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
+  Stance_Red: { LeftArm: [-25, 0, 20], RightArm: [0, 0, -40], RightForeArm: [0, 0, 90] },
+  Stance_Pink: { LeftArm: [-40, 0, 0], Spine: [-30, 0, -15], neck: [-25, 0, 0] },
+  Stance_Yellow: { RightArm: [-50, 0, 0], RightForeArm: [0, 0, -70], LeftArm: [35, 0, 0], Hips: [0, 0, 8], neck: [0, 0, 12] },
+  Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
+};
+
+/** R23: a clip with its CLIP_TWEAKS laid over every key. */
+export function tweakClip(clip: THREE.AnimationClip, tweaks = CLIP_TWEAKS[clip.name]): THREE.AnimationClip {
+  if (!tweaks) return clip;
   const c = clip.clone();
+  const q = new THREE.Quaternion();
+  const k = new THREE.Quaternion();
+  const D = Math.PI / 180;
+  c.tracks.forEach((t) => {
+    const [bone, prop] = [t.name.slice(0, t.name.lastIndexOf('.')), t.name.slice(t.name.lastIndexOf('.') + 1)];
+    const tw = tweaks[bone];
+    if (!tw) return;
+    const v = t.values;
+    if (prop === 'quaternion') {
+      q.setFromEuler(new THREE.Euler(tw[0]! * D, tw[1]! * D, tw[2]! * D, 'XYZ'));
+      for (let i = 0; i < v.length; i += 4) {
+        k.fromArray(v, i).multiply(q).normalize().toArray(v, i);
+      }
+    } else if (prop === 'position' && tw[3] !== undefined) {
+      for (let i = 1; i < v.length; i += 3) v[i]! += tw[3]!;
+    }
+  });
+  return c;
+}
+
+export function pinRoot(clip: THREE.AnimationClip): THREE.AnimationClip {
+  const c = tweakClip(clip).clone();
   c.tracks.forEach((t) => {
     if (!/hips\.position$/i.test(t.name)) return;
     const v = t.values;

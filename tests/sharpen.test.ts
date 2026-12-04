@@ -21,7 +21,7 @@ describe('clipsFor', () => {
     expect(clipsFor('model:combo-a-colossus')).toEqual(['clips:hero', 'clips:pose', 'clips:fight']);
     expect(clipsFor('model:civ-pink')).toEqual(['clips:civ', 'clips:hero', 'clips:fight']);
     expect(clipsFor('model:royce')).toEqual(['clips:civ', 'clips:hero', 'clips:fight']);
-    expect(clipsFor('model:laugh-track')).toEqual(['clips:monster']);
+    expect(clipsFor('model:laugh-track')).toEqual(['clips:monster', 'clips:stance']);
     expect(clipsFor('model:achrom')).toEqual(['clips:monster']);
     expect(clipsFor('model:extra')).toEqual(['clips:monster']);
     expect(clipsFor('model:mech-kiln-mantis')).toEqual([]);
@@ -34,7 +34,31 @@ describe('idlesFor', () => {
     expect(idlesFor('model:hero-red')).toEqual(['Stance_Red']);
     expect(idlesFor('hero-blue')).toEqual(['Stance_Blue']);
     expect(idlesFor('model:hero-green')).toEqual(['Stance_Green']);
-    for (const use of Object.keys(STANCE_OF)) expect(use).toMatch(/^model:hero-/);
+    expect(idlesFor('model:hero-pink')).toEqual(['Stance_Pink']);
+    expect(idlesFor('model:hero-yellow')).toEqual(['Stance_Yellow']);
+    expect(idlesFor('model:laugh-track')).toEqual(['Stance_Solvent']);
+    for (const use of Object.keys(STANCE_OF)) expect(use).toMatch(/^model:(hero-|laugh-track$)/);
     expect(idlesFor('model:civ-red')).not.toContain('Stance_Red');
+  });
+});
+
+describe('tweakClip', () => {
+  it('turns a bone by its hand-set angle on every key and leaves other bones and clips alone', async () => {
+    const THREE = await import('three');
+    const { tweakClip, CLIP_TWEAKS } = await import('../src/app/stage/models');
+    const id = [0, 0, 0, 1, 0, 0, 0, 1];
+    const clip = new THREE.AnimationClip('Stance_Test', 1, [
+      new THREE.QuaternionKeyframeTrack('LeftArm.quaternion', [0, 1], id),
+      new THREE.QuaternionKeyframeTrack('Head.quaternion', [0, 1], id),
+      new THREE.VectorKeyframeTrack('Hips.position', [0, 1], [0, 1, 0, 0, 1, 0]),
+    ]);
+    const out = tweakClip(clip, { LeftArm: [0, 0, 90], Hips: [0, 0, 0, -0.25] });
+    const q = new THREE.Quaternion().fromArray(out.tracks[0]!.values, 4);
+    expect(q.angleTo(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2))).toBeLessThan(1e-3);
+    expect(Array.from(out.tracks[1]!.values)).toEqual(id);
+    expect(out.tracks[2]!.values[1]).toBeCloseTo(0.75);
+    expect(Array.from(clip.tracks[0]!.values)).toEqual(id);
+    expect(tweakClip(clip)).toBe(clip);
+    expect(Object.keys(CLIP_TWEAKS).every((n) => n.startsWith('Stance_'))).toBe(true);
   });
 });

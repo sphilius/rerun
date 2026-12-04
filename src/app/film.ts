@@ -8,7 +8,7 @@ import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } f
 import { PILOT } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { filmStage, setFilmHook } from './stage/stage';
-import { act, modelCopy, stepWalks, type Move } from './stage/models';
+import { act, CLIP_TWEAKS, modelCopy, stepWalks, type Move } from './stage/models';
 import { buildSet } from './stage/cutscene';
 import { dressCity, halo } from './stage/dressing';
 import { setLook } from './view/shots';
@@ -549,9 +549,14 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
   }
 }
 
-/** `?film=turn&model=<id>[&bind=1][&move=<move>]`: a turn round one model on a bare set, to check it. */
+/** `?film=turn&model=<id>[&bind=1][&move=<move>][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip). */
 function turnShot(q: URLSearchParams): Shot {
   const use = `model:${q.get('model') ?? 'hero-red'}`;
+  const tw = q.get('tw');
+  if (tw) {
+    const [clip, ...bones] = tw.split(';');
+    CLIP_TWEAKS[clip!] = Object.fromEntries(bones.map((b) => { const [n, r] = b.split(':'); return [n!, r!.split(',').map(Number)]; }));
+  }
   const h = Number(q.get('h') ?? 2);
   const move = q.get('move') as Move | null;
   return {
@@ -560,7 +565,9 @@ function turnShot(q: URLSearchParams): Shot {
     fog: [30, 60],
     lights: [WARM],
     actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', acts: move ? [{ t: 100, move, seconds: 2 }] : [] }],
-    cam: [0, 1, 2, 3, 4].map((i) => ({ t: i * 1000, pos: [Math.sin((i * Math.PI) / 2) * h * 2, h * 0.6, Math.cos((i * Math.PI) / 2) * h * 2] as V, look: [0, h * 0.5, 0] as V, fov: 40 })),
+    cam: q.get('front') !== null
+      ? [{ t: 0, pos: [Math.sin((Number(q.get('front')) * Math.PI) / 180) * h * 2.4, h * 0.6, Math.cos((Number(q.get('front')) * Math.PI) / 180) * h * 2.4] as V, look: [0, h * 0.5, 0] as V, fov: 40 }]
+      : [0, 1, 2, 3, 4].map((i) => ({ t: i * 1000, pos: [Math.sin((i * Math.PI) / 2) * h * 2, h * 0.6, Math.cos((i * Math.PI) / 2) * h * 2] as V, look: [0, h * 0.5, 0] as V, fov: 40 })),
   };
 }
 
