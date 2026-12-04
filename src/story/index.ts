@@ -10,3 +10,4 @@ export { SCRIPTS } from './scripts';
 export { BEAT_NAMES, LINE_SECONDS, SEASON, cardOf, chapters, hasAired, nextEpisode, scriptFor, type Chapter, type SeasonEpisode } from './season';
 export { spokenLines, voiceOf, voiceUse } from './voices';
 export { SIGHTING_SCRIPTS, playableScript } from './sightings';
+export { INVESTIGATIONS, investigationFor, callOutcome, type Investigation, type Clue } from './investigations';

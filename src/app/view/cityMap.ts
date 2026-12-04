@@ -2,6 +2,7 @@ import type { SaveData } from '../../save/save';
 import { DISTRICTS, SIGHTINGS, type DistrictDef, type SightingDef } from '../../sim/episode';
 import { SEASON, hasAired, type SeasonEpisode } from '../../story';
 import { sightingRatings } from './garage';
+import { sightingRecord } from './sightingRecord';
 
 /**
  * What the City map (R11.3) shows, from the season and the save: each district
@@ -41,7 +42,7 @@ export function cityModel(save: SaveData): CityModel {
   const won = (id: string) => (save.episodes[id]?.bestScore ?? null) !== null;
   let key = 0;
   const pins = SIGHTINGS.map((def): SightingPin => {
-    const rec = save.episodes[def.id];
+    const rec = sightingRecord(save, def);
     const state: SightingState = !won(def.after) ? 'unseen' : rec ? 'cleared' : 'open';
     return { def, key: state === 'unseen' ? null : ++key, state, best: rec?.bestScore ?? null, lost: rec?.lost?.length ?? 0 };
   });

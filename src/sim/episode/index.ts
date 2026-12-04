@@ -4,4 +4,4 @@ export { ENDINGS, EPISODE_VERSION, attemptSeed, awaitingChoice, awaitingNext, is
 export { AUDIENCE_NAMES, DEFAULT_AUDIENCE, audienceLevel, audienceOfRulesId, withAudience } from './audience';
 export { REEL_LETTERS, cleanReel, reelCode, reelOfRulesId, takesReel, withReel } from './reel';
 export { episodeFromRulesId } from './fromRulesId';
-export { DISTRICTS, SIGHTINGS, SIGHTING_HP, SIGHTING_ROUNDS, openSightings, sightingById, type DistrictDef, type DistrictId, type SightingDef } from './sightings';
+export { DISTRICTS, SIGHTINGS, SIGHTING_HP, SIGHTING_ROUNDS, ambushId, openSightings, sightingById, sightingIds, type DistrictDef, type DistrictId, type SightingDef, type SightingKind } from './sightings';
