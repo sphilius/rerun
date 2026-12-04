@@ -65,12 +65,13 @@ const FLOOR = [0x262633, 0x1f1f2a];
  * the colour carried by edge-lit seams along every tile line that mix where two colours meet, a faint tint inside
  * each panel, the picked hero's own panels lit up (LAMP_FOCUS), and a glow under every hero.
  */
-export const LAMP_OPACITY = 0.1;
-export const LAMP_FOCUS = 0.34;
+export const LAMP_OPACITY = 0.035;
+export const LAMP_FOCUS = 0.22;
 export const LAMP_CHAIN = 0.85;
-/** R23: how wide a seam's glow runs in from the tile's edge, how bright it is lit, and how bright when its panel is grey. */
-export const SEAM_WIDTH = 0.045;
-export const SEAM_LIT = 1.25;
+/** R23: how wide a seam's glow runs in from the tile's edge, how bright it is lit, and how bright when its panel is grey. R24: thinner and dimmer, mostly white with a hint of the panel colour (SEAM_TINT), as the owner's target has it. */
+export const SEAM_WIDTH = 0.028;
+export const SEAM_LIT = 0.85;
+export const SEAM_TINT = 0.35;
 export const SEAM_DIM = 0.12;
 /** R23: the glass layer over the board. */
 export const GLASS = { color: 0xa8b0c4, opacity: 0.16 };
@@ -129,7 +130,7 @@ export function seamGeometry(set: StageSet): THREE.BufferGeometry {
   for (let t = 0; t < TILES; t++) {
     const at = tileWorld(set, t);
     const y = at.y + 0.016;
-    const c = new THREE.Color(HERO_HEX[panelOf(t)]!);
+    const c = new THREE.Color(0xe8e4ee).lerp(new THREE.Color(HERO_HEX[panelOf(t)]!), SEAM_TINT);
     const ring = (r: number) => [[-r, -r], [r, -r], [r, r], [-r, r]] as const;
     const outer = ring(half);
     const inner = ring(half - w);
