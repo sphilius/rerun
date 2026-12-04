@@ -1,0 +1,56 @@
+import * as THREE from 'three';
+
+/**
+ * R25: the grid fight's camera, turned round the board in eighths of a turn
+ * (Q and E, the left and right arrows, or a drag). The board stays centred at
+ * every turn.
+ * Pure: where the camera sits for a turn, and which way on the board a screen
+ * arrow points, so the cursor still goes where the arrow says.
+ */
+export const VIEW_STEPS = 8;
+/** Where the camera looks at turn 0, and where it sits from there. */
+export const GRID_LOOK = new THREE.Vector3(0.8, 0, 1.6);
+export const GRID_OFFSET = new THREE.Vector3(0, 10.4, 9);
+
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** The yaw of a turn, in radians: one step is 45 degrees, counter-clockwise seen from above. */
+export const yawOf = (turn: number): number => (turn * Math.PI * 2) / VIEW_STEPS;
+
+/** The camera's place and aim for a yaw. */
+export function gridView(yaw: number): { pos: THREE.Vector3; look: THREE.Vector3 } {
+  const look = GRID_LOOK.clone().applyAxisAngle(UP, yaw);
+  const pos = GRID_LOOK.clone().add(GRID_OFFSET).applyAxisAngle(UP, yaw);
+  return { pos, look };
+}
+
+/** A turn kept in 0..7. */
+export const wrapTurn = (turn: number): number => ((turn % VIEW_STEPS) + VIEW_STEPS) % VIEW_STEPS;
+
+/** The nearest way round from yaw `from` to turn `to`'s yaw, as a yaw near `from`. */
+export function nearestYaw(from: number, to: number): number {
+  const target = yawOf(to);
+  const full = Math.PI * 2;
+  return target + Math.round((from - target) / full) * full;
+}
+
+/**
+ * Which board direction (0 north, 1 east, 2 south, 3 west, as `nextCursor` takes it) a screen arrow
+ * (0 up, 1 right, 2 down, 3 left) points at the camera's yaw. At a diagonal the arrow takes the board
+ * direction a little clockwise of it, so every arrow still lands on a different direction.
+ */
+export function boardDir(screen: 0 | 1 | 2 | 3, yaw: number): 0 | 1 | 2 | 3 {
+  const a = yaw - (screen * Math.PI) / 2 - 1e-3;
+  const v = new THREE.Vector3(0, 0, -1).applyAxisAngle(UP, a);
+  const dirs: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  let best = 0;
+  let score = -Infinity;
+  dirs.forEach(([x, z], k) => {
+    const d = x * v.x + z * v.z;
+    if (d > score) {
+      score = d;
+      best = k;
+    }
+  });
+  return best as 0 | 1 | 2 | 3;
+}

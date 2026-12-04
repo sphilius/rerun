@@ -219,13 +219,32 @@ function nightFacade(seed: number, base: number): THREE.CanvasTexture {
 /** Set dressing is lit the cheap way (Lambert): it is most of the screen, and software GL draws it pixel by pixel. Roughness and metalness are dropped. */
 const std = ({ roughness: _r, metalness: _m, ...o }: THREE.MeshStandardMaterialParameters) => new THREE.MeshLambertMaterial(o as THREE.MeshLambertMaterialParameters);
 
-/** A painted backdrop flat behind a set: a wide curved card with the skyline on it. */
+/** A painted backdrop round a set: a curved card with the skyline on it, all the way round (R25: the fight view turns). */
 export function backdrop(world: THREE.Object3D, tint: number, radius: number, height: number, y0 = -0.5, seed = 1): THREE.Mesh {
-  const geo = new THREE.CylinderGeometry(radius, radius, height, 48, 1, true, Math.PI * 0.75, Math.PI * 1.5);
+  const geo = new THREE.CylinderGeometry(radius, radius, height, 64, 1, true);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: skyline(tint, seed), side: THREE.BackSide, fog: false }));
   m.position.y = y0 + height / 2;
   world.add(m);
   return m;
+}
+
+/**
+ * R25: a group of set walls that only shows while the camera is on the room's side of it: the plane
+ * nx·x + nz·z = d, with the room where nx·x + nz·z > d. The turning fight camera looks in as at a diorama.
+ */
+export function cutaway(world: THREE.Object3D, nx: number, nz: number, d: number): THREE.Group {
+  const g = new THREE.Group();
+  g.userData.cutaway = { nx, nz, d };
+  world.add(g);
+  return g;
+}
+
+/** R25: shows each cut-away wall under `root` only while `eye` stands inside it. */
+export function cutAway(root: THREE.Object3D, eye: THREE.Vector3): void {
+  for (const g of root.children) {
+    const c = g.userData.cutaway as { nx: number; nz: number; d: number } | undefined;
+    if (c) g.visible = c.nx * eye.x + c.nz * eye.z > c.d;
+  }
 }
 
 /** A tower block with lit windows. */
@@ -342,35 +361,60 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
       crate(world, -7.6, 3.2, 0.9);
       crate(world, -8.2, 4.1, 0.7);
       crate(world, 7.6, -3, 1);
+      // R25: the view turns, so the street goes on behind the camera and down both sides.
+      for (let i = 0; i < 5; i++) tower(world, -9 + i * 4.5, 13 + (i % 2) * 1.5, 3.4, 7 + (i % 3) * 2.5, 2.4, i + 12, [0x3a3036, 0x2e3440, 0x38342e][i % 3]);
+      [-1, 1].forEach((s) => [-2, 4].forEach((z, i) => tower(world, s * 12.5, z, 2.6, 6 + i * 3, 3.2, i + (s > 0 ? 20 : 24))));
+      [-6.6, 6.6].forEach((x) => streetlamp(world, x, 7));
       return { floor: floorOf('asphalt', 0x34353c, 1), fog: 0x0e1018 };
     }
     case 'lobby': {
       ground(world, 'marble', 0x2c2e36, 30);
+      // R25: each wall is a cut-away group, hidden while the turned camera stands behind it.
+      const back = cutaway(world, 0, 1, -7);
       const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), std({ color: 0x1a1d26 }));
       wall.position.set(0, 5, -7);
-      world.add(wall);
       const glass = new THREE.Mesh(new THREE.PlaneGeometry(18, 8), new THREE.MeshBasicMaterial({ map: skyline(0x2f6fde, 3), fog: false }));
       glass.position.set(0, 5, -6.95);
-      world.add(glass);
+      back.add(wall, glass);
       for (let x = -9; x <= 9; x += 3) {
         const mull = new THREE.Mesh(new THREE.BoxGeometry(0.12, 8, 0.12), std({ color: 0x0b0c10, metalness: 0.7 }));
         mull.position.set(x, 5, -6.9);
-        world.add(mull);
+        back.add(mull);
       }
-      [-8.8, 8.8].forEach((x) => [-6, -2].forEach((z) => {
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 8, 20), std({ map: surface('marble', 0x7a7c86), roughness: 0.3 }));
-        p.position.set(x, 4, z);
-        world.add(p);
-      }));
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.9), new THREE.MeshBasicMaterial({ map: wordmark('EVERMORE', '#dfe2ea'), transparent: true }));
       sign.position.set(0, 6.3, -6.8);
-      world.add(sign, halo(0, 6.3, -6.6, 0x9cc4ff, 6));
+      back.add(sign, halo(0, 6.3, -6.6, 0x9cc4ff, 6));
       [-6, 6].forEach((x) => {
         const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.7, 14), std({ color: 0x1a1a1e }));
         pot.position.set(x * 1.25, 0.35, -5.6);
         const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), std({ color: 0x2a5a34, flatShading: true }));
         leaves.position.set(x * 1.25, 1.3, -5.6);
-        world.add(pot, leaves);
+        back.add(pot, leaves);
+      });
+      const front = cutaway(world, 0, -1, -10);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), std({ color: 0x1a1d26 }));
+      face.position.set(0, 5, 10);
+      face.rotation.y = Math.PI;
+      const doors = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), new THREE.MeshBasicMaterial({ map: skyline(0x2f6fde, 5), fog: false }));
+      doors.position.set(0, 3, 9.95);
+      doors.rotation.y = Math.PI;
+      front.add(face, doors);
+      for (let x = -7; x <= 7; x += 3.5) {
+        const mull = new THREE.Mesh(new THREE.BoxGeometry(0.12, 6, 0.12), std({ color: 0x0b0c10 }));
+        mull.position.set(x, 3, 9.9);
+        front.add(mull);
+      }
+      [-1, 1].forEach((s) => {
+        const side = cutaway(world, -s, 0, -11);
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(17, 10), std({ map: surface('wood', 0x3a2c22), color: 0x8a7a70 }));
+        panel.position.set(s * 11, 5, 1.5);
+        panel.rotation.y = (-s * Math.PI) / 2;
+        side.add(panel);
+        [-6, -2].forEach((z) => {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 8, 20), std({ map: surface('marble', 0x7a7c86), roughness: 0.3 }));
+          p.position.set(s * 8.8, 4, z);
+          side.add(p);
+        });
       });
       return { floor: floorOf('marble', 0x3a3c46, 1), fog: 0x0c0e14 };
     }
@@ -399,6 +443,15 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
         b.position.set(-7.6 + i * 0.5, 2.6 + (i % 2) * 0.4, -7 + i * 0.3);
         world.add(b);
       });
+      // R25: the view turns, so the garden runs on behind the camera: the house's back wall and more trees.
+      [[-10, 10], [10, 11], [-12, -4], [12, -3]].forEach(([x, z], i) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.4, 8), std({ color: 0x4a3626 }));
+        trunk.position.set(x!, 1.2, z!);
+        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5 + (i % 2) * 0.5, 1), std({ color: [0x3a7a3a, 0x2f6a34][i % 2], flatShading: true }));
+        crown.position.set(x!, 3.1, z!);
+        world.add(trunk, crown);
+      });
+      tower(world, 0, 13, 12, 5, 3, 31, 0x6a5a4e);
       const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1), std({ color: 0xf4f1ea }));
       table.position.set(7.8, 0.8, -4.5);
       world.add(table);

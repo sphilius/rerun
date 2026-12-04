@@ -394,3 +394,12 @@ Owner's notes on the itch banner: a real set and floor with personality, the leg
 | R23.6 | Stage 4 rebuilt as the owner's A2 target: a black studio, the old show's peeling day-skyline flat braced with planks behind the heroes, an ON AIR box on wires, two gel trusses, tripod cameras, and bleachers at both ends filled with the lost 2006 audience (dark silhouettes, faint eye glints), sunk in dark plum haze (`STAGE4_FOG`, the set returns its own fog range). Everything behind the heroes sits behind the game camera, so the board view is unchanged but for the haze; figures, eyes and seats are three merged meshes, unlit (board frame rate measured the same as before, 8.4 vs 7.5 fps on this machine). Tests: tests/stage4Set.test.ts | Done |
 | R23.7 | The cover matched to the signed-off target (target-plum-back): Solvent turned on Marco so the lens sees the back and side of its head (`monsterFace`), and the shot clears the scaffolds that hid Solvent and the crates behind Keisha and Dolly (`clear`, `BoardView.flatten`: the block hides and its seams and panel drop to the floor), keeping one crate at the front left as the concept does. Film-build only; the game's boards are unchanged. Tests: tests/glassFloor.test.ts | Done |
 <!-- r23-rows -->
+
+## Batch R25: camera and terrain (branch `r25-camera-terrain`, cut from `main` at 11b90de, started 2026-12-04)
+
+Owner's ask: turn the fight view in steps of about 45 degrees with the mouse, Q and E and the left and right arrows; bring the in-game camera lower; and give every raised tile a real, set-appropriate reason and texture instead of crates and scaffold boxes.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R25.1 | The grid fight's camera turns round the board in eighths of a turn (`src/app/stage/orbit.ts`): Q and E, the left and right arrows (while the move cursor is not out), a drag across the canvas (the click that ends a drag picks nothing), or the ⟲ and ⟳ buttons at the left edge. It eases the short way round (snaps with Reduce motion) and waits out a hit's camera kick or the finisher's lean. The cursor's arrows follow the screen at any turn (`boardDir`). The sets go on all the way round: the backdrop is a full circle, the backlot and the garden gain towers and trees behind the old camera, and the lobby gets its street doors and side walls as cut-away walls that hide while the camera stands behind them (`cutaway`, `cutAway`). The film build and the cover camera are untouched. Tests: tests/orbit.test.ts | Done |
+<!-- r25-rows -->

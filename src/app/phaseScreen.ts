@@ -34,6 +34,8 @@ import {
 } from './view/model';
 
 const NAMES = CAST.map((c) => c.short);
+/** R25: how far a drag runs, in pixels, to turn the view one step. */
+const DRAG_STEP = 90;
 
 /**
  * The battle screen: the 3D stage with a HUD over it, for one playable phase
@@ -88,6 +90,45 @@ export class PhaseScreen {
   private readonly fast = (e: KeyboardEvent) => {
     if (e.key === ' ' || e.key === 'Shift') this.stage.speed = (e.type === 'keydown' ? 3 : 1) * this.baseSpeed;
   };
+  /** R25: whether the keyboard cursor is walking the board, so the left and right arrows move it instead of turning the view. */
+  private cursorOn = false;
+  private readonly turnBox: HTMLElement;
+  /** R25: Q and E (and the left and right arrows, off the cursor) turn a grid fight's camera an eighth of a turn. */
+  private readonly turnKeys = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const k = e.key.toLowerCase();
+    const arrow = k === 'arrowleft' || k === 'arrowright';
+    if (arrow && this.cursorOn) return;
+    const step = k === 'q' || k === 'arrowleft' ? -1 : k === 'e' || k === 'arrowright' ? 1 : 0;
+    if (step && this.stage.turnView(step)) {
+      if (arrow) e.preventDefault();
+    }
+  };
+  /** R25: a drag across the canvas turns the view, a step per stretch; the click that ends a drag picks nothing. */
+  private drag: { x: number; steps: number } | null = null;
+  private dragged = false;
+  private readonly dragDown = (e: PointerEvent) => {
+    this.drag = { x: e.clientX, steps: 0 };
+    this.dragged = false;
+  };
+  private readonly dragMove = (e: PointerEvent) => {
+    if (!this.drag || !e.buttons) return;
+    const steps = Math.trunc((e.clientX - this.drag.x) / DRAG_STEP);
+    while (steps !== this.drag.steps) {
+      const one = steps > this.drag.steps ? 1 : -1;
+      this.drag.steps += one;
+      if (this.stage.turnView(-one)) this.dragged = true;
+    }
+  };
+  private readonly dragUp = () => {
+    this.drag = null;
+  };
+  private readonly eatClick = (e: MouseEvent) => {
+    if (!this.dragged) return;
+    this.dragged = false;
+    e.stopPropagation();
+    e.preventDefault();
+  };
 
   constructor(
     root: HTMLElement,
@@ -116,6 +157,23 @@ export class PhaseScreen {
     this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, this.tipBox, this.pop, bottom);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
+    window.addEventListener('keydown', this.turnKeys);
+    this.turnBox = div('rr-turn');
+    this.turnBox.append(
+      button('Q', '⟲', 'Turn the view left (Q, the left arrow, or drag)', () => this.stage.turnView(-1)),
+      button('E', '⟳', 'Turn the view right (E, the right arrow, or drag)', () => this.stage.turnView(1)),
+    );
+    this.turnBox.querySelectorAll('button').forEach((b) => {
+      b.classList.add('rr-act-small');
+      b.title = b.querySelector('.rr-act-detail')?.textContent ?? '';
+    });
+    this.el.append(this.turnBox);
+    const canvas = this.stage.renderer.domElement;
+    canvas.addEventListener('pointerdown', this.dragDown);
+    window.addEventListener('pointermove', this.dragMove);
+    window.addEventListener('pointerup', this.dragUp);
+    this.el.addEventListener('click', this.eatClick, true);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     this.stage.speed = this.baseSpeed;
     this.stage.stopMotion = loadSave().settings.stopMotion;
     this.stage.reduced = reducedMotion(loadSave().settings.reducedMotion);
@@ -128,6 +186,9 @@ export class PhaseScreen {
     this.setKeys(null);
     window.removeEventListener('keydown', this.fast);
     window.removeEventListener('keyup', this.fast);
+    window.removeEventListener('keydown', this.turnKeys);
+    window.removeEventListener('pointermove', this.dragMove);
+    window.removeEventListener('pointerup', this.dragUp);
     this.stage.dispose();
     this.el.remove();
   }
@@ -142,6 +203,7 @@ export class PhaseScreen {
     const phase = phaseOf(this.ep, state);
     if (phase.kind === 'giant') this.stage.setGiant(giantDefFor(phase.giant, state.giant!), state.giant!);
     else this.stage.setBattle(phase.fight, state.battle!);
+    this.turnBox.classList.toggle('on', phase.kind !== 'giant' && onGrid(state.battle!));
     this.render(state, -1);
   }
 
@@ -291,6 +353,7 @@ export class PhaseScreen {
     /** The cyan tiles now: a throw's landings, or the picked hero's moves. */
     const reachNow = () => (landing ? landing.tiles : picking ? [] : moves());
     const paint = () => {
+      this.cursorOn = cursor >= 0;
       if (!grid) return;
       this.stage.showReach(reachNow(), cursor >= 0 ? cursor : hover);
       this.stage.markHero(picking && !landing ? -1 : hero, hero >= 0 ? tileOf(hero) : undefined);
@@ -455,7 +518,7 @@ export class PhaseScreen {
         const dir = ({ arrowup: 0, arrowright: 1, arrowdown: 2, arrowleft: 3 } as Record<string, 0 | 1 | 2 | 3>)[k];
         if (dir !== undefined) {
           e.preventDefault();
-          cursor = nextCursor(reachNow(), cursor, dir);
+          cursor = nextCursor(reachNow(), cursor, this.stage.boardDirOf(dir));
           return paint();
         }
         if (k === 'enter') return void moveTo(cursor);
@@ -484,6 +547,7 @@ export class PhaseScreen {
 
   /** R8.9: takes the reach, the ring and the board's pointer handlers away once an input is made. */
   private clearBoardInput(): void {
+    this.cursorOn = false;
     this.stage.showReach([]);
     this.stage.markHero(-1, undefined);
     const canvas = this.stage.renderer.domElement;
@@ -580,7 +644,7 @@ export class PhaseScreen {
           ? 'Pick a target with its number. Esc goes back.'
           : 'Pick a hero: click a card or press its letter. Esc goes back.'
         : board
-          ? 'Pick who acts: a card, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, T to throw someone next to you, then act with 1 to 6 (F for the finale). Your own colour\'s panel hits harder; grey tiles hit softer. Hold Space to speed up.'
+          ? 'Pick who acts: a card, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, T to throw someone next to you, then act with 1 to 6 (F for the finale). Your own colour\'s panel hits harder; grey tiles hit softer. Q and E (or a drag) turn the view. Hold Space to speed up.'
           : 'Pick who acts: click a card or press R, B, Y, G or P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
   }
 
@@ -765,6 +829,10 @@ function styles(): HTMLStyleElement {
 .rr-col { font-size: 11px; opacity: 0.7; }
 .rr-status { font-size: 11px; opacity: 0.85; }
 .rr-hint { grid-area: hint; font-size: 12px; opacity: 0.7; }
+.rr-turn { position: absolute; left: 12px; top: 44%; display: none; gap: 6px; pointer-events: auto; }
+.rr-turn.on { display: flex; }
+.rr-turn .rr-act { padding: 3px 8px; }
+.rr-turn .rr-act-label { font-size: 18px; }
 .rr-speech { position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%); width: min(70vw, 820px); padding: 14px 18px; border-radius: 12px; background: #000000cc; border: 1px solid #ffffff33; display: none; flex-direction: column; gap: 4px; cursor: pointer; }
 .rr-speech.on { display: flex; }
 .rr-coach { position: absolute; left: 50%; bottom: clamp(150px, 25vh, 240px); transform: translateX(-50%); max-width: min(80vw, 760px); padding: 10px 18px; border-radius: 10px; background: #0b0a10e6; border: 2px solid #ffd27a; color: #fff6dc; font-weight: 700; font-size: clamp(15px, 1.4vw, 20px); text-align: center; display: none; pointer-events: none; box-shadow: 0 0 24px #ffd27a55; }

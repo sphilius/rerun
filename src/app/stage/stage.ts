@@ -14,7 +14,8 @@ import { cueSound } from '../view/sounds';
 import { FLIES, dockingMechs, formFor } from '../view/mechs';
 import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
-import { dressBattle, dressCity, surface } from './dressing';
+import { cutAway, dressBattle, dressCity, surface } from './dressing';
+import { boardDir, gridView, nearestYaw, wrapTurn, yawOf } from './orbit';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -113,6 +114,10 @@ export class Stage {
   private reach = new Set<number>();
   private cursor = -1;
   private readonly ray = new THREE.Raycaster();
+  /** R25: the grid camera's turn round the board (eighths), the yaw it shows now, and the kicks and leans that hold it still meanwhile. */
+  private viewTurn = 0;
+  private viewYaw = 0;
+  private camBusy = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -222,6 +227,7 @@ export class Stage {
 
   private clear(): void {
     this.tweens = [];
+    this.camBusy = 0;
     this.sparks.reset();
     this.backdrop(0x0b0b12, 18, 60);
     this.world.traverse((o) => {
@@ -290,9 +296,9 @@ export class Stage {
   private setBoard(fight: FightDef, set: StageSet, state: BattleState): void {
     this.clear();
     this.mode = 'battle';
-    this.camera.position.set(0.8, 10.4, 10.6);
-    this.camera.lookAt(0.8, 0, 1.6);
     const dressed = dressBattle(this.world, set.id);
+    this.viewYaw = yawOf(this.viewTurn);
+    this.placeGridCamera();
     this.backdrop(dressed.fog, dressed.near ?? 20, dressed.far ?? 48);
     this.board = new BoardView(set, { floor: dressed.floor, crate: surface('wood', 0x8a6a40), scaffold: surface('metal', 0x5a6474) });
     this.world.add(this.board.group);
@@ -376,6 +382,30 @@ export class Stage {
     this.reach = new Set(tiles);
     this.cursor = cursor;
     this.paintBoard();
+  }
+
+  /** R25: turns the grid camera an eighth of a turn round the board (+1 one way, -1 the other); false off a grid fight. */
+  turnView(step: number): boolean {
+    if (!this.board || this.mode !== 'battle' || film) return false;
+    this.viewTurn = wrapTurn(this.viewTurn + Math.sign(step));
+    return true;
+  }
+
+  /** R25: the board direction a screen arrow (0 up, 1 right, 2 down, 3 left) points at the camera's turn now. */
+  boardDirOf(screen: 0 | 1 | 2 | 3): 0 | 1 | 2 | 3 {
+    return boardDir(screen, yawOf(this.viewTurn));
+  }
+
+  /** R25: the grid camera's turn now, 0 to 7. */
+  get turn(): number {
+    return this.viewTurn;
+  }
+
+  private placeGridCamera(): void {
+    const v = gridView(this.viewYaw);
+    this.camera.position.copy(v.pos);
+    this.camera.lookAt(v.look);
+    cutAway(this.world, v.pos);
   }
 
   /** A ring under the hero choosing now; -1 for none. */
@@ -906,6 +936,14 @@ export class Stage {
       if (ring) ring.scale.setScalar(1 + Math.sin(t / 260) * 0.12);
     }
     if (this.monsterBody && this.mode !== 'none') this.monsterBody.rotation.y = Math.sin(t / 900) * 0.15;
+    if (this.board && this.mode === 'battle' && !film && !this.camBusy) {
+      const goal = nearestYaw(this.viewYaw, this.viewTurn);
+      const gap = goal - this.viewYaw;
+      if (Math.abs(gap) > 1e-4) {
+        this.viewYaw = this.reduced || Math.abs(gap) < 0.002 ? goal : this.viewYaw + gap * Math.min(1, (dt / Math.max(this.speed, 1e-3)) * 9);
+        this.placeGridCamera();
+      }
+    }
   }
 
   private tween(dur: number, step: (k: number) => void): Promise<void> {
@@ -1008,10 +1046,11 @@ export class Stage {
     if (this.reduced) return;
     const cam = this.camera.position.clone();
     const dx = 0.06;
+    this.camBusy += 1;
     void this.tween(200, (k) => {
       this.camera.position.set(cam.x + Math.sin(k * Math.PI * 3) * dx * (1 - k), cam.y + Math.sin(k * Math.PI * 2) * dx * 0.6 * (1 - k), cam.z);
       if (k >= 1) this.camera.position.copy(cam);
-    });
+    }).then(() => (this.camBusy = Math.max(0, this.camBusy - 1)));
   }
 
   /** Knocks `obj` back off its mark, away from `from` (or from the camera), and eases it home; a rigged model in it also flinches. */
@@ -1072,6 +1111,15 @@ export class Stage {
   private async finisher(cue: Cue): Promise<void> {
     const pace = finisherPace(this.reduced);
     const speed = this.speed;
+    this.camBusy += 1;
+    try {
+      await this.lean(cue, pace, speed);
+    } finally {
+      this.camBusy = Math.max(0, this.camBusy - 1);
+    }
+  }
+
+  private async lean(cue: Cue, pace: number, speed: number): Promise<void> {
     const home = this.camera.position.clone();
     const facing = this.camera.quaternion.clone();
     const look = this.monsterTop().add(new THREE.Vector3(0, this.mode === 'giant' ? -2 : -0.8, 0));
