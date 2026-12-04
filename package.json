@@ -22,6 +22,7 @@
     "voice:status": "vite-node scripts/voice-status.ts --"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "5.3.0",
     "qrcode-generator": "2.0.4",
     "three": "0.170.0"
   },
