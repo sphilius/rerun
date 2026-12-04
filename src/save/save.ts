@@ -50,7 +50,7 @@ export interface Settings {
 }
 
 export function defaultSettings(): Settings {
-  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: true };
+  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false };
 }
 
 /** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */

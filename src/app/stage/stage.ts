@@ -6,7 +6,7 @@ import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
-import { act, firstMesh, modelCopy, stepWalks } from './models';
+import { act, actTimed, firstMesh, modelCopy, stepWalks } from './models';
 import { boil, heldFrame } from './stopMotion';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
@@ -68,6 +68,8 @@ export class Stage {
   private lamp: THREE.Mesh | null = null;
   private blockSign: THREE.Mesh | null = null;
   private lastT = 0;
+  /** R14: until when the stage holds still for a blow's hit-stop. */
+  private freezeUntil = 0;
   private mode: 'battle' | 'giant' | 'none' = 'none';
   /** Animation speed: 1 normal, higher while the player holds the fast-forward key. */
   speed = 1;
@@ -768,6 +770,12 @@ export class Stage {
 
   private update(t: number): void {
     const now = t;
+    if (t < this.freezeUntil) {
+      const held = t - this.lastT;
+      this.lastT = t;
+      this.tweens.forEach((tw) => (tw.t0 += held));
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0, (t - this.lastT) / 1000)) * this.speed;
     this.lastT = t;
     this.bricks?.update(performance.now(), dt);
@@ -822,31 +830,68 @@ export class Stage {
     return p;
   }
 
-  private lunge(obj: THREE.Object3D, to: THREE.Vector3, ms = 420): Promise<void> {
-    const from = obj.position.clone();
-    return this.tween(ms, (k) => {
-      const s = Math.sin(k * Math.PI);
-      obj.position.lerpVectors(from, to, s);
-    });
-  }
-
   /** R8.8: walks `obj` to a tile with a small hop, turning toward where it goes. */
   private walk(obj: THREE.Object3D, to: THREE.Vector3, ms: number): Promise<void> {
     const from = obj.position.clone();
-    if (from.distanceToSquared(to) > 1e-4) obj.rotation.y = lookAngle(from, to) - (this.heroes.some((r) => r?.group === obj) ? 0.62 : 0);
-    act(obj, 'walk', ms / 1000);
-    return this.tween(ms, (k) => {
-      obj.position.lerpVectors(from, to, k);
-      obj.position.y = from.y + (to.y - from.y) * k + Math.sin(k * Math.PI) * 0.25;
+    const r0 = obj.rotation.y;
+    const r1 = from.distanceToSquared(to) > 1e-4 ? lookAngle(from, to) - (this.heroes.some((r) => r?.group === obj) ? 0.62 : 0) : r0;
+    const turn = shortestTurn(r0, r1);
+    const len = Math.max(ms, Math.min(900, Math.hypot(to.x - from.x, to.z - from.z) * 380));
+    return this.tween(len, (k) => {
+      obj.rotation.y = r0 + turn * ease(Math.min(1, k * 4));
+      const e = ease(k);
+      obj.position.lerpVectors(from, to, e);
+      obj.position.y = from.y + (to.y - from.y) * e + Math.sin(k * Math.PI) * 0.06;
     });
   }
 
-  /** Rattles `obj` on its mark; a rigged model in it also flinches. */
-  private shake(obj: THREE.Object3D, ms = 300): Promise<void> {
+  /**
+   * R14: a blow. A short pull back, then in to `to` so it arrives as the
+   * clip's blow lands (`contactMs`), `onHit` there, a beat held, then an
+   * eased step back to the mark.
+   */
+  private strike(obj: THREE.Object3D, to: THREE.Vector3, contactMs: number, onHit: () => void, backMs = 280): Promise<void> {
+    const from = obj.position.clone();
+    const back = from.clone().sub(to).setY(0).normalize().multiplyScalar(0.18).add(from);
+    const wind = Math.max(60, contactMs * 0.35);
+    const hold = 90;
+    let landed = false;
+    return this.tween(contactMs + hold + backMs, (k) => {
+      const at = k * (contactMs + hold + backMs);
+      if (at < wind) obj.position.lerpVectors(from, back, ease(at / wind));
+      else if (at < contactMs) obj.position.lerpVectors(back, to, easeIn((at - wind) / Math.max(1, contactMs - wind)));
+      else if (at < contactMs + hold) obj.position.copy(to);
+      else obj.position.lerpVectors(to, from, ease((at - contactMs - hold) / backMs));
+      if (!landed && at >= contactMs) {
+        landed = true;
+        onHit();
+      }
+      if (k >= 1) obj.position.copy(from);
+    });
+  }
+
+  /** R14: the stage holds still for a moment as a blow lands, and the camera kicks. */
+  private hitStop(ms = 70): void {
+    this.freezeUntil = performance.now() + ms / this.speed;
+    const cam = this.camera.position.clone();
+    const dx = 0.06;
+    void this.tween(200, (k) => {
+      this.camera.position.set(cam.x + Math.sin(k * Math.PI * 3) * dx * (1 - k), cam.y + Math.sin(k * Math.PI * 2) * dx * 0.6 * (1 - k), cam.z);
+      if (k >= 1) this.camera.position.copy(cam);
+    });
+  }
+
+  /** Knocks `obj` back off its mark, away from `from` (or from the camera), and eases it home; a rigged model in it also flinches. */
+  private shake(obj: THREE.Object3D, ms = 300, from?: THREE.Vector3): Promise<void> {
     act(obj, 'hit', Math.max(0.6, ms / 1000));
-    const x = obj.position.x;
+    const home = obj.position.clone();
+    const away = home.clone().sub(from ?? this.camera.position).setY(0);
+    if (away.lengthSq() < 1e-6) away.set(1, 0, 0);
+    away.normalize().multiplyScalar(this.mode === 'giant' ? 0.5 : 0.3);
     return this.tween(ms, (k) => {
-      obj.position.x = x + Math.sin(k * 40) * 0.12 * (1 - k);
+      const push = k < 0.25 ? easeOut(k / 0.25) : 1 - ease((k - 0.25) / 0.75);
+      obj.position.set(home.x + away.x * push, home.y, home.z + away.z * push);
+      if (k >= 1) obj.position.copy(home);
     });
   }
 
@@ -893,21 +938,27 @@ export class Stage {
     if (!this.monster) return;
     const sound = cueSound(hits[0]!);
     if (sound) void this.wait(sound.delayMs).then(() => audio.sfx(sound.use));
-    act(this.monster, 'attack', 0.7);
+    const contact = (actTimed(this.monster, 'attack', 0.9) ?? 0.23) * 1000;
     const y = this.monster.position.y;
+    const from = this.monster.position.clone();
     await Promise.all([
-      this.tween(460, (k) => (this.monster!.position.y = y + Math.sin(k * Math.PI) * 0.9)),
-      this.wait(230).then(() =>
-        Promise.all(
+      this.tween(contact + 240, (k) => {
+        const at = (k * (contact + 240)) / contact;
+        this.monster!.position.y = y + (at < 1 ? Math.sin(at * Math.PI * 0.5) * 0.7 * (1 - at * at) : 0);
+      }),
+      this.wait(contact).then(() => {
+        this.hitStop(90);
+        return Promise.all(
           hits.map((c) => {
             const rig = c.kind === 'monster-hit' ? this.heroes[c.target] : null;
             if (!rig) return undefined;
-            act(rig.group, 'hit', 0.6);
+            void this.shake(rig.group, 320, from);
             return this.pulse(this.skin(rig), 0xff2222, 300);
           }),
-        ),
-      ),
+        );
+      }),
     ]);
+    this.monster.position.y = y;
     for (const c of hits) {
       const rig = c.kind === 'monster-hit' ? this.heroes[c.target] : null;
       if (rig && c.kind === 'monster-hit') this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${c.dmg}`, '#ff6b6b');
@@ -927,9 +978,12 @@ export class Stage {
         const rig = hero(cue.hero);
         if (!rig || !this.monster) return;
         const to = this.board ? approach(rig.group.position, this.monster.position, 0.95) : this.monster.position.clone().add(new THREE.Vector3(-1.3, 0, 0.3));
-        act(rig.group, 'attack', 0.6);
-        await Promise.all([this.lunge(rig.group, to), this.wait(220).then(() => this.shake(this.monster!))]);
-        this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
+        const contact = (actTimed(rig.group, 'attack', 0.75) ?? 0.22) * 1000;
+        await this.strike(rig.group, to, contact, () => {
+          this.hitStop();
+          void this.shake(this.monster!, 320, rig.group.position);
+          this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
+        });
         return;
       }
       case 'hero-morph': {
@@ -949,11 +1003,15 @@ export class Stage {
         if (!rig) return;
         const y = rig.group.position.y;
         const r = rig.group.rotation.y;
-        act(rig.group, 'cheer', 0.9);
-        await this.tween(600, (k) => {
-          rig.group.position.y = y + Math.sin(k * Math.PI) * 0.6;
-          rig.group.rotation.y = r + k * Math.PI * 2;
-        });
+        act(rig.group, 'cheer', 1.1);
+        await Promise.all([
+          this.tween(900, (k) => {
+            rig.group.position.y = y + Math.sin(Math.min(1, k * 1.6) * Math.PI) * 0.22;
+            rig.group.rotation.y = r + Math.sin(k * Math.PI) * 0.35;
+          }),
+          this.pulse(this.skin(rig), new THREE.Color(HERO_HEX[rig.colour]!).getHex(), 900),
+        ]);
+        rig.group.position.y = y;
         rig.group.rotation.y = r;
         return;
       }
@@ -1004,15 +1062,13 @@ export class Stage {
         const rig = hero(cue.target);
         if (!rig || !this.monster) return;
         const to = this.board ? approach(this.monster.position, rig.group.position, 1.1) : rig.group.position.clone().add(new THREE.Vector3(1.4, 0, 0));
-        act(this.monster, 'attack', 0.7);
-        await Promise.all([
-          this.lunge(this.monster, to, 460),
-          this.wait(230).then(() => {
-            act(rig.group, 'hit', 0.6);
-            return this.pulse(this.skin(rig), 0xff2222, 300);
-          }),
-        ]);
-        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
+        const contact = (actTimed(this.monster, 'attack', 0.9) ?? 0.23) * 1000;
+        await this.strike(this.monster, to, contact, () => {
+          this.hitStop();
+          void this.shake(rig.group, 320, this.monster!.position);
+          void this.pulse(this.skin(rig), 0xff2222, 300);
+          this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
+        });
         return;
       }
       case 'suit-break': {
@@ -1126,8 +1182,8 @@ export class Stage {
         if (this.monster) {
           const rig = hero(cue.hero);
           if (rig) {
-            act(rig.group, 'attack', 0.5);
-            await this.lunge(rig.group, approach(rig.group.position, this.monster.position, 1.6), 380);
+            const contact = (actTimed(rig.group, 'attack', 0.7) ?? 0.2) * 1000;
+            await this.strike(rig.group, approach(rig.group.position, this.monster.position, 1.6), contact, () => undefined);
           }
           this.float(this.monsterTop(), 'MISS', '#c8c8d0');
         }
@@ -1138,9 +1194,12 @@ export class Stage {
       case 'team': {
         const rig = hero(cue.hero);
         if (!rig || !this.monster) return;
-        act(rig.group, 'attack', 0.5);
-        await Promise.all([this.lunge(rig.group, approach(rig.group.position, this.monster.position, 1.0), 360), this.wait(180).then(() => this.shake(this.monster!, 200))]);
-        this.float(this.monsterTop(), `TEAM -${cue.dmg}`, HERO_HEX[cue.hero]!);
+        const contact = (actTimed(rig.group, 'attack', 0.6) ?? 0.18) * 1000;
+        await this.strike(rig.group, approach(rig.group.position, this.monster.position, 1.0), contact, () => {
+          this.hitStop(50);
+          void this.shake(this.monster!, 240, rig.group.position);
+          this.float(this.monsterTop(), `TEAM -${cue.dmg}`, HERO_HEX[cue.hero]!);
+        });
         return;
       }
       case 'guard': {
@@ -1154,8 +1213,11 @@ export class Stage {
         const rig = hero(cue.hero);
         const q = this.squads[cue.squad];
         if (!rig || !q) return;
-        act(rig.group, 'attack', 0.6);
-        await Promise.all([this.lunge(rig.group, approach(rig.group.position, q.group.position, 0.8), 400), this.wait(200).then(() => this.shake(q.group, 260))]);
+        const contact = (actTimed(rig.group, 'attack', 0.7) ?? 0.2) * 1000;
+        await this.strike(rig.group, approach(rig.group.position, q.group.position, 0.8), contact, () => {
+          this.hitStop(50);
+          void this.shake(q.group, 260, rig.group.position);
+        });
         const body = q.bodies.get(cue.body);
         if (body) {
           body.visible = cue.fate !== 'destroyed';
@@ -1172,13 +1234,11 @@ export class Stage {
         const rig = hero(cue.target);
         const q = this.squads[cue.squad];
         if (!rig || !q) return;
-        await Promise.all([
-          this.lunge(q.group, approach(q.group.position, rig.group.position, 0.8), 420),
-          this.wait(210).then(() => {
-            act(rig.group, 'hit', 0.5);
-            return this.pulse(this.skin(rig), 0xff2222, 280);
-          }),
-        ]);
+        const contact = (actTimed(q.group, 'attack', 0.7) ?? 0.21) * 1000;
+        await this.strike(q.group, approach(q.group.position, rig.group.position, 0.8), contact, () => {
+          void this.shake(rig.group, 280, q.group.position);
+          void this.pulse(this.skin(rig), 0xff2222, 280);
+        });
         this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
         return;
       }
@@ -1194,8 +1254,11 @@ export class Stage {
         const rig = hero(cue.hero);
         const sh = this.shards[cue.shard];
         if (!rig || !sh) return;
-        act(rig.group, 'attack', 0.6);
-        await Promise.all([this.lunge(rig.group, approach(rig.group.position, sh.position, 0.8), 400), this.wait(200).then(() => this.shake(sh, 260))]);
+        const contact = (actTimed(rig.group, 'attack', 0.7) ?? 0.2) * 1000;
+        await this.strike(rig.group, approach(rig.group.position, sh.position, 0.8), contact, () => {
+          this.hitStop(60);
+          void this.shake(sh, 260, rig.group.position);
+        });
         void this.pulse(sh, 0xffffff, 300);
         this.float(sh.position.clone().add(new THREE.Vector3(0, 1.1, 0)), cue.left > 0 ? `CRACK (${cue.left})` : 'SHATTER!', '#d7b8ff');
         return;
@@ -1260,8 +1323,12 @@ export class Stage {
         if (!this.titan || !this.monster) return;
         const to = this.monster.position.clone().add(new THREE.Vector3(-3.4, 0, 0));
         if (cue.charged) this.flashScreen('#ffb34766');
-        await Promise.all([this.lunge(this.titan, to, 520), this.wait(260).then(() => this.shake(this.monster!))]);
-        this.float(this.monsterTop(), `-${cue.dmg}`, cue.charged ? '#ffb347' : '#ffffff');
+        const titan = this.titan;
+        await this.strike(titan, to, 300, () => {
+          this.hitStop(cue.charged ? 120 : 80);
+          void this.shake(this.monster!, 360, titan.position);
+          this.float(this.monsterTop(), `-${cue.dmg}`, cue.charged ? '#ffb347' : '#ffffff');
+        }, 380);
         return;
       }
       case 'titan-guard': {
@@ -1294,8 +1361,11 @@ export class Stage {
         const target = cue.target === 'building' ? this.building : this.titan;
         if (!target) return;
         const to = target.position.clone().add(new THREE.Vector3(3, 0, cue.target === 'building' ? 2 : 0));
-        act(this.monster, 'attack', 0.8);
-        await Promise.all([this.lunge(this.monster, to, 520), this.wait(260).then(() => this.shake(target))]);
+        const contact = (actTimed(this.monster, 'attack', 0.9) ?? 0.26) * 1000;
+        await this.strike(this.monster, to, contact, () => {
+          this.hitStop(80);
+          void this.shake(target, 300, this.monster!.position);
+        }, 380);
         const top = target.position.clone().add(new THREE.Vector3(0, cue.target === 'building' ? 7 : 8, 0));
         this.float(top, `-${cue.dmg}`, '#ff6b6b');
         if (cue.target === 'building' && cue.dmg > 0) this.crumble(Math.max(0.001, this.intact - cue.dmg / this.buildingMax));
@@ -1427,4 +1497,28 @@ function ashFor(squad: THREE.Group, body: THREE.Mesh): THREE.Group {
   squad.add(ash);
   body.userData.ash = ash;
   return ash;
+}
+
+/** R14: smooth in and out. */
+function ease(k: number): number {
+  const x = Math.min(1, Math.max(0, k));
+  return x * x * (3 - 2 * x);
+}
+
+function easeIn(k: number): number {
+  const x = Math.min(1, Math.max(0, k));
+  return x * x;
+}
+
+function easeOut(k: number): number {
+  const x = Math.min(1, Math.max(0, k));
+  return 1 - (1 - x) * (1 - x);
+}
+
+/** The smallest turn from one heading to another, in radians. */
+export function shortestTurn(from: number, to: number): number {
+  let d = (to - from) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
 }

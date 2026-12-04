@@ -262,3 +262,13 @@ The owner's go-ahead of 4 Dec: Part 1 under the 8-minute cap, voice its "Next ti
 | R13.2 | The "Next time on" line at the end of Part 1 voiced by the announcer (the same ElevenLabs voice and model as the other three announcer lines, one take on the owner's account, logged in the manifest). Every spoken line in the season now has a take: 103 of 103. Seven takes of lines cut in R13.1 stay in the build unused for now, in case a line comes back | Done |
 | R13.3 | Submission kit in the project files (second-game/itch): five 1920x1080 screenshots, covers at 630x500 and 1920x1080, the itch theme, store and description text for itch and OpenGame, and a 48-second 1080p clip at 30 fps with the theme song (home, Loopwyrm with all five, the Colossus at the mast, Lord Achrom, the title). Headless Chromium draws 8 frames a second, so the clip is filmed from Director's Room replays on a paused Playwright clock, one frame at a time. Merged, pushed and republished (gh-pages 648f58e), upload zip refreshed | Done |
 <!-- r13-rows -->
+
+## R14: smoother fights (branch `r14-feel`, from main a380b1e, started 2026-12-04)
+
+The owner found the fights stiff and janky (4 Dec). Most of it came from how the stage played the Meshy clips, not the models.
+
+| Item | What | State |
+|---|---|---|
+| R14.1 | Moves blend and play near their own speed. Every move now crossfades from the last over 0.18 s instead of popping to its first frame. A one-shot plays one slice of its clip (`SLICES`, read from when the hands and feet reach furthest from the hips) at 0.8 to 1.5 times its speed: the heroes' 7.3 s punch routine had been squeezed into 0.6 s, 12 times its speed, and the 9.3 s cheer into 0.9 s. Heroes take turns between three slices of the punch routine (two punches and a kick). `actTimed` says when the slice's blow lands | Done |
+| R14.2 | Blows land. A strike pulls back, steps in so it arrives as the clip's blow lands, holds a beat and eases home; the damage number, a 50 to 120 ms hit-stop and a small camera kick come on the contact frame. Hits knock the target back away from the blow and ease it home, in place of the fast side-to-side rattle. Walks turn smoothly toward where they go, ease in and out, take time by distance and barely hop. The pose is the cheer with a small hop, a sway and a glow in the hero's colour, in place of a full spin. The stop-motion look is off by default (it drew 12 pictures a second; still in Settings). Before and after: second-game/r14-feel-before-after.mp4 | Done |
+<!-- r14-rows -->
