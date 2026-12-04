@@ -264,6 +264,21 @@ export class BoardView {
     seamLight(this.seams.geometry, lit);
   }
 
+  /** R23 (film build): takes the set pieces off these tiles, seams and panels dropped to the floor, for a shot that needs a clear line. */
+  flatten(tiles: readonly number[]): void {
+    const todo = tiles.filter((t) => this.tops[t]?.visible && this.set.heights[t]! > 0);
+    if (!todo.length) return;
+    const heights = this.set.heights.map((h, t) => (todo.includes(t) ? 0 : h));
+    todo.forEach((t) => {
+      this.tops[t]!.visible = false;
+      this.lamps[t]!.position.y = 0.012;
+      this.plates[t]!.position.y = 0.02;
+    });
+    this.seams.geometry.dispose();
+    this.seams.geometry = seamGeometry({ ...this.set, heights });
+    this.light();
+  }
+
   /** R23: whose panels stand out (a hero's colour index), or -1 for none. */
   focusPanels(colour: number): void {
     if (colour === this.focus) return;

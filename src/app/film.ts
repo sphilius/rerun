@@ -89,9 +89,17 @@ interface Shot {
   lights?: Light[];
   /** R23: how each hero (by colour index) faces while the shot holds them, in radians (Math.PI looks back at the camera behind the monster). */
   face?: Record<number, number>;
+  /** R23: how the monster faces while the shot holds, in radians. */
+  monsterFace?: number;
+  /** R23: board tiles whose set pieces the shot hides. */
+  clear?: readonly number[];
 }
 
 /** R23: the cover's facings: everyone toward the camera, Marco a touch to his right with his left arm out at Solvent, Dolly and Keisha turned toward the monster. */
+/** R23: the cover keeps one crate at the front left, as the concept does, and clears the scaffolds that hid Solvent and the crates that sat behind Keisha and Dolly. */
+const COVER_CLEAR = [0, 1, 4, 12, 25, 28] as const;
+/** R23: Solvent turned on Marco, so the cover sees the back and side of its head. */
+const COVER_MONSTER_FACE = -0.1;
 const COVER_FACE: Record<number, number> = { 0: Math.PI - 0.25, 1: Math.PI, 2: Math.PI + 0.35, 3: Math.PI + 0.12, 4: Math.PI + 0.3 };
 
 const tile = (t: number): V => [((t % 6) - 2.5) * 1.5, 0, (Math.floor(t / 6) - 2.5) * 1.5];
@@ -215,6 +223,8 @@ const SHOTS: Record<string, Shot> = {
     seed: 2,
     setup: place(COVER_LINE, true, COVER_MONSTER),
     face: COVER_FACE,
+    monsterFace: COVER_MONSTER_FACE,
+    clear: COVER_CLEAR,
     cam: [{ t: 0, pos: [1.2, 1.6, -6.4], look: [0.25, 1.15, 0.75], fov: 46 }],
   },
   /** The same at the itch cover's shape (630 by 500), pulled back so all five and Solvent fit. */
@@ -223,6 +233,8 @@ const SHOTS: Record<string, Shot> = {
     seed: 2,
     setup: place(COVER_LINE, true, COVER_MONSTER),
     face: COVER_FACE,
+    monsterFace: COVER_MONSTER_FACE,
+    clear: COVER_CLEAR,
     cam: [{ t: 0, pos: [1.0, 2.0, -8.1], look: [0.1, 1.0, 0.75], fov: 46 }],
   },
   /** R22: all five side by side, each with their own idle, then two rounds of blows, a hit and a pose. */
@@ -618,6 +630,8 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
         if (shot.fog) scene.fog = new THREE.Fog(shot.sky ?? 0x000000, shot.fog[0], shot.fog[1]);
       }
       if (shot.face && filmStage) for (const [c, yaw] of Object.entries(shot.face)) filmStage.filmFace(Number(c), yaw);
+      if (shot.monsterFace !== undefined && filmStage) filmStage.filmFaceMonster(shot.monsterFace);
+      if (shot.clear && filmStage) filmStage.filmClearTiles(shot.clear);
       const now: Marks = filmStage?.filmMarks() ?? {};
       if (!live || !home) home = now;
       camAt(shot.cam, ms, cam, home, now);

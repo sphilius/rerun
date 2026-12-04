@@ -51,4 +51,16 @@ describe('the glass floor (R23)', () => {
     expect((g.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xff0000);
     expect(g.rotation.x).toBeCloseTo(-Math.PI / 2);
   });
+
+  it('flattens a set piece for a film shot: the block hides and its seams and panel drop to the floor', () => {
+    const view = new BoardView(set);
+    const raised = set.heights.findIndex((h) => h > 0);
+    const before = view.seams.geometry.getAttribute('position').getY(raised * 20);
+    expect(before).toBeGreaterThan(0.1);
+    view.flatten([raised, 7]);
+    expect(view.tops[raised]!.visible).toBe(false);
+    expect(view.tops[7]!.visible).toBe(true);
+    expect(view.seams.geometry.getAttribute('position').getY(raised * 20)).toBeLessThan(0.05);
+    expect(view.seams.geometry.getAttribute('position').count).toBe(TILES * 20);
+  });
 });

@@ -182,6 +182,16 @@ export class Stage {
     if (rig) rig.group.rotation.y = yaw;
   }
 
+  /** R23: the film build clears set pieces off chosen tiles for a held shot, so nothing stands between the lens and the cast. */
+  filmClearTiles(tiles: readonly number[]): void {
+    this.board?.flatten(tiles);
+  }
+
+  /** R23: the film build turns the monster for a held shot (the cover has Solvent glaring at Marco). */
+  filmFaceMonster(yaw: number): void {
+    if (this.monster) this.monster.rotation.y = yaw;
+  }
+
   /** R19: where the film build's camera can aim: each hero by colour index (`hero:0`), the monster, the titan and the building, now. */
   filmMarks(): Record<string, THREE.Vector3> {
     const out: Record<string, THREE.Vector3> = {};
