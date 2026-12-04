@@ -235,14 +235,17 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
 /**
  * R23: hand-set turns laid over a stance, per clip and bone, in degrees about the bone's own axes (x, y, z); a
  * fourth number on `Hips` lowers or raises the hips by that many metres. Text-to-motion gets a stance's attitude,
- * these set the hands and the lean where the owner's approved pose puts them (Marco's left arm points at the monster
- * with his right fist on his hip; Keisha's lunge stands upright with her hand out; Dolly, on Ingrid's calm stance,
- * cocks her hip with both hands out front; Solvent stands up into his hunch).
+ * these set the hands and the lean where the owner's approved pose puts them. R24, matched to the locked cover target:
+ * Marco's left arm points straight at the monster with his right fist down at his side; Keisha, on Marco's stance with
+ * her left arm aimed palm out (scripts/aim-clip.py), drops into a wide upright lunge with her right fist on her hip;
+ * Dolly, on Ingrid's calm stance with both arms aimed into finger guns, cocks her hip; Leon plants his feet wider;
+ * Solvent stands up into his hunch.
  */
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
-  Stance_Red: { LeftArm: [-25, 0, 20], LeftForeArm: [0, -40, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90] },
-  Stance_Pink: { LeftArm: [-40, 0, 0], Spine: [-30, 0, -15], neck: [-25, 0, 0] },
-  Stance_Yellow: { RightArm: [-50, 0, 0], RightForeArm: [0, 0, -70], LeftArm: [35, 0, 0], Hips: [0, 0, 8], neck: [0, 0, 12] },
+  Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [0, 0, 30], RightForeArm: [0, 0, -30] },
+  Stance_Pink: { RightUpLeg: [0, 0, 35], LeftUpLeg: [-50, 0, -20], LeftLeg: [65, 0, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90] },
+  Stance_Yellow: { Hips: [0, 0, 8], neck: [0, 0, 12] },
+  Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
 };
 

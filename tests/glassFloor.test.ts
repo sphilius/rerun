@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { SETS, TILES, panelOf } from '../src/sim/battle';
-import { BoardView, LAMP_FOCUS, LAMP_OPACITY, SEAM_DIM, SEAM_LIT, heroGlow, seamGeometry, seamLight, softMask } from '../src/app/stage/board';
+import { BoardView, LAMP_FOCUS, LAMP_OPACITY, SEAM_DIM, SEAM_LIT, SEAM_TINT, heroGlow, seamGeometry, seamLight, softMask } from '../src/app/stage/board';
 import { HERO_HEX } from '../src/app/battleText';
 
 const set = SETS.stage4!;
@@ -18,11 +18,11 @@ describe('the glass floor (R23)', () => {
     expect(sq[1]).toBe(sq[3]);
   });
 
-  it('runs a seam round every tile in its panel colour, bright at the edge and dark inward', () => {
+  it('runs a seam round every tile, mostly white with a hint of its panel colour, bright at the edge and dark inward', () => {
     const g = seamGeometry(set);
     expect(g.getAttribute('position').count).toBe(TILES * 20);
     const col = g.getAttribute('color');
-    const c = new THREE.Color(HERO_HEX[panelOf(0)]!);
+    const c = new THREE.Color(0xe8e4ee).lerp(new THREE.Color(HERO_HEX[panelOf(0)]!), SEAM_TINT);
     expect(col.getX(0)).toBeCloseTo(c.r);
     expect(col.getX(2)).toBe(0);
   });

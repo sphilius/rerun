@@ -272,7 +272,7 @@ export function halo(x: number, y: number, z: number, colour: number, size: numb
 /** A soft cone of stage light from a rig, additive so it reads as haze. */
 export function lightCone(world: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, colour: number, radius = 1.6, opacity = 0.07): void {
   const len = from.distanceTo(to);
-  const geo = new THREE.ConeGeometry(radius, len, 24, 1, true);
+  const geo = new THREE.CylinderGeometry(Math.min(0.25, radius / 4), radius, len, 24, 1, true);
   geo.translate(0, -len / 2, 0);
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   m.position.copy(from);
@@ -291,7 +291,7 @@ export function crate(world: THREE.Object3D, x: number, z: number, s: number, y 
 }
 
 /** A studio camera on a tripod, pointed at `look`. */
-export function studioCamera(world: THREE.Object3D, x: number, z: number, look: THREE.Vector3): void {
+export function studioCamera(world: THREE.Object3D, x: number, z: number, look: THREE.Vector3, size = 1): void {
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), std({ color: 0x222228, metalness: 0.5 }));
@@ -309,6 +309,7 @@ export function studioCamera(world: THREE.Object3D, x: number, z: number, look: 
   tally.position.set(0, 1.88, 0.3);
   g.add(body, lens, tally);
   g.position.set(x, 0, z);
+  g.scale.setScalar(size);
   g.lookAt(look.x, 0, look.z);
   world.add(g);
 }
@@ -411,7 +412,7 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
 }
 
 /** R23: Stage 4's plum haze: the fog colour and range, thick enough to swallow the audience's faces but not the board. */
-export const STAGE4_FOG = { colour: 0x1d1126, near: 11, far: 30 } as const;
+export const STAGE4_FOG = { colour: 0x1d1126, near: 9.5, far: 27 } as const;
 
 /**
  * R23: Stage 4 as the owner's A2 concept: a black studio with a peeling
@@ -425,8 +426,8 @@ function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(19, 19, 16, 32, 1, true), new THREE.MeshBasicMaterial({ map: studioWall(), side: THREE.BackSide }));
   wall.position.y = 7.5;
   world.add(wall);
-  const flat = new THREE.Mesh(new THREE.PlaneGeometry(11, 5.2), new THREE.MeshBasicMaterial({ map: peelingFlat(), color: 0xc4c6d4, fog: false }));
-  flat.position.set(0, 2.9, 11.2);
+  const flat = new THREE.Mesh(new THREE.PlaneGeometry(11, 6.2), new THREE.MeshBasicMaterial({ map: peelingFlat(), color: 0xc4c6d4, fog: false }));
+  flat.position.set(0, 3.0, 11.2);
   flat.rotation.y = Math.PI;
   world.add(flat);
   const wood = std({ map: surface('wood', 0x7a5a36) });
@@ -458,10 +459,10 @@ function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE
       const c = gels[(i + (side > 0 ? 4 : 0)) % gels.length]!;
       const can = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.42, 10), std({ color: 0x0e0e12 }));
       can.position.set(x, 6.85, 10.2);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.2, 14), new THREE.MeshBasicMaterial({ color: c, fog: false }));
-      lens.position.set(x, 6.8, 9.97);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.25, 16), new THREE.MeshBasicMaterial({ color: c, fog: false }));
+      lens.position.set(x, 6.8, 9.9);
       lens.rotation.y = Math.PI;
-      world.add(can, lens, halo(x, 6.8, 9.8, c, 1.4));
+      world.add(can, lens, halo(x, 6.8, 9.8, c, 2.2));
       if (i % 2) lightCone(world, new THREE.Vector3(x, 6.7, 10), new THREE.Vector3(x * 0.5, 0, 1.5), c, 1.3, 0.035);
     }
   });
@@ -471,19 +472,20 @@ function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE
     world.add(can);
     if (i % 2) lightCone(world, new THREE.Vector3(x, 6.6, -1), new THREE.Vector3(x * 0.4, 0, -1), [0xffe2b0, 0xb45be0, 0x9cc4ff, 0xffe2b0][i]!, 1.5, 0.04);
   });
-  studioCamera(world, -6.8, 9.4, look);
+  studioCamera(world, -6.9, 7.0, look, 1.15);
   studioCamera(world, 2.6, 9.6, look);
-  studioCamera(world, 7.6, 9.8, look);
+  studioCamera(world, 7.2, 6.4, look, 1.15);
   studioCamera(world, -6.8, -6.2, look);
   bleachers(world, [
-    { x: -10.2, z: 8.4, w: 6.5, rows: 5, yaw: Math.PI * 0.82 },
-    { x: 10.2, z: 8.4, w: 6.5, rows: 5, yaw: -Math.PI * 0.82 },
+    { x: -9.2, z: 9.4, w: 7.5, rows: 7, yaw: Math.PI * 0.86 },
+    { x: 9.2, z: 9.4, w: 7.5, rows: 7, yaw: -Math.PI * 0.86 },
     { x: 0, z: -8, w: 17, rows: 5, yaw: 0 },
   ]);
   crate(world, -6.4, -1, 1.1);
   crate(world, 6.6, -4, 0.8);
   [[-9, 1.2, 10.4], [9, 1.2, 10.4], [-6, 1, -8.5], [6, 1, -8.5], [0, 1, 10.8]].forEach(([x, y, z]) => world.add(halo(x!, y!, z!, 0x4a2860, 11)));
-  return { floor: floorOf('studio', 0x2c2a33, 1), fog: STAGE4_FOG.colour, near: STAGE4_FOG.near, far: STAGE4_FOG.far };
+  [-10.5, -8, -5.8, 5.8, 8, 10.5].forEach((x, i) => [1.6, 3.4].forEach((y, j) => world.add(halo(x, y + hash(i * 5 + j) * 0.6, 8.2 + hash(i + j * 3), 0x2a2236, 7 + hash(i * 3 + j) * 2))));
+  return { floor: floorOf('studio', 0x4a4850, 1), fog: STAGE4_FOG.colour, near: STAGE4_FOG.near, far: STAGE4_FOG.far };
 }
 
 /** R23: rows of seats stepping up and away from the stage, each filled with the lost audience. */
@@ -563,54 +565,76 @@ function studioWall(): THREE.CanvasTexture {
 function peelingFlat(): THREE.CanvasTexture {
   return painted('peeling-flat', 1024, 512, (g, w, h) => {
     const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#6f8aa0');
-    sky.addColorStop(1, '#b7c3c8');
+    sky.addColorStop(0, '#7b8794');
+    sky.addColorStop(1, '#a9b0b6');
     g.fillStyle = sky;
     g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 9; i++) {
-      g.fillStyle = 'rgba(235,238,240,0.35)';
-      g.beginPath();
-      g.ellipse(hash(i * 3) * w, 40 + hash(i * 5) * 140, 60 + hash(i) * 90, 18 + hash(i * 7) * 16, 0, 0, Math.PI * 2);
-      g.fill();
+    for (let i = 0; i < 160; i++) {
+      g.fillStyle = `rgba(${hash(i * 7) > 0.5 ? '255,255,255' : '40,46,54'},${0.03 + hash(i * 11) * 0.05})`;
+      g.fillRect(0, hash(i * 13) * h, w, 1 + hash(i * 17) * 3);
     }
-    let x = 30;
-    for (let i = 0; x < w - 30; i++) {
-      const bw = 50 + hash(i + 40) * 80;
-      const bh = 120 + hash(i * 9 + 2) * 230;
-      g.fillStyle = ['#56677a', '#62717f', '#4c5b6c'][i % 3]!;
+    let x = 26;
+    for (let i = 0; x < w - 40; i++) {
+      const bw = 70 + hash(i + 40) * 90;
+      const bh = 190 + hash(i * 9 + 2) * 200;
+      g.fillStyle = ['#434b57', '#4f5763', '#3a414c'][i % 3]!;
       g.fillRect(x, h - bh, bw, bh);
-      if (hash(i * 23) > 0.7) {
+      if (hash(i * 23) > 0.6) {
+        g.fillRect(x + bw * 0.35, h - bh - 40, bw * 0.3, 40);
+        g.fillRect(x + bw * 0.47, h - bh - 90, bw * 0.06, 50);
+      }
+      if (i % 4 === 1) {
+        g.fillStyle = 'rgba(200,196,186,0.55)';
+        for (let sx = x + 10; sx < x + bw - 10; sx += 16) g.fillRect(sx, h - bh + 16, 7, bh - 40);
+      } else {
+        for (let wy = h - bh + 16; wy < h - 30; wy += 24) {
+          for (let wx = x + 10; wx < x + bw - 14; wx += 18) {
+            g.fillStyle = hash(wx * 3 + wy * 7) > 0.55 ? 'rgba(236,224,182,0.85)' : 'rgba(28,32,40,0.6)';
+            g.fillRect(wx, wy, 8, 11);
+          }
+        }
+      }
+      x += bw + 10 + hash(i * 31) * 26;
+    }
+    [0.25, 0.5, 0.75].forEach((f) => {
+      g.fillStyle = 'rgba(20,18,22,0.35)';
+      g.fillRect(w * f - 1, 0, 3, h);
+    });
+    for (let i = 0; i < 20; i++) {
+      const edge = hash(i * 41 + 3);
+      const px = edge < 0.5 ? hash(i * 43) * w : (hash(i * 45) > 0.5 ? w - hash(i * 47) * 60 : hash(i * 49) * 60);
+      const py = edge < 0.5 ? hash(i * 51) * h * 0.22 : hash(i * 53) * h * 0.8;
+      const r = 8 + hash(i * 57) * 16;
+      const tear = (dx: number, dy: number) => {
         g.beginPath();
-        g.moveTo(x + bw * 0.3, h - bh);
-        g.lineTo(x + bw * 0.5, h - bh - 60);
-        g.lineTo(x + bw * 0.7, h - bh);
+        for (let k = 0; k < 11; k++) {
+          const a = (k / 11) * Math.PI * 2;
+          const rr = r * (0.45 + hash(i * 59 + k) * 0.75);
+          g.lineTo(px + dx + Math.cos(a) * rr, py + dy + Math.sin(a) * rr * 0.8);
+        }
         g.fill();
-      }
-      g.fillStyle = 'rgba(30,38,48,0.55)';
-      for (let wy = h - bh + 14; wy < h - 10; wy += 18) for (let wx = x + 7; wx < x + bw - 10; wx += 13) g.fillRect(wx, wy, 6, 9);
-      x += bw + 8 + hash(i * 31) * 30;
+      };
+      g.fillStyle = 'rgba(24,20,18,0.45)';
+      tear(3, 4);
+      g.fillStyle = hash(i * 61) > 0.35 ? 'rgba(216,208,190,0.97)' : 'rgba(150,140,124,0.9)';
+      tear(0, 0);
     }
-    for (let i = 0; i < 40; i++) {
-      const px = hash(i * 41 + 3) * w;
-      const py = hash(i * 43 + 9) * h;
-      const r = 8 + hash(i * 47) * 34;
-      g.fillStyle = hash(i * 53) > 0.5 ? 'rgba(226,218,198,0.95)' : 'rgba(120,110,96,0.6)';
-      g.beginPath();
-      for (let k = 0; k < 9; k++) {
-        const a = (k / 9) * Math.PI * 2;
-        const rr = r * (0.5 + hash(i * 59 + k) * 0.7);
-        g.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.7);
-      }
-      g.fill();
-    }
-    for (let i = 0; i < 26; i++) {
-      g.fillStyle = 'rgba(60,52,44,0.25)';
+    for (let i = 0; i < 30; i++) {
       const sx = hash(i * 61) * w;
-      g.fillRect(sx, hash(i * 67) * h * 0.5, 3 + hash(i) * 4, 40 + hash(i * 71) * 140);
+      const drip = g.createLinearGradient(0, 0, 0, h * 0.7);
+      drip.addColorStop(0, 'rgba(70,56,40,0.35)');
+      drip.addColorStop(1, 'rgba(70,56,40,0)');
+      g.fillStyle = drip;
+      g.fillRect(sx, 0, 3 + hash(i) * 6, 80 + hash(i * 71) * 220);
     }
-    const edge = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.62);
+    const grime = g.createLinearGradient(0, h * 0.7, 0, h);
+    grime.addColorStop(0, 'rgba(20,16,20,0)');
+    grime.addColorStop(1, 'rgba(20,16,20,0.55)');
+    g.fillStyle = grime;
+    g.fillRect(0, 0, w, h);
+    const edge = g.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, w * 0.62);
     edge.addColorStop(0, 'rgba(0,0,0,0)');
-    edge.addColorStop(1, 'rgba(20,12,24,0.7)');
+    edge.addColorStop(1, 'rgba(20,12,24,0.6)');
     g.fillStyle = edge;
     g.fillRect(0, 0, w, h);
   });
