@@ -60,7 +60,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     synopsis: 'Keisha has to choose a side. Loopwyrm knows every move you made this season, and the broadcast mast is next.',
     monster: 'Loopwyrm',
     teaser: 'All five suit up together for the first time. The monster has seen every episode.',
-    phaseSeconds: [440, 55],
+    phaseSeconds: [330, 50],
   },
   {
     id: 'series-finale',

@@ -251,3 +251,12 @@ Branch `r12-split` from main bf5c890. The owner's card of 3 Dec: split the serie
 | R12.2 | Screens and the browser check. Evermore lists five episodes; the two parts share the finale's title card (`cardOf`), Part 1 with its own gradient. The City map pins both parts on Stage 4. check:browser plays all five episodes in a row offline (Part 1 end card in 85 s, Part 2 in 34 s under the bot), the Garage after episodes 1 to 3, a sighting, and a shared Part 2 link watched to the same score. | Done |
 | R12.3 | Close-out. Guidebook R12 section in project files. Merged into main, pushed, Pages republished. | Done |
 <!-- r12-rows -->
+
+## R13: polish and submission (branch `r13-polish`, from main 4c6a441, started 2026-12-04)
+
+The owner's go-ahead of 4 Dec: Part 1 under the 8-minute cap, voice its "Next time on" line, then the cover, a 1080p clip and the store text.
+
+| Item | What | State |
+|---|---|---|
+| R13.1 | Finale Part 1 under 8 minutes. Loopwyrm 155 to 110 HP with one Greyling squad instead of two (the style bot spent its extra rounds on the second squad; lower HP alone did not shorten it). Style bot: 100 % wins, 7 rounds, 5.4 minutes against a 6.5 target, score 224 against greedy's 76. Part 1's script loses eleven read lines (33 to 22, intros and arrivals counted; captions merged, side lines cut, no voiced Achrom or Royce line touched). Whole episode for the style bot: 6.3 minutes of play plus 1.5 of story, 7.8 in all (was about 10.4); Part 2 is 7.7. New test `episodeLength.test.ts` holds both parts under 8. Part 1's phase seconds 330 and 50. EPISODE_VERSION 6: older Part 1 codes say they come from another build | Done |
+<!-- r13-rows -->
