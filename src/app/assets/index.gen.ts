@@ -33,6 +33,7 @@ export const ASSET_INDEX: Record<string, string> = {
   "model:mech-volt-firefly": "models/mech-volt-firefly.glb",
   "model:recap": "models/recap.glb",
   "model:rerun": "models/rerun.glb",
+  "model:royce": "models/royce.glb",
   "model:static": "models/static.glb",
   "music:theme": "music/theme.mp3",
   "music:theme-song": "music/theme-song.mp3",

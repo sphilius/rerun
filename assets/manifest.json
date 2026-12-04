@@ -318,111 +318,111 @@
       "file": "models/laugh-track.glb",
       "use": "model:laugh-track",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Attack, Hit_Reaction, Chest_Pound_Taunt)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
       "prompt": "Solvent: lanky green gecko-man melting like wax, violet crystal on the tail tip. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation VOSDZpQ6FJCFAOv5vQMj, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bd6-bf68-77a3-8605-5ba2303f385d, rigging 01a22be9-d390-77a2-b74a-c281e60eb144, animation 01a22bf9-48bf-778a-9de6-ba75deede829",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f5-fb31-75a4-a316-01429eae2d62, rigging 01a240f7-6cd2-76cc-9fee-02cb625e267e",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/recap.glb",
       "use": "model:recap",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Attack, Hit_Reaction, Chest_Pound_Taunt)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
       "prompt": "Gargolem: mossy stone golem man, violet crystal in the chest. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation SIcnbMH6b1k2s4zsbyLT, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bd8-58b2-756b-8da5-61eb2fba7df3, rigging 01a22be8-be89-73f9-9744-55654218097f, animation 01a22bf7-b244-767b-9666-05651e11ade6",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f6-05a8-71b2-a551-4c82c196ac4c, rigging 01a240f7-0130-7348-b658-ef5ca0199eeb",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/static.glb",
       "use": "model:static",
       "provider": "meshy",
-      "model": "meshy multi-image-to-3d (front, side, back) (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Attack, Hit_Reaction, Chest_Pound_Taunt)",
+      "model": "meshy multi-image-to-3d (front, side, back) (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
       "prompt": "Inklash: navy squid-headed man, violet crystal on the forehead. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation xLExRCMEB0mSjTci1W2B, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bd8-6c2b-747f-8470-775a83f53f40, rigging 01a22be9-da6a-77f0-9857-d85fbada8747, animation 01a22bf9-462d-72b9-b32c-306aef44eab6",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f6-53c2-71de-8deb-2e46bfe935c4, rigging 01a240f7-a3ad-71dc-9d2d-d70750bd1102",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/rerun.glb",
       "use": "model:rerun",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Attack, Hit_Reaction, Chest_Pound_Taunt)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
       "prompt": "Loopwyrm: cobra-headed serpent-man with two trailing tails, violet chest crystal. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation p2h8TQNNE4QHZaIYL0p1, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bd8-7812-7063-bee3-76943fb3a2bd, rigging 01a22be9-df30-76a9-aba8-49cb87a67fa8, animation 01a22bf9-4af9-74c3-a908-61fceef44561",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f6-b6fd-7776-8973-19dc1f74e03b, rigging 01a240f7-b345-7219-8b7d-5f9d22d55dbb",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/extra.glb",
       "use": "model:extra",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Attack, Hit_Reaction, Chest_Pound_Taunt)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
       "prompt": "A Greyling: hooded grey imp with a white porcelain mask and violet eyes. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation mQhrp8AQN2mX12tUfj4C, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bd8-6156-7272-8b24-6fd2a1191d50, rigging 01a22be9-e3e6-7460-9923-327c713124f1, animation 01a22bf9-438d-70be-8c18-d51cf1cca013",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f6-e28c-732d-a38e-679dbb06cfa2, rigging 01a240f7-dda4-716d-ad5e-2000db4caff5",
+      "post": "scripts/shrink-glb.py @1024wq: colour map at 1024 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-red.glb",
       "use": "model:hero-red",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Chroma Crew! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bf3-0d0e-72f3-85e4-d12bd1e50e6b, rigging 01a22bf8-0b14-75fd-9a90-9cc0375b7524, animation 01a22bfa-a35c-7698-af61-d2ce7fc1a573",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240ed-efa8-77e9-8c0b-a2a3a59427d5, rigging 01a240ef-49e9-76a3-ac71-5b1d118e03aa",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-blue.glb",
       "use": "model:hero-blue",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Chroma Crew! blue suit: the owner-locked hero suit (Blend A body, Blend C visor) in blue. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bf3-196c-7716-9583-abac6e75c763, rigging 01a22bf8-1e60-7758-a3a7-3397872c120b, animation 01a22bfa-a7a3-7455-a3bc-2870f84d01da",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f4-6129-7100-b4a9-0c1ea5f19125, rigging 01a240f5-5ccc-733b-8d5c-92a70b78764e",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-yellow.glb",
       "use": "model:hero-yellow",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Chroma Crew! yellow suit: the owner-locked hero suit (Blend A body, Blend C visor) in yellow. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bf3-32da-70b8-acae-b321ff933034, rigging 01a22bf8-306e-70ef-9741-ecdf39afc514, animation 01a22bfa-a96b-7640-ba60-704cf7b7c922",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f4-6a86-76e6-8446-2512cbd497cd, rigging 01a240f5-6a27-74db-b820-11506c7bf7ee",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-green.glb",
       "use": "model:hero-green",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Chroma Crew! green suit: the owner-locked hero suit (Blend A body, Blend C visor) in green. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bf3-54a7-70dd-82e2-fdacd6055b5e, rigging 01a22bf8-4159-7246-809d-210c9dcf6d21, animation 01a22bfa-ab73-71d0-91b2-ff5431e57c7b",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f4-742a-7580-a71e-0704bbda0b14, rigging 01a240f5-6dfd-738d-9157-c840715f5aea",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-pink.glb",
       "use": "model:hero-pink",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured) + meshy rigging + meshy animation library (Walk_Fight_Forward, Combat_Stance, Kung_Fu_Punch, Hit_Reaction, Victory_Cheer)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Chroma Crew! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-11-30",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a22bf3-61bc-7705-80c1-89aa18dec95f, rigging 01a22bf8-552a-73b0-a263-a43349eeca7d, animation 01a22bfa-ad42-767b-ab67-3a9ad9aa5185",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024; hips held on their spot at load"
+      "task": "01a240f4-8ea6-714d-9264-32103421c458, rigging 01a240f5-b230-7059-a907-cec2e905c269",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "cards/pilot.webp",
@@ -484,100 +484,100 @@
       "file": "models/mech-kiln-mantis.glb",
       "use": "model:mech-kiln-mantis",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
       "prompt": "Kiln Mantis (red) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A red praying-mantis walker mech with orange heat-blade forearms and furnace vents. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239ba-b6dd-7721-86e3-721a54ac801e",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a240f6-eac5-72b2-ba81-ee13f60fb5b3",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/mech-tide-whirligig.glb",
       "use": "model:mech-tide-whirligig",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
       "prompt": "Tide Whirligig (blue) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A blue water-beetle hovercraft mech with white wave markings and twin water cannons. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239ba-b9ff-74f1-838d-db73e76a94cd",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a240f6-f361-7396-827f-8a2c25c6f8a1",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/mech-volt-firefly.glb",
       "use": "model:mech-volt-firefly",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
       "prompt": "Volt Firefly (yellow) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A yellow firefly jet mech with lightning-bolt wing cases, angular clear wing blades and a glowing blue tesla-cannon tail lamp. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239ba-c80e-77fe-8f3e-2a53f5da0426",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a240f7-7131-761a-bd62-96753ea95658",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/mech-grove-weevil.glb",
       "use": "model:mech-grove-weevil",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
       "prompt": "Grove Weevil (green) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A green weevil tank mech with leaf-pattern armour panels, a long white drill snout and brown tank tracks. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239ba-caa1-71bc-a06b-e003c3428d18",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a240f7-7975-757b-8b14-85b7e9edb68f",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/mech-aurora-moth.glb",
       "use": "model:mech-aurora-moth",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
       "prompt": "Aurora Moth (pink) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A pink four-winged moth glider mech with aurora-pink and teal wing panels and antenna fins. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239ba-ca94-7398-8d70-3ee98dc868f0",
-      "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+      "task": "01a240f7-e3ec-7159-8555-93b93ed12b25",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-no-pink.glb",
       "use": "model:combo-no-pink",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Four-mech form (no Aurora Moth), R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from four-v2.jpg, the four new mech renders side by side; prompt: Combine the four robot mechs shown side by side in the reference picture (red mantis, blue water-beetle, yellow firefly, green weevil) into one giant humanoid super robot standing in a heroic pose, with an empty glowing socket in the middle of its back where a fifth mech is missing. The red mantis forms the chest, torso and head, its orange heat-blades folded into a crest. The blue beetle forms the left arm with its shell as a shield. The yellow firefly forms the right arm with its blue tesla lamp as a fist cannon and its clear wing blades on the shoulders. The green weevil forms both legs, its drill as a lance at the side. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239bf-18c4-7016-a9ff-4432bea743fc, rigging 01a24067-31ab-7270-bac8-2b430aace868",
-      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f8-14df-7359-a1c9-bceee80d7d06, rigging 01a240f9-68f0-7133-bac5-854c4637b179",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-a-colossus.glb",
       "use": "model:combo-a-colossus",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Chroma Colossus five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one giant humanoid super robot standing in a heroic pose. The red mantis forms the chest, torso and helmeted head, its orange heat-blades folded into a crest. The blue water-beetle forms the left arm with its shell as a shield and the water cannons on the forearm. The yellow firefly forms the right arm, its glowing blue tesla lamp as a fist cannon. The green weevil forms both legs and the drill snout is a lance held at the side. The pink moth's wing panels spread from the back like a cape of wings. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239bf-1ab4-71f5-bbb0-25632ecefb88, rigging 01a24067-31cb-77d7-8b43-c72c3968098d",
-      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f8-1c7d-7098-b1b7-a8dc8a2ae295, rigging 01a240f9-6b83-707b-8761-eceee2ffaf3c",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-b-guardian.glb",
       "use": "model:combo-b-guardian",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Guardian five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one heavy, broad-shouldered giant guardian robot, wide stance, fists down. The green weevil forms the massive chest and hips, its drill snout jutting from the chest. The blue water-beetle splits into two big angular shoulder pauldrons. The red mantis forms both arms, its orange heat-blades as forearm swords. The yellow firefly forms the head and helmet, its lightning-bolt wing cases as a horned crest. The pink moth's wing panels form a fan of armour behind the shoulders. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239bf-1db8-777a-9269-65c268f054f2, rigging 01a24067-31c8-7704-9904-c0f2e982e503",
-      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f8-248c-7434-80f0-36b0355e83cb, rigging 01a240f9-9844-7742-911c-863f8e82257c",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-c-skyform.glb",
       "use": "model:combo-c-skyform",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Skyform five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one sleek flying humanoid super robot hovering upright, arms slightly out, ready to fight. The yellow firefly forms the slim torso and the jet pack, with glowing blue thrusters. The pink moth forms four big angular wings on the back. The red mantis forms the head and the arms, heat-blades on the wrists. The blue water-beetle forms the hips and a belly shield. The green weevil forms the lower legs and the drill is a heel spike. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a239bf-1ce9-73b9-bedb-0cdb64630181, rigging 01a24067-31c8-75f5-a075-5b88e089b500",
-      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f8-2c7b-73ce-8aed-21a1160fa403, rigging 01a240f9-7690-71c8-afa9-5e30a5aee0e0",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "voice/director-ef3411e2.mp3",
@@ -1740,34 +1740,34 @@
       "file": "models/combo-siege-shell.glb",
       "use": "model:combo-siege-shell",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Siege Shell form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only two of the robot mechs shown in the reference picture, the blue water-beetle and the green weevil, combine them into one low, heavy siege tank robot on four stubby armoured legs, crouched and braced. The blue water-beetle forms the domed armoured shell over the whole back and the twin water cannons on top. The green weevil forms the body underneath, the four legs, and its long drill snout juts forward as a battering drill. Leave out the red, yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a23a42-8311-75eb-bbee-49c518fc72bc, rigging 01a24067-31ad-714e-b4c9-4c0789d51b8d",
-      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f8-5c02-7207-8b48-1a078a7dbcac, rigging 01a240fa-4cf7-7584-9c1c-349155b16a52",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-ground-knight.glb",
       "use": "model:combo-ground-knight",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the red mantis, the blue water-beetle and the green weevil, combine them into one standing knight robot holding a sword and a shield, feet planted. The green weevil forms both legs and the hips, its drill snout as a spiked knee guard. The red mantis forms the chest, the arms and the helmeted head, one orange heat-blade held out as a long sword. The blue water-beetle forms a big angular shield on the left arm. Leave out the yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a23a42-8446-722a-8c7e-9380f4ffddb8, rigging 01a24067-3187-731d-840c-cd90d45c1ce9",
-      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f8-a21e-7241-9ade-da4fb293a3bd, rigging 01a240fa-3d0c-72a7-b79e-36284ad925da",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-sky-trio.glb",
       "use": "model:combo-sky-trio",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 15000 triangles) + meshy rigging (R16, 2026-12-04); moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Sky Trio form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the blue water-beetle, the yellow firefly and the pink moth, combine them into one flying gunship robot hovering upright with its arms forward. The pink moth forms four big angular wings spread on the back. The yellow firefly forms the slim torso, the head and a blaster in both hands, its blue tesla lamp glowing at the muzzle. The blue water-beetle forms the hips and the lower legs, with thrusters glowing under the feet. Leave out the red and green mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
-      "date": "2026-12-03",
+      "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a23a42-8770-7673-8bc8-1e9f040da554, rigging 01a24067-3191-7502-b766-485cf7421b58",
-      "post": "textures resized to 768 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f8-f8e8-75f2-8963-87f0d2d1f78d, rigging 01a240fa-4bfa-741a-8703-3095a5831c7e",
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "voice/announcer-da395d4c.mp3",
@@ -1786,67 +1786,67 @@
       "file": "models/civ-red.glb",
       "use": "model:civ-red",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-red)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Marco Reyes in street clothes: a 43-year-old Hispanic man, a Mexican-American stuntman and the former red hero of a cancelled 2006 TV show, rugged and fit, short dark hair greying at the temples, a short beard, wearing a worn red canvas work jacket over a grey t-shirt, dark jeans, knee pads and scuffed stunt boots. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240d8-3df3-7635-aee0-b02933a3d8c5, rigging 01a240d9-396c-7760-95b1-732a20fd490a",
-      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+      "task": "01a240ed-f02c-7769-9b5c-180a19c6df4c, rigging 01a240ef-7e7d-7644-b76b-f1fff8278718",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/civ-blue.glb",
       "use": "model:civ-blue",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-blue)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Ingrid Lundorf in street clothes: an insurance assessor, blonde low bun, navy blazer, white shirt, grey trousers, lanyard and badge, tablet at the hip, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a2405e-55eb-7051-a5cb-71a94a50b99f, rigging 01a24060-477e-703e-9287-c5790c264304",
-      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f5-203d-7111-97c9-f20d29e45980, rigging 01a240f6-284a-77bb-ac9c-363ea09efb97",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/civ-yellow.glb",
       "use": "model:civ-yellow",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-yellow)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Dolly Albright in street clothes: a grown Hispanic woman in her mid-forties, Puerto Rican, a former TV hero who now performs at children's birthday parties, warm and tired face with laugh lines, long dark wavy hair tied up with a yellow scarf, wearing an adult mustard yellow hoodie with a homemade star patch, black leggings, a knee brace on one knee and white sneakers. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240d8-408f-748e-b6f7-73714f08385b, rigging 01a240d9-63b1-726c-b3ad-9eb2b82b0f17",
-      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+      "task": "01a240f5-35ef-768c-95c8-97002164f827, rigging 01a240f6-45f9-74e2-9a75-9c59ab2ae4aa",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/civ-green.glb",
       "use": "model:civ-green",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-green)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Leon Thompson in street clothes: a 46-year-old Black man, a bitter former TV actor, lean, close-cropped greying hair and a short beard, wearing a rumpled olive green overcoat over a sweater, brown trousers and loafers, holding a thick folder of papers under one arm. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240d8-38e1-7460-b547-bec456e248fc, rigging 01a240d9-2f83-7180-937e-909e1aea4d42",
-      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+      "task": "01a240f5-3b26-7740-ac9d-640460b88109, rigging 01a240f6-51f7-701e-96f5-2b64290af2ee",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/civ-pink.glb",
       "use": "model:civ-pink",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton suit model (model:hero-pink)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
       "prompt": "Keisha Moore in street clothes: a 42-year-old Black woman, an executive assistant at a streaming company, poised, shoulder-length natural hair, wearing a tailored rose pink suit jacket, black top, black trousers and low heels, a torn lanyard around her neck and a phone in one hand. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240d8-3bef-73b6-99fa-37662add7976, rigging 01a240d9-3297-754b-903f-bb95581eb9f3",
-      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped, weights stored as bytes (scripts/shrink-glb.py); recast on 4 Dec (owner request)"
+      "task": "01a240f5-3656-7331-86c3-5603895b1e7c, rigging 01a240f6-43b6-7710-8733-a828d3510fb1",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/achrom.glb",
       "use": "model:achrom",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured, 12000 triangles) + meshy rigging; moves borrowed at load from the same-skeleton Solvent model (model:laugh-track)",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
       "prompt": "Lord Achrom, the owner-locked villain (concepts-v6/villain-locked.png, front view cropped), turned into a collector toy render with fal-ai/flux-pro/kontext on the owner's fal account: cracked white porcelain mask with glowing violet eyes, spiky horn-like silver headpiece, purple hood and robes, ornate silver chest and shoulder armour, one hooked staff with a dark violet crystal, plain light grey background.",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a2405e-5053-7390-81c1-9f9bfc60c447, rigging 01a24060-46e4-7351-b676-6a56ab266d44",
-      "post": "textures resized to 1024 and re-encoded as JPEG, tangents dropped (no normal maps), skin weights stored as bytes (scripts/shrink-glb.py)"
+      "task": "01a240f5-f4d7-7626-ba73-9c133e80bc67, rigging 01a240f6-f07c-701c-bfbb-56cb682c501f",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "voice/priya-bdd3f2bf.mp3",
@@ -1934,6 +1934,17 @@
       "ownAccount": true,
       "task": "01a22bd6-bf68-77a3-8605-5ba2303f385d, rigging 01a22be9-d390-77a2-b74a-c281e60eb144, animation 01a22bf9-48bf-778a-9de6-ba75deede829",
       "post": "scripts/clips-glb.py: meshes, materials and textures dropped, the meshopt-compressed clips kept as they were"
+    },
+    {
+      "file": "models/royce.glb",
+      "use": "model:royce",
+      "provider": "meshy",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18, 2026-12-04); moves borrowed at load from clips:hero",
+      "prompt": "Royce Myers, a 62-year-old television executive, head of content at a streaming company, tall and lean, neatly combed silver hair, clean-shaven, a confident thin smile, wearing a sharp dark navy three-piece suit, crisp white shirt, gold silk tie, a long charcoal wool overcoat worn open, polished black oxford shoes, a slim gold watch. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a24100-9e9b-7247-825e-aa3431031f02, rigging 01a24102-2e7d-7213-b596-a86f91ab8758",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     }
   ]
 }
