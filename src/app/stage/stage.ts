@@ -13,6 +13,7 @@ import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { FLIES, dockingMechs, formFor } from '../view/mechs';
 import { audio } from '../audio';
+import { Sparks, finisherPace, sparkCount } from './juice';
 import { dressBattle, dressCity, surface } from './dressing';
 
 /**
@@ -89,6 +90,11 @@ export class Stage {
   speed = 1;
   /** R7.13: show held frames with a hand-set wobble (the Stop-motion look setting). */
   stopMotion = true;
+  /** R21: less motion (the setting or the system's): no camera kicks, flashes, punch-ins or slow finisher, and fewer sparks. */
+  reduced = false;
+  /** R21: sparks where blows land, one pooled cloud in the scene (not the world, which is cleared per phase). */
+  private readonly sparks = new Sparks();
+  private sparkSeed = 0;
   private shownFrame = -1;
   private readonly onResize = () => this.resize();
   /** R8.8: the board of a grid fight, its squads, and what the tiles show. */
@@ -118,6 +124,7 @@ export class Stage {
     this.scene.background = new THREE.Color(0x0b0b12);
     this.scene.fog = new THREE.Fog(0x0b0b12, 18, 60);
     this.scene.add(this.world);
+    this.scene.add(this.sparks.points);
     this.scene.add(new THREE.HemisphereLight(0xcfd6ff, 0x20202a, 1.1));
     const key = new THREE.DirectionalLight(0xffffff, 1.6);
     key.position.set(4, 8, 6);
@@ -184,6 +191,7 @@ export class Stage {
 
   private clear(): void {
     this.tweens = [];
+    this.sparks.reset();
     this.backdrop(0x0b0b12, 18, 60);
     this.world.traverse((o) => {
       if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
@@ -847,6 +855,7 @@ export class Stage {
     }
     const dt = Math.min(0.05, Math.max(0, (t - this.lastT) / 1000)) * this.speed;
     this.lastT = t;
+    this.sparks.update(dt);
     this.bricks?.update(performance.now(), dt);
     this.block?.update(performance.now(), dt);
     stepWalks(this.world, dt);
@@ -886,9 +895,23 @@ export class Stage {
     el.style.animationDuration = `${900 / this.speed}ms`;
     this.overlay.appendChild(el);
     setTimeout(() => el.remove(), 1000 / this.speed);
+    this.sparkFor(at, text, colour);
+  }
+
+  /** R21: a number that floats up is a blow landing (or a rescue, a chain): sparks fly from just under it, more for a bigger hit. */
+  private sparkFor(at: THREE.Vector3, text: string, colour: string): void {
+    const dmg = /-(\d+)/.exec(text);
+    const cheer = text.endsWith('!');
+    if (!dmg && !cheer) return;
+    const giant = this.mode === 'giant';
+    const from = at.clone().add(new THREE.Vector3(0, giant ? -2.4 : -0.9, 0));
+    const n = sparkCount(dmg ? Number(dmg[1]) : 14, this.reduced);
+    this.sparks.sizeFor(giant);
+    this.sparks.burst(from, colour, n, giant ? 2.6 : 1, (this.sparkSeed += 17));
   }
 
   private flashScreen(colour: string): void {
+    if (this.reduced) return;
     const el = document.createElement('div');
     el.className = 'rr-flash';
     el.style.background = colour;
@@ -946,6 +969,7 @@ export class Stage {
   /** R14: the stage holds still for a moment as a blow lands, and the camera kicks. */
   private hitStop(ms = 70): void {
     this.freezeUntil = performance.now() + ms / this.speed;
+    if (this.reduced) return;
     const cam = this.camera.position.clone();
     const dx = 0.06;
     void this.tween(200, (k) => {
@@ -1001,9 +1025,51 @@ export class Stage {
   /** Plays cues one after another. Resolves when the last one ends. */
   async play(cues: readonly Cue[]): Promise<void> {
     for (const group of playGroups(cues)) {
-      if (group.length === 1) await this.playOne(group[0]!);
+      if (group.length === 1 && (group[0]!.kind === 'finale' || group[0]!.kind === 'titan-finisher')) await this.finisher(group[0]!);
+      else if (group.length === 1) await this.playOne(group[0]!);
       else await this.aimLands(group);
+      if (group[0]!.kind === 'won') this.confetti();
     }
+  }
+
+  /** R21: the finisher plays slow, with the camera leaning in on the monster, then both come back. */
+  private async finisher(cue: Cue): Promise<void> {
+    const pace = finisherPace(this.reduced);
+    const speed = this.speed;
+    const home = this.camera.position.clone();
+    const facing = this.camera.quaternion.clone();
+    const look = this.monsterTop().add(new THREE.Vector3(0, this.mode === 'giant' ? -2 : -0.8, 0));
+    const close = home.clone().lerp(look, this.reduced ? 0 : 0.28);
+    if (!this.reduced) {
+      void this.tween(420, (k) => {
+        this.camera.position.lerpVectors(home, close, ease(k));
+        this.camera.lookAt(look.x, look.y, look.z);
+      });
+    }
+    this.speed = speed * pace;
+    try {
+      await this.playOne(cue);
+    } finally {
+      this.speed = speed;
+    }
+    if (!this.reduced) {
+      const now = this.camera.position.clone();
+      const turned = this.camera.quaternion.clone();
+      await this.tween(500, (k) => {
+        this.camera.position.lerpVectors(now, home, ease(k));
+        this.camera.quaternion.slerpQuaternions(turned, facing, ease(k));
+      });
+    }
+    this.camera.position.copy(home);
+    this.camera.quaternion.copy(facing);
+  }
+
+  /** R21: a win throws the crew's colours up from the monster's mark. */
+  private confetti(): void {
+    const at = this.monster?.position.clone() ?? new THREE.Vector3();
+    at.y += this.mode === 'giant' ? 4 : 1.4;
+    this.sparks.sizeFor(this.mode === 'giant');
+    [0xe63946, 0x2f6fde, 0xf4c430, 0x2fa84f, 0xee6fb0].forEach((c, i) => this.sparks.burst(at, c, this.reduced ? 6 : 18, this.mode === 'giant' ? 3 : 1.4, (this.sparkSeed += 31) + i));
   }
 
   /** R8.10: the hits of one shown aim land together: the monster slams down on its tiles and every hero in them flinches at once. */
