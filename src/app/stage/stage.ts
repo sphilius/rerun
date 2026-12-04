@@ -283,7 +283,7 @@ export class Stage {
     this.camera.position.set(0.8, 10.4, 10.6);
     this.camera.lookAt(0.8, 0, 1.6);
     const dressed = dressBattle(this.world, set.id);
-    this.backdrop(dressed.fog, 20, 48);
+    this.backdrop(dressed.fog, dressed.near ?? 20, dressed.far ?? 48);
     this.board = new BoardView(set, { floor: dressed.floor, crate: surface('wood', 0x8a6a40), scaffold: surface('metal', 0x5a6474) });
     this.world.add(this.board.group);
     this.heroes = COLOURS.map(() => null);

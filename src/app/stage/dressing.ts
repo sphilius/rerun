@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * R20.5: set dressing shared by the fights and the cutscenes. Everything is
@@ -269,11 +270,11 @@ export function halo(x: number, y: number, z: number, colour: number, size: numb
 }
 
 /** A soft cone of stage light from a rig, additive so it reads as haze. */
-export function lightCone(world: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, colour: number, radius = 1.6): void {
+export function lightCone(world: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, colour: number, radius = 1.6, opacity = 0.07): void {
   const len = from.distanceTo(to);
   const geo = new THREE.ConeGeometry(radius, len, 24, 1, true);
   geo.translate(0, -len / 2, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   m.position.copy(from);
   m.lookAt(to);
   m.rotateX(-Math.PI / 2);
@@ -328,7 +329,7 @@ export function bunting(world: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector
 }
 
 /** The battle sets (src/sim/battle/grid.ts SETS) dressed round the board, which spans about ±4.5 in x and z. */
-export function dressBattle(world: THREE.Object3D, setId: string): { floor: THREE.Texture; fog: number } {
+export function dressBattle(world: THREE.Object3D, setId: string): { floor: THREE.Texture; fog: number; near?: number; far?: number } {
   const look = new THREE.Vector3(0, 0, 0);
   apron(world, { backlot: 0xf4c430, lobby: 0x9cc4ff, garden: 0xe8e2d0 }[setId] ?? 0xb45be0);
   switch (setId) {
@@ -404,30 +405,230 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
       return { floor: floorOf('grass', 0x3b6b38, 1), fog: 0x1a2030 };
     }
     case 'stage4':
-    default: {
-      ground(world, 'studio', 0x24222a, 40);
-      backdrop(world, 0xb45be0, 32, 24, -1, 5);
-      for (let r = 0; r < 5; r++) {
-        const bench = new THREE.Mesh(new THREE.BoxGeometry(16, 0.45, 1), std({ color: 0x33303c }));
-        bench.position.set(0, 0.25 + r * 0.5, -7 - r * 1);
-        world.add(bench);
-      }
-      const truss = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 0.3), std({ color: 0x3a3a44, metalness: 0.7, map: surface('metal', 0x55555f) }));
-      truss.position.set(0, 7, 0);
-      world.add(truss);
-      [-6, -2, 2, 6].forEach((x, i) => {
-        const can = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 12), std({ color: 0x111114, metalness: 0.5 }));
-        can.position.set(x, 6.7, 0);
-        world.add(can);
-        lightCone(world, new THREE.Vector3(x, 6.6, 0), new THREE.Vector3(x * 0.4, 0, (i % 2) * 2 - 1), [0xffe2b0, 0xb45be0, 0x9cc4ff, 0xffe2b0][i]!, 1.7);
-      });
-      studioCamera(world, -6.8, 6.5, look);
-      studioCamera(world, 6.8, 6, look);
-      crate(world, -6.4, -1, 1.1);
-      crate(world, 6.6, -4, 0.8);
-      return { floor: floorOf('studio', 0x2c2a33, 1), fog: 0x0b0b12 };
-    }
+    default:
+      return dressStage4(world, look);
   }
+}
+
+/** R23: Stage 4's plum haze: the fog colour and range, thick enough to swallow the audience's faces but not the board. */
+export const STAGE4_FOG = { colour: 0x1d1126, near: 11, far: 30 } as const;
+
+/**
+ * R23: Stage 4 as the owner's A2 concept: a black studio with a peeling
+ * painted skyline flat braced with planks behind the heroes, an ON AIR box
+ * on wires, two gel trusses, cameras on tripods, and bleachers of the
+ * vanished 2006 audience (dark silhouettes, faint eye glints) at both ends,
+ * all sunk in plum haze. Unlit or Lambert, merged into a few draw calls.
+ */
+function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE.Texture; fog: number; near: number; far: number } {
+  ground(world, 'studio', 0x1a1620, 60);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(19, 19, 16, 32, 1, true), new THREE.MeshBasicMaterial({ map: studioWall(), side: THREE.BackSide }));
+  wall.position.y = 7.5;
+  world.add(wall);
+  const flat = new THREE.Mesh(new THREE.PlaneGeometry(11, 5.2), new THREE.MeshBasicMaterial({ map: peelingFlat(), color: 0xc4c6d4, fog: false }));
+  flat.position.set(0, 2.9, 11.2);
+  flat.rotation.y = Math.PI;
+  world.add(flat);
+  const wood = std({ map: surface('wood', 0x7a5a36) });
+  ([[0.6, 2.9, 0.22, 5.6, 0], [-4.4, 4.8, 0.2, 2.8, 0.9], [4.4, 4.8, 0.2, 2.8, -0.9], [-5.6, 2.9, 0.22, 5.6, 0], [5.6, 2.9, 0.22, 5.6, 0]] as const).forEach(([x, y, w, h, r]) => {
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), wood);
+    plank.position.set(x, y, 11.1);
+    plank.rotation.z = r;
+    world.add(plank);
+  });
+  const box = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 0.4), std({ color: 0x17131a }));
+  box.position.set(0, 6.15, 10.4);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.66), new THREE.MeshBasicMaterial({ map: onAir(), fog: false }));
+  face.position.set(0, 6.15, 10.19);
+  face.rotation.y = Math.PI;
+  world.add(box, face, halo(0, 6.15, 10.0, 0xff3a2a, 2.6));
+  [-0.9, 0.9].forEach((x) => {
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.4, 4), std({ color: 0x111114 }));
+    wire.position.set(x, 7.75, 10.4);
+    world.add(wire);
+  });
+  const gels = [0xb45be0, 0xffb07a, 0xffe58a, 0x6fe08a, 0xd67cff, 0xff5a6a, 0xffd36a, 0x7af0a0, 0x9cc4ff];
+  ([[-1, -7.5, -1.5], [1, 1.5, 7.5]] as const).forEach(([side, x0, x1]) => {
+    const truss = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0) + 0.6, 0.28, 0.28), std({ color: 0x2c2c34, map: surface('metal', 0x4a4a54) }));
+    truss.position.set((x0 + x1) / 2, 7.2 - (side < 0 ? 0 : 0.15), 10.4);
+    truss.rotation.z = side * 0.06;
+    world.add(truss);
+    for (let i = 0; i < 4; i++) {
+      const x = x0 + ((x1 - x0) * (i + 0.5)) / 4;
+      const c = gels[(i + (side > 0 ? 4 : 0)) % gels.length]!;
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.42, 10), std({ color: 0x0e0e12 }));
+      can.position.set(x, 6.85, 10.2);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.2, 14), new THREE.MeshBasicMaterial({ color: c, fog: false }));
+      lens.position.set(x, 6.8, 9.97);
+      lens.rotation.y = Math.PI;
+      world.add(can, lens, halo(x, 6.8, 9.8, c, 1.4));
+      if (i % 2) lightCone(world, new THREE.Vector3(x, 6.7, 10), new THREE.Vector3(x * 0.5, 0, 1.5), c, 1.3, 0.035);
+    }
+  });
+  [-6, -2, 2, 6].forEach((x, i) => {
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 12), std({ color: 0x111114 }));
+    can.position.set(x, 6.7, -1);
+    world.add(can);
+    if (i % 2) lightCone(world, new THREE.Vector3(x, 6.6, -1), new THREE.Vector3(x * 0.4, 0, -1), [0xffe2b0, 0xb45be0, 0x9cc4ff, 0xffe2b0][i]!, 1.5, 0.04);
+  });
+  studioCamera(world, -6.8, 9.4, look);
+  studioCamera(world, 2.6, 9.6, look);
+  studioCamera(world, 7.6, 9.8, look);
+  studioCamera(world, -6.8, -6.2, look);
+  bleachers(world, [
+    { x: -10.2, z: 8.4, w: 6.5, rows: 5, yaw: Math.PI * 0.82 },
+    { x: 10.2, z: 8.4, w: 6.5, rows: 5, yaw: -Math.PI * 0.82 },
+    { x: 0, z: -8, w: 17, rows: 5, yaw: 0 },
+  ]);
+  crate(world, -6.4, -1, 1.1);
+  crate(world, 6.6, -4, 0.8);
+  [[-9, 1.2, 10.4], [9, 1.2, 10.4], [-6, 1, -8.5], [6, 1, -8.5], [0, 1, 10.8]].forEach(([x, y, z]) => world.add(halo(x!, y!, z!, 0x4a2860, 11)));
+  return { floor: floorOf('studio', 0x2c2a33, 1), fog: STAGE4_FOG.colour, near: STAGE4_FOG.near, far: STAGE4_FOG.far };
+}
+
+/** R23: rows of seats stepping up and away from the stage, each filled with the lost audience. */
+function bleachers(world: THREE.Object3D, banks: readonly { x: number; z: number; w: number; rows: number; yaw: number }[]): void {
+  const seats: THREE.BufferGeometry[] = [];
+  const bodies: THREE.BufferGeometry[] = [];
+  const eyes: THREE.BufferGeometry[] = [];
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const one = new THREE.Vector3(1, 1, 1);
+  banks.forEach((b, bi) => {
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.yaw);
+    const at = (lx: number, y: number, lz: number) => new THREE.Vector3(lx, y, lz).applyQuaternion(turn).add(new THREE.Vector3(b.x, 0, b.z));
+    for (let r = 0; r < b.rows; r++) {
+      const step = new THREE.BoxGeometry(b.w, 0.5 + r * 0.55, 0.9);
+      m.compose(at(0, (0.5 + r * 0.55) / 2, -r * 0.9), turn, one);
+      seats.push(step.applyMatrix4(m));
+      const n = Math.floor(b.w / 0.62);
+      for (let i = 0; i < n; i++) {
+        if (hash(bi * 997 + r * 61 + i) < 0.12) continue;
+        const lx = -b.w / 2 + 0.31 + i * 0.62 + (hash(i * 7 + r) - 0.5) * 0.12;
+        const seat = 0.5 + r * 0.55;
+        const tall = 0.95 + hash(i * 13 + r * 5 + bi) * 0.2;
+        const lean = (hash(i * 3 + r * 11 + bi) - 0.5) * 0.25;
+        q.copy(turn).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), lean));
+        const torso = new THREE.CapsuleGeometry(0.2, tall * 0.45, 3, 8);
+        m.compose(at(lx, seat + tall * 0.42, -r * 0.9 - 0.1), q, one);
+        bodies.push(torso.applyMatrix4(m));
+        const head = new THREE.SphereGeometry(0.16, 10, 8);
+        const hp = at(lx, seat + tall * 0.42 + tall * 0.42 + 0.14, -r * 0.9 - 0.1);
+        m.compose(hp, q, new THREE.Vector3(0.92, 1.1, 0.95));
+        bodies.push(head.applyMatrix4(m));
+        [-0.055, 0.055].forEach((ex) => {
+          const eye = new THREE.CircleGeometry(0.022, 6);
+          const fwd = new THREE.Vector3(ex, -0.01, 0.152).applyQuaternion(q);
+          m.compose(hp.clone().add(fwd), q, one);
+          eyes.push(eye.applyMatrix4(m));
+        });
+      }
+    }
+  });
+  world.add(
+    new THREE.Mesh(mergeGeometries(seats), std({ color: 0x241f2c })),
+    new THREE.Mesh(mergeGeometries(bodies), new THREE.MeshBasicMaterial({ color: 0x07050a })),
+    new THREE.Mesh(mergeGeometries(eyes), new THREE.MeshBasicMaterial({ color: 0x9a8cb8 })),
+  );
+}
+
+/** R23: a black studio wall: soft panels, a few hanging cables and rails, darker toward the top. */
+function studioWall(): THREE.CanvasTexture {
+  return painted('studio-wall', 2048, 512, (g, w, h) => {
+    const v = g.createLinearGradient(0, 0, 0, h);
+    v.addColorStop(0, '#050407');
+    v.addColorStop(0.7, '#141018');
+    v.addColorStop(1, '#1a1420');
+    g.fillStyle = v;
+    g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 64) {
+      g.fillStyle = `rgba(255,255,255,${0.02 + hash(x) * 0.03})`;
+      g.fillRect(x, 0, 2, h);
+    }
+    g.fillStyle = 'rgba(0,0,0,0.5)';
+    g.fillRect(0, h * 0.18, w, 6);
+    for (let i = 0; i < 18; i++) {
+      g.strokeStyle = 'rgba(0,0,0,0.7)';
+      g.lineWidth = 2;
+      const x = hash(i * 19) * w;
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.quadraticCurveTo(x + 20, h * 0.4, x + (hash(i) - 0.5) * 30, h * (0.4 + hash(i * 5) * 0.4));
+      g.stroke();
+    }
+  });
+}
+
+/** R23: the old show's painted backdrop: a pale day skyline on canvas, the paint peeling and stained, edges gone dark. */
+function peelingFlat(): THREE.CanvasTexture {
+  return painted('peeling-flat', 1024, 512, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#6f8aa0');
+    sky.addColorStop(1, '#b7c3c8');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9; i++) {
+      g.fillStyle = 'rgba(235,238,240,0.35)';
+      g.beginPath();
+      g.ellipse(hash(i * 3) * w, 40 + hash(i * 5) * 140, 60 + hash(i) * 90, 18 + hash(i * 7) * 16, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    let x = 30;
+    for (let i = 0; x < w - 30; i++) {
+      const bw = 50 + hash(i + 40) * 80;
+      const bh = 120 + hash(i * 9 + 2) * 230;
+      g.fillStyle = ['#56677a', '#62717f', '#4c5b6c'][i % 3]!;
+      g.fillRect(x, h - bh, bw, bh);
+      if (hash(i * 23) > 0.7) {
+        g.beginPath();
+        g.moveTo(x + bw * 0.3, h - bh);
+        g.lineTo(x + bw * 0.5, h - bh - 60);
+        g.lineTo(x + bw * 0.7, h - bh);
+        g.fill();
+      }
+      g.fillStyle = 'rgba(30,38,48,0.55)';
+      for (let wy = h - bh + 14; wy < h - 10; wy += 18) for (let wx = x + 7; wx < x + bw - 10; wx += 13) g.fillRect(wx, wy, 6, 9);
+      x += bw + 8 + hash(i * 31) * 30;
+    }
+    for (let i = 0; i < 40; i++) {
+      const px = hash(i * 41 + 3) * w;
+      const py = hash(i * 43 + 9) * h;
+      const r = 8 + hash(i * 47) * 34;
+      g.fillStyle = hash(i * 53) > 0.5 ? 'rgba(226,218,198,0.95)' : 'rgba(120,110,96,0.6)';
+      g.beginPath();
+      for (let k = 0; k < 9; k++) {
+        const a = (k / 9) * Math.PI * 2;
+        const rr = r * (0.5 + hash(i * 59 + k) * 0.7);
+        g.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.7);
+      }
+      g.fill();
+    }
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = 'rgba(60,52,44,0.25)';
+      const sx = hash(i * 61) * w;
+      g.fillRect(sx, hash(i * 67) * h * 0.5, 3 + hash(i) * 4, 40 + hash(i * 71) * 140);
+    }
+    const edge = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.62);
+    edge.addColorStop(0, 'rgba(0,0,0,0)');
+    edge.addColorStop(1, 'rgba(20,12,24,0.7)');
+    g.fillStyle = edge;
+    g.fillRect(0, 0, w, h);
+  });
+}
+
+/** R23: the ON AIR box's lit face. */
+function onAir(): THREE.CanvasTexture {
+  return painted('on-air', 512, 160, (g, w, h) => {
+    g.fillStyle = '#1a0c0c';
+    g.fillRect(0, 0, w, h);
+    g.font = '900 104px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.shadowColor = '#ff2a1a';
+    g.shadowBlur = 28;
+    g.fillStyle = '#ff5a40';
+    g.fillText('ON AIR', w / 2, h / 2 + 6);
+  });
 }
 
 /** The giant fight's city: a painted skyline, towers with lit windows near and far, a road with markings, streetlamps. */
