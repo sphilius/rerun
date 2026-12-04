@@ -31,6 +31,8 @@ let film: FilmHook | null = null;
 export function setFilmHook(hook: FilmHook | null): void {
   film = hook;
 }
+/** R19: the stage last made, for the film build to play cues on directly. */
+export let filmStage: Stage | null = null;
 
 const STREET = 0x5d6270;
 const FOAM = [0xf3b3b3, 0xb3cdf3, 0xf3e2a6, 0xb3e3bf, 0xf3c3dc];
@@ -121,6 +123,7 @@ export class Stage {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.className = 'rr-canvas';
     root.prepend(this.renderer.domElement);
+    filmStage = this;
     this.scene.background = new THREE.Color(0x0b0b12);
     this.scene.fog = new THREE.Fog(0x0b0b12, 18, 60);
     this.scene.add(this.world);
@@ -171,6 +174,18 @@ export class Stage {
       o.position.z = k.z;
       o.rotation.y = k.ry;
     });
+  }
+
+  /** R19: where the film build's camera can aim: each hero by colour index (`hero:0`), the monster, the titan and the building, now. */
+  filmMarks(): Record<string, THREE.Vector3> {
+    const out: Record<string, THREE.Vector3> = {};
+    this.heroes.forEach((r) => {
+      if (r) out[`hero:${r.colour}`] = r.group.position.clone();
+    });
+    if (this.monster) out.monster = this.monster.position.clone();
+    if (this.titan) out.titan = this.titan.position.clone();
+    if (this.building) out.building = this.building.position.clone();
+    return out;
   }
 
   dispose(): void {
@@ -968,6 +983,7 @@ export class Stage {
 
   /** R14: the stage holds still for a moment as a blow lands, and the camera kicks. */
   private hitStop(ms = 70): void {
+    if (film) return;
     this.freezeUntil = performance.now() + ms / this.speed;
     if (this.reduced) return;
     const cam = this.camera.position.clone();

@@ -355,6 +355,7 @@ Owner-approved plan (second-game/trailer/plan/PLAN.md): 30 to 45 s cut to the th
 | Item | What | Status |
 | --- | --- | --- |
 | R19.1 | The film build behind `?film=<shot>` (`src/app/film.ts`): one shot of the real game on the real stage with the HUD hidden, the stop-motion look and the dynamic resolution off, a scripted camera every frame (`setFilmHook` in the stage) and scripted inputs at set times; a 3D extruded title for the end. `scripts/film-capture.mjs` steps the page clock 1/60 s at a time and saves every frame, at any window size. First use: the itch cover and banner (all five suited, over Solvent's shoulder) | Done |
+| R19.2 | The trailer's shots in the film build: the stage exposes the last stage made (`filmStage`) and where each hero, the monster, the titan and the building stand (`filmMarks`), so a shot's camera aims at them; no hit-stop in film takes, so a slow span never freezes; the trailer's shot list in `SHOTS` | Done |
 <!-- r19-rows -->
 
 ## Batch R22: posing (branch `r22-posing`, cut from `r19-trailer` at eaba1ac, started 2026-12-04)
