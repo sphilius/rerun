@@ -10,7 +10,7 @@ import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, Ph
  * an existing episode replay, once codes are out in the world (from the first
  * OpenGame upload in R3). The golden episode test fails first as a reminder.
  */
-export const EPISODE_VERSION = 5;
+export const EPISODE_VERSION = 6;
 
 const RETRY: RetryInput = { retry: true };
 const NEXT: NextInput = { next: true };

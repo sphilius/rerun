@@ -22,7 +22,6 @@ export const FINALE_PART_ONE: EpisodeScript = {
         { who: 'bea', text: 'Show me my sister first.' },
         { who: 'caption', text: 'He turns a monitor toward her. A Greyling in a child\'s party dress sits in a grey room, porcelain face set in a frozen laugh, swinging her feet.' },
         { who: 'vance', text: 'Front row. She has the best seat in the house.' },
-        { who: 'caption', text: 'Keisha walks out. She does not look back. The red light comes on, and in the glass, the mask does not blink.' },
         { who: 'achrom', text: 'The finale, at last. No cancellations this time. And when it ends, it ends in fire and ash. There\'s no escaping it.' },
       ],
     },
@@ -31,9 +30,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 2,
       art: 'stage4-reruns',
       lines: [
-        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot is playing Chroma Crew! at once, the Pilot, the party, the lobby, over and over, and the colour is gone from everything outside the stage door.' },
-        { who: 'sunny', text: 'The whole street is grey, Cal. The whole street.' },
-        { who: 'caption', text: 'The Greylings walk out of the reruns and fill the bleachers, watching, more of them than ever. Four heroes. A fifth suit hangs on the rail.' },
+        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot plays Chroma Crew! at once, over and over, and the colour is gone from everything outside. Greylings fill the bleachers, watching. Four heroes. A fifth suit hangs on the rail.' },
       ],
     },
     {
@@ -43,7 +40,6 @@ export const FINALE_PART_ONE: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'The monitors pull together into a serpent-man with two trailing tails, stitched out of every frame the season ever aired. The last shard glows in his chest.' },
         { who: 'monster', text: 'Again. And again. And again.' },
-        { who: 'priya', text: 'It moves like us. It moves exactly like us.' },
         { who: 'dex', text: 'Then do something we have never done.' },
       ],
     },
@@ -62,8 +58,6 @@ export const FINALE_PART_ONE: EpisodeScript = {
       art: 'garage-five',
       lines: [
         { who: 'theo', text: 'Keep the twenty percent. Put it in the robot. Those settlements were people.' },
-        { who: 'sunny', text: 'Leon Thompson, turning down money. On camera.' },
-        { who: 'theo', text: 'Do not make it a thing.' },
         { who: 'caption', text: 'A pink moth unfolds over the lot. Mantis, Whirligig, Firefly, Weevil and Moth lock together into the real Chroma Colossus for the first time, five seats, five of them.' },
       ],
     },
@@ -74,7 +68,6 @@ export const FINALE_PART_ONE: EpisodeScript = {
       art: 'mast',
       lines: [
         { who: 'caption', text: 'Loopwyrm is down. Its shard streaks straight to the top of Evermore tower. On every screen in the city, Royce Myers\'s face cracks like porcelain, and the mask underneath closes, whole again.' },
-        { who: 'caption', text: 'To be continued.' },
       ],
     },
     {
@@ -95,8 +88,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       chapter: 'Loopwyrm',
       intro: [
         { who: 'dex', text: 'Shine bright!' },
-        { who: 'caption', text: 'Loopwyrm has your best runs from episodes 1 to 3 on its reel. A mix on its reel is a rerun: half ratings, and no flair as the final blow.' },
-        { who: 'caption', text: 'Every third round it plays a clip of one back at the whole team. Show it a mix it has not seen first, and the clip jams. Then it learns that one too.' },
+        { who: 'caption', text: 'Loopwyrm has your best mixes from episodes 1 to 3 on its reel: a rerun pays half. Every third round it plays one back at the team, unless you show it a mix it has not seen first.' },
       ],
     },
     { scene: 'grow' },
@@ -106,8 +98,6 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 7,
       intro: [
         { who: 'caption', text: 'The broadcast mast is right behind it. If it falls, it falls on the city.' },
-        { who: 'bea', text: 'I have never done this part.' },
-        { who: 'dex', text: 'Nobody gets hurt. That is the whole part.' },
       ],
     },
     { scene: 'to-be-continued' },
@@ -117,7 +107,6 @@ export const FINALE_PART_ONE: EpisodeScript = {
     4: [
       { who: 'caption', text: 'The studio doors bang open. Keisha Moore, lanyard torn off, the pink morpher in her hand.' },
       { who: 'bea', text: 'He has my sister, Cal. He has all of them.' },
-      { who: 'dex', text: 'Then let us go and get them.' },
       { who: 'bea', text: 'Shine bright!' },
     ],
   },

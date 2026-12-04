@@ -104,7 +104,7 @@ export const FIGHTS: Record<string, FightDef> = {
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(200, 3), MAX_ROUNDS, undefined, { set: 'stage4' }),
   /** Episode 4 (R6): all five for the first time; Keisha runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
   rerun: {
-    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(155, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: [4, 5], shards: [tileAt(4, 3)] }),
+    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(110, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: [4], shards: [tileAt(4, 3)] }),
     reel: ['violet', 'sunburst', 'seafoam'],
   },
 };
