@@ -19,6 +19,8 @@ import { endingLine, isLastAired, seasonSummary } from './view/season';
 import { budgetLine, nextGarageGiant, preparedFit } from './view/garage';
 import { shareLink } from '../director/link';
 import { playColdOpen } from './coldOpen';
+import { cutsceneStage } from './stage/cutscene';
+import { suitedIn } from './view/shots';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -260,11 +262,18 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
   skip.className = 'rr-s-skip';
   skip.textContent = 'Skip scene (S)';
   card.append(where, box, skip);
+  // R17.3: the scene plays on a set with its speakers, the camera on each line's shot; the card is the fallback.
+  const staged = scene.lines.length ? cutsceneStage() : null;
+  if (staged) {
+    card.classList.add('rr-staged');
+    staged.open(card, scene, script?.episode ?? '', script ? suitedIn(script, scene.id) : false);
+  }
   return new Promise((resolve, reject) => {
     let i = 0;
     const cleanup = () => {
       window.removeEventListener('keydown', onKey);
       audio.hush();
+      staged?.close();
       card.remove();
     };
     const off = onAbort(session?.signal, () => {
@@ -283,6 +292,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       if (line.who !== 'caption') box.appendChild(text('rr-who', speakerName(script, line.who)));
       box.appendChild(text(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
       box.appendChild(text('rr-more', 'Click or Enter'));
+      staged?.line(i);
       if (script) void audio.say(voiceUse(script.episode, line));
     };
     let line = stopwatch('line');
@@ -499,6 +509,16 @@ function ensureStyles(): void {
 .rr-t-go { font-size: 14px; opacity: 0.75; animation: rr-blink 1.6s infinite; }
 @keyframes rr-blink { 50% { opacity: 0.3; } }
 .rr-scene { justify-content: flex-end; padding-bottom: 10vh; }
+.rr-staged { background: #000 !important; }
+.rr-staged > .rr-s-box { position: relative; z-index: 1; }
+.rr-staged > .rr-s-where, .rr-staged > .rr-s-skip { z-index: 2; }
+.rr-cut-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.rr-staged::before, .rr-staged::after { content: ''; position: absolute; left: 0; right: 0; height: 7vh; background: #000; z-index: 1; pointer-events: none; animation: rr-bars 0.5s ease-out both; }
+.rr-staged::before { top: 0; transform-origin: top; }
+.rr-staged::after { bottom: 0; transform-origin: bottom; }
+@keyframes rr-bars { from { transform: scaleY(0); } }
+.rr-staged .rr-s-where { top: calc(7vh + 14px); }
+.rr-staged .rr-s-skip { top: calc(7vh + 10px); }
 .rr-s-where { position: absolute; top: 24px; left: 28px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.8; }
 .rr-s-box { width: min(76vw, 900px); padding: 16px 20px; border-radius: 12px; background: #000000b0; border: 1px solid #ffffff33; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
 .rr-s-box .rr-who { font-weight: 800; color: #f4c430; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }

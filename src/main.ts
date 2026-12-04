@@ -15,6 +15,13 @@ if (params.get('debug') === 'battle') {
   void Promise.all([import('./app/phaseScreen'), import('./sim/episode'), import('./story')]).then(([m, e, s]) =>
     m.runPhasesOnly(root, e.EPISODES.pilot!, s.PILOT, Number.parseInt(params.get('seed') ?? '1', 10) || 1, Number.parseInt(params.get('from') ?? '0', 10) || 0),
   );
+} else if (params.get('debug') === 'scene') {
+  // R17: one story scene on the cutscene stage, again and again: ?debug=scene&ep=pilot&scene=bleachers. For checking shots and for the trailer.
+  void Promise.all([import('./app/episodeFlow'), import('./story')]).then(async ([m, s]) => {
+    const script = s.playableScript(params.get('ep') ?? 'pilot')!;
+    const ids = params.get('scene') ? [params.get('scene')!] : script.scenes.map((x) => x.id);
+    for (;;) for (const id of ids) await m.playScene(root, script.scenes.find((x) => x.id === id)!, undefined, script);
+  });
 } else {
   // Evermore's home screen: plain DOM, drawn at once with no network. Episodes load when chosen.
   void startApp(root);
