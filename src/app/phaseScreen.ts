@@ -11,6 +11,8 @@ import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
 import { dialEffect } from './view/dial';
 import { battleTip, giantTip, type Tip, type TipId } from './view/rehearsal';
+import { reducedMotion } from './stage/juice';
+import { dangerOf } from './view/danger';
 import {
   HERO_KEYS,
   battleCues,
@@ -116,6 +118,8 @@ export class PhaseScreen {
     window.addEventListener('keyup', this.fast);
     this.stage.speed = this.baseSpeed;
     this.stage.stopMotion = loadSave().settings.stopMotion;
+    this.stage.reduced = reducedMotion(loadSave().settings.reducedMotion);
+    this.el.classList.toggle('rr-still', this.stage.reduced);
     if (AUTO_BOT) this.stage.speed = 8;
     if (isWatching()) this.stage.speed = Math.max(2, this.baseSpeed);
   }
@@ -519,7 +523,8 @@ export class PhaseScreen {
       const g = state.giant;
       const def = giantDefFor(phase.giant, g);
       rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + g.ratings)));
-      this.popRatings(rate, g.ratings);
+      this.popRatings(rate, g.ratings, banked);
+      this.el.classList.toggle('rr-danger', g.outcome === 'ongoing' && dangerOf([{ hp: g.titan.hp, maxHp: g.titan.maxHp }]));
       this.top.appendChild(rate);
       this.foe.innerHTML = '';
       this.foe.append(bar(def.monster.name, g.monster.hp, g.monster.maxHp, '#a05bd0'), roundLine(g.round, def.maxRounds));
@@ -537,7 +542,8 @@ export class PhaseScreen {
     const b = state.battle!;
     const fight = (phase as { fight: FightDef }).fight;
     rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + b.ratings)));
-    this.popRatings(rate, b.ratings);
+    this.popRatings(rate, b.ratings, banked);
+    this.el.classList.toggle('rr-danger', b.outcome === 'ongoing' && dangerOf(b.heroes.filter((h) => h.tile !== undefined || !onGrid(b)).filter((h) => !h.down && h.maxHp > 0)));
     this.top.appendChild(rate);
     this.foe.innerHTML = '';
     this.foe.append(bar(fight.monster.name, b.monster.hp, b.monster.maxHp, '#a05bd0'), roundLine(b.round, fight.maxRounds));
@@ -579,11 +585,24 @@ export class PhaseScreen {
   }
 
   /** R15.3: a rise in the ratings since the last draw shows as a "+N" that pops and fades by the number. */
-  private popRatings(rate: HTMLElement, now: number): void {
+  private popRatings(rate: HTMLElement, now: number, banked = 0): void {
     const before = this.ratingsShown;
     this.ratingsShown = now;
     if (before < 0 || now <= before) return;
     rate.classList.add('up');
+    // R21: the number counts up to its new total rather than jumping.
+    const big = rate.querySelector<HTMLElement>('.rr-big');
+    if (big && !this.stage.reduced) {
+      const t0 = performance.now();
+      const ms = Math.min(900, 250 + (now - before) * 12);
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / ms);
+        big.textContent = String(banked + Math.round(before + (now - before) * (1 - (1 - k) ** 3)));
+        if (k < 1 && big.isConnected) requestAnimationFrame(step);
+      };
+      big.textContent = String(banked + before);
+      requestAnimationFrame(step);
+    }
     // The pop lives outside the top bar, which is drawn again on every pick.
     this.pop.textContent = `+${now - before} ratings`;
     this.pop.classList.remove('on');
@@ -750,6 +769,10 @@ function styles(): HTMLStyleElement {
 .rr-speech.on { display: flex; }
 .rr-coach { position: absolute; left: 50%; bottom: clamp(150px, 25vh, 240px); transform: translateX(-50%); max-width: min(80vw, 760px); padding: 10px 18px; border-radius: 10px; background: #0b0a10e6; border: 2px solid #ffd27a; color: #fff6dc; font-weight: 700; font-size: clamp(15px, 1.4vw, 20px); text-align: center; display: none; pointer-events: none; box-shadow: 0 0 24px #ffd27a55; }
 .rr-coach.on { display: block; }
+.rr-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0; transition: opacity 0.4s; background: radial-gradient(ellipse at center, transparent 68%, #c0101a2e 86%, #8a00108c 100%); }
+.rr-screen.rr-danger::after { opacity: 1; animation: rr-throb 1.1s ease-in-out infinite; }
+.rr-screen.rr-still.rr-danger::after { animation: none; opacity: 0.8; }
+@keyframes rr-throb { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 .rr-tip { position: absolute; left: 16px; top: clamp(110px, 18vh, 150px); width: min(340px, 30vw); padding: 12px 14px; border-radius: 10px; background: #0b0a10ee; border: 1px solid #9cc4ff88; border-left: 4px solid #9cc4ff; color: #e8eefc; display: none; flex-direction: column; gap: 6px; z-index: 4; box-shadow: 0 6px 24px #0008; animation: rr-tip-in 0.3s ease-out; }
 .rr-tip.on { display: flex; }
 .rr-tip-who { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #9cc4ff; font-weight: 800; }
