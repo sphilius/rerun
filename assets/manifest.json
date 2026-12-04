@@ -318,11 +318,11 @@
       "file": "models/laugh-track.glb",
       "use": "model:laugh-track",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Solvent: lanky green gecko-man melting like wax, violet crystal on the tail tip. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation VOSDZpQ6FJCFAOv5vQMj, flow D8SNx1ppGJdv7goDOdrO).",
+      "model": "meshy multi-image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
+      "prompt": "Solvent: lanky green gecko-man melting like wax, orange rust mottling, long curled tail with a violet crystal on its tip. Built from front, side and back views cut from an owner-approved collector-toy-render turnaround (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), so the back reads as Solvent and not a slime (R23 cover note).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240f5-fb31-75a4-a316-01429eae2d62, rigging 01a240f7-6cd2-76cc-9fee-02cb625e267e",
+      "task": "01a241a0-c4dd-71c4-85b2-193069f2b6a8, rigging 01a241a2-5f20-7206-a566-bd369cea0ba0",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
@@ -373,55 +373,55 @@
       "file": "models/hero-red.glb",
       "use": "model:hero-red",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Chroma Crew! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
+      "prompt": "Chroma Crew! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), which fixes the twisted legs of the R18 build (R23 cover note).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240ed-efa8-77e9-8c0b-a2a3a59427d5, rigging 01a240ef-49e9-76a3-ac71-5b1d118e03aa",
+      "task": "01a2419c-b11c-7468-87ba-94b348db1709, rigging 01a2419d-b3fc-7272-bf7a-2f3c2c8b81ab",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-blue.glb",
       "use": "model:hero-blue",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Chroma Crew! blue suit: the owner-locked hero suit (Blend A body, Blend C visor) in blue. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
+      "prompt": "Chroma Crew! blue suit: the owner-locked hero suit (Blend A body, Blend C visor) in blue. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), which fixes the twisted legs of the R18 build (R23 cover note).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240f4-6129-7100-b4a9-0c1ea5f19125, rigging 01a240f5-5ccc-733b-8d5c-92a70b78764e",
+      "task": "01a241a0-a686-7167-b217-7c98c7595ff9, rigging 01a241a1-cfc5-7060-99da-fb5a2118aa91",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-yellow.glb",
       "use": "model:hero-yellow",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Chroma Crew! yellow suit: the owner-locked hero suit (Blend A body, Blend C visor) in yellow. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
+      "prompt": "Chroma Crew! yellow suit: the owner-locked hero suit (Blend A body, Blend C visor) in yellow. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), which fixes the twisted legs of the R18 build (R23 cover note).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240f4-6a86-76e6-8446-2512cbd497cd, rigging 01a240f5-6a27-74db-b820-11506c7bf7ee",
+      "task": "01a241a0-b438-747e-8450-25755baf1002, rigging 01a241a1-db1e-75ba-9a31-f3f31023e1df",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-green.glb",
       "use": "model:hero-green",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Chroma Crew! green suit: the owner-locked hero suit (Blend A body, Blend C visor) in green. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
+      "prompt": "Chroma Crew! green suit: the owner-locked hero suit (Blend A body, Blend C visor) in green. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), which fixes the twisted legs of the R18 build (R23 cover note).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240f4-742a-7580-a71e-0704bbda0b14, rigging 01a240f5-6dfd-738d-9157-c840715f5aea",
+      "task": "01a241a0-bbf6-73c1-ad94-9e5bab76a73f, rigging 01a241a1-e166-73c6-a7fd-3be9c30dd5d3",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-pink.glb",
       "use": "model:hero-pink",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Chroma Crew! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. Built from its figure cut from an owner-approved collector-toy-render lineup of the five suits (ElevenLabs gemini-3.1-flash-image, generation nfVXqQTnf7fkhLrP8bLZ, flow D8SNx1ppGJdv7goDOdrO).",
+      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
+      "prompt": "Chroma Crew! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), which fixes the twisted legs of the R18 build (R23 cover note).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a240f4-8ea6-714d-9264-32103421c458, rigging 01a240f5-b230-7059-a907-cec2e905c269",
+      "task": "01a241a0-abf0-7290-8c5f-73d6863982f7, rigging 01a241a1-ce55-7051-81a2-4c436f301cd6",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
@@ -1978,6 +1978,17 @@
       "ownAccount": true,
       "task": "01a24100-9e9b-7247-825e-aa3431031f02, rigging 01a24102-2e7d-7213-b596-a86f91ab8758",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+    },
+    {
+      "file": "models/clips-stance.glb",
+      "use": "clips:stance",
+      "provider": "meshy",
+      "model": "meshy text to motion (prime) retargeted onto the rebuilt hero-red rig",
+      "prompt": "Text to Motion, 4 s each, retargeted with POST /openapi/v1/animations (motion_task_id) onto the R23 hero-red rig 01a2419d-b3fc-7272-bf7a-2f3c2c8b81ab (Solvent's onto the R23 laugh-track rig 01a241a2-5f20-7206-a566-bd369cea0ba0). Stance_Red: 'A confident superhero leader holds a hero pose: feet shoulder width apart, chest facing forward, his left arm extended straight out at shoulder height pointing diagonally forward and to his left with a closed fist, his right fist resting on his right hip, chin up, head turned toward where he points. He holds this pose steadily with subtle breathing.' Stance_Blue (also the base of Stance_Yellow): 'A calm analytical woman stands upright with her legs straight and close together. Her right hand is raised and touches the side of her head beside the temple, as if reading data on a visor, and her left arm is folded across her waist. She holds this pose steadily with subtle breathing and a slight head tilt.' Stance_Green: 'A stubborn veteran stands with his feet planted apart and his arms firmly crossed over his chest, head tilted slightly, unimpressed. He holds this pose steadily with subtle breathing and a small weight shift from one foot to the other.' Stance_Pink: 'A fierce agile fighter holds a low wide martial arts lunge: right leg bent deep forward, left leg stretched straight back, torso upright, left hand raised high and open with the palm forward, right fist pulled back at the waist, ready to spring. She holds this pose steadily with subtle breathing.' Stance_Solvent: 'A lanky creature monster hunches forward with a bent spine, knees bent low, head pushed forward and low, one arm reaching forward with clawed fingers spread, the other arm hanging low, stalking and menacing. He holds this pose with slow creepy swaying and breathing.' The owner's approved personal stances (R23); hand-set turns in CLIP_TWEAKS (src/app/stage/models.ts) bring them to the approved concept.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "text-to-motion 01a241a1-321e-765c-95de-1c735b05f278 (first red), 01a241a1-39e8-724a-b511-99431fb6f655 (blue), 01a241a1-41bb-7260-ac8a-d415d0944d26 (green), 01a241ad-b01b-73f4-bc22-53df0e4dcf08 (red, shipped), 01a241ad-b005-75aa-baca-6dc738eefffa (pink), 01a241ad-afd0-709a-ad8c-93e65fd9d247 (yellow, unused), 01a241ad-b016-725c-a4b3-814ebbd8c7f4 (solvent); animations 01a241a1-86a0-71dc-bab5-3aa92bf16d39, 01a241a1-b4db-738d-8594-d4487b2b99fb, 01a241a1-bc30-7257-9ed7-3526e85e7da6, 01a241ae-03a5-7231-8b8d-78cb1703bdd9, 01a241ae-2cad-777c-beb7-87566f13241f, 01a241ae-592d-7542-ba28-c94fb2ea2ed5, 01a241ae-2b28-71a8-b637-b18d3ef81a44",
+      "post": "scripts/pack-clips.py: skeleton nodes and per clip every bone's turn and the hips' position; meshopt-compressed"
     }
   ]
 }

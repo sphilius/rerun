@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
-import { BoardView, LAMP_CHAIN, LAMP_OPACITY, approach, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
+import { BoardView, LAMP_CHAIN, LAMP_OPACITY, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import type { Cue } from '../view/model';
@@ -31,6 +31,8 @@ let film: FilmHook | null = null;
 export function setFilmHook(hook: FilmHook | null): void {
   film = hook;
 }
+/** R19: the stage last made, for the film build to play cues on directly. */
+export let filmStage: Stage | null = null;
 
 const STREET = 0x5d6270;
 const FOAM = [0xf3b3b3, 0xb3cdf3, 0xf3e2a6, 0xb3e3bf, 0xf3c3dc];
@@ -121,6 +123,7 @@ export class Stage {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.className = 'rr-canvas';
     root.prepend(this.renderer.domElement);
+    filmStage = this;
     this.scene.background = new THREE.Color(0x0b0b12);
     this.scene.fog = new THREE.Fog(0x0b0b12, 18, 60);
     this.scene.add(this.world);
@@ -171,6 +174,34 @@ export class Stage {
       o.position.z = k.z;
       o.rotation.y = k.ry;
     });
+  }
+
+  /** R23: the film build turns a hero (by colour index) to face a set way while a shot holds them. */
+  filmFace(colour: number, yaw: number): void {
+    const rig = this.heroes[colour];
+    if (rig) rig.group.rotation.y = yaw;
+  }
+
+  /** R23: the film build clears set pieces off chosen tiles for a held shot, so nothing stands between the lens and the cast. */
+  filmClearTiles(tiles: readonly number[]): void {
+    this.board?.flatten(tiles);
+  }
+
+  /** R23: the film build turns the monster for a held shot (the cover has Solvent glaring at Marco). */
+  filmFaceMonster(yaw: number): void {
+    if (this.monster) this.monster.rotation.y = yaw;
+  }
+
+  /** R19: where the film build's camera can aim: each hero by colour index (`hero:0`), the monster, the titan and the building, now. */
+  filmMarks(): Record<string, THREE.Vector3> {
+    const out: Record<string, THREE.Vector3> = {};
+    this.heroes.forEach((r) => {
+      if (r) out[`hero:${r.colour}`] = r.group.position.clone();
+    });
+    if (this.monster) out.monster = this.monster.position.clone();
+    if (this.titan) out.titan = this.titan.position.clone();
+    if (this.building) out.building = this.building.position.clone();
+    return out;
   }
 
   dispose(): void {
@@ -262,7 +293,7 @@ export class Stage {
     this.camera.position.set(0.8, 10.4, 10.6);
     this.camera.lookAt(0.8, 0, 1.6);
     const dressed = dressBattle(this.world, set.id);
-    this.backdrop(dressed.fog, 20, 48);
+    this.backdrop(dressed.fog, dressed.near ?? 20, dressed.far ?? 48);
     this.board = new BoardView(set, { floor: dressed.floor, crate: surface('wood', 0x8a6a40), scaffold: surface('metal', 0x5a6474) });
     this.world.add(this.board.group);
     this.heroes = COLOURS.map(() => null);
@@ -271,6 +302,9 @@ export class Stage {
       const h = state.heroes.find((x) => x.colour === colour);
       const at = h?.tile !== undefined ? tileWorld(set, h.tile) : tileWorld(set, set.heroStart[c]!);
       this.heroes[c] = this.buildHero(c, at);
+      const glow = heroGlow(new THREE.Color(HERO_HEX[c] ?? '#ffffff').getHex());
+      glow.scale.divideScalar(this.heroes[c]!.group.scale.x || 1);
+      this.heroes[c]!.group.add(glow);
     });
     if (state.monster.id === 'extras') {
       this.buildExtras();
@@ -348,6 +382,7 @@ export class Stage {
   markHero(hero: number, tile: number | undefined): void {
     if (!this.board) return;
     this.board.ringAt(hero >= 0 && tile !== undefined ? tile : null, new THREE.Color(HERO_HEX[hero] ?? '#ffffff').getHex());
+    this.board.focusPanels(hero >= 0 && tile !== undefined ? hero : -1);
   }
 
   /** The tile under a point on the canvas, or -1. */
@@ -968,6 +1003,7 @@ export class Stage {
 
   /** R14: the stage holds still for a moment as a blow lands, and the camera kicks. */
   private hitStop(ms = 70): void {
+    if (film) return;
     this.freezeUntil = performance.now() + ms / this.speed;
     if (this.reduced) return;
     const cam = this.camera.position.clone();
@@ -1456,7 +1492,7 @@ export class Stage {
             lamp.material.opacity = LAMP_OPACITY + (LAMP_CHAIN - LAMP_OPACITY) * Math.sin(local * Math.PI);
           }
         });
-        lamps.forEach(({ lamp }) => (lamp.material.opacity = LAMP_OPACITY));
+        this.board.light();
         if (sh) this.float(sh.position.clone().add(new THREE.Vector3(0, 1.4, 0)), 'CHAIN!', hex);
         if (cue.monster && this.monster) {
           void this.shake(this.monster, 260);
