@@ -301,3 +301,12 @@ Owner's card (4 Dec): code fixes for the animation first (R14), then models. Ren
 
 R16 result (2026-12-04): the five heroes out of the suit, Lord Achrom and the seven mech forms are rigged Meshy models moving on borrowed clips; the owner's recast (Marco, Dolly, Leon, Keisha) is in models, text and voice. 726 tests, verify, check:browser and check:first-clicks green (first hit at click 2, mix at click 5). Build 27.7 MB.
 
+
+## Batch R18: model quality (branch `r18-quality`, cut from `main` at 2c51ef5, started 2026-12-04)
+
+Owner's card (4 Dec): "Test on Marco, then all", which approves the higher caps explained beside it (a model up to 3 MB, the shipped assets up to 45 MB). Posing (more human, less stiff) comes after the models.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R18.1 | Crisper textures at the same download. Every loaded model's maps get 8x anisotropic filtering and trilinear mipmaps (`sharpen`). `scripts/shrink-glb.py` gains WebP maps (`w`, quality 80) and quantised meshes (`q`: int8 normals, uint16 UVs and indices, vertex cache and fetch order, `EXT_meshopt_compression` with `KHR_mesh_quantization`), keeps the normal and metallic-roughness maps at half the colour map's size, and drops Meshy's one-frame rest clip. The moves are shipped once, in `clips-hero.glb` and `clips-monster.glb` (`scripts/clips-glb.py`, animations only), and a model with no moves of its own borrows them at load (`clipsFor`), so the street clothes, Achrom and the giant forms no longer name a lender. Caps raised by the owner: a model 3 MB, a clip file 300 KB, the shipped assets 45 MB. Tests: tests/sharpen.test.ts, the caps in tests/assets.test.ts | Done |
+<!-- r18-rows -->

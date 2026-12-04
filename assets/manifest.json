@@ -1912,6 +1912,28 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "fJ3bvtBpDsZcQQJwQOD7",
       "post": "Achrom chain (second-game/r7/handoff.md: pitch 0.87, reverb, whisper, sub, guttural layers, loudnorm), then mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "models/clips-hero.glb",
+      "use": "clips:hero",
+      "provider": "meshy",
+      "model": "meshy rigging + meshy animation (skeleton and moves only)",
+      "prompt": "The moves of the hero suits (and the street clothes and mech forms): the skeleton and animation clips of model:hero-red (walk, combat stance, attack, hit reaction, cheer or taunt), with its mesh and textures removed, lent at load to the rebuilt models on the same 24-bone Meshy skeleton.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a22bf3-0d0e-72f3-85e4-d12bd1e50e6b, rigging 01a22bf8-0b14-75fd-9a90-9cc0375b7524, animation 01a22bfa-a35c-7698-af61-d2ce7fc1a573",
+      "post": "scripts/clips-glb.py: meshes, materials and textures dropped, the meshopt-compressed clips kept as they were"
+    },
+    {
+      "file": "models/clips-monster.glb",
+      "use": "clips:monster",
+      "provider": "meshy",
+      "model": "meshy rigging + meshy animation (skeleton and moves only)",
+      "prompt": "The moves of the monsters (and Lord Achrom and the Greylings): the skeleton and animation clips of model:laugh-track (walk, combat stance, attack, hit reaction, cheer or taunt), with its mesh and textures removed, lent at load to the rebuilt models on the same 24-bone Meshy skeleton.",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a22bd6-bf68-77a3-8605-5ba2303f385d, rigging 01a22be9-d390-77a2-b74a-c281e60eb144, animation 01a22bf9-48bf-778a-9de6-ba75deede829",
+      "post": "scripts/clips-glb.py: meshes, materials and textures dropped, the meshopt-compressed clips kept as they were"
     }
   ]
 }

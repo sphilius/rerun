@@ -26,6 +26,7 @@ function load(use: string): Promise<Loaded | null> {
         const loader = new GLTFLoader();
         loader.setMeshoptDecoder(MeshoptDecoder);
         const gltf = await loader.parseAsync(bytes, './');
+        sharpen(gltf.scene);
         return { scene: gltf.scene, clips: gltf.animations };
       } catch {
         return null;
@@ -34,6 +35,33 @@ function load(use: string): Promise<Loaded | null> {
     cache.set(use, p);
   }
   return p;
+}
+
+/** R18: textures seen at a slant stay sharp (anisotropic filtering; three.js clamps it to what the GPU allows). */
+export const ANISOTROPY = 8;
+
+export function sharpen(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      for (const t of Object.values(m as unknown as Record<string, unknown>)) {
+        if (t instanceof THREE.Texture) t.anisotropy = ANISOTROPY;
+      }
+    }
+  });
+}
+
+/**
+ * R18: where a model without moves of its own borrows them. The sharper rebuilt models come from Meshy
+ * rigged but without moves; the moves the old ones had are kept as two small skeleton-and-clips files,
+ * one for the suits (which the street clothes and the mech forms share) and one for the monsters
+ * (which Lord Achrom and the Greylings share).
+ */
+export function clipsFor(use: string): string | null {
+  const id = use.replace(/^model:/, '');
+  if (/^(hero|civ|combo)-/.test(id) || id === 'royce') return 'clips:hero';
+  if (/^(laugh-track|recap|static|rerun|extra|achrom)$/.test(id)) return 'clips:monster';
+  return null;
 }
 
 /**
@@ -45,8 +73,9 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
   if (!hasAsset(use)) return null;
   const src = await load(use);
   if (!src) return null;
-  const lender = clipsFrom && hasAsset(clipsFrom) ? await load(clipsFrom) : null;
-  const clips = lender ? lender.clips.map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(lender.scene) || 1))) : src.clips;
+  const lendUse = clipsFrom ?? (Object.keys(movesOf(src.clips)).length ? null : clipsFor(use));
+  const lender = lendUse && hasAsset(lendUse) ? await load(lendUse) : null;
+  const clips = lender && lender.clips.length ? lender.clips.map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(lender.scene) || 1))) : src.clips;
   const copy = cloneSkinned(src.scene);
   copy.traverse((o) => {
     if (o instanceof THREE.Mesh) {

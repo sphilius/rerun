@@ -30,8 +30,8 @@ export function shippedFiles() {
   return out;
 }
 
-// What the game asks for: voice:<line key>, music:theme, sfx:strike, model:laugh-track, card:pilot, art:key.
-export const USE_KINDS = ['voice', 'music', 'sfx', 'model', 'card', 'art'];
+// What the game asks for: voice:<line key>, music:theme, sfx:strike, model:laugh-track, clips:hero (R18), card:pilot, art:key.
+export const USE_KINDS = ['voice', 'music', 'sfx', 'model', 'clips', 'card', 'art'];
 const USE = new RegExp(`^(${USE_KINDS.join('|')}):[a-z0-9-]+$`);
 
 /** The game's index: use -> file, sorted, for src/app/assets/index.gen.ts. Files without a use are logged but not looked up. */
@@ -92,9 +92,10 @@ export function modelsUsed(assets) {
   return [...counts.entries()].sort().map(([k, n]) => `${k} (${n} asset${n === 1 ? '' : 's'})`);
 }
 
-// R7: a cap per kind of use, so one heavy file cannot eat the build budget. Bytes.
-export const CAPS = { voice: 300_000, sfx: 200_000, music: 3_000_000, model: 1_500_000, card: 700_000, art: 700_000 };
-export const ASSETS_BUDGET = 30 * 1024 * 1024;
+// R7: a cap per kind of use, so one heavy file cannot eat the build budget. Bytes. R18 (owner, 4 Dec, the sharper-models pass):
+// models 3 MB each and 45 MB for all shipped assets, so the build stays under the jam's 50 MB.
+export const CAPS = { voice: 300_000, sfx: 200_000, music: 3_000_000, model: 3_000_000, clips: 300_000, card: 700_000, art: 700_000 };
+export const ASSETS_BUDGET = 45 * 1024 * 1024;
 
 /** Problems with file sizes: a use over its kind's cap, or all shipped assets over the budget. `sizes` maps file -> bytes. */
 export function sizeProblems(assets, sizes) {
