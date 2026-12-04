@@ -1846,6 +1846,19 @@
       "ownAccount": true,
       "task": "01a23a42-8770-7673-8bc8-1e9f040da554",
       "post": "gltf-transform optimize: meshopt, webp textures at 1024"
+    },
+    {
+      "file": "voice/announcer-da395d4c.mp3",
+      "use": "voice:announcer-da395d4c",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Next time on Chroma Crew!: \"Series Finale, Part 2\". The villain who never got his ending.",
+      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "prkDkMwomHVtOLv9sMV1",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     }
   ]
 }

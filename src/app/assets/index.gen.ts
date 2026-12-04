@@ -52,6 +52,7 @@ export const ASSET_INDEX: Record<string, string> = {
   "voice:achrom-fe8d047a": "voice/achrom-fe8d047a.mp3",
   "voice:announcer-6224cb70": "voice/announcer-6224cb70.mp3",
   "voice:announcer-944df2ec": "voice/announcer-944df2ec.mp3",
+  "voice:announcer-da395d4c": "voice/announcer-da395d4c.mp3",
   "voice:announcer-f0fe1299": "voice/announcer-f0fe1299.mp3",
   "voice:bea-39111990": "voice/bea-39111990.mp3",
   "voice:bea-4cb65648": "voice/bea-4cb65648.mp3",
