@@ -1,0 +1,80 @@
+# Pushes the build on gh-pages to itch.io with butler, so itch always plays the same build as
+# https://sphilius.github.io/rerun/. Runs whenever gh-pages is published (the page_build event)
+# and by hand from the Actions tab.
+#
+# Setup, once:
+#   - Repository secret BUTLER_API_KEY: itch.io > Settings > API keys > Generate new API key.
+#   - Repository variable ITCH_TARGET: the game's itch address as user/game, e.g. sphilius/rerun.
+#   - Optional repository variable ITCH_CHANNEL (default html5).
+#   - After the first push, on the itch game's Edit page, tick "This file will be played in the
+#     browser" for the html5 upload. butler keeps that upload, so later pushes stay playable.
+# Without the secret and the variable the job reports what is missing and stops green.
+name: Publish to itch.io
+
+on:
+  page_build:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to push (default gh-pages)
+        required: false
+        default: gh-pages
+
+concurrency:
+  group: itch-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  butler-push:
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+      ITCH_CHANNEL: ${{ vars.ITCH_CHANNEL || 'html5' }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          missing=""
+          [ -z "$BUTLER_API_KEY" ] && missing="$missing secret BUTLER_API_KEY;"
+          [ -z "$ITCH_TARGET" ] && missing="$missing variable ITCH_TARGET;"
+          if [ -n "$missing" ]; then
+            echo "::warning::itch publish skipped, missing:$missing see .github/workflows/itch.yml"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the published build
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || 'gh-pages' }}
+          path: build
+
+      - name: Check the build
+        id: build
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          test -f build/index.html || { echo "::error::index.html is not at the top of the build"; exit 1; }
+          echo "version=$(date -u +%Y.%m.%d)-$(git -C build rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          rm -rf build/.git build/.nojekyll
+          echo "files: $(find build -type f | wc -l), size: $(du -sh build | cut -f1)"
+
+      - name: Install butler
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/butler/butler" -V
+
+      - name: Push to itch.io
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          butler push build "$ITCH_TARGET:$ITCH_CHANNEL" --userversion "${{ steps.build.outputs.version }}"
+          butler status "$ITCH_TARGET:$ITCH_CHANNEL"
