@@ -32,6 +32,16 @@ export interface FightDef {
   squads?: readonly number[];
   /** R9.2: the tiles of the violet shards on the board. A shard drains the colour of its own tile. */
   shards?: readonly number[];
+  /** R18.3, a rescue: tiles where people are trapped. A hero who steps onto one brings them out; a Greyling squad next to one greys them first. */
+  trapped?: readonly number[];
+  /** R18.2, an investigation that found the hide: the squads and the Greylings' leader start facing away from the crew. */
+  ambush?: boolean;
+}
+
+/** R18.3: a trapped person on the board, until a hero reaches them or a squad does. */
+export interface TrappedState {
+  tile: number;
+  fate: 'waiting' | 'saved' | 'lost';
 }
 
 /** R9.2: a violet shard on the board, until it breaks (hp 0). */
@@ -186,10 +196,14 @@ export type BattleEvent =
   | { e: 'shatter'; shard: number; colour: number; tiles: number[]; bodies: number[]; monster: number }
   /** R9.3: a hero threw an ally (`who` 0 to 4) or a squad (`who` 5 or 6); a thrown squad's standing bodies take `dmg` each on landing. */
   | { e: 'throw'; hero: number; who: number; from: number; to: number; dmg: number }
+  /** R18.3: a hero stepped onto a trapped person (`k` in the fight's order) and brought them out. */
+  | { e: 'rescue'; hero: number; k: number }
+  /** R18.3: a squad reached a trapped person first. */
+  | { e: 'greyed'; k: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish' | 'panel' | 'chain' | 'throw';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish' | 'panel' | 'chain' | 'throw' | 'rescue';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
@@ -230,6 +244,8 @@ export interface BattleState {
   grey?: number[];
   /** R9.2: the violet shards, in the fight's order (a broken one stays with hp 0, so its number never moves). */
   shards?: ShardState[];
+  /** R18.3: the trapped people of a rescue, in the fight's order. */
+  trapped?: TrappedState[];
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;

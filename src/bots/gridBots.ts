@@ -97,7 +97,9 @@ export function chooseOnGrid(s: BattleState, fight: FightDef, taste: Taste, rng:
     const tiles = moving >= 0 ? [hero.tile!] : [hero.tile!, ...movesFor(fight, s, hero)];
     for (const tile of tiles) {
       const me = tile === hero.tile ? hero : { ...hero, tile };
-      const place = taste.place(s, fight, me, tile);
+      // R18.3: every bot steps onto a trapped bystander it can reach: it is the point of a rescue.
+      const rescue = tile !== hero.tile && s.trapped?.some((t) => t.fate === 'waiting' && t.tile === tile) ? GRID_RATINGS.rescue * 3 : 0;
+      const place = taste.place(s, fight, me, tile) + rescue;
       for (const input of actionsAt(s, fight, me, moving >= 0 || tile !== hero.tile)) {
         const v = taste.action(s, fight, me, input) + place;
         consider(tile === hero.tile ? input : { hero: colourIndex(hero), act: 'move', to: tile }, v);

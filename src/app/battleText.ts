@@ -105,6 +105,10 @@ function describe(e: BattleEvent): string {
       return e.who < 5 ? `${name(e.hero)} throws ${name(e.who)} across the set!` : `${name(e.hero)} hurls a squad of Greylings! They take ${e.dmg} each.`;
     case 'shard-hit':
       return e.left > 0 ? `${name(e.hero)} cracks a violet shard (${e.left} left).` : `${name(e.hero)} breaks the violet shard!`;
+    case 'rescue':
+      return `${name(e.hero)} gets to a trapped bystander and brings them out!`;
+    case 'greyed':
+      return 'The Greylings reach a trapped bystander first. The grey takes them.';
     case 'shatter':
       return `${HERO_NAMES[e.colour]} floods back across the floor!${e.bodies.length ? ` ${e.bodies.length} Greyling${e.bodies.length === 1 ? '' : 's'} caught in it.` : ''}${e.monster ? ` ${FOE} takes ${e.monster}.` : ''}`;
   }
