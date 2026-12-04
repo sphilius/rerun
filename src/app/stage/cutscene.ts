@@ -216,6 +216,7 @@ export function modelFor(who: SpeakerId, suited: boolean, episode: string): { id
     if (!suited && hasAsset(civ)) return { id: civ, height: 1.78 };
     return suited ? { id: `model:hero-${colour}`, height: 1.85 } : null;
   }
+  if (who === 'vance') return hasAsset('model:royce') ? { id: 'model:royce', height: 1.8 } : null;
   if (who === 'achrom') return hasAsset('model:achrom') ? { id: 'model:achrom', height: 3.1 } : null;
   if (who === 'monster') {
     const id = `model:${EPISODE_MONSTER[episode] ?? 'laugh-track'}`;

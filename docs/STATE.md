@@ -329,7 +329,7 @@ Owner's card (4 Dec): "Test on Marco, then all", which approves the higher caps 
 
 **R18 result (2026-12-04):** verify green, 742 tests; `check:browser` (five episodes, a sighting, the shared finale watched in 78 s) and `check:first-clicks` (hit at click 2, mix at click 5) green. Every model is a 40,000-triangle Meshy rebuild with PBR maps at up to 2048 px, Royce Myers included; the build is 37.9 MB. Merged to `main` and published to GitHub Pages.
 
-## Batch R20: the city, side missions and sets (branch `r20-city`, cut from `main` at 350afab, started 2026-12-04)
+## Batch R20: the city, side missions and sets (branch `r20-city`, cut from `main` at 350afab, rebased on a624e16 after R18, started 2026-12-04)
 
 Owner, 4 Dec, while playtesting: the overworld map, investigative and rescue side missions; then the cutscenes on the new models, a model for Royce Myers (asked of the R18 model pass), and better backgrounds for every scene and for the ranger and mech fights.
 
@@ -343,4 +343,5 @@ Owner, 4 Dec, while playtesting: the overworld map, investigative and rescue sid
 | R20.6 | The Pilot's rehearsal (owner, 4 Dec: teach in the world, no separate tutorial): the first time each thing a fight asks for shows up in the Pilot (hitting your marks, the red tiles, the morph meter, facing, high ground, a throw, a second hero on set, a mix, the Colossus, a charge), Royce Myers walks the cast through it as a blocking run, in a card beside the board. One tip at a time, each once (kept in the save), no key taken and nothing waited for; Got it, No more tips, and a Rehearsal tips setting that shows them all again. Off in replays and under the bot; the cold open is untouched, so the first hit stays at click 2. Tests: tests/rehearsal.test.ts | Done |
 | R20.7 | The sets drawn cheaper: on software graphics the new sets halved the frame rate (a fight's ground plane, textured and lit, covers half the screen). The ground round a set is now one flat unlit colour, the set dressing is Lambert-lit and the towers unlit with their windows painted in; the board and its rim keep the set's textures. Pilot grid fight 13.6 fps and the giant fight 10.4 under SwiftShader (14 to 15 before the sets) | Done |
 | R20.8 | `check:browser` plays the investigation (clues shown, the right call, the ambush saved under its own id) and a rescue from their pins, back to the map each time, and counts eleven sightings | Done |
+| R20.9 | Royce Myers on his model in the cutscenes (R18's `model:royce`, on the crew's clips) in place of the drawn puppet | Done |
 <!-- r20-rows -->
