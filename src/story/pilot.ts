@@ -34,7 +34,6 @@ export const PILOT: EpisodeScript = {
         { who: 'caption', text: 'The reunion has no studio audience booked. The bleachers fill anyway: grey figures with porcelain faces, each face set in one expression, sitting perfectly still.' },
         { who: 'dex', text: 'Who let an audience in?' },
         { who: 'guest', text: 'There isn\'t one.' },
-        { who: 'caption', text: 'All at once, they stand.' },
       ],
     },
     {
@@ -121,7 +120,7 @@ export const PILOT: EpisodeScript = {
       beat: 3,
       chapter: 'The Greylings',
       intro: [
-        { who: 'caption', text: 'Cal\'s kit bag. The old morpher has been in a shoebox for twenty years, dead since the night of the fire. It is warm.' },
+        { who: 'caption', text: 'All at once, they stand. In Cal\'s kit bag, the old morpher, twenty years in a shoebox and dead since the night of the fire, is warm.' },
         { who: 'dex', text: 'You have got to be kidding me. Shine bright!' },
       ],
     },

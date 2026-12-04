@@ -18,6 +18,7 @@ import { dialEffect } from './view/dial';
 import { endingLine, isLastAired, seasonSummary } from './view/season';
 import { budgetLine, nextGarageGiant, preparedFit } from './view/garage';
 import { shareLink } from '../director/link';
+import { playColdOpen } from './coldOpen';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -35,7 +36,10 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   const watching = isWatching();
   // R11.3: a sighting has no opening titles and never takes the season's resume slot.
   const side = sightingById(ep.id) !== undefined;
-  await playOpening(root, script, side || start.resumed || autoActive() || loadSave().settings.skipIntro, session);
+  const skipIntro = side || start.resumed || autoActive() || loadSave().settings.skipIntro;
+  // R15.2: a fresh Pilot opens on "Tonight on Chroma Crew!", a few guided turns, before the titles.
+  if (!skipIntro && !watching && script.episode === 'pilot') await playColdOpen(root, script, session);
+  await playOpening(root, script, skipIntro, session);
   const whole = start.resumed || watching ? () => undefined : stopwatch('episode');
   const rules = episodeRules(ep);
   const { seed } = start;
@@ -244,7 +248,7 @@ const ART: Record<string, [string, string]> = {
   'next-time': ['Next time on Chroma Crew!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
-/** A scene: a placeholder still with its lines one at a time. Enter moves on; S or the Skip button skips the scene; Esc pauses. */
+/** A scene: a placeholder still with its lines one at a time. A click anywhere, Enter or Space moves on; S or the Skip button skips the scene; Esc pauses. */
 export function playScene(root: HTMLElement, scene: Scene, session?: Session, script?: EpisodeScript): Promise<void> {
   const [place, bg] = ART[scene.art] ?? [scene.art, '#0b0b12'];
   const card = panel(root, 'rr-scene');
@@ -278,7 +282,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       box.innerHTML = '';
       if (line.who !== 'caption') box.appendChild(text('rr-who', speakerName(script, line.who)));
       box.appendChild(text(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
-      box.appendChild(text('rr-more', 'Enter'));
+      box.appendChild(text('rr-more', 'Click or Enter'));
       if (script) void audio.say(voiceUse(script.episode, line));
     };
     let line = stopwatch('line');
@@ -300,7 +304,8 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       e.stopPropagation();
       finish();
     };
-    box.onclick = next;
+    // R15.1: the whole card moves on, not just the text box, so a first click anywhere reads the next line.
+    card.onclick = next;
     window.addEventListener('keydown', onKey);
     show();
     if (autoActive()) {
