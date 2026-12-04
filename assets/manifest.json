@@ -318,11 +318,11 @@
       "file": "models/laugh-track.glb",
       "use": "model:laugh-track",
       "provider": "meshy",
-      "model": "meshy multi-image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Solvent: lanky green gecko-man melting like wax, orange rust mottling, long curled tail with a violet crystal on its tip. Built from front, side and back views cut from an owner-approved collector-toy-render turnaround (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), so the back reads as Solvent and not a slime (R23 cover note).",
+      "model": "meshy multi-image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R25 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
+      "prompt": "Solvent back to the owner's original look: a bulky, muscular upright gecko collectible vinyl figure with toy joint seams, glossy scales, deep green back and yellow-green belly, big yellow eyes, open toothy jaw, black claws, translucent lime slime drips, tail ending in a glowing violet crystal. Built from front, side and back views cut from the owner-picked turnaround 2 (tail straight back), made from the owner's original street-scene image (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T, generation yTRZh7MW8axF0mkMf2cz).",
       "date": "2026-12-04",
       "ownAccount": true,
-      "task": "01a241a0-c4dd-71c4-85b2-193069f2b6a8, rigging 01a241a2-5f20-7206-a566-bd369cea0ba0",
+      "task": "01a24273-9038-752c-9dc8-6049a672e398, rigging 01a24275-496e-7678-a066-b7238b38a1f4",
       "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {

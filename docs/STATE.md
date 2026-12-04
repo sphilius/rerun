@@ -409,3 +409,12 @@ Owner's notes on the R23 cover against the locked target (target-plum-back): the
 | R24.4 | The poses matched to the target: Marco's left arm straight at Solvent with his right fist down at his side; Keisha an upright wide lunge, left palm out, right fist on her hip; Dolly finger guns toward the camera's left; Leon's feet planted wider; Ingrid unchanged. Keisha's and Dolly's arms are aimed in the clip itself (`scripts/aim-clip.py`, which turns chosen bones to directions in the model's space), legs and hands by `CLIP_TWEAKS`. The stances are the in-game idles too. Tests: tests/coverMatch.test.ts | Done |
 | R24.5 | Cover B and Stage 4 in game, modelled to the target: a new painted flat (taller, darker skyline with lit windows, paper torn at the edges and top instead of flakes in the sky, panel seams, water stains), round gel lamps (the cans no longer poke through the lenses; haze beams open at the lamp instead of a point), seven-row bleachers closer in on both sides of the flat in lit plum haze, two big tripod cameras up front, a lighter concrete floor, haze from 9.5 m. `cover-3d` and `cover-small` shoot it. Tests: tests/coverMatch.test.ts, tests/stage4Set.test.ts | Done |
 <!-- r24-rows -->
+
+**R24 result (2026-12-04):** verify green, 786 tests, build 38.52 MB. Merged on the owner's card (picked B, the modelled Stage 4): main ffbb1bb, live gh-pages 8bffc5a.
+
+## Batch R26: Solvent back to the original look (branch `r26-solvent`, cut from `main` at ffbb1bb, started 2026-12-04)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R26.1 | Solvent rebuilt to the owner's original street-scene look: the bulky vinyl gecko with toy joint seams, scales, yellow eyes, an open toothy jaw, black claws, lime drips and the violet crystal on his tail. A turnaround made from the original (owner picked turnaround 2, tail straight back) cut into front, side and back views for Meshy multi-image-to-3d, rigged on the same 24-bone skeleton, so his stance and the borrowed monster moves play unchanged (1.7 MB). Cover B keeps him in his rest pose, upright with his head turned on Marco | Done |
+<!-- r26-rows -->
