@@ -18,6 +18,7 @@ import { dialEffect } from './view/dial';
 import { endingLine, isLastAired, seasonSummary } from './view/season';
 import { budgetLine, nextGarageGiant, preparedFit } from './view/garage';
 import { shareLink } from '../director/link';
+import { playColdOpen } from './coldOpen';
 
 /**
  * One episode from its opening titles to its end card: the opening (R3.3,
@@ -35,7 +36,10 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   const watching = isWatching();
   // R11.3: a sighting has no opening titles and never takes the season's resume slot.
   const side = sightingById(ep.id) !== undefined;
-  await playOpening(root, script, side || start.resumed || autoActive() || loadSave().settings.skipIntro, session);
+  const skipIntro = side || start.resumed || autoActive() || loadSave().settings.skipIntro;
+  // R15.2: a fresh Pilot opens on "Tonight on Chroma Crew!", a few guided turns, before the titles.
+  if (!skipIntro && !watching && script.episode === 'pilot') await playColdOpen(root, script, session);
+  await playOpening(root, script, skipIntro, session);
   const whole = start.resumed || watching ? () => undefined : stopwatch('episode');
   const rules = episodeRules(ep);
   const { seed } = start;

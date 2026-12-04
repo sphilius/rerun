@@ -50,6 +50,9 @@ export class PhaseScreen {
   private readonly log: HTMLElement;
   private readonly speech: HTMLElement;
   private readonly hint: HTMLElement;
+  private readonly coachBox: HTMLElement;
+  /** R15.2: the guided cold open's coach, a banner and a lit button for where the fight stands. */
+  coach: ((b: BattleState, picking: string | null) => { text: string; match: RegExp } | null) | null = null;
   private readonly baseSpeed = loadSave().settings.speed;
   private shown = -1;
   private shownAttempt = -1;
@@ -77,9 +80,10 @@ export class PhaseScreen {
     this.log = div('rr-log');
     this.speech = div('rr-speech');
     this.hint = div('rr-hint');
+    this.coachBox = div('rr-coach');
     const bottom = div('rr-bottom');
     bottom.append(this.log, this.menu, this.cards, this.hint);
-    this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, bottom);
+    this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, bottom);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
     this.stage.speed = this.baseSpeed;
@@ -128,6 +132,7 @@ export class PhaseScreen {
         this.clearBoardInput();
         this.setKeys(null);
         this.menu.innerHTML = '';
+        this.showCoach(null);
         resolve(input);
       };
       const between = awaitingNext(state) || awaitingRetry(this.ep, state);
@@ -181,6 +186,7 @@ export class PhaseScreen {
 
   /** Shows story lines one at a time; Enter, Space or a click moves on. */
   say(lines: readonly Line[]): Promise<void> {
+    if (lines.length) this.showCoach(null);
     return new Promise((resolve, reject) => {
       let i = 0;
       const clear = () => {
@@ -321,7 +327,7 @@ export class PhaseScreen {
         for (const t of picking.targets ?? []) {
           this.menu.appendChild(button((t.key ?? HERO_KEYS[t.colour]!).toUpperCase(), t.label, t.detail, () => chooseTarget(t.input)));
         }
-        return;
+        return guide();
       }
       if (hero < 0) return;
       if (cursor >= 0) {
@@ -345,6 +351,16 @@ export class PhaseScreen {
       }
       for (const o of heroActions(b, hero, fight)) {
         this.menu.appendChild(button(o.key.toUpperCase(), o.label, o.detail, () => act(o)));
+      }
+      guide();
+    };
+    const guide = () => {
+      if (!this.coach) return;
+      const c = this.coach(b, picking?.label ?? null);
+      this.showCoach(c?.text ?? null);
+      if (!c) return;
+      for (const el of this.menu.querySelectorAll<HTMLElement>('.rr-act')) {
+        if (c.match.test(el.querySelector('.rr-act-label')?.textContent ?? '')) el.classList.add('rr-glow');
       }
     };
     const startCursor = () => {
@@ -529,6 +545,11 @@ export class PhaseScreen {
           : 'Pick who acts: click a card or press R, B, Y, G or P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
   }
 
+  private showCoach(text: string | null): void {
+    this.coachBox.textContent = text ?? '';
+    this.coachBox.classList.toggle('on', !!text);
+  }
+
   private addLog(text: string): void {
     const line = span('rr-line', text);
     this.log.appendChild(line);
@@ -659,6 +680,10 @@ function styles(): HTMLStyleElement {
 .rr-hint { grid-area: hint; font-size: 12px; opacity: 0.7; }
 .rr-speech { position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%); width: min(70vw, 820px); padding: 14px 18px; border-radius: 12px; background: #000000cc; border: 1px solid #ffffff33; display: none; flex-direction: column; gap: 4px; cursor: pointer; }
 .rr-speech.on { display: flex; }
+.rr-coach { position: absolute; left: 50%; bottom: clamp(150px, 25vh, 240px); transform: translateX(-50%); max-width: min(80vw, 760px); padding: 10px 18px; border-radius: 10px; background: #0b0a10e6; border: 2px solid #ffd27a; color: #fff6dc; font-weight: 700; font-size: clamp(15px, 1.4vw, 20px); text-align: center; display: none; pointer-events: none; box-shadow: 0 0 24px #ffd27a55; }
+.rr-coach.on { display: block; }
+.rr-act.rr-glow { outline: 3px solid #ffd27a; outline-offset: 2px; animation: rr-glow 1s ease-in-out infinite alternate; }
+@keyframes rr-glow { from { box-shadow: 0 0 0 #ffd27a00; } to { box-shadow: 0 0 22px #ffd27acc; } }
 .rr-who { font-weight: 800; color: #f4c430; text-transform: uppercase; font-size: 13px; letter-spacing: 0.08em; }
 .rr-said { font-size: clamp(15px, 1.5vw, 20px); }
 .rr-cap { font-size: clamp(14px, 1.4vw, 18px); font-style: italic; opacity: 0.9; }
