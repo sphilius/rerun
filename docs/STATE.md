@@ -442,4 +442,5 @@ Owner's ask (4 Dec, annotated board view): the title block, the monster bar with
 | Item | What | Status |
 | --- | --- | --- |
 | R27.1 | The monster's between-rounds rule as a short chip under its nameplate (`gimmickChip`: "Replays Violet Lance in 3 · a new mix jams it"), the full sentence kept as the chip's hover text. Tests: tests/viewModel.test.ts | Done |
+| R27.2 | Portraits for the HUD's hero badges, rendered once per model from the same Meshy models the board shows (`src/app/stage/portraits.ts`): the street clothes before "Shine bright!", the suit's helmet after, framed on the head bone so a stance never pulls the frame off the face. Drawn through the stage's own renderer into a small target (no second WebGL context); a missing model leaves the badge its colour and letter. Our own suits, so no stock or lookalike helmet art | Done |
 <!-- r27-rows -->
