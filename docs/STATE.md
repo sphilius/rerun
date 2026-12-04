@@ -328,3 +328,16 @@ Owner's card (4 Dec): "Test on Marco, then all", which approves the higher caps 
 <!-- r18-rows -->
 
 **R18 result (2026-12-04):** verify green, 742 tests; `check:browser` (five episodes, a sighting, the shared finale watched in 78 s) and `check:first-clicks` (hit at click 2, mix at click 5) green. Every model is a 40,000-triangle Meshy rebuild with PBR maps at up to 2048 px, Royce Myers included; the build is 37.9 MB. Merged to `main` and published to GitHub Pages.
+
+## Batch R20: the city, side missions and sets (branch `r20-city`, cut from `main` at 350afab, started 2026-12-04)
+
+Owner, 4 Dec, while playtesting: the overworld map, investigative and rescue side missions; then the cutscenes on the new models, a model for Royce Myers (asked of the R18 model pass), and better backgrounds for every scene and for the ranger and mech fights.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R20.1 | The City map as a drawn city (`src/app/view/cityMap.ts`): blocks, a river, roads and the tram line; the crew's van drives the roads to the district picked; districts not reached yet sit in fog; a week banner; pins say sighting, lead or rescue | Done |
+| R20.2 | Investigations as data (`src/story/investigations.ts`: clues, a witness, one right call) and the ambush fight under its own id (`<id>-ambush`, the monster and squads facing away); three new side missions (an arcade investigation, two rescues); a sighting's record is its better run | Done |
+| R20.3 | Rescues: a fight's `trapped` tiles hold bystanders; a hero who steps onto one brings them out (+8 ratings), a squad standing next to one at the round's end greys them; the grid bots go for them; on the board a crouched figure in a pulsing gold ring, a SAVED! run-off or a grey-out, with sounds and battle text. Tests: tests/rescues.test.ts | Done |
+| R20.4 | The investigation screen (`src/app/investigate.ts`): the lead and the witness on the district's set, three clues to look at, the witness to ask, then the call; the right call plays the ambush, a wrong one the plain fight | Done |
+| R20.5 | Sets dressed (`src/app/stage/dressing.ts`, painted canvas textures, no new files): each grid fight's set round its board (the backlot's towers and lamps, the lobby's glass wall on the skyline, the Funland garden's fence, trees and bunting, Stage 4's bleachers, truss and light cones) with a framed rim lit in the set's colour, its own fog; the board's tiles in the set's floor, wood crates and metal scaffold; the giant fight's city as lit tower blocks on a painted skyline, a marked road and streetlamps; cutscene sets with textured floors and walls, skylines out of doors and through windows. `?debug=screen&ep=<id>&from=<n>` opens any episode's fights | Done |
+<!-- r20-rows -->

@@ -4,6 +4,7 @@ import { HERO_HEX } from '../battleText';
 import { hasAsset } from '../assets/assets';
 import type { Scene, SpeakerId } from '../../story/types';
 import { act, modelCopy, stepWalks } from './models';
+import { backdrop, floorOf, halo, lightCone, skyline, streetlamp, tower, type Surface } from './dressing';
 import { EPISODE_MONSTER, HERO_SPEAKERS, between, castOf, drifted, marksOf, setLook, shotsOf, type Camera, type Mark, type Shot } from '../view/shots';
 
 /**
@@ -262,12 +263,23 @@ export function puppetFor(who: SpeakerId): THREE.Group {
 
 /** The set for a look: a floor, a back wall and the props of its kind. Everything is simple shapes so a set costs nothing to load. */
 export function buildSet(world: THREE.Group, look: import('../view/shots').SetLook): void {
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), mat(look.floor));
+  const ground = FLOORS[look.kind];
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), ground ? mat(0xffffff, { map: floorOf(ground, look.floor, 10), roughness: ground === 'marble' ? 0.35 : 0.85 }) : mat(look.floor));
   floor.rotation.x = -Math.PI / 2;
   world.add(floor);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), mat(look.wall));
-  wall.position.set(0, 7, -6);
-  world.add(wall);
+  if (OUTDOORS.has(look.kind)) {
+    backdrop(world, look.light, 22, 18, -1, look.kind.length);
+    for (let i = 0; i < 7; i++) tower(world, -12 + i * 4, -11 - (i % 2) * 2, 2.6, 5 + ((i * 5) % 6), 2.2, i + look.kind.length, look.wall);
+  } else {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), mat(0xffffff, { map: floorOf(WALLS[look.kind] ?? 'studio', look.wall, 6) }));
+    wall.position.set(0, 7, -6);
+    world.add(wall);
+    if (WINDOWED.has(look.kind)) {
+      const view = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshBasicMaterial({ map: skyline(look.light, 7), fog: false }));
+      view.position.set(-1.5, 3.4, -5.95);
+      world.add(view);
+    }
+  }
   const box = (w: number, h: number, d: number, color: number, x: number, z: number, y = h / 2, extra: THREE.MeshStandardMaterialParameters = {}) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, extra));
     m.position.set(x, y, z);
@@ -297,6 +309,8 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
       box(6, 3, 0.2, 0x1d2a4a, -2.5, -5.4, 2.2);
       glow(5.4, 0.08, look.light, -2.5, 0.75, -5.25);
       box(1.2, 0.9, 0.8, 0x3a3326, 4.2, -2.6);
+      lightCone(world, new THREE.Vector3(-5, 5.1, -4.3), new THREE.Vector3(-4, 0, -3.6), look.light, 1);
+      lightCone(world, new THREE.Vector3(5, 5.1, -4.3), new THREE.Vector3(4, 0, -3.6), look.light, 1);
       break;
     case 'bleachers':
       for (let r = 0; r < 5; r++) box(14, 0.4, 0.9, 0x3a3d46, 0, -3 - r * 0.9, 0.2 + r * 0.45);
@@ -318,6 +332,8 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
         ball(1.05, 0x6b6e72, x, 2.2, z);
       }
       box(2.2, 0.12, 0.5, 0x5a4a3a, 2.6, 1.2, 0.5);
+      streetlamp(world, -6, -1.5);
+      streetlamp(world, 6.5, -2.5);
       break;
     case 'flat':
       box(2.6, 0.7, 0.9, 0x5a4a3a, -3.6, -2.6);
@@ -347,6 +363,7 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
     case 'lobby':
       for (const x of [-5, -2.5, 2.5, 5]) cyl(0.35, 7, 0x3a3e48, x, -4);
       glow(3, 0.5, 0xdfe2ea, 0, 4.6, -5.9);
+      world.add(halo(0, 4.6, -5.7, 0x9cc4ff, 5));
       break;
     case 'carpark':
       for (const x of [-4, 0, 4]) box(0.5, 4, 0.5, 0x4a4a50, x, -4.5);
@@ -401,6 +418,15 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
       break;
   }
 }
+
+/** R20.5: what each set's floor and back wall are made of, and which sets are out of doors or have a window on the city. */
+const FLOORS: Partial<Record<import('../view/shots').SetKind, Surface>> = {
+  studio: 'studio', bleachers: 'studio', lineup: 'studio', park: 'grass', flat: 'carpet', office: 'carpet', party: 'wood', lobby: 'marble',
+  carpark: 'asphalt', storage: 'tile', garage: 'metal', arcade: 'carpet', tram: 'asphalt', monster: 'asphalt', city: 'asphalt', mast: 'asphalt',
+};
+const WALLS: Partial<Record<import('../view/shots').SetKind, Surface>> = { flat: 'tile', office: 'metal', party: 'wood', lobby: 'marble', storage: 'metal', garage: 'metal', arcade: 'carpet', carpark: 'asphalt' };
+const OUTDOORS = new Set<import('../view/shots').SetKind>(['park', 'tram', 'monster', 'city', 'mast']);
+const WINDOWED = new Set<import('../view/shots').SetKind>(['flat', 'party', 'office']);
 
 function dispose(o: THREE.Object3D): void {
   o.traverse((x) => {

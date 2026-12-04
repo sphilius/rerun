@@ -13,6 +13,7 @@ import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { FLIES, dockingMechs, formFor } from '../view/mechs';
 import { audio } from '../audio';
+import { dressBattle, dressCity, surface } from './dressing';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -169,6 +170,7 @@ export class Stage {
 
   private clear(): void {
     this.tweens = [];
+    this.backdrop(0x0b0b12, 18, 60);
     this.world.traverse((o) => {
       if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
         o.geometry.dispose();
@@ -237,8 +239,9 @@ export class Stage {
     this.mode = 'battle';
     this.camera.position.set(0.8, 10.4, 10.6);
     this.camera.lookAt(0.8, 0, 1.6);
-    this.buildStudio(-6.2);
-    this.board = new BoardView(set);
+    const dressed = dressBattle(this.world, set.id);
+    this.backdrop(dressed.fog, 20, 48);
+    this.board = new BoardView(set, { floor: dressed.floor, crate: surface('wood', 0x8a6a40), scaffold: surface('metal', 0x5a6474) });
     this.world.add(this.board.group);
     this.heroes = COLOURS.map(() => null);
     fight.heroes.forEach((colour) => {
@@ -426,6 +429,12 @@ export class Stage {
       if (t.fate === 'lost') greyOut(g);
     });
     this.paintBoard();
+  }
+
+  /** R20.5: the scene's fog and clear colour for a dressed set; clear() puts the default back. */
+  private backdrop(colour: number, near: number, far: number): void {
+    (this.scene.background as THREE.Color).setHex(colour);
+    this.scene.fog = new THREE.Fog(colour, near, far);
   }
 
   private buildStudio(back = 0): void {
@@ -616,16 +625,8 @@ export class Stage {
     this.mode = 'giant';
     this.camera.position.set(0, 7, 21);
     this.camera.lookAt(0, 3.4, 0);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x1c1d24 }));
-    ground.rotation.x = -Math.PI / 2;
-    this.world.add(ground);
-    for (let i = 0; i < 26; i++) {
-      const w = 1.6 + (i % 3) * 0.7;
-      const h = 2 + ((i * 7) % 9);
-      const block = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ color: [0x2a2e3a, 0x343848, 0x262a33][i % 3] }));
-      block.position.set(-26 + i * 2.1, h / 2, -10 - ((i * 5) % 7));
-      this.world.add(block);
-    }
+    dressCity(this.world);
+    this.backdrop(0x140f18, 40, 110);
     this.buildTitan(def, new THREE.Vector3(-4.5, 0, 0));
     void this.mechsArrive(def, this.titan!);
     this.buildMonster(2.6, def.monster.id);

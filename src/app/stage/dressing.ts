@@ -1,0 +1,495 @@
+import * as THREE from 'three';
+
+/**
+ * R20.5: set dressing shared by the fights and the cutscenes. Everything is
+ * drawn in code at load (canvas textures, simple shapes), so a set costs no
+ * download and the first frame stays offline: painted skylines with lit
+ * windows, floors with seams and tape marks, wood crates, marble, grass, and
+ * per-location kits round the battle board and the giant fight's city.
+ */
+
+const cache = new Map<string, THREE.CanvasTexture>();
+
+/** A canvas texture drawn once per key. */
+function painted(key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, repeat?: [number, number]): THREE.CanvasTexture {
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d')!, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  if (repeat) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(...repeat);
+  }
+  cache.set(key, t);
+  return t;
+}
+
+/** A small fixed hash, so painted details land the same every time. */
+const hash = (n: number): number => {
+  let x = (n * 374761393) ^ 0x5bd1e995;
+  x = Math.imul(x ^ (x >>> 13), 1274126177);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+};
+
+const hex = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
+
+/** A night skyline: a sky gradient, two rows of towers, lit windows, a glow on the horizon in the set's colour. */
+export function skyline(tint: number, seed = 1): THREE.CanvasTexture {
+  return painted(`sky-${tint}-${seed}`, 2048, 512, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#05060c');
+    sky.addColorStop(0.55, '#121626');
+    sky.addColorStop(1, hex(tint) + '66');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = `rgba(255,255,255,${0.2 + hash(i + seed) * 0.6})`;
+      g.fillRect(hash(i * 3 + seed) * w, hash(i * 7 + seed) * h * 0.4, 2, 2);
+    }
+    const row = (base: number, scale: number, dark: string, lit: number, salt: number) => {
+      let x = 0;
+      for (let i = 0; x < w; i++) {
+        const bw = 40 + hash(i + salt) * 90 * scale;
+        const bh = (60 + hash(i * 5 + salt) * 220) * scale;
+        g.fillStyle = dark;
+        g.fillRect(x, base - bh, bw, bh + 4);
+        if (hash(i * 11 + salt) > 0.75) g.fillRect(x + bw / 2 - 2, base - bh - 26 * scale, 4, 26 * scale);
+        for (let wy = base - bh + 10; wy < base - 8; wy += 14 * scale) {
+          for (let wx = x + 6; wx < x + bw - 8; wx += 12 * scale) {
+            if (hash(wx * 13 + wy * 7 + salt) < lit) {
+              g.fillStyle = hash(wx + wy) > 0.85 ? '#a8c8ff' : '#ffd88a';
+              g.globalAlpha = 0.55 + hash(wx * wy) * 0.45;
+              g.fillRect(wx, wy, 5 * scale, 7 * scale);
+              g.globalAlpha = 1;
+            }
+          }
+        }
+        x += bw + 4 + hash(i * 17 + salt) * 18;
+      }
+    };
+    row(h, 0.8, '#0d0f18', 0.18, seed * 31);
+    row(h, 1.15, '#07080e', 0.28, seed * 57);
+  });
+}
+
+/** Floors and surfaces, by kind. */
+export type Surface = 'studio' | 'asphalt' | 'marble' | 'grass' | 'wood' | 'metal' | 'carpet' | 'tile';
+
+export function surface(kind: Surface, base: number): THREE.CanvasTexture {
+  return painted(
+    `surf-${kind}-${base}`,
+    256,
+    256,
+    (g, w, h) => {
+      const c = new THREE.Color(base);
+      const tone = (k: number, a = 1) => `rgba(${Math.round(Math.min(255, c.r * 255 * k))},${Math.round(Math.min(255, c.g * 255 * k))},${Math.round(Math.min(255, c.b * 255 * k))},${a})`;
+      g.fillStyle = tone(1);
+      g.fillRect(0, 0, w, h);
+      // Grain: speckle everything a little.
+      for (let i = 0; i < 1400; i++) {
+        g.fillStyle = tone(0.8 + hash(i) * 0.4, 0.35);
+        g.fillRect(hash(i * 3) * w, hash(i * 5) * h, 2, 2);
+      }
+      switch (kind) {
+        case 'studio':
+          g.strokeStyle = tone(0.6);
+          g.lineWidth = 3;
+          g.strokeRect(0, 0, w, h);
+          g.fillStyle = 'rgba(255,214,90,0.2)';
+          g.fillRect(30, 120, 40, 6);
+          g.fillRect(47, 103, 6, 40);
+          break;
+        case 'asphalt':
+          for (let i = 0; i < 6; i++) {
+            g.strokeStyle = tone(0.55, 0.8);
+            g.beginPath();
+            g.moveTo(hash(i) * w, 0);
+            g.bezierCurveTo(hash(i + 1) * w, h * 0.3, hash(i + 2) * w, h * 0.6, hash(i + 3) * w, h);
+            g.stroke();
+          }
+          break;
+        case 'marble':
+          for (let i = 0; i < 9; i++) {
+            g.strokeStyle = `rgba(255,255,255,${0.05 + hash(i) * 0.1})`;
+            g.lineWidth = 1 + hash(i * 2) * 2;
+            g.beginPath();
+            g.moveTo(0, hash(i * 3) * h);
+            for (let x = 0; x <= w; x += 32) g.lineTo(x, hash(i * 3) * h + Math.sin(x / 40 + i) * 30);
+            g.stroke();
+          }
+          g.strokeStyle = tone(0.7);
+          g.lineWidth = 2;
+          g.strokeRect(0, 0, w, h);
+          break;
+        case 'grass':
+          for (let i = 0; i < 2600; i++) {
+            g.strokeStyle = tone(0.7 + hash(i * 7) * 0.7, 0.7);
+            const x = hash(i * 11) * w;
+            const y = hash(i * 13) * h;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + (hash(i) - 0.5) * 4, y - 5);
+            g.stroke();
+          }
+          break;
+        case 'wood':
+          for (let y = 0; y < h; y += 32) {
+            g.fillStyle = tone(0.75);
+            g.fillRect(0, y, w, 3);
+            for (let i = 0; i < 12; i++) {
+              g.strokeStyle = tone(0.85 + hash(y + i) * 0.25, 0.6);
+              g.beginPath();
+              g.moveTo(0, y + 6 + i * 2);
+              g.lineTo(w, y + 6 + i * 2 + (hash(i * y) - 0.5) * 6);
+              g.stroke();
+            }
+          }
+          g.strokeStyle = tone(0.5);
+          g.lineWidth = 8;
+          g.strokeRect(0, 0, w, h);
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(w, h);
+          g.stroke();
+          break;
+        case 'metal':
+          for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+            g.fillStyle = tone(1.4, 0.5);
+            g.beginPath();
+            g.arc(32 + i * 64, 32 + j * 64, 3, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.strokeStyle = tone(0.6);
+          g.lineWidth = 4;
+          g.strokeRect(0, 0, w, h);
+          break;
+        case 'carpet':
+          for (let i = 0; i < 16; i++) {
+            g.strokeStyle = tone(1.3, 0.25);
+            g.strokeRect(i * 16, i * 16, w - i * 32, h - i * 32);
+          }
+          break;
+        case 'tile':
+          g.strokeStyle = tone(0.55);
+          g.lineWidth = 4;
+          for (let i = 0; i <= 4; i++) {
+            g.beginPath();
+            g.moveTo((i * w) / 4, 0);
+            g.lineTo((i * w) / 4, h);
+            g.moveTo(0, (i * h) / 4);
+            g.lineTo(w, (i * h) / 4);
+            g.stroke();
+          }
+          break;
+      }
+    },
+  );
+}
+
+/** A repeating copy of a surface, for a floor `tiles` repeats across. */
+export function floorOf(kind: Surface, base: number, tiles: number): THREE.Texture {
+  const t = surface(kind, base).clone();
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(tiles, tiles);
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Building facade with lit windows, as an emissive map and a colour map. */
+export function facade(seed: number, base: number): { map: THREE.CanvasTexture; glow: THREE.CanvasTexture } {
+  const draw = (lit: boolean) => (g: CanvasRenderingContext2D, w: number, h: number) => {
+    g.fillStyle = lit ? '#000' : hex(base);
+    g.fillRect(0, 0, w, h);
+    for (let y = 8; y < h - 8; y += 20) {
+      for (let x = 8; x < w - 8; x += 16) {
+        const on = hash(x * 31 + y * 17 + seed) < 0.32;
+        g.fillStyle = lit ? (on ? (hash(x + y + seed) > 0.8 ? '#9fc4ff' : '#ffcf7a') : '#000') : on ? '#3a3020' : '#0c0e16';
+        g.fillRect(x, y, 9, 12);
+      }
+    }
+  };
+  return { map: painted(`fac-${seed}-${base}`, 128, 256, draw(false)), glow: painted(`fac-glow-${seed}`, 128, 256, draw(true)) };
+}
+
+const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.8, ...o });
+
+/** A painted backdrop flat behind a set: a wide curved card with the skyline on it. */
+export function backdrop(world: THREE.Object3D, tint: number, radius: number, height: number, y0 = -0.5, seed = 1): THREE.Mesh {
+  const geo = new THREE.CylinderGeometry(radius, radius, height, 48, 1, true, Math.PI * 0.75, Math.PI * 1.5);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: skyline(tint, seed), side: THREE.BackSide, fog: false }));
+  m.position.y = y0 + height / 2;
+  world.add(m);
+  return m;
+}
+
+/** A tower block with lit windows. */
+export function tower(world: THREE.Object3D, x: number, z: number, w: number, h: number, d: number, seed: number, base = 0x2a2e3a): THREE.Mesh {
+  const f = facade(seed % 5, base);
+  const tex = (t: THREE.CanvasTexture) => {
+    const c = t.clone();
+    c.wrapS = c.wrapT = THREE.RepeatWrapping;
+    c.repeat.set(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 4)));
+    c.needsUpdate = true;
+    return c;
+  };
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std({ map: tex(f.map), emissiveMap: tex(f.glow), emissive: 0xffffff, emissiveIntensity: 0.9 }));
+  m.position.set(x, h / 2, z);
+  world.add(m);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 1.04, 0.2, d * 1.04), std({ color: 0x15171f }));
+  roof.position.set(x, h + 0.1, z);
+  world.add(roof);
+  return m;
+}
+
+/** A glowing lamp: a pole and a warm bulb with a soft halo sprite. */
+export function streetlamp(world: THREE.Object3D, x: number, z: number, h = 3.2, colour = 0xffd27a): void {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, h, 8), std({ color: 0x2a2c34, metalness: 0.6 }));
+  pole.position.set(x, h / 2, z);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: colour }));
+  bulb.position.set(x, h, z);
+  world.add(pole, bulb);
+  world.add(halo(x, h, z, colour, 1.6));
+}
+
+/** A soft round glow, always facing the camera. */
+export function halo(x: number, y: number, z: number, colour: number, size: number): THREE.Sprite {
+  const tex = painted('halo', 128, 128, (g, w, h) => {
+    const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, 'rgba(255,255,255,0.9)');
+    r.addColorStop(0.25, 'rgba(255,255,255,0.35)');
+    r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, w, h);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: colour, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  s.position.set(x, y, z);
+  s.scale.setScalar(size);
+  return s;
+}
+
+/** A soft cone of stage light from a rig, additive so it reads as haze. */
+export function lightCone(world: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, colour: number, radius = 1.6): void {
+  const len = from.distanceTo(to);
+  const geo = new THREE.ConeGeometry(radius, len, 24, 1, true);
+  geo.translate(0, -len / 2, 0);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  m.position.copy(from);
+  m.lookAt(to);
+  m.rotateX(-Math.PI / 2);
+  world.add(m);
+}
+
+/** A wooden crate, textured. */
+export function crate(world: THREE.Object3D, x: number, z: number, s: number, y = 0): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), std({ map: surface('wood', 0x8a6a3e) }));
+  m.position.set(x, y + s / 2, z);
+  m.rotation.y = hash(x * 13 + z) * 0.6;
+  world.add(m);
+  return m;
+}
+
+/** A studio camera on a tripod, pointed at `look`. */
+export function studioCamera(world: THREE.Object3D, x: number, z: number, look: THREE.Vector3): void {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), std({ color: 0x222228, metalness: 0.5 }));
+    const a = (i / 3) * Math.PI * 2;
+    leg.position.set(Math.cos(a) * 0.3, 0.72, Math.sin(a) * 0.3);
+    leg.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35);
+    g.add(leg);
+  }
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.8), std({ color: 0x1a1a20, metalness: 0.4, roughness: 0.4 }));
+  body.position.y = 1.62;
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.4, 14), std({ color: 0x0a0a0c, metalness: 0.7, roughness: 0.2 }));
+  lens.rotation.x = Math.PI / 2;
+  lens.position.set(0, 1.62, 0.55);
+  const tally = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
+  tally.position.set(0, 1.88, 0.3);
+  g.add(body, lens, tally);
+  g.position.set(x, 0, z);
+  g.lookAt(look.x, 0, look.z);
+  world.add(g);
+}
+
+/** Bunting: a string of little flags in the five colours between two points. */
+export function bunting(world: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3): void {
+  const cols = [0xe63946, 0x2f6fde, 0xf4c430, 0x2fa84f, 0xee6fb0];
+  const n = Math.max(6, Math.round(a.distanceTo(b) / 0.5));
+  for (let i = 0; i <= n; i++) {
+    const k = i / n;
+    const p = a.clone().lerp(b, k);
+    p.y -= Math.sin(k * Math.PI) * 0.6;
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 3), std({ color: cols[i % 5] }));
+    f.position.copy(p).add(new THREE.Vector3(0, -0.15, 0));
+    f.rotation.x = Math.PI;
+    world.add(f);
+  }
+}
+
+/** The battle sets (src/sim/battle/grid.ts SETS) dressed round the board, which spans about ±4.5 in x and z. */
+export function dressBattle(world: THREE.Object3D, setId: string): { floor: THREE.Texture; fog: number } {
+  const look = new THREE.Vector3(0, 0, 0);
+  apron(world, { backlot: 0xf4c430, lobby: 0x9cc4ff, garden: 0xe8e2d0 }[setId] ?? 0xb45be0);
+  switch (setId) {
+    case 'backlot': {
+      backdrop(world, 0x5a6a9a, 30, 22, -1, 2);
+      ground(world, 'asphalt', 0x3a3b42, 60);
+      [-11, -8.4, 8.4, 11].forEach((x, i) => tower(world, x, -9 - (i % 2) * 1.5, 2.4, 6 + (i % 3) * 2, 2.4, i + 3, [0x3a3036, 0x2e3440, 0x38342e][i % 3]));
+      for (let i = 0; i < 5; i++) tower(world, -8 + i * 4, -14, 3.6, 9 + (i % 2) * 4, 2, i + 7);
+      [-6.6, 6.6].forEach((x) => streetlamp(world, x, -6));
+      crate(world, -7.6, 3.2, 0.9);
+      crate(world, -8.2, 4.1, 0.7);
+      crate(world, 7.6, -3, 1);
+      return { floor: floorOf('asphalt', 0x34353c, 1), fog: 0x0e1018 };
+    }
+    case 'lobby': {
+      ground(world, 'marble', 0x2c2e36, 30);
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), std({ color: 0x1a1d26 }));
+      wall.position.set(0, 5, -7);
+      world.add(wall);
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(18, 8), new THREE.MeshBasicMaterial({ map: skyline(0x2f6fde, 3), fog: false }));
+      glass.position.set(0, 5, -6.95);
+      world.add(glass);
+      for (let x = -9; x <= 9; x += 3) {
+        const mull = new THREE.Mesh(new THREE.BoxGeometry(0.12, 8, 0.12), std({ color: 0x0b0c10, metalness: 0.7 }));
+        mull.position.set(x, 5, -6.9);
+        world.add(mull);
+      }
+      [-8.8, 8.8].forEach((x) => [-6, -2].forEach((z) => {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 8, 20), std({ map: surface('marble', 0x7a7c86), roughness: 0.3 }));
+        p.position.set(x, 4, z);
+        world.add(p);
+      }));
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.9), new THREE.MeshBasicMaterial({ map: wordmark('EVERMORE', '#dfe2ea'), transparent: true }));
+      sign.position.set(0, 6.3, -6.8);
+      world.add(sign, halo(0, 6.3, -6.6, 0x9cc4ff, 6));
+      [-6, 6].forEach((x) => {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.7, 14), std({ color: 0x1a1a1e }));
+        pot.position.set(x * 1.25, 0.35, -5.6);
+        const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), std({ color: 0x2a5a34, flatShading: true }));
+        leaves.position.set(x * 1.25, 1.3, -5.6);
+        world.add(pot, leaves);
+      });
+      return { floor: floorOf('marble', 0x3a3c46, 1), fog: 0x0c0e14 };
+    }
+    case 'garden': {
+      const sky = backdrop(world, 0xf4c430, 30, 22, -1, 4);
+      (sky.material as THREE.MeshBasicMaterial).color.setHex(0x9aa4c8);
+      ground(world, 'grass', 0x2f5a2e, 40);
+      for (let x = -9; x <= 9; x += 0.5) {
+        const picket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.06), std({ color: 0xe8e2d0 }));
+        picket.position.set(x, 0.55, -6);
+        world.add(picket);
+      }
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.1, 0.08), std({ color: 0xe8e2d0 }));
+      rail.position.set(0, 0.8, -6.05);
+      world.add(rail);
+      [[-8, -9], [8, -10], [-11, 1], [11, 2]].forEach(([x, z], i) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.4, 8), std({ color: 0x4a3626 }));
+        trunk.position.set(x!, 1.2, z!);
+        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + (i % 2) * 0.4, 1), std({ color: [0x2f6a34, 0x3a7a3a][i % 2], flatShading: true }));
+        crown.position.set(x!, 3.2, z!);
+        world.add(trunk, crown);
+      });
+      bunting(world, new THREE.Vector3(-8, 3.4, -6.5), new THREE.Vector3(8, 3.4, -6.5));
+      [0xe63946, 0x2f6fde, 0xf4c430].forEach((c, i) => {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 10), std({ color: c, roughness: 0.3 }));
+        b.position.set(-7.6 + i * 0.5, 2.6 + (i % 2) * 0.4, -7 + i * 0.3);
+        world.add(b);
+      });
+      const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1), std({ color: 0xf4f1ea }));
+      table.position.set(7.8, 0.8, -4.5);
+      world.add(table);
+      return { floor: floorOf('grass', 0x3b6b38, 1), fog: 0x1a2030 };
+    }
+    case 'stage4':
+    default: {
+      ground(world, 'studio', 0x24222a, 40);
+      backdrop(world, 0xb45be0, 32, 24, -1, 5);
+      for (let r = 0; r < 5; r++) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(16, 0.45, 1), std({ color: 0x33303c }));
+        bench.position.set(0, 0.25 + r * 0.5, -7 - r * 1);
+        world.add(bench);
+      }
+      const truss = new THREE.Mesh(new THREE.BoxGeometry(16, 0.3, 0.3), std({ color: 0x3a3a44, metalness: 0.7, map: surface('metal', 0x55555f) }));
+      truss.position.set(0, 7, 0);
+      world.add(truss);
+      [-6, -2, 2, 6].forEach((x, i) => {
+        const can = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 12), std({ color: 0x111114, metalness: 0.5 }));
+        can.position.set(x, 6.7, 0);
+        world.add(can);
+        lightCone(world, new THREE.Vector3(x, 6.6, 0), new THREE.Vector3(x * 0.4, 0, (i % 2) * 2 - 1), [0xffe2b0, 0xb45be0, 0x9cc4ff, 0xffe2b0][i]!, 1.7);
+      });
+      studioCamera(world, -6.8, 6.5, look);
+      studioCamera(world, 6.8, 6, look);
+      crate(world, -6.4, -1, 1.1);
+      crate(world, 6.6, -4, 0.8);
+      return { floor: floorOf('studio', 0x2c2a33, 1), fog: 0x0b0b12 };
+    }
+  }
+}
+
+/** The giant fight's city: a painted skyline, towers with lit windows near and far, a road with markings, streetlamps. */
+export function dressCity(world: THREE.Object3D): void {
+  backdrop(world, 0xff6a3a, 70, 50, -1, 6);
+  ground(world, 'asphalt', 0x34363e, 120);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(120, 7), std({ color: 0x1b1c22, roughness: 0.95 }));
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, 0.01, 4);
+  world.add(road);
+  for (let x = -58; x < 60; x += 4) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(2, 0.15), new THREE.MeshBasicMaterial({ color: 0xe8d28a }));
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(x, 0.02, 4);
+    world.add(dash);
+  }
+  for (let i = 0; i < 18; i++) {
+    const w = 2.2 + hash(i) * 2.2;
+    const h = 5 + hash(i * 3) * 12;
+    if (i % 3 !== 1) tower(world, -30 + i * 3.6, -15 - hash(i * 5) * 6, w, h, w, i, [0x2a2e3a, 0x343848, 0x2c2830][i % 3]);
+  }
+  for (let i = 0; i < 10; i++) tower(world, -36 + i * 8, -30, 5, 10 + hash(i * 9) * 12, 4, i + 20, 0x1e2230);
+  for (let x = -24; x <= 24; x += 8) streetlamp(world, x, -2.5, 3.6);
+}
+
+/** The board's frame: a dark raised rim round the 9 by 9 board with a lit strip in the set's colour, so the grid reads as a stage on the set. */
+function apron(world: THREE.Object3D, colour: number): void {
+  const half = 4.5 + 0.25;
+  const rim = std({ color: 0x15151b, roughness: 0.6, metalness: 0.3 });
+  const strip = new THREE.MeshBasicMaterial({ color: colour });
+  [[0, -half, 9.9, 0.5], [0, half, 9.9, 0.5], [-half, 0, 0.5, 9.9], [half, 0, 0.5, 9.9]].forEach(([x, z, w, d]) => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(w!, 0.16, d!), rim);
+    bar.position.set(x!, 0.02, z!);
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(w! > 1 ? w! - 0.2 : 0.08, 0.02, d! > 1 ? d! - 0.2 : 0.08), strip);
+    glow.position.set(x!, 0.11, z!);
+    world.add(bar, glow);
+  });
+  world.add(halo(-half, 0.3, -half, colour, 1.2), halo(half, 0.3, -half, colour, 1.2), halo(-half, 0.3, half, colour, 1.2), halo(half, 0.3, half, colour, 1.2));
+}
+
+/** A big textured ground plane. */
+function ground(world: THREE.Object3D, kind: Surface, base: number, size: number): void {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), std({ map: floorOf(kind, base, size / 4), roughness: kind === 'marble' ? 0.35 : 0.9 }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = -0.04;
+  world.add(m);
+}
+
+/** A word in a sign face, for the lobby. */
+function wordmark(word: string, colour: string): THREE.CanvasTexture {
+  return painted(`word-${word}`, 1024, 180, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.font = '900 120px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = colour;
+    g.shadowColor = '#9cc4ff';
+    g.shadowBlur = 24;
+    g.fillText(word, w / 2, h / 2 + 6);
+  });
+}
