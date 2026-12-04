@@ -301,3 +301,17 @@ Owner's card (4 Dec): code fixes for the animation first (R14), then models. Ren
 
 R16 result (2026-12-04): the five heroes out of the suit, Lord Achrom and the seven mech forms are rigged Meshy models moving on borrowed clips; the owner's recast (Marco, Dolly, Leon, Keisha) is in models, text and voice. 726 tests, verify, check:browser and check:first-clicks green (first hit at click 2, mix at click 5). Build 27.7 MB.
 
+
+## Batch R17: staged cutscenes (branch `r17-cutscenes`, cut from `main` at bd2d2ec, rebased on 2c51ef5, started 2026-12-04)
+
+Owner, 4 Dec, while playtesting: animations, polish and juice, the overworld map, investigative and rescue side missions, and cutscenes, in a thread alongside R16. Plan: second-game/r17-plan.md (R17 cutscenes, R18 city and side missions, R19 fight juice).
+
+| Item | What | Status |
+| --- | --- | --- |
+| R17.1 | A cutscene stage (`src/app/stage/cutscene.ts`): its own small three.js scene, one per page, moved into each scene's card. A set built from the scene's art key out of plain shapes (studio rigs, the bleachers with the grey audience in them, the park, Leon's flat with papers on the floor, the tower office with the city behind, Funland's balloons, the lobby, the car park, Storage C, the arcade, the tram, the mast, a skyline, the Next-time lineup), a key light in the set's colour, fog. The speakers stand on their marks: R16's street-clothes or suit models for the crew, Achrom's and the episode monster's models, a code-drawn puppet for Royce and guests (and for anyone while a model loads) | Done |
+| R17.2 | Shot planning as pure data (`src/app/view/shots.ts`): who stands on the set (everyone with a line but the captions, the announcer and the director), the crew on a shallow arc and a monster or Achrom back and across; suits between an episode's first and last fight or facing a monster, street clothes otherwise; a shot for every line (the first line and captions wide, a speaker single, a reply over the listener's shoulder, a scene's last loud line a push in, the same speaker again holds the shot); a camera path (`cameraAt`) the trailer can reuse. Tests: tests/shots.test.ts | Done |
+| R17.3 | `playScene` draws on the stage: the camera cuts or eases to each line's shot and keeps drifting while it is read, the speaker nods (or cheers on a push in), the others turn to them, letterbox bars come in. Click, Enter, S, Esc and autoplay are unchanged and add no time; with no WebGL the card is drawn as before. `?debug=scene&ep=<id>&scene=<id>` loops one scene, for checking shots and for the trailer | Done |
+| R17.4 | Transitions: a wipe in the first speaker's colour as a scene comes in, an iris open on the end card | Done |
+<!-- r17-rows -->
+
+**R17 result (2026-12-04):** verify green, 736 tests; `check:browser` (five episodes, a sighting, a shared finale link) and `check:first-clicks` (hit at click 2, mix at click 5) green. Every story scene now plays on a set with its speakers and a camera on each line. Royce Myers and guests are still code-drawn puppets: a Meshy model for Royce is the obvious next asset.
