@@ -15,7 +15,7 @@ export function openingTheme(has: (use: string) => boolean = hasAsset): string {
 /**
  * The show's opening titles, streaming style: the logo, the original cast
  * called one by one in their colours, the transformation word, then the
- * episode card. "Skip intro" (the button, S or Enter) jumps to the episode.
+ * episode card. "Skip intro" (the button, a click anywhere, S or Enter) jumps to the episode.
  * The theme plays under it (R7).
  */
 export function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean, session?: Session): Promise<void> {
@@ -63,6 +63,7 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
     };
     window.addEventListener('keydown', onKey);
     button.onclick = done;
+    el.onclick = done;
     void audio.playMusic(openingTheme(), { loop: false, from: 0, length: OPENING_SECONDS + 0.5 });
     at(0.6, () => button.classList.add('on'));
     at(0.2, () => logo.classList.add('on'));
@@ -104,7 +105,7 @@ function ensureStyles(): void {
   styled = true;
   const s = document.createElement('style');
   s.textContent = `
-.op-titles { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-family: system-ui, sans-serif; color: #f4f1ea; }
+.op-titles { position: absolute; inset: 0; z-index: 6; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; font-family: system-ui, sans-serif; color: #f4f1ea; }
 .op-titles > div { opacity: 0; transition: opacity 0.5s, transform 0.5s; }
 .op-titles > div.on { opacity: 1; }
 .op-titles > .op-art { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 0.9s; }

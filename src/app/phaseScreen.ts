@@ -188,7 +188,7 @@ export class PhaseScreen {
         this.speech.classList.remove('on');
         this.speech.innerHTML = '';
         this.setKeys(null);
-        this.speech.onclick = null;
+        this.el.onclick = null;
       };
       const off = onAbort(this.session?.signal, () => {
         clear();
@@ -205,7 +205,7 @@ export class PhaseScreen {
         this.speech.innerHTML = '';
         if (line.who !== 'caption') this.speech.appendChild(span('rr-who', speakerName(this.script, line.who)));
         this.speech.appendChild(span(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
-        this.speech.appendChild(span('rr-more', 'Enter'));
+        this.speech.appendChild(span('rr-more', 'Click or Enter'));
         this.speech.classList.add('on');
         void audio.say(voiceUse(this.script.episode, line));
       };
@@ -216,7 +216,10 @@ export class PhaseScreen {
         i += 1;
         show();
       };
-      this.speech.onclick = advance;
+      // R15.1: a click anywhere on the screen moves on, not only on the speech box.
+      this.el.onclick = (e) => {
+        if (!(e.target as HTMLElement | null)?.closest?.('button')) advance();
+      };
       if (autoActive()) {
         const tick = window.setInterval(() => (i >= lines.length ? clearInterval(tick) : advance()), autoLineMs());
       }

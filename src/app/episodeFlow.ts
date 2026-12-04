@@ -244,7 +244,7 @@ const ART: Record<string, [string, string]> = {
   'next-time': ['Next time on Chroma Crew!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
-/** A scene: a placeholder still with its lines one at a time. Enter moves on; S or the Skip button skips the scene; Esc pauses. */
+/** A scene: a placeholder still with its lines one at a time. A click anywhere, Enter or Space moves on; S or the Skip button skips the scene; Esc pauses. */
 export function playScene(root: HTMLElement, scene: Scene, session?: Session, script?: EpisodeScript): Promise<void> {
   const [place, bg] = ART[scene.art] ?? [scene.art, '#0b0b12'];
   const card = panel(root, 'rr-scene');
@@ -278,7 +278,7 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       box.innerHTML = '';
       if (line.who !== 'caption') box.appendChild(text('rr-who', speakerName(script, line.who)));
       box.appendChild(text(line.who === 'caption' ? 'rr-cap' : 'rr-said', line.text));
-      box.appendChild(text('rr-more', 'Enter'));
+      box.appendChild(text('rr-more', 'Click or Enter'));
       if (script) void audio.say(voiceUse(script.episode, line));
     };
     let line = stopwatch('line');
@@ -300,7 +300,8 @@ export function playScene(root: HTMLElement, scene: Scene, session?: Session, sc
       e.stopPropagation();
       finish();
     };
-    box.onclick = next;
+    // R15.1: the whole card moves on, not just the text box, so a first click anywhere reads the next line.
+    card.onclick = next;
     window.addEventListener('keydown', onKey);
     show();
     if (autoActive()) {

@@ -272,3 +272,12 @@ The owner found the fights stiff and janky (4 Dec). Most of it came from how the
 | R14.1 | Moves blend and play near their own speed. Every move now crossfades from the last over 0.18 s instead of popping to its first frame. A one-shot plays one slice of its clip (`SLICES`, read from when the hands and feet reach furthest from the hips) at 0.8 to 1.5 times its speed: the heroes' 7.3 s punch routine had been squeezed into 0.6 s, 12 times its speed, and the 9.3 s cheer into 0.9 s. Heroes take turns between three slices of the punch routine (two punches and a kick). `actTimed` says when the slice's blow lands | Done |
 | R14.2 | Blows land. A strike pulls back, steps in so it arrives as the clip's blow lands, holds a beat and eases home; the damage number, a 50 to 120 ms hit-stop and a small camera kick come on the contact frame. Hits knock the target back away from the blow and ease it home, in place of the fast side-to-side rattle. Walks turn smoothly toward where they go, ease in and out, take time by distance and barely hop. The pose is the cheer with a small hop, a sway and a glow in the hero's colour, in place of a full spin. The stop-motion look is off by default (it drew 12 pictures a second; still in Settings). Before and after: second-game/r14-feel-before-after.mp4 | Done |
 <!-- r14-rows -->
+
+## Batch R15: front-load (branch `r15-frontload`, cut from `main` at e8ca95b, started 2026-12-04)
+
+OpenGame's automated playtest passed every category but stopped at its 15th action, while the Pilot's first fight was still setting up: it never saw a hit, a colour mix or a morph. Goal: in about the first 10 clicks of Episode 1, one guided attack lands, a colour mix plays and the ratings jump, with sound early.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R15.1 | A click anywhere moves story on: the whole scene card advances a line (not just its text box), a click anywhere on the battle screen advances its speech, and a click anywhere on the opening titles skips them. The prompt reads "Click or Enter". A light trim: the "All at once, they stand" caption joins the morpher caption, so the Pilot reads 8 lines before its first fight (was 9); no voiced line changed. Test: tests/frontload.test.ts | Done |
+<!-- r15-rows -->
