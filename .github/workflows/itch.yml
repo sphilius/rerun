@@ -1,6 +1,6 @@
 # Pushes the build on gh-pages to itch.io with butler, so itch always plays the same build as
-# https://sphilius.github.io/rerun/. Runs whenever gh-pages is published (the page_build event)
-# and by hand from the Actions tab.
+# https://sphilius.github.io/rerun/. Runs whenever gh-pages is published
+# successfully (the page_build event, at the commit Pages built) and by hand from the Actions tab.
 #
 # Setup, once:
 #   - Repository secret BUTLER_API_KEY: itch.io > Settings > API keys > Generate new API key.
@@ -29,6 +29,7 @@ permissions:
 
 jobs:
   butler-push:
+    if: github.event_name == 'workflow_dispatch' || github.event.build.status == 'built'
     runs-on: ubuntu-latest
     env:
       BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
@@ -52,7 +53,7 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.ref || 'gh-pages' }}
+          ref: ${{ github.event.build.commit || github.event.inputs.ref || 'gh-pages' }}
           path: build
 
       - name: Check the build
