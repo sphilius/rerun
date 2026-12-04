@@ -387,4 +387,5 @@ Owner's notes on the itch banner: a real set and floor with personality, the leg
 | Item | What | Status |
 | --- | --- | --- |
 | R23.1 | The five suits rebuilt on Meshy from clean A-pose front views (legs straight and apart, arms clear of the body) re-rendered from the owner-locked suit lineup, then rigged; the R18 builds stretched the hip flaps between the legs in wide stances. Shrunk with `@2048wq` (0.92 to 1.05 MB each); turntables checked clean | Done |
+| R23.2 | Solvent rebuilt from front, side and back views of an owner-approved turnaround (Meshy multi-image-to-3d, rigged), so from behind he reads as the melting gecko with his own curled tail and violet crystal instead of a slime with the tail fused to the legs (0.79 MB) | Done |
 <!-- r23-rows -->
