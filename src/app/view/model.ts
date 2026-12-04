@@ -281,6 +281,27 @@ export function gimmickLine(fight: FightDef, state: BattleState): string | null 
   return `Inklash retunes the suits ${when}: new colours, new mixes.`;
 }
 
+/** R26: the gimmick as a short HUD chip (a few words and the countdown); the full line goes in its hover text. Null when there is none. */
+export function gimmickChip(fight: FightDef, state: BattleState): string | null {
+  const n = roundsToGimmick(fight, state.round);
+  if (n === null || state.outcome !== 'ongoing') return null;
+  const when = n === 1 ? 'this round' : `in ${n}`;
+  if (fight.monster.gimmick === 'recap') {
+    const bits = (state.recapReel?.length ?? 0) + (state.recapPoses ?? 0);
+    return `Stone stare ${when} · fresh bits ${Math.min(bits, RECAP.dullBelow)}/${RECAP.dullBelow}`;
+  }
+  if (fight.monster.gimmick === 'rerun') {
+    const reel = state.reel ?? [];
+    const fresh = state.freshMixes ?? [];
+    if (reel.length === 0 && !fresh.length) return 'Learns the first mix you show it';
+    const name = (id: string) => MIXES.find((m) => m.id === id)?.name ?? id;
+    const next = reel.length ? name(reel[(state.clips ?? 0) % reel.length]!) : name(fresh[0]!);
+    return fresh.length ? `Tape jammed · replays ${next} ${when}` : `Replays ${next} ${when} · a new mix jams it`;
+  }
+  if (fight.monster.gimmick === 'achrom') return `Drains a suit ${when} · Guard keeps it`;
+  return `Swaps suits ${when}`;
+}
+
 /** Solvent watches every round: under this many ratings the fight has gone slack, and its wax heals it. */
 export function laughLine(state: BattleState): { earned: number; needed: number } | null {
   if (state.monster.id !== 'laugh-track') return null;

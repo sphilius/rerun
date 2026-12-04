@@ -434,3 +434,12 @@ Owner's ask: turn the fight view in steps of about 45 degrees with the mouse, Q 
 <!-- r26-rows -->
 
 **R26 result (2026-12-04):** verify green on the merge with R25, 795 tests, build 39.40 MB. Merged on the owner's card (merge and publish the new Solvent, tail curled).
+
+## Batch R27: battle HUD (branch `r27-hud`, cut from `main` at 39d3ea1, started 2026-12-04)
+
+Owner's ask (4 Dec, annotated board view): the title block, the monster bar with its round notes, the hero cards, the move list and the help line take too much screen, block the grid and look like janky CSS. Four Gemini concepts were made (gemini-3-pro-image, project files `second-game/r26-hud-concepts/`); the owner signed off A2, "broadcast, tray". Built to it, then compared side by side.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R27.1 | The monster's between-rounds rule as a short chip under its nameplate (`gimmickChip`: "Replays Violet Lance in 3 · a new mix jams it"), the full sentence kept as the chip's hover text. Tests: tests/viewModel.test.ts | Done |
+<!-- r27-rows -->

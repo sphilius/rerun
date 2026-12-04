@@ -128,3 +128,25 @@ describe('Loopwyrm on the HUD (R6)', async () => {
     expect(gimmickLine({ ...fight, reel: [] }, battleRules({ ...fight, reel: [] }).init(1))).toContain('Nothing on its reel yet');
   });
 });
+
+describe('the gimmick chip under the nameplate (R26)', async () => {
+  const { gimmickChip, gimmickLine } = await import('../src/app/view/model');
+  const { FIGHTS, battleRules } = await import('../src/sim/battle');
+  const fight = { ...FIGHTS.rerun!, reel: ['violet', 'teal'] as const };
+  it('says the gimmick in a few words, with the countdown, and keeps the full rule for its hover text', () => {
+    const s = battleRules(fight).init(1);
+    expect(gimmickChip(fight, s)).toBe('Replays Violet Lance in 3 · a new mix jams it');
+    expect(gimmickChip(fight, { ...s, round: 3, freshMixes: ['amber'] })).toBe('Tape jammed · replays Violet Lance this round');
+    expect(gimmickChip({ ...fight, reel: [] }, battleRules({ ...fight, reel: [] }).init(1))).toBe('Learns the first mix you show it');
+    expect(gimmickLine(fight, s)!.length).toBeGreaterThan(gimmickChip(fight, s)!.length * 2);
+  });
+  it('stays short for every fight that has a gimmick, and is gone once the fight is over', () => {
+    for (const f of Object.values(FIGHTS)) {
+      const s = battleRules(f).init(1);
+      const chip = gimmickChip(f, s);
+      expect(chip === null).toBe(gimmickLine(f, s) === null);
+      if (chip) expect(chip.length).toBeLessThanOrEqual(48);
+      expect(gimmickChip(f, { ...s, outcome: 'won' })).toBeNull();
+    }
+  });
+});
