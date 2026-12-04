@@ -6,10 +6,11 @@ import { audio } from './audio';
 import { AUTO_BOT, autoActive, autoInput, autoLineMs, autoPickMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
 import { describeEvent } from './battleText';
-import { loadSave } from '../save/save';
+import { loadSave, setSetting, writeSave, type SaveData } from '../save/save';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
 import { dialEffect } from './view/dial';
+import { battleTip, giantTip, type Tip, type TipId } from './view/rehearsal';
 import {
   HERO_KEYS,
   battleCues,
@@ -51,6 +52,28 @@ export class PhaseScreen {
   private readonly speech: HTMLElement;
   private readonly hint: HTMLElement;
   private readonly coachBox: HTMLElement;
+  private readonly tipBox: HTMLElement;
+  /** R20.6: the Pilot's rehearsal, built from the save's tips seen (null when tips are off, in a replay or under the bot). */
+  static rehearsalFor(ep: EpisodeDef): PhaseScreen['rehearsal'] {
+    const save = loadSave();
+    if (ep.id !== 'pilot' || !save.settings.tips || isWatching() || autoActive()) return null;
+    const seen = new Set(save.settings.tipsSeen as TipId[]);
+    const keep = (change: (s: SaveData) => SaveData) => writeSave(change(loadSave()));
+    return {
+      tip: (state) => {
+        const phase = phaseOf(ep, state);
+        return phase.kind === 'giant' ? giantTip(state.giant!, seen) : state.battle ? battleTip(phase.fight, state.battle, seen) : null;
+      },
+      shown: (id) => {
+        seen.add(id);
+        keep((s) => setSetting(s, 'tipsSeen', [...seen]));
+      },
+      off: () => keep((s) => setSetting(s, 'tips', false)),
+    };
+  }
+
+  /** R20.6: the Pilot's rehearsal, Royce's tip for a state (null when there is none) and what to do when one is shown or tips are turned off. */
+  rehearsal: { tip: (state: EpisodeState) => Tip | null; shown: (id: TipId) => void; off: () => void } | null = null;
   private readonly pop: HTMLElement;
   /** R15.2: the guided cold open's coach, a banner and a lit button for where the fight stands. */
   coach: ((b: BattleState, picking: string | null) => { text: string; match: RegExp } | null) | null = null;
@@ -84,10 +107,11 @@ export class PhaseScreen {
     this.speech = div('rr-speech');
     this.hint = div('rr-hint');
     this.coachBox = div('rr-coach');
+    this.tipBox = div('rr-tip');
     this.pop = div('rr-pop');
     const bottom = div('rr-bottom');
     bottom.append(this.log, this.menu, this.cards, this.hint);
-    this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, this.pop, bottom);
+    this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, this.tipBox, this.pop, bottom);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
     this.stage.speed = this.baseSpeed;
@@ -138,6 +162,7 @@ export class PhaseScreen {
         this.setKeys(null);
         this.menu.innerHTML = '';
         this.showCoach(null);
+        this.showTip(null);
         resolve(input);
       };
       const between = awaitingNext(state) || awaitingRetry(this.ep, state);
@@ -153,6 +178,7 @@ export class PhaseScreen {
       }
       if (phase.kind === 'giant') this.chooseGiant(phase.giant, state.giant!, state, done);
       else this.chooseBattle(phase.fight, state.battle!, state, done);
+      this.showTip(this.rehearsal?.tip(state) ?? null);
       if (autoActive()) auto = window.setTimeout(() => void autoInput(this.ep, state).then(done), autoPickMs());
     });
   }
@@ -565,6 +591,27 @@ export class PhaseScreen {
     this.pop.classList.add('on');
   }
 
+  /** R20.6: Royce's rehearsal tip, beside the board; it takes no key, and goes with the next move, Got it, or No more tips. */
+  private showTip(tip: Tip | null): void {
+    this.tipBox.innerHTML = '';
+    this.tipBox.classList.toggle('on', !!tip);
+    if (!tip) return;
+    this.rehearsal?.shown(tip.id);
+    const got = document.createElement('button');
+    got.textContent = 'Got it';
+    got.onclick = () => this.showTip(null);
+    const off = document.createElement('button');
+    off.textContent = 'No more tips';
+    off.onclick = () => {
+      this.rehearsal?.off();
+      this.rehearsal = null;
+      this.showTip(null);
+    };
+    const row = div('rr-tip-row');
+    row.append(got, off);
+    this.tipBox.append(span('rr-tip-who', 'Rehearsal · Royce Myers'), span('rr-tip-text', tip.text), row);
+  }
+
   private showCoach(text: string | null): void {
     this.coachBox.textContent = text ?? '';
     this.coachBox.classList.toggle('on', !!text);
@@ -587,6 +634,7 @@ export class PhaseScreen {
 export async function runPhasesOnly(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, seed: number, from = 0): Promise<EpisodeState> {
   const rules = episodeRules(ep);
   const screen = new PhaseScreen(root, ep, script);
+  screen.rehearsal = PhaseScreen.rehearsalFor(ep);
   let state = rules.init(seed);
   if (from > 0) {
     // Debug: let the style bot play up to the asked phase.
@@ -702,6 +750,14 @@ function styles(): HTMLStyleElement {
 .rr-speech.on { display: flex; }
 .rr-coach { position: absolute; left: 50%; bottom: clamp(150px, 25vh, 240px); transform: translateX(-50%); max-width: min(80vw, 760px); padding: 10px 18px; border-radius: 10px; background: #0b0a10e6; border: 2px solid #ffd27a; color: #fff6dc; font-weight: 700; font-size: clamp(15px, 1.4vw, 20px); text-align: center; display: none; pointer-events: none; box-shadow: 0 0 24px #ffd27a55; }
 .rr-coach.on { display: block; }
+.rr-tip { position: absolute; left: 16px; top: clamp(110px, 18vh, 150px); width: min(340px, 30vw); padding: 12px 14px; border-radius: 10px; background: #0b0a10ee; border: 1px solid #9cc4ff88; border-left: 4px solid #9cc4ff; color: #e8eefc; display: none; flex-direction: column; gap: 6px; z-index: 4; box-shadow: 0 6px 24px #0008; animation: rr-tip-in 0.3s ease-out; }
+.rr-tip.on { display: flex; }
+.rr-tip-who { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #9cc4ff; font-weight: 800; }
+.rr-tip-text { font-size: clamp(13px, 1.1vw, 16px); line-height: 1.35; font-style: italic; }
+.rr-tip-row { display: flex; gap: 8px; margin-top: 2px; }
+.rr-tip-row button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid #ffffff33; background: #ffffff14; color: inherit; cursor: pointer; }
+.rr-tip-row button:first-child { background: #9cc4ff; color: #0b0a10; border-color: #9cc4ff; font-weight: 700; }
+@keyframes rr-tip-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 .rr-act.rr-glow { outline: 3px solid #ffd27a; outline-offset: 2px; animation: rr-glow 1s ease-in-out infinite alternate; }
 @keyframes rr-glow { from { box-shadow: 0 0 0 #ffd27a00; } to { box-shadow: 0 0 22px #ffd27acc; } }
 .rr-ratings.up .rr-big { animation: rr-bump 0.6s ease-out; }

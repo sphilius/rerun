@@ -13,6 +13,7 @@ import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { FLIES, dockingMechs, formFor } from '../view/mechs';
 import { audio } from '../audio';
+import { dressBattle, dressCity, surface } from './dressing';
 
 /**
  * The 3D stage for both fights, in a placeholder look until the art direction
@@ -90,6 +91,8 @@ export class Stage {
   /** R9.2: the colours the standing violet shards drain, and the shards' crystals. */
   private drained: number[] = [];
   private shards: THREE.Mesh[] = [];
+  /** R18.3: the trapped people of a rescue, each a small figure with a ring on its tile. */
+  private trapped: THREE.Group[] = [];
   private reach = new Set<number>();
   private cursor = -1;
   private readonly ray = new THREE.Raycaster();
@@ -167,6 +170,7 @@ export class Stage {
 
   private clear(): void {
     this.tweens = [];
+    this.backdrop(0x0b0b12, 18, 60);
     this.world.traverse((o) => {
       if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
         o.geometry.dispose();
@@ -201,6 +205,7 @@ export class Stage {
     this.wax = [];
     this.drained = [];
     this.shards = [];
+    this.trapped = [];
     this.reach = new Set();
     this.cursor = -1;
   }
@@ -234,8 +239,9 @@ export class Stage {
     this.mode = 'battle';
     this.camera.position.set(0.8, 10.4, 10.6);
     this.camera.lookAt(0.8, 0, 1.6);
-    this.buildStudio(-6.2);
-    this.board = new BoardView(set);
+    const dressed = dressBattle(this.world, set.id);
+    this.backdrop(dressed.fog, 20, 48);
+    this.board = new BoardView(set, { floor: dressed.floor, crate: surface('wood', 0x8a6a40), scaffold: surface('metal', 0x5a6474) });
     this.world.add(this.board.group);
     this.heroes = COLOURS.map(() => null);
     fight.heroes.forEach((colour) => {
@@ -250,7 +256,27 @@ export class Stage {
     } else this.buildMonster(1.0, state.monster.id);
     this.squads = (state.squads ?? []).map((q) => this.buildSquad(q.bodies.map((b) => b.id)));
     this.shards = (state.shards ?? []).map((sh) => this.buildShard(sh.tile));
+    this.trapped = (state.trapped ?? []).map((t, k) => this.buildTrapped(t.tile, k));
     this.syncBattle(state);
+  }
+
+  /** R18.3: a trapped bystander, crouched on their tile inside a pulsing gold ring, so it reads as someone to reach. */
+  private buildTrapped(t: number, k: number): THREE.Group {
+    const g = new THREE.Group();
+    const coat = [0x7a6a58, 0x5a6a7a, 0x8a5a5a, 0x6a7a5a][k % 4]!;
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.3, 4, 8), new THREE.MeshStandardMaterial({ color: coat, roughness: 0.8 }));
+    body.position.y = 0.36;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), new THREE.MeshStandardMaterial({ color: 0xd8b494, roughness: 0.6 }));
+    head.position.y = 0.72;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.85 }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.05;
+    ring.userData.pulse = true;
+    g.add(body, head, ring);
+    g.position.copy(this.at(t));
+    g.rotation.y = 0.3 + k;
+    this.world.add(g);
+    return g;
   }
 
   /** R9.2: a violet shard of Achrom's mask, standing on its tile and draining the stripe it stands in. */
@@ -396,7 +422,19 @@ export class Stage {
       const m = this.shards[k];
       if (m) m.visible = sh.hp > 0;
     });
+    (state.trapped ?? []).forEach((t, k) => {
+      const g = this.trapped[k];
+      if (!g) return;
+      g.visible = t.fate === 'waiting' || t.fate === 'lost';
+      if (t.fate === 'lost') greyOut(g);
+    });
     this.paintBoard();
+  }
+
+  /** R20.5: the scene's fog and clear colour for a dressed set; clear() puts the default back. */
+  private backdrop(colour: number, near: number, far: number): void {
+    (this.scene.background as THREE.Color).setHex(colour);
+    this.scene.fog = new THREE.Fog(colour, near, far);
   }
 
   private buildStudio(back = 0): void {
@@ -587,16 +625,8 @@ export class Stage {
     this.mode = 'giant';
     this.camera.position.set(0, 7, 21);
     this.camera.lookAt(0, 3.4, 0);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x1c1d24 }));
-    ground.rotation.x = -Math.PI / 2;
-    this.world.add(ground);
-    for (let i = 0; i < 26; i++) {
-      const w = 1.6 + (i % 3) * 0.7;
-      const h = 2 + ((i * 7) % 9);
-      const block = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ color: [0x2a2e3a, 0x343848, 0x262a33][i % 3] }));
-      block.position.set(-26 + i * 2.1, h / 2, -10 - ((i * 5) % 7));
-      this.world.add(block);
-    }
+    dressCity(this.world);
+    this.backdrop(0x140f18, 40, 110);
     this.buildTitan(def, new THREE.Vector3(-4.5, 0, 0));
     void this.mechsArrive(def, this.titan!);
     this.buildMonster(2.6, def.monster.id);
@@ -813,6 +843,10 @@ export class Stage {
       return k < 1;
     });
     if (this.aimMarker?.visible) this.aimMarker.position.y += Math.sin(t / 180) * 0.01;
+    for (const g of this.trapped) {
+      const ring = g.children.find((c) => c.userData.pulse) as THREE.Mesh | undefined;
+      if (ring) ring.scale.setScalar(1 + Math.sin(t / 260) * 0.12);
+    }
     if (this.monsterBody && this.mode !== 'none') this.monsterBody.rotation.y = Math.sin(t / 900) * 0.15;
   }
 
@@ -1276,6 +1310,32 @@ export class Stage {
         this.paintBoard();
         return;
       }
+      case 'rescue': {
+        // R18.3: the bystander stands, a burst of the hero's colour, and they run for the wings.
+        const g = this.trapped[cue.k];
+        const rig = hero(cue.hero);
+        if (!g) return;
+        const hex = HERO_HEX[cue.hero]!;
+        this.float(g.position.clone().add(new THREE.Vector3(0, 1.3, 0)), 'SAVED!', hex);
+        if (rig) act(rig.group, 'cheer', 0.9);
+        const from = g.position.clone();
+        const out = from.clone().add(new THREE.Vector3(from.x < 0 ? -4 : 4, 0, 1.5));
+        await this.tween(700, (k) => {
+          g.position.lerpVectors(from, out, ease(k));
+          g.position.y = Math.sin(k * Math.PI * 4) * 0.05;
+          g.rotation.y = Math.atan2(out.x - from.x, out.z - from.z);
+          if (k >= 1) g.visible = false;
+        });
+        return;
+      }
+      case 'greyed': {
+        const g = this.trapped[cue.k];
+        if (!g) return;
+        this.float(g.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 'GREYED', '#9aa0b0');
+        greyOut(g);
+        await this.wait(300);
+        return;
+      }
       case 'shard-hit': {
         const rig = hero(cue.hero);
         const sh = this.shards[cue.shard];
@@ -1456,6 +1516,15 @@ export class Stage {
 }
 
 /** Cues in playing order, with the hits of one shown aim gathered to play at once (other cues one by one). */
+/** R18.3: a bystander the grey reached: drained of colour, their ring gone. */
+function greyOut(g: THREE.Group): void {
+  g.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    if (o.userData.pulse) o.visible = false;
+    else (o.material as THREE.MeshStandardMaterial).color.setHex(0x8a8e96);
+  });
+}
+
 export function playGroups(cues: readonly Cue[]): Cue[][] {
   const out: Cue[][] = [];
   for (const c of cues) {

@@ -70,6 +70,13 @@ export function litPanels(grey: readonly number[], drained: readonly number[]): 
 }
 const PIECE = [0, 0x6b4f2a, 0x4a5568];
 
+/** R20.5: the set's own textures for the board: its floor, and the crates and scaffold standing on it. */
+export interface BoardSkin {
+  floor: THREE.Texture;
+  crate: THREE.Texture;
+  scaffold: THREE.Texture;
+}
+
 /** The board's meshes: a block per tile (floor, crate or scaffold) and a mark plate over each. */
 export class BoardView {
   readonly group = new THREE.Group();
@@ -79,13 +86,19 @@ export class BoardView {
   readonly lamps: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private readonly ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
 
-  constructor(readonly set: StageSet) {
+  constructor(
+    readonly set: StageSet,
+    skin?: BoardSkin,
+  ) {
     for (let t = 0; t < TILES; t++) {
       const h = set.heights[t]!;
       const tall = Math.max(0.06, h * LEVEL);
-      const colour = h === 0 ? FLOOR[(tileX(t) + tileY(t)) % 2]! : PIECE[Math.min(2, h)]!;
+      const odd = (tileX(t) + tileY(t)) % 2;
+      const colour = h === 0 ? FLOOR[odd]! : PIECE[Math.min(2, h)]!;
       const geo = new THREE.BoxGeometry(TILE * 0.98, tall, TILE * 0.98);
-      const block = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colour, roughness: 0.85 }));
+      const map = skin ? (h === 0 ? skin.floor : h === 1 ? skin.crate : skin.scaffold) : undefined;
+      const tint = h === 0 ? (odd ? 0xc8c8d0 : 0xffffff) : 0xffffff;
+      const block = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(map ? { map, color: tint, roughness: h === 2 ? 0.45 : 0.85, metalness: h === 2 ? 0.5 : 0 } : { color: colour, roughness: 0.85 }));
       const at = tileWorld(set, t);
       block.position.set(at.x, h === 0 ? -0.03 : tall / 2, at.z);
       block.userData.tile = t;

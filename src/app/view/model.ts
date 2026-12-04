@@ -360,6 +360,8 @@ export type Cue =
   | { kind: 'shard-hit'; hero: number; shard: number; left: number }
   | { kind: 'shatter'; shard: number; colour: number; tiles: number[]; monster: number }
   | { kind: 'throw'; hero: number; who: number; from: number; to: number }
+  | { kind: 'rescue'; hero: number; k: number }
+  | { kind: 'greyed'; k: number }
   | { kind: 'titan-punch'; dmg: number; charged: boolean }
   | { kind: 'titan-guard'; dmg: number }
   | { kind: 'titan-charge' }
@@ -440,6 +442,10 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'shatter', shard: e.shard, colour: e.colour, tiles: e.tiles, monster: e.monster }];
       case 'throw':
         return [{ kind: 'throw', hero: e.hero, who: e.who, from: e.from, to: e.to }];
+      case 'rescue':
+        return [{ kind: 'rescue', hero: e.hero, k: e.k }];
+      case 'greyed':
+        return [{ kind: 'greyed', k: e.k }];
       default:
         return [];
     }

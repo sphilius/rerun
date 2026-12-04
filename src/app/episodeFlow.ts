@@ -120,7 +120,10 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         continue;
       }
       await fitIfNeeded();
-      screen ??= new PhaseScreen(root, ep, script, session);
+      if (!screen) {
+        screen = new PhaseScreen(root, ep, script, session);
+        screen.rehearsal = PhaseScreen.rehearsalFor(ep);
+      }
       screen.enter(state);
       // A resumed phase picks up where it was, without its intro again.
       if (!(start.resumed && at === start.step)) await screen.say(step.intro);

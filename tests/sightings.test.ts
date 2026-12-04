@@ -11,8 +11,8 @@ describe('districts and sightings (R11.1)', () => {
     expect(DISTRICTS.flatMap((d) => d.episodes ?? []).sort()).toEqual(SEASON.map((e) => e.id).sort());
   });
 
-  it('opens two sightings after each of the first three episodes and one after each part of the finale (R12)', () => {
-    expect(SEASON.map((e) => SIGHTINGS.filter((s) => s.after === e.id).length)).toEqual([2, 2, 2, 1, 1]);
+  it('opens two sightings after the Pilot, three after episodes 2 and 3 and Part 1 of the finale, one after Part 2 (R12, R20.4)', () => {
+    expect(SEASON.map((e) => SIGHTINGS.filter((s) => s.after === e.id).length)).toEqual([2, 3, 3, 2, 1]);
     expect(openSightings(() => false)).toEqual([]);
     expect(openSightings((id) => id === 'pilot').map((s) => s.after)).toEqual(['pilot', 'pilot']);
   });

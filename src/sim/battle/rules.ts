@@ -81,7 +81,13 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     }
     if (fight.monster.id === 'laugh-track') state.wax = [];
     if (fight.shards?.length) state.shards = fight.shards.map((tile) => ({ tile, hp: SHARDS.hp }));
+    if (fight.trapped?.length) state.trapped = fight.trapped.map((tile) => ({ tile, fate: 'waiting' as const }));
     takeAim(fight, state);
+    if (fight.ambush) {
+      // R18.2: caught at their hide, the Greylings have their backs to the crew.
+      state.monster.facing = 0;
+      for (const q of state.squads ?? []) q.facing = 0;
+    }
   }
   return state;
 }
@@ -343,6 +349,25 @@ function squadsAct(fight: FightDef, s: BattleState): void {
   });
 }
 
+/** R18.3: a hero who ends a move on a trapped person brings them out. */
+function rescueAt(s: BattleState, hero: HeroState, tile: number): void {
+  const k = s.trapped?.findIndex((t) => t.tile === tile && t.fate === 'waiting') ?? -1;
+  if (k < 0) return;
+  s.trapped![k]!.fate = 'saved';
+  s.events.push({ e: 'rescue', hero: colourIndex(hero), k });
+  addRatings(s, GRID_RATINGS.rescue, 'rescue');
+}
+
+/** R18.3: after the squads move, anyone still trapped next to a standing squad is greyed. */
+function greyTrapped(s: BattleState): void {
+  s.trapped?.forEach((t, k) => {
+    if (t.fate !== 'waiting') return;
+    if (!(s.squads ?? []).some((q) => squadUp(q) && distance(q.tile, t.tile) <= 1)) return;
+    t.fate = 'lost';
+    s.events.push({ e: 'greyed', k });
+  });
+}
+
 /** R8.4: each standing ally next to a striker who landed a hit may join in, for half the damage. */
 function teamUp(s: BattleState, striker: HeroState, dmg: number): void {
   for (const ally of s.heroes) {
@@ -548,6 +573,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
     hero.tile = input.to;
     hero.moved = true;
     s.moving = me;
+    rescueAt(s, hero, input.to);
     return s;
   }
   if (s.moving !== undefined) s.moving = -1;
@@ -740,6 +766,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     for (let k = 0; k < fight.monster.attacks && s.heroes.some((h) => !h.down); k++) monsterAttack(fight, s);
   }
   if (s.squads && s.heroes.some((h) => !h.down)) squadsAct(fight, s);
+  greyTrapped(s);
   watchComeback(s);
   if (s.heroes.every((h) => h.down)) {
     s.outcome = 'lost';
@@ -834,6 +861,7 @@ function stalk(fight: FightDef, s: BattleState): void {
   const blocked = new Set(s.heroes.filter((h) => !h.down).map((h) => h.tile!));
   for (const q of s.squads ?? []) if (squadUp(q)) blocked.add(q.tile);
   for (const sh of s.shards ?? []) if (sh.hp > 0) blocked.add(sh.tile);
+  for (const t of s.trapped ?? []) if (t.fate === 'waiting') blocked.add(t.tile);
   let at = s.monster.tile!;
   for (let k = 0; k < GRID.monsterMove; k++) {
     const next = stepToward(heights, at, target.tile!, blocked);
@@ -961,6 +989,7 @@ function clone(s: BattleState): BattleState {
     ...(s.grey ? { grey: [...s.grey] } : {}),
     ...(s.wax ? { wax: [...s.wax] } : {}),
     ...(s.shards ? { shards: s.shards.map((sh) => ({ ...sh })) } : {}),
+    ...(s.trapped ? { trapped: s.trapped.map((t) => ({ ...t })) } : {}),
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
   };
 }

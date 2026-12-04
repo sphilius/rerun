@@ -174,6 +174,8 @@ export const SQUAD = {
 
 /** R8: ratings for playing the board well. */
 export const GRID_RATINGS = {
+  /** R18.3: a trapped person brought out. */
+  rescue: 8,
   side: 0,
   back: 2,
   /** A hit from higher ground. */

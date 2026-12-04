@@ -41,8 +41,20 @@ export async function startApp(root: HTMLElement): Promise<never> {
       continue;
     }
     if (choice.kind === 'sighting') {
-      const next = await playSighting(root, choice.id);
-      queued = next === 'again' ? choice : next === 'map' ? { kind: 'map' } : null;
+      // R20.2: an investigation comes first; the call decides whether the fight is the ambush.
+      let id: string = choice.id;
+      const [st, ep] = await Promise.all([import('../story'), import('../sim/episode')]);
+      const inv = st.investigationFor(id);
+      if (inv) {
+        const pick = await (await import('./investigate')).investigate(root, inv);
+        if (pick === null) {
+          queued = { kind: 'map' };
+          continue;
+        }
+        if (st.callOutcome(inv, pick) === 'ambush') id = ep.ambushId(id);
+      }
+      const next = await playSighting(root, id);
+      queued = next === 'again' ? { kind: 'sighting', id } : next === 'map' ? { kind: 'map' } : null;
       continue;
     }
     const [f, e, s, r, d, rl] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('./view/dial'), import('./view/reel')]);
