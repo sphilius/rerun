@@ -299,3 +299,5 @@ Owner's card (4 Dec): code fixes for the animation first (R14), then models. Ren
 | R16.4 | The owner's recast: the red hero is now Marco Reyes (was Cal), a Mexican-American stuntman; Dolly Albright is a Puerto Rican woman; Leon Thompson and Keisha Moore are a Black man and woman. New collector-toy renders and new rigged Meshy street-clothes models for Marco, Dolly, Leon and Keisha (same outfits and colours, same borrowed suit clips). The name changes in the cast, every episode script, the cold open, the garage parts and the tests; the five voiced lines that said "Cal" are re-recorded with "Marco" (Ingrid's and Keisha's voices plain, Achrom's two through his locked effects chain), and the old takes are gone | Done |
 <!-- r16-rows -->
 
+R16 result (2026-12-04): the five heroes out of the suit, Lord Achrom and the seven mech forms are rigged Meshy models moving on borrowed clips; the owner's recast (Marco, Dolly, Leon, Keisha) is in models, text and voice. 726 tests, verify, check:browser and check:first-clicks green (first hit at click 2, mix at click 5). Build 27.7 MB.
+
