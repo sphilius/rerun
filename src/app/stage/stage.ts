@@ -1346,7 +1346,8 @@ export class Stage {
       if (group.length === 1 && (group[0]!.kind === 'finale' || group[0]!.kind === 'titan-finisher')) await this.finisher(group[0]!);
       else if (group.length === 1) await this.playOne(group[0]!);
       else await this.aimLands(group);
-      if (group[0]!.kind === 'won') this.confetti();
+      // R32, film: no confetti over the giant fight, where the title stands in the sky above the fallen monster.
+      if (group[0]!.kind === 'won' && !(this.soft && this.mode === 'giant')) this.confetti();
     }
   }
 

@@ -322,6 +322,9 @@ const MECHS = ['mech-volt-firefly', 'mech-tide-whirligig', 'mech-kiln-mantis', '
 /** R32: where the robot is forged on the city road (between two lamp posts, so none crosses it), and where each mech of MECHS docks round that spot: the two arms, the two legs, the head. */
 const DOCK: V = [4, 0, -6];
 const DOCKS: V[] = [[-2.3, 3.4, 0], [2.3, 3.4, 0], [-1.0, 0.1, 0.2], [1.0, 0.1, 0.2], [0, 5.9, -0.3]];
+/** R32: where the title stands over the giant fight: high over the skyline, on the monster's side of the pair so the robot's head is clear of it; and where the lens rests on it. */
+const TITLE_AT: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.2), [0, 18.5, -12]);
+const TITLE_LOOK: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.1), [0, 18.0, -12]);
 const WARM: Light = { pos: [1.5, 3, 2.5], colour: 0xffd9a8, intensity: 30 };
 
 const SHOTS: Record<string, Shot> = {
@@ -626,17 +629,22 @@ const SHOTS: Record<string, Shot> = {
       { t: 3400, pos: [DOCK[0] - 2.4, 0.7, 0.0], look: [DOCK[0], 5.2, -7.5], fov: 54 },
     ],
   },
-  /** 23. "Five colours, one light. Colorburst!": the finisher in the giant fight, and the title rising over the skyline. */
+  /** 23. "Five colours, one light. Colorburst!": the finisher in the giant fight, the monster goes down, and the camera tilts up to find the title. R32: the title stands in the sky over the skyline from the shot's first frame (it rose out of nothing behind a tower), clear of the robot and the towers, lit by its own key; the robot is there from the first frame too, with no mechs and no white pulse. */
   't23-finisher': {
     ep: giantEp('series-finale'),
     seed: 3,
     setup: fitted,
-    cues: [{ t: 250, cue: { kind: 'titan-finisher', dmg: 25 } }],
-    cam: [
-      { t: 0, pos: side('titan', 'monster', 15, 3.5, 1, 0.45), look: aimHome('titan', 5.5, 'monster', 0.45), fov: 42 },
-      { t: 4500, pos: side('titan', 'monster', 12.5, 2.8, 1, 0.5), look: aimHome('titan', 7.8, 'monster', 0.5), fov: 44 },
+    cues: [
+      { t: 150, cue: { kind: 'titan-finisher', dmg: 25 } },
+      { t: 1000, cue: { kind: 'won' } },
     ],
-    title: { at: 2180, pos: (m) => { const c = mid(v(m, 'titan'), v(m, 'monster')); return [c[0], 14, c[2] - 10]; } },
+    cam: [
+      { t: 0, pos: side('titan', 'monster', 13.5, 2.6, 1, 0.45), look: aimHome('titan', 4.0, 'monster', 0.5), fov: 40 },
+      { t: 1500, pos: side('titan', 'monster', 12.6, 2.2, 1, 0.5), look: aimHome('titan', 4.6, 'monster', 0.55), fov: 41 },
+      { t: 2000, pos: side('titan', 'monster', 12.3, 2.05, 1, 0.52), look: TITLE_LOOK, fov: 44 },
+      { t: 3900, pos: side('titan', 'monster', 11.2, 1.7, 1, 0.58), look: TITLE_LOOK, fov: 43 },
+    ],
+    title: { at: -1000, pos: TITLE_AT },
   },
   /** 24. The button: Lord Achrom in the dark of the mast, lit from below, "What's left of them." */
   't24-achrom': {
@@ -700,6 +708,10 @@ function buildTitle(): THREE.Group {
   };
   line('SPECTRUM FIVE!', 1.6, 1.6, 0xffffff, 0x3a2a6a);
   line('RERUN', 2.4, -1.4, 0xffd23f, 0x6a3a00);
+  // R32: its own warm key from below and in front, the city's side, so it reads brighter than the windows under it.
+  const key = new THREE.PointLight(0xffdca0, 260, 26, 1.4);
+  key.position.set(-3, -5, 9);
+  g.add(key);
   return g;
 }
 
