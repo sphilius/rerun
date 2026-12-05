@@ -203,6 +203,8 @@ const resolve = (p: P, home: Marks, live: Marks): V => (typeof p === 'function' 
 const CREW = 'hero:0+hero:1+hero:2+hero:3+hero:4';
 
 const battleEp = (fight: FightDef): EpisodeDef => ({ id: `film-${fight.id}`, phases: [{ kind: 'battle', fight: { ...fight, arrivals: {} } }], retries: 0 });
+/** R32: the same fight with only some of its heroes on the board (by colour index), for a shot one hero carries: nobody waits idle behind the action. */
+const castEp = (fight: FightDef, keep: readonly number[]): EpisodeDef => battleEp({ ...fight, heroes: fight.heroes.filter((c) => keep.includes((COLOUR as readonly string[]).indexOf(c))) });
 const giantEp = (id: string): EpisodeDef => ({ id: `film-${id}`, phases: [{ kind: 'giant', giant: GIANTS[id]! }], retries: 0 });
 
 const COLOUR = ['red', 'blue', 'yellow', 'green', 'pink'] as const;
@@ -271,20 +273,17 @@ function rollCall(c: number, set: string, sky: number, lights: Light[] = []): Sh
   };
 }
 
-/** One hero's blow, side on. R31: wide enough to hold the hero's start and the monster, so the lunge crosses the frame and the hit is never off screen; the camera stands on the open side of the board (Dolly's line runs along its edge, so hers stands on the other). */
-const blow = (c: number): Shot => {
-  const s = c === 2 ? 1 : -1;
-  return {
-    ep: battleEp(FIGHTS.full!),
-    seed: 2,
-    setup: place(LINE, true),
-    cues: [{ t: 80, cue: { kind: 'hero-strike', hero: c, dmg: 10 } }],
-    cam: [
-      { t: 0, pos: side('monster', `hero:${c}`, 5.0, 1.3, s, 0.5), look: aimHome('monster', 1.2, `hero:${c}`, 0.45), fov: 42 },
-      { t: 1200, pos: side('monster', `hero:${c}`, 4.0, 1.15, s, 0.35), look: aimHome('monster', 1.3, `hero:${c}`, 0.3), fov: 40 },
-    ],
-  };
-};
+/** One hero's blow, side on, wide enough to hold the hero's start and the monster, so the lunge crosses the frame and the hit is never off screen. R32: the hero is alone on the board (nobody idles behind the blow) and starts three or so metres out, on one of two tiles turn about, so every one of the five is in frame from the first frame: heroes come from the left, the monster holds the right. */
+const blow = (c: number): Shot => ({
+  ep: castEp(FIGHTS.full!, [c]),
+  seed: 2,
+  setup: place({ [c]: c % 2 ? 25 : 26 }, true),
+  cues: [{ t: 80, cue: { kind: 'hero-strike', hero: c, dmg: 10 } }],
+  cam: [
+    { t: 0, pos: side('monster', `hero:${c}`, 4.4, 1.2, -1, 0.5), look: aimHome('monster', 1.2, `hero:${c}`, 0.45), fov: 42 },
+    { t: 1200, pos: side('monster', `hero:${c}`, 3.5, 1.05, -1, 0.35), look: aimHome('monster', 1.3, `hero:${c}`, 0.3), fov: 40 },
+  ],
+});
 
 const MECHS = ['mech-volt-firefly', 'mech-tide-whirligig', 'mech-kiln-mantis', 'mech-grove-weevil', 'mech-aurora-moth'];
 const WARM: Light = { pos: [1.5, 3, 2.5], colour: 0xffd9a8, intensity: 30 };
@@ -435,15 +434,15 @@ const SHOTS: Record<string, Shot> = {
       { t: 2400, pos: (m) => add(up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.55), 1.1), [-0.5, 0, 0]), look: aimHome('monster', 2.5), fov: 44 },
     ],
   },
-  /** 10. "Spectrum Five!": Marco's strike lands, seen low from behind the line so the monster looms over him (the five blows after it are side on). */
+  /** 10. "Spectrum Five!": Marco's strike lands. R32: seen from beside the monster, low, so he comes at the lens with his front to us and the monster looms at the frame's edge; he is alone on the board, nobody idles behind him (the five blows after it are side on). */
   't10-strike': {
-    ep: battleEp(FIGHTS.full!),
+    ep: castEp(FIGHTS.full!, [0]),
     seed: 2,
     setup: place(LINE, true),
     cues: [{ t: 150, cue: { kind: 'hero-strike', hero: 0, dmg: 12 } }],
     cam: [
-      { t: 0, pos: back('hero:0', 'monster', -0.9, 0.5, -0.75), look: aimHome('monster', 1.5, 'hero:0', 0.3), fov: 44 },
-      { t: 1800, pos: back('hero:0', 'monster', -1.7, 0.75, -0.45), look: aimHome('monster', 1.8, 'hero:0', 0.2), fov: 40 },
+      { t: 0, pos: side('hero:0', 'monster', 3.4, 0.5, 1, 0.8), look: aimHome('hero:0', 1.2, 'monster', 0.58), fov: 44 },
+      { t: 1800, pos: side('hero:0', 'monster', 2.9, 0.6, 1, 0.85), look: aimHome('hero:0', 1.35, 'monster', 0.68), fov: 42 },
     ],
   },
   /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, side on so the beam crosses the frame. */
