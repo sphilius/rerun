@@ -473,12 +473,12 @@
       "use": "music:theme-song",
       "provider": "elevenlabs",
       "model": "eleven_music_v2_5",
-      "prompt": "2000s Saturday-morning kids' superhero TV theme song, about 60 seconds: fast driving action rock at about 160 bpm with crunchy power chords, bright synth stabs, a heroic brass section and punchy live drums, a bright clear lead singer with a big shouted gang chorus, half-time bridge, and a final shout on the last hit. Original song, no resemblance to any existing theme. Lyrics: the owner-approved draft in second-game/r7/theme-lyrics.md (30 Nov), sung in full.",
-      "date": "2026-11-30",
+      "prompt": "2000s Saturday-morning kids' superhero TV theme song, about 60 seconds: fast driving action rock at about 160 bpm with crunchy power chords, bright synth stabs, a heroic brass section and punchy live drums, a bright clear lead singer with a big shouted gang chorus, half-time bridge, and a final shout on the last hit. Original song, no resemblance to any existing theme. Lyrics: the Spectrum Five! words in second-game/r32/song/spectrum-five-lyrics.md (the 30 Nov draft with the show renamed and the bridge's second line now \"Five lock together, ready to rig!\"), sung in full.",
+      "date": "2026-12-05",
       "ownAccount": true,
       "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "generation": "mxXjlg3Pb4ESmmYCGxMK",
-      "post": "ffmpeg: 0.7 s fade out, 128 kbps stereo; words checked with eleven_scribe_v1 (generation zIySl4TxO5PR0WA10bhe)"
+      "generation": "ozCpVBUchk212NjKnbBk",
+      "post": "Take 2 of 2, the owner's pick as the default for now (5 Dec). ffmpeg: 0.7 s fade out, 128 kbps stereo; words checked with eleven_scribe_v1 (generation NZk7qaIRDTwnZVluJF1N): every verse word right, the chorus sings the show's name three times, the final \"Colorburst!\" shout is not sung (the song ends on \"Five colours, one light\", twice)."
     },
     {
       "file": "models/mech-kiln-mantis.glb",
