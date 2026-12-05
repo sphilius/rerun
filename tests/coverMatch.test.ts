@@ -29,15 +29,26 @@ describe('R24 cover match', () => {
     expect(pink.post).toMatch(/reskin-glb\.py/);
   });
 
-  it('frames cover B like the target: heroes square to the lens, a low lens, Solvent moved in, haze and hero seams on', async () => {
+  it('frames cover B through the lens fitted to the target: the same eye, aim and field of view, heroes on the back row turned square to it, Solvent swept and posed', async () => {
     const { FILM_SHOTS } = await import('../src/app/film');
+    const { assetFile } = await import('../src/app/assets/assets');
     expect(FILM_SHOTS).toContain('cover-3d');
     const src = (await import('node:fs')).readFileSync('src/app/film.ts', 'utf8');
-    const lens = /const COVER_LENS[^=]*= \{([^}]*)\}/.exec(src)![1]!.split(',').map((p) => Number(p.split(':')[1]));
-    lens.forEach((v) => expect(Math.abs(v)).toBeLessThanOrEqual(0.45));
-    const eye = /const COVER_EYE: V = \[([^\]]*)\]/.exec(src)![1]!.split(',').map(Number);
-    expect(eye[1]).toBeLessThan(1.6);
-    expect(src).toMatch(/'cover-3d': \{[^}]*faceLens: true,\s*seamsByHero: true,\s*haze: true,\s*monsterShift/);
+    const nums = (re: RegExp) => re.exec(src)![1]!.split(',').map((p) => Number(p.includes(':') ? p.split(':')[1] : p));
+    const eye = nums(/const COVER_EYE: V = \[([^\]]*)\]/);
+    expect(eye[0]).toBeCloseTo(1.13, 1);
+    expect(eye[1]).toBeCloseTo(1.71, 1);
+    expect(eye[2]).toBeCloseTo(-1.73, 1);
+    expect(Number(/const COVER_FOV = (\d+)/.exec(src)![1])).toBe(60);
+    nums(/const COVER_LENS[^=]*= \{([^}]*)\}/).forEach((v) => {
+      expect(v).toBeLessThanOrEqual(-0.5);
+      expect(v).toBeGreaterThanOrEqual(-0.9);
+    });
+    nums(/const COVER_BACK[^=]*= \{([^}]*)\}/).forEach((t) => expect(Math.floor(t / 6)).toBe(5));
+    expect(src).toMatch(/'cover-3d': \{[^}]*faceLens: true,\s*seamsByHero: true,\s*haze: true,\s*monsterShift[^}]*models: COVER_MODELS,\s*nudge: COVER_NUDGE,\s*monsterPose: COVER_POSE/);
+    expect(src).toMatch(/'cover-small': \{[^}]*models: COVER_MODELS,[^}]*pos: COVER_EYE/);
+    expect(assetFile('model:laugh-track-cover')).toBe('models/laugh-track-cover.glb');
+    expect(assetFile('art:stage4-flat')).toBe('sets/stage4-flat.webp');
   });
 
   it('lays Stage 4 as the target has it: the flat wide behind the back row and nine lamps on two rails', async () => {

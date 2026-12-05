@@ -17,10 +17,13 @@ interface Loaded {
 
 const cache = new Map<string, Promise<Loaded | null>>();
 
+/** R28: the film build's stand-ins: a model use and the use whose file a held shot loads in its place (the cover's Solvent with his tail swept out as the target has it, too long for a board tile). */
+export const FILM_MODELS: Record<string, string> = {};
+
 function load(use: string): Promise<Loaded | null> {
   let p = cache.get(use);
   if (!p) {
-    p = fetchAsset(use).then(async (bytes) => {
+    p = fetchAsset(FILM_MODELS[use] ?? use).then(async (bytes) => {
       if (!bytes) return null;
       try {
         const loader = new GLTFLoader();
