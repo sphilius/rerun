@@ -51,11 +51,20 @@ export function openSettings(root: HTMLElement): Promise<void> {
         toggle('Reduce motion', 'No camera kicks, flashes or slow-motion finishers in fights, and fewer sparks.', s.reducedMotion, (v) => commit(setSetting(save, 'reducedMotion', v))),
         toggle('Stop-motion look', 'Fights drawn on held frames, like puppets set by hand. Off is smooth.', s.stopMotion, (v) => commit(setSetting(save, 'stopMotion', v))),
         choice('Text size', '', [['normal', 'Normal'], ['large', 'Large']], s.textSize, (v) => commit(setSetting(save, 'textSize', v === 'large' ? 'large' : 'normal'))),
-        slider('Volume', 'M mutes or unmutes (in a fight M moves; the sound button at the top works anywhere).', s.volume, (v) => commit(setSetting(save, 'volume', v))),
-        slider('Music', '', s.music, (v) => commit(setSetting(save, 'music', v))),
-        slider('Voices', '', s.voice, (v) => commit(setSetting(save, 'voice', v))),
-        slider('Effects', '', s.sfx, (v) => commit(setSetting(save, 'sfx', v))),
-        toggle('Mute', '', s.muted, (v) => commit(setSetting(save, 'muted', v))),
+      );
+      // R34: a mixer. Master and mute-all over everything, then each sound on its own, with its own mute.
+      card.append(
+        h('st-sub', 'Sound'),
+        level('Master', 'Mute all: M outside a fight, or the sound button at the top.', 'Mute all', s.volume, s.muted, (v) => commit(setSetting(save, 'volume', v)), (m) => {
+          commit(setSetting(save, 'muted', m));
+          draw();
+        }),
+        level('Music', 'Sits under the voices and effects.', 'Mute', s.music, s.musicMuted, (v) => commit(setSetting(save, 'music', v)), (m) => commit(setSetting(save, 'musicMuted', m)), s.muted),
+        level('Voices', '', 'Mute', s.voice, s.voiceMuted, (v) => commit(setSetting(save, 'voice', v)), (m) => commit(setSetting(save, 'voiceMuted', m)), s.muted),
+        level('Sound effects', 'Plays a sample as you let go.', 'Mute', s.sfx, s.sfxMuted, (v) => {
+          commit(setSetting(save, 'sfx', v));
+          audio.sfx('sfx:strike');
+        }, (m) => commit(setSetting(save, 'sfxMuted', m)), s.muted),
       );
       // R32: the playtest timings are a dev tool; the release build shows neither the switch nor the table.
       if (DEV_TOOLS) {
@@ -163,16 +172,48 @@ function choice(label: string, hint: string, options: [string, string][], value:
   return row(label, hint, sel);
 }
 
-function slider(label: string, hint: string, value: number, set: (v: number) => void): HTMLElement {
+/** A level slider that applies as it moves and saves when let go, with its mute beside it; greyed while everything is muted. */
+function level(label: string, hint: string, muteLabel: string, value: number, muted: boolean, set: (v: number) => void, mute: (m: boolean) => void, allMuted = false): HTMLElement {
+  const r = document.createElement('div');
+  r.className = 'st-row st-level';
+  r.classList.toggle('st-quiet', allMuted || (muted && muteLabel === 'Mute'));
+  const text = document.createElement('div');
+  text.append(h('st-label', label));
+  if (hint) text.append(h('st-hint', hint));
+  const controls = document.createElement('div');
+  controls.className = 'st-mix';
   const i = document.createElement('input');
   i.type = 'range';
   i.min = '0';
   i.max = '1';
-  i.step = '0.1';
+  i.step = '0.05';
   i.value = String(value);
+  i.setAttribute('aria-label', `${label} volume`);
+  const pct = document.createElement('span');
+  pct.className = 'st-pct';
+  const show = () => (pct.textContent = `${Math.round(Number(i.value) * 100)}%`);
+  show();
+  i.oninput = () => {
+    show();
+    audio.apply({ ...loadSave().settings, [KEYS[label]!]: Number(i.value) });
+  };
   i.onchange = () => set(Number(i.value));
-  return row(label, hint, i);
+  const box = document.createElement('label');
+  box.className = 'st-mute';
+  const c = document.createElement('input');
+  c.type = 'checkbox';
+  c.checked = muted;
+  c.onchange = () => {
+    mute(c.checked);
+    r.classList.toggle('st-quiet', allMuted || c.checked);
+  };
+  box.append(c, document.createTextNode(muteLabel));
+  controls.append(i, pct, box);
+  r.append(text, controls);
+  return r;
 }
+
+const KEYS: Record<string, keyof Settings> = { Master: 'volume', Music: 'music', Voices: 'voice', 'Sound effects': 'sfx' };
 
 function button(label: string, cls: string, f: () => void): HTMLButtonElement {
   const b = document.createElement('button');
@@ -208,6 +249,13 @@ html[data-text="large"] .rr-s-box, html[data-text="large"] .rr-speech, html[data
 .st-tbuttons { display: flex; gap: 8px; }
 .st-alt { background: #ffffff14; border: 1px solid #ffffff44; }
 .st-sub { font-weight: 800; font-size: 15px; margin-top: 8px; }
+.st-level { cursor: default; }
+.st-mix { display: flex; align-items: center; gap: 10px; }
+.st-mix input[type=range] { width: 150px; }
+.st-pct { width: 38px; text-align: right; font-size: 12px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.st-mute { display: flex; align-items: center; gap: 5px; width: 76px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.st-mute input { width: 16px; height: 16px; accent-color: #ffd27a; }
+.st-quiet .st-label, .st-quiet input[type=range], .st-quiet .st-pct { opacity: 0.4; }
 `;
   document.head.appendChild(s);
 }
