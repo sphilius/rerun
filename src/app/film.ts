@@ -429,15 +429,15 @@ const SHOTS: Record<string, Shot> = {
       { t: 2400, pos: (m) => up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.62), 1.0), look: aimHome('monster', 2.6), fov: 42 },
     ],
   },
-  /** 10. "Chroma Crew!": Marco's strike lands, side on by the monster, pushing in. */
+  /** 10. "Chroma Crew!": Marco's strike lands, seen low from behind the line so the monster looms over him (the five blows after it are side on). */
   't10-strike': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
     setup: place(LINE, true),
     cues: [{ t: 150, cue: { kind: 'hero-strike', hero: 0, dmg: 12 } }],
     cam: [
-      { t: 0, pos: side('monster', 'hero:0', 5.4, 1.35, -1, 0.5), look: aimHome('monster', 1.2, 'hero:0', 0.45), fov: 42 },
-      { t: 1800, pos: side('monster', 'hero:0', 3.8, 1.1, -1, 0.32), look: aimHome('monster', 1.3, 'hero:0', 0.28), fov: 38 },
+      { t: 0, pos: back('hero:0', 'monster', -0.9, 0.5, -0.75), look: aimHome('monster', 1.5, 'hero:0', 0.3), fov: 44 },
+      { t: 1800, pos: back('hero:0', 'monster', -1.7, 0.75, -0.45), look: aimHome('monster', 1.8, 'hero:0', 0.2), fov: 40 },
     ],
   },
   /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, side on so the beam crosses the frame. */
