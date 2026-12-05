@@ -100,7 +100,7 @@ export const HUD_CSS = `
   background: linear-gradient(180deg, #f4effa, #cfc6dc); color: #2a1840; box-shadow: 0 2px 6px #0008; }
 .rr-menu { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; align-items: stretch; gap: 6px; padding: 2px; }
 .rr-menu > .rr-act:not(.rr-act-small) { grid-row: span 2; }
-.rr-menu-title { position: absolute; top: 7px; left: 12px; font-size: clamp(9px, 0.75vw, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.8; padding: 0 4px; }
+.rr-menu-title { position: absolute; top: 7px; left: 12px; right: 12px; font-size: clamp(9px, 0.75vw, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; opacity: 0.8; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rr-act { --c: #e8354a; --c-hi: #ff8a96; --c-lo: #9e1526;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: clamp(58px, 5.4vw, 78px); max-width: 112px; min-height: clamp(50px, 5vw, 66px); padding: 5px 8px 8px; border: 0; border-radius: 14px; cursor: pointer; font: inherit; color: #fff; text-align: center;
   background: linear-gradient(180deg, var(--c-hi) 0%, var(--c) 38%, var(--c) 70%, var(--c-lo) 100%);
