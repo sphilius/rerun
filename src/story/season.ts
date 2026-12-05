@@ -17,7 +17,7 @@ export interface SeasonEpisode {
   teaser: string;
   /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0; R6.5: 636 in episode 4 at level 0 with the written reel, record ratings taken; R8.11: 865 with Lord Achrom's fight, scaled by the bots' 495 to 675; R9.5: Chroma Panels shorten the fights, so 180, 250 and 275 are the new medians, and episode 4 scales again with the bots' 675 to 687). */
   par: number;
-  /** Estimated seconds of each playable phase, for chapter widths (R2.9 bot numbers until R3.9 measures real ones). */
+  /** Estimated seconds of each playable phase, for chapter widths (R29: the style bot's medians at the owner's measured pace). */
   phaseSeconds: readonly number[];
 }
 
@@ -30,7 +30,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Marco Reyes still has the morpher.',
     monster: 'Solvent',
     teaser: 'A stunt double, a laugh track, and a robot made of foam.',
-    phaseSeconds: [30, 120, 55],
+    phaseSeconds: [23, 89, 20],
   },
   {
     id: 'previously-on',
@@ -40,7 +40,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     synopsis: 'Dolly Albright still plays Yellow at birthday parties. This Saturday, the party bites back.',
     monster: 'Gargolem',
     teaser: 'Dolly Albright still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.',
-    phaseSeconds: [30, 190, 55],
+    phaseSeconds: [23, 167, 20],
   },
   {
     id: 'cliffhanger',
@@ -50,7 +50,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     synopsis: 'Leon Thompson will fight for a cut of the revenue. Someone at Evermore is caught on camera.',
     monster: 'Inklash',
     teaser: 'The static is getting louder. Leon wants his cut. Someone at Evermore is caught on camera.',
-    phaseSeconds: [40, 230, 55],
+    phaseSeconds: [37, 172, 20],
   },
   {
     id: 'finale-part-one',
@@ -60,7 +60,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     synopsis: 'Keisha has to choose a side. Loopwyrm knows every move you made this season, and the broadcast mast is next.',
     monster: 'Loopwyrm',
     teaser: 'All five suit up together for the first time. The monster has seen every episode.',
-    phaseSeconds: [330, 50],
+    phaseSeconds: [199, 19],
   },
   {
     id: 'series-finale',
@@ -70,7 +70,7 @@ export const SEASON: readonly SeasonEpisode[] = [
     synopsis: 'The mask is back on every screen in the city. The villain who never got his ending wants one tonight.',
     monster: 'Lord Achrom',
     teaser: 'The mask is back on every screen in the city. Somebody has been waiting twenty years for this.',
-    phaseSeconds: [100, 210],
+    phaseSeconds: [78, 169],
   },
 ];
 
@@ -116,8 +116,8 @@ export interface Chapter {
   start: number;
 }
 
-/** Seconds a placeholder reader spends on a story line (R2.9's guess until R3.9 measures it). */
-export const LINE_SECONDS = 4;
+/** Seconds the owner spends on a story line (R29: the median of 78 lines in the 5 Dec playtest; the guess before it was 4). */
+export const LINE_SECONDS = 1.2;
 
 /** Seconds a placeholder player spends on the finale's choice (R6). */
 export const CHOICE_SECONDS = 15;

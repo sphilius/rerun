@@ -1,8 +1,8 @@
 /**
  * Playtest timings (R3.9): how long a person takes on each kind of moment, so
- * the fight-length model (4 s to choose plus 3 s to play out a hero input,
- * 1.5 plus 3 s a monster attack, 4 s a story line) can be replaced with real
- * numbers. Recorded by the screens with the wall clock, never inside the
+ * the fight-length model runs on real numbers (R29: the owner's 5 Dec medians
+ * replaced the guess of 4 s to choose plus 3 s to play out a hero input,
+ * 1.5 plus 3 s a monster attack and 4 s a story line). Recorded by the screens with the wall clock, never inside the
  * simulation. Kept in this browser only, under its own key; Settings shows a
  * summary to copy. Off when the setting is off or a bot is playing.
  */

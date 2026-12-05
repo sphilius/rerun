@@ -236,16 +236,19 @@ export interface BotRun {
 }
 
 /**
- * The owner's time model (29 Nov), a placeholder until the R3 screen gives real
- * figures: a hero's input takes 4 s to choose and 3 s to play out; a monster's
- * attack takes 1.5 s to choose (1 to 2 s) and 3 s to play out.
+ * The time model, from the owner's own playtest (R29, 5 Dec: medians off the R3.9 stopwatch in Settings): a hero's
+ * input takes 3.5 s to choose (75 samples) and a Colossus move 2.2 s (18); what it did plays out in 0.9 s (56), or in
+ * 1.9 s when the monster hits back in the same beat (37). A move on the board is an input like any other (the
+ * stopwatch files it under choosing a hero move). It replaces the 29 Nov guess of 4 s to choose, 3 s to play out and
+ * 1.5 + 3 s a monster attack, which ran every length about 1.7 times long.
  */
-export const SECONDS_PER_INPUT = 4;
-export const SECONDS_PLAYBACK = 3;
-export const SECONDS_PER_MONSTER_INPUT = 1.5;
+export const SECONDS_PER_INPUT = 3.5;
+export const SECONDS_PER_GIANT_INPUT = 2.2;
+export const SECONDS_PLAYBACK = 0.9;
+export const SECONDS_PLAYBACK_MONSTER = 1.9;
 
-/** R8.7: a move on the board is a click on a tile and a short walk, part of the same turn as the action that follows. */
-export const SECONDS_PER_MOVE = 2.5;
+/** As the stopwatch files a beat: the monster hit back while it played out. */
+export const monsterBeat = (events: readonly { e: string }[]): boolean => events.some((e) => e.e === 'monster-hit' || e.e === 'giant-hit');
 
 /**
  * The monster attacks a list of events shows, one playback each: every hit off
@@ -265,20 +268,18 @@ export function attacksIn(events: readonly BattleEvent[]): number {
   return n + aims.size;
 }
 
-export function secondsFor(inputs: number, monsterAttacks: number, moves = 0): number {
-  return (
-    (inputs - moves) * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) +
-    moves * SECONDS_PER_MOVE +
-    monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK)
-  );
+/** Seconds of play: every input chosen and played out, the beats where the monster hit back playing out longer. */
+export function secondsFor(inputs: number, monsterBeats: number, kind: 'battle' | 'giant' = 'battle'): number {
+  return inputs * ((kind === 'giant' ? SECONDS_PER_GIANT_INPUT : SECONDS_PER_INPUT) + SECONDS_PLAYBACK) + monsterBeats * (SECONDS_PLAYBACK_MONSTER - SECONDS_PLAYBACK);
 }
 
 /**
- * The owner's length rule (29 Nov): the Pilot's two-hero fight runs about
- * 2 minutes, and every further hero adds 90 s. An estimate, not a lock.
+ * The owner's length rule (29 Nov: the Pilot's two-hero fight about 2 minutes, every further hero +90 s), restated
+ * at the owner's measured pace (R29, 5 Dec, fights kept as played): the same fights run about a minute and a half
+ * for two heroes and 45 s more for every further hero. An estimate, not a lock.
  */
 export function targetMinutes(fight: FightDef): number {
-  return 2 + 1.5 * (fight.heroes.length - 2);
+  return 1.5 + 0.75 * (fight.heroes.length - 2);
 }
 
 export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
@@ -287,14 +288,15 @@ export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
   let rng = seedRng((seed ^ 0xb075) >>> 0);
   const inputs: BattleInput[] = [];
   let monsterAttacks = 0;
+  let monsterBeats = 0;
   while (!rules.isOver(state)) {
     let input: BattleInput;
     [input, rng] = bot.choose(state, fight, rng);
     inputs.push(input);
     state = rules.step(state, input);
     monsterAttacks += attacksIn(state.events);
+    if (monsterBeat(state.events)) monsterBeats += 1;
   }
-  const moves = inputs.filter((i) => i.act === 'move').length;
   return {
     won: state.outcome === 'won',
     rounds: state.round,
@@ -302,7 +304,7 @@ export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
     monsterAttacks,
     score: rules.score(state),
     ratings: state.ratings,
-    minutes: secondsFor(inputs.length, monsterAttacks, moves) / 60,
+    minutes: secondsFor(inputs.length, monsterBeats) / 60,
   };
 }
 

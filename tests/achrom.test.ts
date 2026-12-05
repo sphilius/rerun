@@ -55,7 +55,7 @@ describe('Lord Achrom (R8.11)', () => {
     expect(gimmickLine(achrom, rules.init(1))).toMatch(/drains the nearest suit in 3 rounds/);
   });
 
-  it('is a short duel: style wins in 4 to 6 rounds, in 3 to 5 minutes, and scores 1.5 times safe play', () => {
+  it('is a short duel: style wins in 4 to 6 rounds, in 2 to 3.5 minutes at the measured pace, and scores 1.5 times safe play', () => {
     const style = playtest(achrom, styleBot, 200);
     const greedy = playtest(achrom, greedyBot, 200);
     const random = playtest(achrom, randomBot, 100);
@@ -65,7 +65,7 @@ describe('Lord Achrom (R8.11)', () => {
     expect(style.score.median).toBeGreaterThanOrEqual(1.5 * greedy.score.median);
     expect(style.rounds.median).toBeGreaterThanOrEqual(4);
     expect(style.rounds.median).toBeLessThanOrEqual(BOSS_ROUNDS);
-    expect(style.winMinutes.median).toBeGreaterThanOrEqual(3);
-    expect(style.winMinutes.median).toBeLessThanOrEqual(5);
+    expect(style.winMinutes.median).toBeGreaterThanOrEqual(2);
+    expect(style.winMinutes.median).toBeLessThanOrEqual(3.5);
   });
 });
