@@ -2011,6 +2011,17 @@
       "ownAccount": true,
       "task": "PgIUQuxRHErlocDmJ9cm",
       "post": "scripts/stage4-flat.py: the flat's four corners squared up to 1024x616, the ON AIR box, a studio camera and the near end of the audience painted out (OpenCV inpaint), WebP quality 84"
+    },
+    {
+      "file": "models/laugh-track-cover.glb",
+      "use": "model:laugh-track-cover",
+      "provider": "meshy",
+      "model": "meshy multi-image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R25 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
+      "prompt": "Solvent back to the owner's original look: a bulky, muscular upright gecko collectible vinyl figure with toy joint seams, glossy scales, deep green back and yellow-green belly, big yellow eyes, open toothy jaw, black claws, translucent lime slime drips, tail ending in a glowing violet crystal. Built from front, side and back views cut from the owner-picked turnaround 2 (tail straight back), made from the owner's original street-scene image (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T, generation yTRZh7MW8axF0mkMf2cz).",
+      "date": "2026-12-04",
+      "ownAccount": true,
+      "task": "01a24273-9038-752c-9dc8-6049a672e398, rigging 01a24275-496e-7678-a066-b7238b38a1f4",
+      "post": "COVER VARIANT, film build only (R28): the same Meshy model and rig as models/laugh-track.glb; scripts/curl-tail.py 0.12 0.18 5 9 9 with TAIL_FAT=2.8, TAIL_RIGID=4.5, TAIL_GEM=1.75, TAIL_SMOOTH=12, TAIL_PATH [[0.15,0.5,0.08],[0.5,0.42,0.07],[0.95,0.28,0.07],[1.35,0.15,0.08],[1.55,0.08,0.13],[1.66,0.04,0.28],[1.72,0.02,0.5]], TAIL_DRIPS [[1.62,0.06,0.2,0.04],[1.54,0.09,0.1,0.025]] and four TAIL_PUDDLES pools: the tail swept long across the floor to the heroes' side as the cover target draws it, its slime stretched 2.6 times, fattened and smoothed into one wet rope, the crystal kept rigid at 1.75 times its size on a raised tip with two drips into a pool; then scripts/shrink-glb.py @2048wq"
     }
   ]
 }

@@ -32,6 +32,7 @@ export const ASSET_INDEX: Record<string, string> = {
   "model:hero-red": "models/hero-red.glb",
   "model:hero-yellow": "models/hero-yellow.glb",
   "model:laugh-track": "models/laugh-track.glb",
+  "model:laugh-track-cover": "models/laugh-track-cover.glb",
   "model:mech-aurora-moth": "models/mech-aurora-moth.glb",
   "model:mech-grove-weevil": "models/mech-grove-weevil.glb",
   "model:mech-kiln-mantis": "models/mech-kiln-mantis.glb",
