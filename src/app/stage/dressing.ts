@@ -79,7 +79,7 @@ export function skyline(tint: number, seed = 1): THREE.CanvasTexture {
 }
 
 /** Floors and surfaces, by kind. */
-export type Surface = 'studio' | 'asphalt' | 'marble' | 'grass' | 'wood' | 'metal' | 'carpet' | 'tile' | 'brick' | 'grate' | 'hazard' | 'diamond' | 'stripes';
+export type Surface = 'concrete' | 'studio' | 'asphalt' | 'marble' | 'grass' | 'wood' | 'metal' | 'carpet' | 'tile' | 'brick' | 'grate' | 'hazard' | 'diamond' | 'stripes';
 
 export function surface(kind: Surface, base: number): THREE.CanvasTexture {
   return painted(
@@ -97,6 +97,45 @@ export function surface(kind: Surface, base: number): THREE.CanvasTexture {
         g.fillRect(hash(i * 3) * w, hash(i * 5) * h, 2, 2);
       }
       switch (kind) {
+        case 'concrete': {
+          for (let i = 0; i < 26; i++) {
+            const x = hash(i * 7 + 1) * w, y = hash(i * 11 + 2) * h, r = 20 + hash(i * 13) * 60;
+            const gr = g.createRadialGradient(x, y, 0, x, y, r);
+            gr.addColorStop(0, tone(0.6 + hash(i * 17) * 0.75, 0.6));
+            gr.addColorStop(1, tone(1, 0));
+            g.fillStyle = gr;
+            g.fillRect(0, 0, w, h);
+          }
+          g.lineCap = 'round';
+          for (let k = 0; k < 3; k++) {
+            g.strokeStyle = tone(0.3, 1);
+            g.lineWidth = 1.6;
+            g.beginPath();
+            let x = hash(k * 31 + 5) * w, y = hash(k * 37 + 3) * h;
+            g.moveTo(x, y);
+            for (let j = 0; j < 9; j++) {
+              x += (hash(k * 100 + j) - 0.5) * 50;
+              y += (hash(k * 200 + j) - 0.2) * 30;
+              g.lineTo(x, y);
+              if (j === 4) {
+                g.moveTo(x, y);
+                g.lineTo(x + (hash(k + j) - 0.5) * 40, y + 20);
+                g.moveTo(x, y);
+              }
+            }
+            g.stroke();
+          }
+          for (let i = 0; i < 18; i++) {
+            g.strokeStyle = tone(0.6 + hash(i * 3) * 0.6, 0.25);
+            g.lineWidth = 1 + hash(i) * 2;
+            const x = hash(i * 19) * w, y = hash(i * 23) * h;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + (hash(i * 29) - 0.5) * 60, y + (hash(i * 41) - 0.5) * 20);
+            g.stroke();
+          }
+          break;
+        }
         case 'studio':
           g.strokeStyle = tone(0.6);
           g.lineWidth = 3;
@@ -537,7 +576,7 @@ function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE
   flat.rotation.y = Math.PI;
   world.add(flat);
   const wood = std({ map: surface('wood', 0x7a5a36) });
-  ([[0.6, 2.9, 0.22, 5.6, 0], [-4.4, 4.8, 0.2, 2.8, 0.9], [4.4, 4.8, 0.2, 2.8, -0.9], [-5.6, 2.9, 0.22, 5.6, 0], [5.6, 2.9, 0.22, 5.6, 0]] as const).forEach(([x, y, w, h, r]) => {
+  ([[0.6, 2.9, 0.22, 5.6, 0], [-4.4, 4.8, 0.2, 2.8, 0.9], [4.4, 4.8, 0.2, 2.8, -0.9], [-5.6, 2.9, 0.22, 5.6, 0], [5.6, 2.9, 0.22, 5.6, 0], [0, 6.1, 11.4, 0.22, Math.PI / 2], [0, 0.12, 11.4, 0.22, Math.PI / 2]] as const).forEach(([x, y, w, h, r]) => {
     const plank = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), wood);
     plank.position.set(x, y, 11.1);
     plank.rotation.z = r;
@@ -568,7 +607,7 @@ function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE
       const lens = new THREE.Mesh(new THREE.CircleGeometry(0.25, 16), new THREE.MeshBasicMaterial({ color: c, fog: false }));
       lens.position.set(x, 6.8, 9.9);
       lens.rotation.y = Math.PI;
-      world.add(can, lens, halo(x, 6.8, 9.8, c, 2.2));
+      world.add(can, lens, halo(x, 6.8, 9.8, c, 3.2));
       if (i % 2) lightCone(world, new THREE.Vector3(x, 6.7, 10), new THREE.Vector3(x * 0.5, 0, 1.5), c, 1.3, 0.035);
     }
   });
@@ -576,22 +615,21 @@ function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE
     const can = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 12), std({ color: 0x111114 }));
     can.position.set(x, 6.7, -1);
     world.add(can);
-    if (i % 2) lightCone(world, new THREE.Vector3(x, 6.6, -1), new THREE.Vector3(x * 0.4, 0, -1), [0xffe2b0, 0xb45be0, 0x9cc4ff, 0xffe2b0][i]!, 1.5, 0.04);
   });
   studioCamera(world, -6.9, 7.0, look, 1.15);
   studioCamera(world, 2.6, 9.6, look);
   studioCamera(world, 7.2, 6.4, look, 1.15);
   studioCamera(world, -6.8, -6.2, look);
   bleachers(world, [
-    { x: -9.2, z: 9.4, w: 7.5, rows: 7, yaw: Math.PI * 0.86 },
-    { x: 9.2, z: 9.4, w: 7.5, rows: 7, yaw: -Math.PI * 0.86 },
+    { x: -9.4, z: 10.2, w: 7.6, rows: 7, yaw: Math.PI * 0.93 },
+    { x: 9.4, z: 10.2, w: 7.6, rows: 7, yaw: -Math.PI * 0.93 },
     { x: 0, z: -8, w: 17, rows: 5, yaw: 0 },
   ]);
   crate(world, -6.4, -1, 1.1);
   crate(world, 6.6, -4, 0.8);
   [[-9, 1.2, 10.4], [9, 1.2, 10.4], [-6, 1, -8.5], [6, 1, -8.5], [0, 1, 10.8]].forEach(([x, y, z]) => world.add(halo(x!, y!, z!, 0x4a2860, 11)));
   [-10.5, -8, -5.8, 5.8, 8, 10.5].forEach((x, i) => [1.6, 3.4].forEach((y, j) => world.add(halo(x, y + hash(i * 5 + j) * 0.6, 8.2 + hash(i + j * 3), 0x2a2236, 7 + hash(i * 3 + j) * 2))));
-  return { floor: floorOf('studio', 0x4a4850, 1), fog: STAGE4_FOG.colour, near: STAGE4_FOG.near, far: STAGE4_FOG.far };
+  return { floor: floorOf('concrete', 0x76727a, 1), fog: STAGE4_FOG.colour, near: STAGE4_FOG.near, far: STAGE4_FOG.far };
 }
 
 /** R23: rows of seats stepping up and away from the stage, each filled with the lost audience. */
@@ -625,7 +663,7 @@ function bleachers(world: THREE.Object3D, banks: readonly { x: number; z: number
         m.compose(hp, q, new THREE.Vector3(0.92, 1.1, 0.95));
         bodies.push(head.applyMatrix4(m));
         [-0.055, 0.055].forEach((ex) => {
-          const eye = new THREE.CircleGeometry(0.022, 6);
+          const eye = new THREE.CircleGeometry(0.03, 6);
           const fwd = new THREE.Vector3(ex, -0.01, 0.152).applyQuaternion(q);
           m.compose(hp.clone().add(fwd), q, one);
           eyes.push(eye.applyMatrix4(m));
@@ -636,7 +674,7 @@ function bleachers(world: THREE.Object3D, banks: readonly { x: number; z: number
   world.add(
     new THREE.Mesh(mergeGeometries(seats), std({ color: 0x241f2c })),
     new THREE.Mesh(mergeGeometries(bodies), new THREE.MeshBasicMaterial({ color: 0x07050a })),
-    new THREE.Mesh(mergeGeometries(eyes), new THREE.MeshBasicMaterial({ color: 0x9a8cb8 })),
+    new THREE.Mesh(mergeGeometries(eyes), new THREE.MeshBasicMaterial({ color: 0xf2ecff, fog: false })),
   );
 }
 
@@ -671,8 +709,8 @@ function studioWall(): THREE.CanvasTexture {
 function peelingFlat(): THREE.CanvasTexture {
   return painted('peeling-flat', 1024, 512, (g, w, h) => {
     const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#7b8794');
-    sky.addColorStop(1, '#a9b0b6');
+    sky.addColorStop(0, '#8e9aa6');
+    sky.addColorStop(1, '#bcc2c6');
     g.fillStyle = sky;
     g.fillRect(0, 0, w, h);
     for (let i = 0; i < 160; i++) {
@@ -702,10 +740,32 @@ function peelingFlat(): THREE.CanvasTexture {
       }
       x += bw + 10 + hash(i * 31) * 26;
     }
-    [0.25, 0.5, 0.75].forEach((f) => {
-      g.fillStyle = 'rgba(20,18,22,0.35)';
-      g.fillRect(w * f - 1, 0, 3, h);
-    });
+    for (let i = 0; i < 9; i++) {
+      const px = 40 + hash(i * 83 + 9) * (w - 80);
+      const py = 20 + hash(i * 89 + 4) * h * 0.85;
+      const r = 26 + hash(i * 97) * 46;
+      const blot = (dx: number, dy: number, k: number) => {
+        g.beginPath();
+        for (let j = 0; j < 14; j++) {
+          const a = (j / 14) * Math.PI * 2;
+          const rr = r * k * (0.5 + hash(i * 101 + j) * 0.7);
+          g.lineTo(px + dx + Math.cos(a) * rr, py + dy + Math.sin(a) * rr * 0.7);
+        }
+        g.fill();
+      };
+      g.fillStyle = 'rgba(96,74,50,0.5)';
+      blot(0, 0, 1.08);
+      g.fillStyle = hash(i * 7) > 0.5 ? 'rgba(196,190,176,0.8)' : 'rgba(170,162,146,0.75)';
+      blot(-2, -2, 0.92);
+      g.strokeStyle = 'rgba(40,30,24,0.35)';
+      g.lineWidth = 1;
+      for (let k = 0; k < 3; k++) {
+        g.beginPath();
+        g.moveTo(px - r * 0.6, py - r * 0.2 + k * r * 0.25);
+        g.lineTo(px + r * 0.6, py - r * 0.15 + k * r * 0.25);
+        g.stroke();
+      }
+    }
     for (let i = 0; i < 20; i++) {
       const edge = hash(i * 41 + 3);
       const px = edge < 0.5 ? hash(i * 43) * w : (hash(i * 45) > 0.5 ? w - hash(i * 47) * 60 : hash(i * 49) * 60);
