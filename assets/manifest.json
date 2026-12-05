@@ -323,7 +323,7 @@
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a24273-9038-752c-9dc8-6049a672e398, rigging 01a24275-496e-7678-a066-b7238b38a1f4",
-      "post": "scripts/curl-tail.py 0.12 0.18 5 2.5 9 (R26.2, owner: curl it): tail bent from its fifth joint down to the floor and round to his left front so the crystal rests in front of him, on its own floor bone, weight eased from the hips over nine joints, torn drip triangles dropped; then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/curl-tail.py 0.12 0.18 5 2.5 9 with TAIL_FAT=1.3 and TAIL_PATH [[0.18,0.38,0.06],[0.4,0.28,0.05],[0.55,0.05,0.05],[0.56,-0.1,0.08],[0.57,-0.17,0.27]] (R28.4: the sweep round his left side to the floor, crystal upright, in a lime slime puddle skinned to the floor bone, as in the approved cover target; first curled in R26.2, owner: curl it): tail bent from its fifth joint down to the floor and round to his left front so the crystal rests in front of him, on its own floor bone, weight eased from the hips over nine joints, torn drip triangles dropped; then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/recap.glb",

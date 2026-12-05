@@ -4,7 +4,7 @@
 # R0/R1: inner/outer radius of the tail round its guide; bot: the tail joint the curl starts from (of 24);
 # tear: triangles stretched past this many times are dropped (drips torn between segments);
 # ramp: how many joints the weight moves from the hips to the floor bone over (longer = no stretched strips when he hunches).
-import sys, numpy as np
+import sys, json, os, numpy as np
 from pygltflib import GLTF2
 src, out = sys.argv[1], sys.argv[2]
 g = GLTF2().load(src)
@@ -66,7 +66,7 @@ old = resample(cent, NJ + 1)
 seglen = np.linalg.norm(np.diff(old, axis=0), axis=1)
 bot = int(sys.argv[5]) if len(sys.argv) > 5 and sys.argv[5][0] != '-' else int(np.argmin(old[:, 2]))
 print('old pts', np.round(old[[0, 3, 5, 8, 11, 16, 24]], 2))
-ctrl = np.array([old[bot], old[bot] + [0.03, 0.1, -0.2], [0.16, 0.4, 0.07], [0.36, 0.32, 0.06], [0.44, 0.1, 0.06], [0.4, -0.06, 0.15]])
+ctrl = np.array([old[bot], old[bot] + [0.03, 0.1, -0.2]] + json.loads(os.environ.get('TAIL_PATH', '[[0.16, 0.4, 0.07], [0.36, 0.32, 0.06], [0.44, 0.1, 0.06], [0.4, -0.06, 0.15]]')))
 from scipy.interpolate import CubicSpline
 u = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ctrl, axis=0), axis=1))])
 cs = CubicSpline(u, ctrl, bc_type='natural'); dense = cs(np.linspace(0, u[-1], 2000))
@@ -102,6 +102,9 @@ rl = np.linalg.norm(rad, axis=1, keepdims=True); RMAX = 0.08
 keep_r = np.where(rl > RMAX, RMAX + (rl - RMAX) * 0.1, rl)
 drip = (upar > bot) & (upar < NJ - 0.6)
 P0 = np.where(drip[:, None], pr + along + rad / np.maximum(rl, 1e-9) * keep_r, P0)
+# a stretched tail would thin out: fatten it round its line by TAIL_FAT (R28), more toward the tip
+fat = 1 + (float(os.environ.get('TAIL_FAT', '1')) - 1) * np.clip((upar - bot) / 3.0, 0, 1)
+P0 = np.where((upar > bot)[:, None], pr + along + (P0 - pr - along) * fat[:, None], P0)
 centers = np.arange(NJ) + 0.5
 wseg = np.exp(-0.5 * ((upar[:, None] - centers[None]) / 0.8) ** 2); wseg /= wseg.sum(1, keepdims=True)
 moved = np.zeros_like(P0); nrm = np.zeros_like(P0); tan = np.zeros_like(P0)
@@ -159,6 +162,40 @@ for vi, wh in zip(idx, w_h):
 put(p.POSITION, tog(Bnew)); put(p.NORMAL, tog(Bn))
 T2 = T.copy(); T2[:, :3] = tog(Bt); put(p.TANGENT, T2)
 put(p.JOINTS_0, J2); put(p.WEIGHTS_0, W2.astype(np.float32))
+# R28: a glossy lime puddle of slime under the floor part of the tail and round the crystal, as the owner's target has it, on the floor bone
+if os.environ.get('TAIL_PUDDLE', '1') == '1':
+    from pygltflib import Primitive, Attributes, Material, PbrMetallicRoughness
+    floor = dense[dense[:, 2] < 0.12][::22]
+    blobs = [(q[0] + (hash_ - 0.5) * 0.06, q[1] + (hash2 - 0.5) * 0.06, 0.11 + hash_ * 0.06, 0.05 + hash2 * 0.03) for q, hash_, hash2 in zip(floor, np.random.default_rng(7).random(len(floor)), np.random.default_rng(9).random(len(floor)))]
+    tip = dense[-1]
+    blobs += [(tip[0], tip[1], 0.24, 0.035), (tip[0] - 0.12, tip[1] + 0.1, 0.13, 0.03), (tip[0] + 0.1, tip[1] - 0.08, 0.1, 0.025)]
+    vp, vn, ix = [], [], []
+    for bx, by, r, h in blobs:
+        base = len(vp)
+        for i in range(5):
+            th = (i / 4) * (np.pi / 2)
+            for j in range(16):
+                ph = j / 16 * 2 * np.pi
+                x, y, z = np.cos(th) * np.cos(ph), np.cos(th) * np.sin(ph), np.sin(th)
+                vp.append([bx + x * r, by + y * r * 0.85, 0.004 + z * h]); n = np.array([x / r, y / (r * 0.85), z / h]); vn.append(n / np.linalg.norm(n))
+        for i in range(4):
+            for j in range(16):
+                a_, b_ = base + i * 16 + j, base + i * 16 + (j + 1) % 16
+                ix += [a_, b_, a_ + 16, b_, b_ + 16, a_ + 16]
+    vp = tog(np.array(vp)).astype(np.float32); vn = tog(np.array(vn)).astype(np.float32)
+    def add(arr, ctype, typ, target=None):
+        data = arr.tobytes()
+        while len(blob) % 4: blob.append(0)
+        o = len(blob); blob.extend(data)
+        g.bufferViews.append(BufferView(buffer=0, byteOffset=o, byteLength=len(data), target=target))
+        a = Accessor(bufferView=len(g.bufferViews) - 1, componentType=ctype, count=len(arr), type=typ)
+        if typ == 'VEC3' and ctype == 5126: a.min = arr.min(0).tolist(); a.max = arr.max(0).tolist()
+        g.accessors.append(a); return len(g.accessors) - 1
+    jn = np.zeros((len(vp), 4), np.uint16); jn[:, 0] = TJ; wn = np.zeros((len(vp), 4), np.float32); wn[:, 0] = 1
+    g.materials.append(Material(name='slime-puddle', alphaMode='BLEND', doubleSided=False, pbrMetallicRoughness=PbrMetallicRoughness(baseColorFactor=[0.2, 0.36, 0.06, 0.94], metallicFactor=0.0, roughnessFactor=0.08), emissiveFactor=[0.02, 0.04, 0.0]))
+    prim = Primitive(attributes=Attributes(POSITION=add(vp, 5126, 'VEC3', 34962), NORMAL=add(vn, 5126, 'VEC3', 34962), JOINTS_0=add(jn, 5123, 'VEC4', 34962), WEIGHTS_0=add(wn, 5126, 'VEC4', 34962)), indices=add(np.array(ix, np.uint32), 5125, 'SCALAR', 34963), material=len(g.materials) - 1)
+    g.meshes[0].primitives.append(prim)
+    print('puddle blobs', len(blobs))
 g.buffers[0].byteLength = len(blob)
 g.set_binary_blob(bytes(blob)); g.save(out)
 print('wrote', out)
