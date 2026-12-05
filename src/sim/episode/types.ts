@@ -1,4 +1,4 @@
-import type { BattleInput, BattleState, FightDef, MixId } from '../battle';
+import type { BattleInput, BattleState, Colour, FightDef, MixId } from '../battle';
 import type { GiantDef, GiantInput, GiantState } from '../giant';
 import type { RngState } from '../rng';
 
@@ -91,6 +91,11 @@ export interface EpisodeState {
   /** The current phase's state: a battle or a giant fight. */
   battle: BattleState | null;
   giant: GiantState | null;
+  /**
+   * R33: the heroes who were in their suits when the last fight was won, in colour order. They start the episode's
+   * next fight suited, and a retry of that fight starts the same way; a giant fight leaves the list as it is.
+   */
+  suited: Colour[];
   /** Score of the phases already won. */
   banked: number;
   /** Score of each won phase, in order. */

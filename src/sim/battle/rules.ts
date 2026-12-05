@@ -35,7 +35,13 @@ export function battleRules(fight: FightDef): Rules<BattleState, BattleInput> {
   };
 }
 
-export function initBattle(fight: FightDef, seed: number): BattleState {
+/**
+ * `suited` (R33): the heroes who start this fight in their suits, because they were suited when the episode's last
+ * fight was won. A suit comes off only when the fight does it (a suit break, a monster's move, a hazard), never between fights.
+ */
+export function initBattle(fight: FightDef, seed: number, suited: readonly Colour[] = []): BattleState {
+  registerFight(fight);
+  const late = fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) > 1 && suited.includes(c));
   const state: BattleState = {
     fight: fight.id,
     round: 1,
@@ -48,7 +54,8 @@ export function initBattle(fight: FightDef, seed: number): BattleState {
     lastMixRound: 0,
     ...(fight.monster.gimmick === 'recap' ? { recapReel: [], recapPoses: 0 } : {}),
     ...(fight.monster.gimmick === 'rerun' ? { reel: [...(fight.reel ?? [])], freshMixes: [], clips: 0 } : {}),
-    heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map(newHero),
+    heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map((c) => ({ ...newHero(c), morphed: suited.includes(c) })),
+    ...(late.length ? { arriveSuited: late } : {}),
     ...(fight.set ? { moving: -1 } : {}),
     monster: {
       id: fight.monster.id,
@@ -797,6 +804,7 @@ function endRound(fight: FightDef, s: BattleState): void {
   for (const colour of fight.heroes) {
     if (fight.arrivals?.[colour] !== s.round || s.heroes.some((h) => h.colour === colour)) continue;
     const arriving = newHero(colour);
+    if (s.arriveSuited?.includes(colour)) arriving.morphed = true;
     const worn = s.heroes.map(suitOf);
     if (worn.includes(colourIndex(arriving))) arriving.suit = COLOURS.findIndex((_, c) => !worn.includes(c));
     const set = setOf(fight);
