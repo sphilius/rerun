@@ -9,16 +9,24 @@ describe('R24 cover match', () => {
     expect(assetFile(COVER_PLATE)).toBe('film/stage4-plate.webp');
   });
 
-  it('stands Keisha in a lunge narrow enough not to stretch her suit, Leon planted wider and Marco with his right arm hanging down', async () => {
+  it('stands Keisha in the wide lunge of the target on her rebuilt suit, Leon planted wider and Marco with his right arm hanging down', async () => {
     const { CLIP_TWEAKS } = await import('../src/app/stage/models');
-    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeGreaterThan(10);
-    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeLessThanOrEqual(20);
-    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeLessThanOrEqual(35);
+    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeGreaterThanOrEqual(25);
+    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeLessThanOrEqual(40);
+    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeGreaterThanOrEqual(35);
+    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeLessThanOrEqual(55);
     expect(CLIP_TWEAKS.Stance_Pink!.LeftLeg![0]).toBeGreaterThan(30);
     expect(CLIP_TWEAKS.Stance_Green!.RightUpLeg![2]).toBeGreaterThan(0);
     expect(CLIP_TWEAKS.Stance_Green!.LeftUpLeg![2]).toBeLessThan(0);
     expect(CLIP_TWEAKS.Stance_Red!.RightArm![0]).toBeLessThan(-30);
     expect(CLIP_TWEAKS.Stance_Red!.RightForeArm).toBeUndefined();
+  });
+
+  it('logs the suit that holds that lunge: Pink rebuilt from three views, her rig moved onto it', async () => {
+    const manifest = JSON.parse((await import('node:fs')).readFileSync('assets/manifest.json', 'utf8')) as { assets: { file: string; model: string; post?: string }[] };
+    const pink = manifest.assets.find((a) => a.file === 'models/hero-pink.glb')!;
+    expect(pink.model).toMatch(/multi-image-to-3d/);
+    expect(pink.post).toMatch(/reskin-glb\.py/);
   });
 
   it('frames cover B like the target: heroes square to the lens, a low lens, Solvent moved in, haze and hero seams on', async () => {

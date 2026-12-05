@@ -417,12 +417,12 @@
       "file": "models/hero-pink.glb",
       "use": "model:hero-pink",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Chroma Crew! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), which fixes the twisted legs of the R18 build (R23 cover note).",
-      "date": "2026-12-04",
+      "model": "meshy multi-image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) on the skeleton of a meshy-6-lite preview of the same three views rigged by meshy rigging (R28 rebuild, 2026-12-05); moves borrowed at load from clips:hero",
+      "prompt": "Chroma Crew! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T). R28: rebuilt from the front, side and back views of that sheet (meshy-inputs/r23/pink-*.png) after the owner noted her stretched hips in the cover lunge; the single-view build had flared hip panels.",
+      "date": "2026-12-05",
       "ownAccount": true,
-      "task": "01a241a0-abf0-7290-8c5f-73d6863982f7, rigging 01a241a1-ce55-7051-81a2-4c436f301cd6",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "01a24567-c250-774d-ae1b-d60e9dea10ab (textured), preview 01a24564-b47e-739f-a321-f8e97e42440f, preview rigging 01a24565-14ac-702e-b945-0248b07d43f1",
+      "post": "scripts/reskin-glb.py (SMOOTH=20): the textured mesh fitted to the rigged preview (median gap 1 cm on 1.7 m), skin weights taken from its nearest surface and smoothed over 20 rounds so the hips bend clean, exported on the preview's skeleton; then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "cards/pilot.webp",

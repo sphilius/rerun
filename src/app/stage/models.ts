@@ -244,7 +244,7 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
  */
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
   Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [-50, -15, 0] },
-  Stance_Pink: { RightUpLeg: [0, 0, 15], LeftUpLeg: [-30, 0, -5], LeftLeg: [45, 0, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90], LeftForeArm: [0, 0, -35] },
+  Stance_Pink: { RightUpLeg: [0, 0, 28], LeftUpLeg: [-42, 0, -15], LeftLeg: [58, 0, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90], LeftForeArm: [0, 0, -35] },
   Stance_Yellow: { Hips: [0, 0, 8], neck: [0, 0, 12] },
   Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
