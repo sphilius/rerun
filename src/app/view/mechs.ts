@@ -6,7 +6,7 @@ import type { GiantDef } from '../../sim/giant';
  * into for each giant fight, as the scripts tell it. The Pilot wakes Kiln
  * Mantis and Tide Whirligig under the foam prop; Previously On adds Volt
  * Firefly; Cliffhanger adds Grove Weevil, four in a cockpit built for five;
- * the Series Finale adds Aurora Moth and the real Chroma Colossus. View only:
+ * the Series Finale adds Aurora Moth and the real Colossus. View only:
  * the fight is the same whichever form is drawn.
  */
 export type Mech = 'kiln-mantis' | 'tide-whirligig' | 'volt-firefly' | 'grove-weevil' | 'aurora-moth';
@@ -25,7 +25,7 @@ export function mechsFor(giantId: string): Mech[] {
 
 /** R10: each form's model. */
 export const FORM_MODELS: Record<FormId, string> = {
-  'chroma-colossus': 'model:combo-a-colossus',
+  'colossus': 'model:combo-a-colossus',
   guardian: 'model:combo-b-guardian',
   'sky-form': 'model:combo-c-skyform',
   'broken-colossus': 'model:combo-no-pink',

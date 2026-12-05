@@ -51,7 +51,7 @@ export function isLastAired(id: string): boolean {
 export function endingLine(ending: 'end' | 'record', bonus: number, seen: number): string {
   const which =
     ending === 'end'
-      ? 'You ended the broadcast: the true ending. Chroma Crew! is off the air for good.'
+      ? 'You ended the broadcast: the true ending. Spectrum Five! is off the air for good.'
       : `You went for record ratings: +${bonus}. Evermore renewed the show, and something is coming back.`;
   return `${which} ${seen >= 2 ? 'You have seen both endings.' : 'There is another ending.'}`;
 }

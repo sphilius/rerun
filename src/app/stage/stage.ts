@@ -935,7 +935,7 @@ export class Stage {
   }
 
   /**
-   * The Chroma Colossus, drawn from what the Garage fitted (R5.6): foam parts in
+   * The Colossus, drawn from what the Garage fitted (R5.6): foam parts in
    * the prop's pastels with seams, steel in grey metal, the wrecking arm in
    * crane yellow with a hook, the bounce core as an inflatable, the studio
    * spotlight on a shoulder. A Colossus with nothing fitted is the foam prop.

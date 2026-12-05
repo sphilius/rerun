@@ -429,7 +429,7 @@ const SHOTS: Record<string, Shot> = {
       { t: 2400, pos: (m) => up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.62), 1.0), look: aimHome('monster', 2.6), fov: 42 },
     ],
   },
-  /** 10. "Chroma Crew!": Marco's strike lands, seen low from behind the line so the monster looms over him (the five blows after it are side on). */
+  /** 10. "Spectrum Five!": Marco's strike lands, seen low from behind the line so the monster looms over him (the five blows after it are side on). */
   't10-strike': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
@@ -569,7 +569,7 @@ const SHOTS: Record<string, Shot> = {
       { t: 3200, pos: [1.8, 1.0, 6.0], look: [0, 5.2, -6], fov: 56 },
     ],
   },
-  /** 22. "Chroma Colossus": the combined form walks at us down the city road. */
+  /** 22. "Full Spectrum": the combined form walks at us down the city road. */
   't22-colossus': {
     set: 'city',
     sky: 0x0b0b12,
@@ -580,7 +580,7 @@ const SHOTS: Record<string, Shot> = {
       { t: 3400, pos: [-2.6, 0.5, 1.2], look: [0, 6.8, -5], fov: 58 },
     ],
   },
-  /** 23. "Five colours, one light. Shine out!": the finisher in the giant fight, and the title rising over the skyline. */
+  /** 23. "Five colours, one light. Colorburst!": the finisher in the giant fight, and the title rising over the skyline. */
   't23-finisher': {
     ep: giantEp('series-finale'),
     seed: 3,
@@ -640,7 +640,7 @@ function pathAt(path: Actor['path'], t: number): V {
   return path[path.length - 1]!.pos;
 }
 
-/** The CHROMA CREW! / RERUN title as a lit, extruded object in the scene. */
+/** The SPECTRUM FIVE! / RERUN title as a lit, extruded object in the scene. */
 function buildTitle(): THREE.Group {
   const f = new FontLoader().parse(font as unknown as Parameters<FontLoader['parse']>[0]);
   const g = new THREE.Group();
@@ -652,7 +652,7 @@ function buildTitle(): THREE.Group {
     m.position.set(-w / 2, y, 0);
     g.add(m);
   };
-  line('CHROMA CREW!', 1.6, 1.6, 0xffffff, 0x3a2a6a);
+  line('SPECTRUM FIVE!', 1.6, 1.6, 0xffffff, 0x3a2a6a);
   line('RERUN', 2.4, -1.4, 0xffd23f, 0x6a3a00);
   return g;
 }

@@ -40,7 +40,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   // R11.3: a sighting has no opening titles and never takes the season's resume slot.
   const side = sightingById(ep.id) !== undefined;
   const skipIntro = side || start.resumed || autoActive() || loadSave().settings.skipIntro;
-  // R15.2: a fresh Pilot opens on "Tonight on Chroma Crew!", a few guided turns, before the titles.
+  // R15.2: a fresh Pilot opens on "Tonight on Spectrum Five!", a few guided turns, before the titles.
   if (!skipIntro && !watching && script.episode === 'pilot') await playColdOpen(root, script, session);
   await playOpening(root, script, skipIntro, session);
   const whole = start.resumed || watching ? () => undefined : stopwatch('episode');
@@ -251,7 +251,7 @@ const ART: Record<string, [string, string]> = {
   renewal: ['Every screen in the city', 'linear-gradient(90deg,#e6394666,#2f6fde66,#f4c43066,#2fa84f66,#ee6fb066),#0b0b12'],
   arcade: ['The Old Arcade', 'repeating-linear-gradient(90deg,#b45be022 0 4px,transparent 4px 22px),radial-gradient(circle at 50% 70%,#2a1a3a,#07070c 75%)'],
   tram: ['The Tram Depot', 'repeating-linear-gradient(0deg,#ffffff0c 0 2px,transparent 2px 30px),linear-gradient(170deg,#2a2f38,#0b0b12 70%)'],
-  'next-time': ['Next time on Chroma Crew!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
+  'next-time': ['Next time on Spectrum Five!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
 /** A scene: a placeholder still with its lines one at a time. A click anywhere, Enter or Space moves on; S or the Skip button skips the scene; Esc pauses. */

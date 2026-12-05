@@ -39,7 +39,7 @@ export const EPISODES: Record<string, EpisodeDef> = {
   },
   /**
    * Episode 4, "Series Finale, Part 1" (R12, split from R6's finale on the owner's card of 3 Dec): Loopwyrm with
-   * all five, Keisha running in (beats 3 and 4), then the giant fight at the broadcast mast with the real Chroma
+   * all five, Keisha running in (beats 3 and 4), then the giant fight at the broadcast mast with the real
    * Colossus (beats 5 to 8), the Garage giant. On the dial, and Loopwyrm is built from your replays (`withReel`).
    */
   'finale-part-one': {

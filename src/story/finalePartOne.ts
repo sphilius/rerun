@@ -1,10 +1,11 @@
 import type { EpisodeScript } from './types';
+import { COLOSSUS } from '../sim/names';
 
 /**
  * Episode 4, "Series Finale, Part 1" (R12): the first half of the R7/R8
  * finale, split in two on the owner's card (3 Dec). Keisha turns, Loopwyrm
  * replays your best mixes with all five on Stage 4, it grows up the broadcast
- * mast, and the real Chroma Colossus brings it down. Then the mask comes back.
+ * mast, and the real Colossus brings it down. Then the mask comes back.
  */
 export const FINALE_PART_ONE: EpisodeScript = {
   episode: 'finale-part-one',
@@ -30,7 +31,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 2,
       art: 'stage4-reruns',
       lines: [
-        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot plays Chroma Crew! at once, over and over, and the colour is gone from everything outside. Greylings fill the bleachers, watching. Four heroes. A fifth suit hangs on the rail.' },
+        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot plays Spectrum Five! at once, over and over, and the colour is gone from everything outside. Greylings fill the bleachers, watching. Four heroes. A fifth suit hangs on the rail.' },
       ],
     },
     {
@@ -58,7 +59,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       art: 'garage-five',
       lines: [
         { who: 'theo', text: 'Keep the twenty percent. Put it in the robot. Those settlements were people.' },
-        { who: 'caption', text: 'A pink moth unfolds over the lot. Mantis, Whirligig, Firefly, Weevil and Moth lock together into the real Chroma Colossus for the first time, five seats, five of them.' },
+        { who: 'caption', text: `A pink moth unfolds over the lot. Mantis, Whirligig, Firefly, Weevil and Moth lock together into the real ${COLOSSUS} for the first time, five seats, five of them.` },
       ],
     },
     {
@@ -75,7 +76,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 10,
       chapter: 'Next time on',
       art: 'next-time',
-      lines: [{ who: 'announcer', text: 'Next time on Chroma Crew!: "Series Finale, Part 2". The villain who never got his ending.' }],
+      lines: [{ who: 'announcer', text: 'Next time on Spectrum Five!: "Series Finale, Part 2". The villain who never got his ending.' }],
     },
   ],
   order: [
@@ -87,7 +88,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 4,
       chapter: 'Loopwyrm',
       intro: [
-        { who: 'dex', text: 'Shine bright!' },
+        { who: 'dex', text: 'Colorburst!' },
         { who: 'caption', text: 'Loopwyrm has your best mixes from episodes 1 to 3 on its reel: a rerun pays half. Every third round it plays one back at the team, unless you show it a mix it has not seen first.' },
       ],
     },
@@ -107,7 +108,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
     4: [
       { who: 'caption', text: 'The studio doors bang open. Keisha Moore, lanyard torn off, the pink morpher in her hand.' },
       { who: 'bea', text: 'He has my sister, Marco. He has all of them.' },
-      { who: 'bea', text: 'Shine bright!' },
+      { who: 'bea', text: 'Colorburst!' },
     ],
   },
   retake: [{ who: 'caption', text: 'Rewind. Take two.' }],

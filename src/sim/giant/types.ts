@@ -1,7 +1,7 @@
 import type { RngState } from '../rng';
 
 /**
- * The giant fight (beats 5 to 8): the Chroma Colossus against the grown monster,
+ * The giant fight (beats 5 to 8): the Colossus against the grown monster,
  * one input a round. The monster shows where it will strike before you choose,
  * and one building stands in the way. Integer-only, like the battle.
  */

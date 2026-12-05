@@ -7,7 +7,7 @@ export type Colour = (typeof COLOURS)[number];
 /**
  * One fight: who is in it and what they face. Episodes add one hero at a time, so
  * the roster is set per fight. `audience` (the ratings-feed dial, R4) and `parts`
- * (Chroma Colossus parts, R5) are carried now so later batches need no format change;
+ * (Colossus parts, R5) are carried now so later batches need no format change;
  * nothing reads them in R1.
  */
 export interface FightDef {

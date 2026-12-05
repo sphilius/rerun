@@ -64,7 +64,7 @@ function describe(e: BattleEvent): string {
     case 'mix':
       return `${name(e.hero)} + ${name(e.partner)}: ${mixName(e.mix)}!${e.dmg ? ` ${e.dmg} damage.` : ''}`;
     case 'finale':
-      return `CHROMA FINALE! ${e.dmg} damage.`;
+      return `SPECTRUM FINALE! ${e.dmg} damage.`;
     case 'burn':
       return `Sunburst burns for ${e.dmg}.`;
     case 'stunned':
@@ -133,7 +133,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
       return `Mix with ${name(input.partner)}: ${mix.name} (${mix.does})`;
     }
     case 'finale':
-      return `Chroma Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
+      return `Spectrum Finale (${MIX.finaleCost} meter, all five, ends the fight)`;
     case 'move':
       return 'Move';
     case 'guard':

@@ -5,7 +5,9 @@
  * is free; any other form is unlocked once in a Garage bay with season ratings.
  * Every number is a starting value for the bots to settle.
  */
-export type FormId = 'chroma-colossus' | 'guardian' | 'sky-form' | 'broken-colossus' | 'siege-shell' | 'ground-knight' | 'sky-trio';
+import { COLOSSUS } from '../names';
+
+export type FormId = 'colossus' | 'guardian' | 'sky-form' | 'broken-colossus' | 'siege-shell' | 'ground-knight' | 'sky-trio';
 
 /** What a form changes on the Colossus, applied after the parts. */
 export interface FormBuild {
@@ -42,7 +44,7 @@ export interface FormDef {
 
 /** Every form, in code order: the byte a share code carries is the index here. */
 export const FORMS: readonly FormDef[] = [
-  { id: 'chroma-colossus', name: 'Chroma Colossus', mechs: [0, 1, 2, 3, 4], cost: 0, does: 'All five, as the parts say.', build: {} },
+  { id: 'colossus', name: COLOSSUS, mechs: [0, 1, 2, 3, 4], cost: 0, does: 'All five, as the parts say.', build: {} },
   { id: 'guardian', name: 'Guardian', mechs: [0, 1, 2, 3, 4], cost: 140, does: 'Shoulder domes stop the first blow at the building that you do not guard.', build: { domes: 1 } },
   { id: 'sky-form', name: 'Sky Form', mechs: [0, 1, 2, 3, 4], cost: 150, does: 'Every punch hits twice at three fifths, but its blows land a quarter harder on it.', build: { twin: true, frail: true } },
   { id: 'broken-colossus', name: 'Broken Colossus', mechs: [0, 1, 2, 3], cost: 0, does: 'Four mechs in a cockpit built for five, as the parts say.', build: {} },

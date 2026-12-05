@@ -1,8 +1,9 @@
 import type { GiantDef, TitanBuild } from '../giant/types';
 import { FORMS } from './forms';
+import { COLOSSUS } from '../names';
 
 /**
- * The Garage (R5): the Chroma Colossus rebuilt for real one part at a time, from
+ * The Garage (R5): the Colossus rebuilt for real one part at a time, from
  * what each cast member brings. Three slots, three parts each; the first of
  * each slot is the 2006 foam prop and costs nothing. A loadout is one part per
  * slot, written as one number from 0 to 26 (arms * 9 + body * 3 + rig), which
@@ -17,7 +18,7 @@ export interface PartDef {
   id: string;
   slot: SlotId;
   name: string;
-  /** How the Colossus's name says it: "Chroma Colossus (steel fist, foam body, foam sword)". */
+  /** How the Colossus's name says it: "Full Spectrum (steel fist, foam body, foam sword)". */
   short: string;
   /** Who brings it, for the Garage screen. */
   from: string;
@@ -135,7 +136,7 @@ export function titanFor(def: GiantDef, code: number, formAt?: number): GiantDef
   if (def.fitted !== undefined) return def;
   const parts = partsOf(code);
   const form = def.forms?.length ? (formAt ?? def.forms[0]!) : undefined;
-  const formName = form === undefined ? 'Chroma Colossus' : FORMS[form]!.name;
+  const formName = form === undefined ? COLOSSUS : FORMS[form]!.name;
   const titan: TitanBuild = { name: `${formName} (${parts.map((p) => p.short).join(', ')})`, hp: def.titan.hp, punch: def.titan.punch };
   let finisherBelowPct = def.finisherBelowPct;
   let finisherDmg = def.finisherDmg;

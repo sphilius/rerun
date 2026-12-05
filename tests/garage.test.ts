@@ -5,6 +5,7 @@ import { episodeInputs, episodeRules, type EpisodeDef } from '../src/sim/episode
 import { FIT_BASE, episodeCodec } from '../src/save/episodeCodec';
 import { BadShareCode } from '../src/save/shareCode';
 import { FOAM_LOADOUT, LOADOUTS, PARTS, SLOTS, isLoadout, loadoutCode, loadoutFromIds, loadoutOf, partsOf, priceOf, titanFor } from '../src/sim/garage';
+import { COLOSSUS } from '../src/sim/names';
 
 describe('the Garage: slots and parts', () => {
   it('has three slots of three parts, the first of each the free foam prop, and six to buy', () => {
@@ -35,7 +36,7 @@ describe('the Garage: slots and parts', () => {
     expect(fist.titan.punch).toEqual([11, 14]);
     expect(fist.titan.hp).toBe(40);
     expect(fist.finisherBelowPct).toBe(40);
-    expect(fist.titan.name).toBe('Chroma Colossus (steel fist, foam body, foam sword)');
+    expect(fist.titan.name).toBe(`${COLOSSUS} (steel fist, foam body, foam sword)`);
     expect(titanFor(base, 0).titan).toMatchObject({ punch: [8, 11], hp: 40 });
     const all = titanFor(base, loadoutCode([2, 2, 1]));
     expect(all.titan).toMatchObject({ punch: [7, 10], knockThrough: true, hp: 40, guardCharges: true });

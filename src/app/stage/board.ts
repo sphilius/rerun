@@ -60,7 +60,7 @@ export function tileMarks(aims: readonly (readonly number[])[], grey: readonly n
 const FLOOR = [0x262633, 0x1f1f2a];
 
 /**
- * R9.1: how strongly a lit Chroma Panel glows, and how much brighter while its colour comes back in a chain.
+ * R9.1: how strongly a lit Spectrum Panel glows, and how much brighter while its colour comes back in a chain.
  * R23: the owner's glass floor (concept r23-concepts/layer-C2): a see-through glass layer over the set's own floor,
  * the colour carried by edge-lit seams along every tile line that mix where two colours meet, a faint tint inside
  * each panel, the picked hero's own panels lit up (LAMP_FOCUS), and a glow under every hero.
@@ -187,7 +187,7 @@ export class BoardView {
   readonly group = new THREE.Group();
   readonly tops: THREE.Mesh[] = [];
   private readonly plates: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
-  /** R9.1: the Chroma Panel under each tile's mark, in the colour of its stripe. */
+  /** R9.1: the Spectrum Panel under each tile's mark, in the colour of its stripe. */
   readonly lamps: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
   private readonly ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   /** R23: the edge-lit seams of every tile, one mesh. */

@@ -108,7 +108,7 @@ describe('cutscene staging (R17.2)', () => {
 
 describe('cutscene staging: the closing line (R17.2)', () => {
   it('pushes in on a scene’s last line when it lands hard', () => {
-    const shots = shotsOf(scene([{ who: 'caption', text: 'Later.' }, { who: 'priya', text: 'They did not.' }, { who: 'dex', text: 'Shine bright!' }]));
+    const shots = shotsOf(scene([{ who: 'caption', text: 'Later.' }, { who: 'priya', text: 'They did not.' }, { who: 'dex', text: 'Colorburst!' }]));
     expect(shots[2]!.kind).toBe('push');
   });
 });

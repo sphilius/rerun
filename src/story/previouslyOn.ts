@@ -108,7 +108,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Chroma Crew!: "Cliffhanger". Green wants his money. Pink wants something she will not say. And the ink is spreading.' },
+        { who: 'announcer', text: 'Next time on Spectrum Five!: "Cliffhanger". Green wants his money. Pink wants something she will not say. And the ink is spreading.' },
       ],
     },
   ],
@@ -121,7 +121,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       chapter: 'The party crashers',
       intro: [
         { who: 'caption', text: 'Dolly\'s handbag, under a tray of fairy cakes: the old Yellow morpher. It has not worked since 2006. It is warm.' },
-        { who: 'sunny', text: 'Not at a birthday. Fine. Shine bright!' },
+        { who: 'sunny', text: 'Not at a birthday. Fine. Colorburst!' },
       ],
     },
     { scene: 'live' },

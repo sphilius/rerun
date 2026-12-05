@@ -112,7 +112,7 @@ export function roundsToGimmick(fight: FightDef, round: number): number | null {
   return every - ((round - 1) % every);
 }
 
-/** "Previously on Chroma Crew!": every suit comes off, and the recap pays for each different mix it shows from the last stretch. */
+/** "Previously on Spectrum Five!": every suit comes off, and the recap pays for each different mix it shows from the last stretch. */
 function recap(s: BattleState): void {
   const fresh = s.recapReel?.length ?? 0;
   const poses = s.recapPoses ?? 0;

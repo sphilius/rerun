@@ -1,10 +1,11 @@
 import type { GiantDef, TitanBuild } from './types';
+import { COLOSSUS } from '../names';
 
 /** The Colossus before the Garage fits anything: the 2006 prop. */
-const FOAM_TITAN: TitanBuild = { name: 'Chroma Colossus (foam)', hp: 40, punch: [8, 11] };
+const FOAM_TITAN: TitanBuild = { name: `${COLOSSUS} (foam)`, hp: 40, punch: [8, 11] };
 
 /**
- * The Pilot's giant fight: the foam Chroma Colossus, as real as the day it was
+ * The Pilot's giant fight: the foam Colossus, as real as the day it was
  * built and built badly, against Solvent grown through the studio roof,
  * with the hospital two blocks east. Every number is a placeholder.
  */
@@ -53,8 +54,8 @@ export const GIANTS: Record<string, GiantDef> = {
     monster: { id: 'rerun', name: 'Loopwyrm', hp: 56, hit: [7, 11] },
     titan: FOAM_TITAN,
     garage: true,
-    block: 'the old Chroma Crew! backlot',
-    /** R10: all five mechs: the Chroma Colossus, the Guardian, the Sky Form, and the three smaller forms. */
+    block: 'the old Spectrum Five! backlot',
+    /** R10: all five mechs: the Colossus, the Guardian, the Sky Form, and the three smaller forms. */
     forms: [0, 1, 2, 4, 5, 6],
     building: { name: 'the Evermore broadcast mast', hp: 20 },
     buildingAimQuarters: 2,

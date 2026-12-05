@@ -68,7 +68,7 @@ export function angleOf(at: number, f: Facing, from: number): 'front' | 'side' |
 }
 
 /**
- * R9.1, Chroma Panels: the studio floor is lit in the five colours in
+ * R9.1, Spectrum Panels: the studio floor is lit in the five colours in
  * diagonal stripes, the same on every set. The colour index (0 red to 4 pink)
  * of a tile's panel.
  */

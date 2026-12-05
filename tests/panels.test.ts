@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COLOURS, FIGHTS, battleRules, panelAt, panelFor, panelOf, suitOf, tileAt } from '../src/sim/battle';
 
-/** R9.1: Chroma Panels. */
-describe('Chroma Panels (R9.1)', () => {
+/** R9.1: Spectrum Panels. */
+describe('Spectrum Panels (R9.1)', () => {
   it('light the floor in diagonal stripes of all five colours, every colour on every row', () => {
     for (let y = 0; y < 6; y++) {
       const row = [0, 1, 2, 3, 4, 5].map((x) => panelOf(tileAt(x, y)));
