@@ -86,7 +86,7 @@ interface Shot {
   cues?: { t: number; cue: Cue }[];
   cam: Key[];
   /** Moves every puppet on stage plays at set times (ms). */
-  acts?: { t: number; move: Move; seconds: number }[];
+  acts?: { t: number; move: Move; seconds: number; clip?: string }[];
   actors?: Actor[];
   bursts?: Burst[];
   /** Background and fog for a built set. */
@@ -203,6 +203,18 @@ const aim = (a: string, h: number, b?: string, k = 0.5): P => (_m, l) => up(b ? 
 const aimHome = (a: string, h: number, b?: string, k = 0.5): P => (m) => up(b ? mid(v(m, a), v(m, b), k) : v(m, a), h);
 const resolve = (p: P, home: Marks, live: Marks): V => (typeof p === 'function' ? p(home, live) : p);
 const CREW = 'hero:0+hero:1+hero:2+hero:3+hero:4';
+/** R32: a roll call along a line of heroes facing the lens: on each in turn the camera settles for `settle` ms, still drifting the way it travels, then crosses to the next in `travel` ms. */
+const rollStops = (order: number[], travel: number, settle: number): Key[] =>
+  order.flatMap((c, i) => {
+    const t = i * (travel + settle);
+    const at = (dx: number, when: number): Key => ({
+      t: when,
+      pos: (m) => add(v(m, `hero:${c}`), [dx, 1.6, -2.3]),
+      look: (m) => add(v(m, `hero:${c}`), [dx, 1.6, 0]),
+      fov: 30,
+    });
+    return [at(0.03, t), at(-0.03, t + settle)];
+  });
 
 const battleEp = (fight: FightDef): EpisodeDef => ({ id: `film-${fight.id}`, phases: [{ kind: 'battle', fight: { ...fight, arrivals: {} } }], retries: 0 });
 /** R32: the same fight with only some of its heroes on the board (by colour index), for a shot one hero carries: nobody waits idle behind the action. */
@@ -467,7 +479,7 @@ const SHOTS: Record<string, Shot> = {
   't14-blow-yellow': blow(2),
   't15-blow-green': blow(3),
   't16-blow-pink': blow(4),
-  /** 16b. "Come shining through": the cover's line-up again, close, the lens sliding along the five helmets as they cheer. */
+  /** 16b. "Come shining through": the cover's line-up again, close. R32: the lens stops on each helmet in turn, a short travel and a longer settle, where it slid past all five too fast to read; they strike their stances, hands inside the frame. */
   't16b-shine': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
@@ -485,11 +497,8 @@ const SHOTS: Record<string, Shot> = {
     models: COVER_MODELS,
     nudge: COVER_NUDGE,
     monsterPose: COVER_POSE,
-    acts: [{ t: 100, move: 'cheer', seconds: 1.3 }],
-    cam: [
-      { t: 0, pos: [3.1, 1.45, 1.1], look: [3.3, 1.5, 3.75], fov: 40 },
-      { t: 1400, pos: [-1.3, 1.5, 1.3], look: [-1.9, 1.5, 3.75], fov: 40 },
-    ],
+    acts: [{ t: 0, move: 'cheer', seconds: 1.3, clip: 'Relax_arms_then_strike_battle_pose' }],
+    cam: rollStops([3, 4, 0, 1, 2], 100, 168),
   },
   /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. R32: she faces it alone. */
   't17-monster': {
@@ -902,7 +911,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
       for (const a of shot.acts ?? []) {
         if (live && ms >= a.t && !done.has(a)) {
           done.add(a);
-          act(scene, a.move, a.seconds);
+          act(scene, a.move, a.seconds, a.clip);
         }
       }
       if (built) stepBuilt(built, ms, last < 0 ? 0 : Math.min(0.05, (t - last) / 1000), live, done);
