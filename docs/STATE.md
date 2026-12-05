@@ -447,3 +447,15 @@ Owner's ask (4 Dec, annotated board view): the title block, the monster bar with
 <!-- r27-rows -->
 
 **R27 result (2026-12-04):** verify green on main with R26, 797 tests, build 39.44 MB; `check:first-clicks` green (hit at click 2, mix at click 5). Merged on the owner's card (merge and publish the new A2 battle HUD).
+
+## Batch R28: cover B closed on the approved target (branch `r28-cover-target`, cut from `main` at 41a2b93, started 2026-12-05)
+
+Owner's ask (5 Dec): compare cover B with the approved concept (`r23-concepts/target-plum-back.png`), then "Fix all six, then re-shoot" (Solvent framing and tail, fog, floor, backdrop, camera, Yellow), plus: Green, Pink, Red and Blue face too far right; Pink's legs and Red's arms and torso stretch; the audience is not spooky like the target's.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R28.1 | Poses: Keisha's lunge narrowed (front thigh out 15, back leg 30 back with the knee bent 45) so her suit no longer stretches at the hip; Marco's pointing arm dropped to hang at his side with the forearm left alone, so his torso and sleeve stop stretching (CLIP_TWEAKS) | Done |
+| R28.2 | Cover framing (`cover-3d`, `cover-small`): heroes turned square to the lens (`faceLens`: each hero's yaw aims at the camera plus a small turn to frame left), a lower and closer lens (eye 1.4 m) with the heroes larger, Solvent moved in to the right of the line (`monsterShift`), the floor seams lit in the colour of the hero standing on them (`seamsByHero`), and cover haze (`haze`: scene fog on the far set plus soft layered mist planes). `?face=` overrides a shot's turns for quick tries. Tests: tests/coverMatch.test.ts | Done |
+| R28.3 | Stage 4 set: a mottled, cracked concrete floor; side bleachers wrapped round beside the flat so the audience sits in the haze with bright eye glints (fog-free) like the target's; the flat weathered with peeled plaster in a wooden frame and a paler sky; bigger lamp halos; the front light beams removed | Done |
+| R28.4 | Solvent's tail swept longer round his left side to the floor with the crystal upright at the tip, fattened so the sweep never shreds, and lying in a glossy lime slime puddle skinned to the floor bone, as in the target (`curl-tail.py` TAIL_PATH, TAIL_FAT, TAIL_PUDDLE) | Done |
+<!-- r28-rows -->
