@@ -510,4 +510,5 @@ A blind critic scored the first cut 3.5 of 10 (project files second-game/trailer
 | Item | What | State |
 |---|---|---|
 | R32.1 | The film capture steps the clock exactly one animation frame (16 ms) per saved frame (scripts/film-capture.mjs). It stepped 1000/60 ms, which the stepped clock rounds up to 17, so every 16th saved frame held two animation frames: a double step, seen as judder through the whole first cut. A shot's time in ms now lands on frame ms / 16. Checked on a test take: 0 double steps in 150 frames, against 10 in 210 before | Done |
+| R32.2 | Film camera moves travel at an even pace between their keys and carry on past the last one (src/app/film.ts `camAt`). Eased moves started and ended at rest, so 12 shots opened and 10 closed on a held frame; now a shot is moving on its first and last frame and the edit cuts inside the move. Checked on the opening shot: the same frame-to-frame change at the head, middle and tail, 0 double steps | Done |
 

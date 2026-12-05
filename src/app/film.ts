@@ -612,14 +612,13 @@ const SHOTS: Record<string, Shot> = {
 /** Every shot's name, for the capture script. */
 export const FILM_SHOTS: readonly string[] = Object.keys(SHOTS);
 
-const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
-
+/** R32: the camera travels at an even pace between its keys, so a shot is already moving on its first frame and still moving on its last (it carries on past the last key at the same pace); the edit cuts inside the move. (Eased moves started and ended at rest, which read as a held frame either side of every cut.) */
 function camAt(keys: Key[], t: number, cam: THREE.PerspectiveCamera, home: Marks, live: Marks): void {
   let i = 0;
   while (i < keys.length - 2 && t > keys[i + 1]!.t) i++;
   const a = keys[i]!;
   const b = keys[Math.min(i + 1, keys.length - 1)]!;
-  const u = b.t > a.t ? ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t)))) : 0;
+  const u = b.t > a.t ? Math.max(0, (t - a.t) / (b.t - a.t)) : 0;
   const lerp = (x: V, y: V): THREE.Vector3 => new THREE.Vector3(x[0] + (y[0] - x[0]) * u, x[1] + (y[1] - x[1]) * u, x[2] + (y[2] - x[2]) * u);
   cam.position.copy(lerp(resolve(a.pos, home, live), resolve(b.pos, home, live)));
   const fov = (a.fov ?? 40) + ((b.fov ?? 40) - (a.fov ?? 40)) * u;
