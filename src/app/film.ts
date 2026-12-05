@@ -50,7 +50,8 @@ interface Actor {
   path: { t: number; pos: V }[];
   /** Where it faces while it stands; walking, it faces the way it goes. */
   look?: V;
-  acts?: { t: number; move: Move; seconds: number }[];
+  /** R32: `clip` names the one clip of the move's pool to play (else the puppet takes its next). */
+  acts?: { t: number; move: Move; seconds: number; clip?: string }[];
   /** Shown only from `from` ms to `to` ms. */
   from?: number;
   to?: number;
@@ -66,6 +67,10 @@ interface Burst {
   /** A screen flash with it, as a CSS colour. */
   flash?: string;
   size?: number;
+  /** R32: the glow swells to its full size over this many ms before `t` and dies quickly after it, so the burst is led into, not popped on, and never washes the frame. */
+  rise?: number;
+  /** R32: a real light at the burst, this bright at `t`, rising and dying with the glow: it colours the set and the cast, where a screen flash only tints the picture. */
+  light?: number;
 }
 interface Shot {
   /** The game's own fight to stage, or a built set: a cutscene set's art key, or 'city'. */
@@ -403,19 +408,20 @@ const SHOTS: Record<string, Shot> = {
   't05-dolly': rollCall(2, 'party', 0x2a1838),
   't06-leon': rollCall(3, 'leon-flat', 0x2a2a22),
   't07-keisha': rollCall(4, 'arcade', 0x07070c, [WARM, { pos: [-2, 2.5, 0], colour: 0xee6fb0, intensity: 25 }]),
-  /** 8. "Turn it up!": Marco strides in in his jacket, a red flash on the beat, and he is in the suit. */
+  /** 8. "Turn it up!": Marco strides in in his jacket; a red glow swells at his chest and lights the street, and out of it he is in the suit, already moving: a guard, then his arm sweeps out into his own stance (the cover's), which the shot stays on as it pushes in. R32: no screen tint (the light is in the scene), and the lens is close enough to read the helmet. */
   't08-morph': {
     set: 'grey-park',
     sky: 0x2b2c2f,
     fog: [5, 22],
     actors: [
-      civ(0, walk([-1.4, 0, -0.9], [0, 0, 0], 0, 700), { look: [0.3, 0, 4], to: 720 }),
-      suit(0, [{ t: 0, pos: [0, 0, 0] }], { look: [0.3, 0, 4], from: 720, acts: [{ t: 760, move: 'cheer', seconds: 1.2 }] }),
+      civ(0, walk([-1.5, 0, -1.0], [0, 0, 0], 0, 700), { look: [0.3, 0, 4], to: 720 }),
+      suit(0, [{ t: 0, pos: [0, 0, 0] }], { look: [0.3, 0, 4], from: 720, acts: [{ t: 150, move: 'cheer', seconds: 1.1, clip: 'Relax_arms_then_strike_battle_pose' }] }),
     ],
-    bursts: [{ t: 720, at: [0, 1.1, 0.2], colour: 0xff3b3b, flash: '#ff3b3b88', size: 5 }],
+    bursts: [{ t: 720, at: [0.05, 1.25, 0.35], colour: 0xff3b3b, size: 4.2, rise: 260, light: 220 }],
     cam: [
-      { t: 0, pos: [0.9, 1.5, 2.6], look: [-0.4, 1.4, -0.3], fov: 36 },
-      { t: 2200, pos: [0.6, 1.3, 3.4], look: [0, 1.25, 0], fov: 40 },
+      { t: 0, pos: [1.1, 1.35, 2.5], look: [-0.5, 1.3, -0.4], fov: 36 },
+      { t: 720, pos: [0.75, 1.3, 2.3], look: [0, 1.3, 0], fov: 35 },
+      { t: 2400, pos: [0.3, 1.2, 1.9], look: [0.15, 1.36, 0], fov: 33 },
     ],
   },
   /** 9. "Can you see it in the sky?": Solvent over the backlot, the camera craning up from the ground. */
@@ -660,7 +666,7 @@ function buildTitle(): THREE.Group {
 interface Built {
   root: THREE.Group;
   actors: { a: Actor; g: THREE.Group; did: Set<object> }[];
-  bursts: { b: Burst; s: THREE.Sprite }[];
+  bursts: { b: Burst; s: THREE.Sprite; l: THREE.PointLight | null; core: THREE.Sprite | null }[];
 }
 
 /** A built set with its cast, to stand in for the stage's own world. */
@@ -690,7 +696,14 @@ async function buildStage(shot: Shot): Promise<Built> {
     const s = halo(b.at[0], b.at[1], b.at[2], b.colour, 0.01);
     s.visible = false;
     root.add(s);
-    return { b, s };
+    const l = b.light ? new THREE.PointLight(b.colour, 0, 16, 1.4) : null;
+    const core = b.light ? halo(b.at[0], b.at[1], b.at[2], 0xffffff, 0.01) : null;
+    if (l && core) {
+      l.position.set(...b.at);
+      core.visible = false;
+      root.add(l, core);
+    }
+    return { b, s, l, core };
   });
   return { root, actors, bursts };
 }
@@ -716,18 +729,26 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
     for (const m of a.acts ?? []) {
       if (live && ms >= m.t && !did.has(m)) {
         did.add(m);
-        act(g, m.move, m.seconds);
+        act(g, m.move, m.seconds, m.clip);
       }
     }
   }
   stepWalks(built.root, dt);
-  for (const { b, s } of built.bursts) {
-    const k = (ms - b.t) / 600;
-    s.visible = live && k >= 0 && k < 1;
+  for (const { b, s, l, core } of built.bursts) {
+    const k = (ms - b.t) / (b.rise ? 380 : 600);
+    const pre = b.rise && k < 0 ? Math.max(0, 1 + (ms - b.t) / b.rise) : 0;
+    s.visible = live && k < 1 && (k >= 0 || pre > 0);
     if (s.visible) {
-      s.scale.setScalar((b.size ?? 4) * (0.3 + k));
-      s.material.opacity = 1 - k;
+      const size = b.size ?? 4;
+      s.scale.setScalar(b.rise ? size * (k >= 0 ? 1 + 0.25 * k : pre * pre) : size * (0.3 + k));
+      s.material.opacity = k >= 0 ? (b.rise ? (1 - k) ** 2 : 1 - k) : pre;
     }
+    if (core) {
+      core.visible = s.visible;
+      core.scale.setScalar(s.scale.x * 0.5);
+      core.material.opacity = s.material.opacity;
+    }
+    if (l) l.intensity = !live || k >= 1 ? 0 : (b.light ?? 0) * (k >= 0 ? (1 - k) ** 2 : pre ** 2);
     if (live && b.flash && ms >= b.t && !done.has(b)) {
       done.add(b);
       flash(b.flash);
@@ -735,7 +756,7 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
   }
 }
 
-/** `?film=turn&model=<id>[&bind=1][&move=<move>][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
+/** `?film=turn&model=<id>[&bind=1][&move=<move>[&clip=<name>][&secs=<n>]][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
 function turnShot(q: URLSearchParams): Shot {
   const use = `model:${q.get('model') ?? 'hero-red'}`;
   const h = Number(q.get('h') ?? 2);
@@ -745,7 +766,7 @@ function turnShot(q: URLSearchParams): Shot {
     sky: 0x9a9aa2,
     fog: [30, 60],
     lights: [WARM],
-    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', acts: move ? [{ t: 100, move, seconds: 2 }] : [] }],
+    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
     cam: q.get('front') !== null
       ? [{ t: 0, pos: [Math.sin((Number(q.get('front')) * Math.PI) / 180) * h * 2.4, h * 0.6, Math.cos((Number(q.get('front')) * Math.PI) / 180) * h * 2.4] as V, look: [0, h * 0.5, 0] as V, fov: 40 }]
       : [0, 1, 2, 3, 4].map((i) => ({ t: i * 1000, pos: [Math.sin((i * Math.PI) / 2) * h * 2, h * 0.6, Math.cos((i * Math.PI) / 2) * h * 2] as V, look: [0, h * 0.5, 0] as V, fov: 40 })),
