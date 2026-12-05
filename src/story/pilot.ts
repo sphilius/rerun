@@ -71,7 +71,7 @@ export const PILOT: EpisodeScript = {
       art: 'craft-table',
       lines: [
         { who: 'caption', text: 'Later. Solvent\'s shard shoots straight up into the night and is gone. Where the grey figures fell, there is only ash, and in the ash, a ticket stub.' },
-        { who: 'caption', text: '"Chroma Crew! Series Finale. Live taping, June 2006. Seat F12."' },
+        { who: 'caption', text: '"Spectrum Five! Series Finale. Live taping, June 2006. Seat F12."' },
         { who: 'priya', text: 'I worked the fire claims that year. My first job. Nobody in those seats was ever found.' },
         { who: 'dex', text: 'We were there. We got out.' },
         { who: 'priya', text: 'They didn\'t.' },
@@ -108,7 +108,7 @@ export const PILOT: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Chroma Crew!: Yellow has been working birthday parties for twenty years. This Saturday, the party turns to stone.' },
+        { who: 'announcer', text: 'Next time on Spectrum Five!: Yellow has been working birthday parties for twenty years. This Saturday, the party turns to stone.' },
       ],
     },
   ],
@@ -121,7 +121,7 @@ export const PILOT: EpisodeScript = {
       chapter: 'The Greylings',
       intro: [
         { who: 'caption', text: 'All at once, they stand. In Marco\'s kit bag, the old morpher, twenty years in a shoebox and dead since the night of the fire, is warm.' },
-        { who: 'dex', text: 'You have got to be kidding me. Shine bright!' },
+        { who: 'dex', text: 'You have got to be kidding me. Colorburst!' },
       ],
     },
     { scene: 'confront' },

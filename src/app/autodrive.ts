@@ -1,16 +1,17 @@
 import type { EpisodeDef, EpisodeInput, EpisodeState } from '../sim/episode';
 import type { RngState } from '../sim/rng';
+import { DEV_TOOLS } from './devtools';
 
 /**
  * A debug switch for the browser check (R3.10): `?bot=style` (or `greedy`,
  * `random`) lets a bot play every input, reads every line at once and skips
  * the opening, so a headless browser runs an episode start to end. Never on
- * without the switch.
+ * without the switch, and never in the release build (R32).
  */
-export const AUTO_BOT: string | null = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('bot');
+export const AUTO_BOT: string | null = !DEV_TOOLS || typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('bot');
 
 /** R6: the finale's choice under `?bot=`: record ratings (the score), or `&ending=end` for the true ending. */
-export const AUTO_ENDING: 'end' | 'record' = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ending') === 'end' ? 'end' : 'record';
+export const AUTO_ENDING: 'end' | 'record' = DEV_TOOLS && typeof location !== 'undefined' && new URLSearchParams(location.search).get('ending') === 'end' ? 'end' : 'record';
 
 let rng: RngState | null = null;
 

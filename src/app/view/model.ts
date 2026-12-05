@@ -192,7 +192,7 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   });
   if (mixes.length) add('Mix...', 'Both heroes spend their turn on one combo: pick a partner', { targets: mixes });
   if (finaleReady(state)) {
-    out.push({ key: 'f', label: 'CHROMA FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
+    out.push({ key: 'f', label: 'SPECTRUM FINALE', detail: `All five, ${MIX.finaleCost} meter, ends the fight`, input: { hero, act: 'finale' } });
   }
   return out;
 }

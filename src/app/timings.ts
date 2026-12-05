@@ -6,6 +6,8 @@
  * simulation. Kept in this browser only, under its own key; Settings shows a
  * summary to copy. Off when the setting is off or a bot is playing.
  */
+import { DEV_TOOLS } from './devtools';
+
 export type TimingKind = 'hero' | 'giant' | 'playback' | 'playback-monster' | 'line' | 'episode' | 'garage';
 
 export const TIMING_KINDS: readonly TimingKind[] = ['hero', 'giant', 'playback', 'playback-monster', 'line', 'episode', 'garage'];
@@ -88,7 +90,8 @@ let enabled = false;
 
 /** Called by the shell from the saved setting (and with false while a bot plays). */
 export function setTimingsEnabled(on: boolean): void {
-  enabled = on;
+  // R32: a dev tool, so the release build never records.
+  enabled = DEV_TOOLS && on;
 }
 
 export function loadTimings(): Timings {

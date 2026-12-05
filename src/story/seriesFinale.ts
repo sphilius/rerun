@@ -1,4 +1,5 @@
 import type { EpisodeScript } from './types';
+import { COLOSSUS } from '../sim/names';
 
 /**
  * Episode 5, "Series Finale, Part 2" (R12): the second half of the R7/R8
@@ -18,7 +19,7 @@ export const SERIES_FINALE: EpisodeScript = {
       chapter: 'Previously on',
       art: 'stage4-reruns',
       lines: [
-        { who: 'caption', text: 'Previously on Chroma Crew!: Keisha put on the pink suit, and five seats in the real Chroma Colossus brought Loopwyrm down off the broadcast mast.' },
+        { who: 'caption', text: `Previously on Spectrum Five!: Keisha put on the pink suit, and five seats in the real ${COLOSSUS} brought Loopwyrm down off the broadcast mast.` },
         { who: 'caption', text: 'Then every screen in the city showed Royce Myers\'s face cracking like porcelain.' },
       ],
     },
@@ -78,7 +79,7 @@ export const SERIES_FINALE: EpisodeScript = {
         { who: 'caption', text: 'Later. Five old actors sit on the Colossus\'s foot with Danny Myers and a flask of bad coffee. Keisha\'s sister, twenty-seven now, has her arm through Keisha\'s. No cameras.' },
         { who: 'bea', text: 'Evermore called. They say I am fired.' },
         { who: 'dex', text: 'Welcome back to the show.' },
-        { who: 'caption', text: 'Chroma Crew! (2006 to 2026). Cancelled, again. For good this time.' },
+        { who: 'caption', text: 'Spectrum Five! (2006 to 2026). Cancelled, again. For good this time.' },
       ],
     },
     {

@@ -193,7 +193,7 @@ export const GRID_RATINGS = {
 } as const;
 
 /**
- * R9.1, Chroma Panels: a hero striking from a panel of their suit's colour
+ * R9.1, Spectrum Panels: a hero striking from a panel of their suit's colour
  * does a quarter more (and the cameras like it); from a grey tile, a quarter
  * less. In quarters.
  */

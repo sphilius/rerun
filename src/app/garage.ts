@@ -7,6 +7,7 @@ import { onAbort, ExitToHome, type Session } from './pause';
 import { stopwatch } from './timings';
 import { buyPart, canBuy, canBuyForm, fitLoadout, garageBooks, openingForm, openingLoadout, owns, ownsForm, pickForm } from './view/garage';
 import { CAST } from '../story';
+import { COLOSSUS } from '../sim/names';
 
 /** R10: the keys of the form bays, left to right. */
 const BAY_KEYS = ['q', 'w', 'e', 'r', 't', 'y'] as const;
@@ -68,7 +69,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
     card.innerHTML = '';
     card.append(
       text('rr-g-where', after ? 'The Garage, after the fight' : 'The Garage'),
-      text('rr-g-title', after ? 'Repair and refit the Chroma Colossus' : `Build the Chroma Colossus against ${def.monster.name}`),
+      text('rr-g-title', after ? `Repair and refit the ${COLOSSUS}` : `Build the ${COLOSSUS} against ${def.monster.name}`),
       ...(after ? [text('rr-g-next', "Nobody knows what next week's monster will be. What you fit now is what launches.")] : []),
       text('rr-g-budget', `${SHOW.service}'s parts budget: ${books.budget} ratings (season score ${books.season}${books.sightings ? `, sightings ${books.sightings}` : ''}, spent ${books.spent}). Parts stay bought.`),
     );

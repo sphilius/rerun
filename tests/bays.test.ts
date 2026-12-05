@@ -37,7 +37,7 @@ describe('the Mecha Garage bays (R10.2)', () => {
     expect(openingForm(s, GIANTS.pilot!)).toBeUndefined();
     const sky = { ...s, garage: { ...s.garage, form: 'sky-trio' } };
     expect(openingForm(sky, ep3)).toBe(formIndex('broken-colossus'));
-    expect(openingForm(sky, ep4)).toBe(formIndex('chroma-colossus'));
+    expect(openingForm(sky, ep4)).toBe(formIndex('colossus'));
     expect(preparedFit(setPrepared(s), ep3)).toEqual({ titan: 'fit', loadout: 0, form: formIndex('ground-knight') });
     expect(preparedFit(s, GIANTS['previously-on']!)).toEqual({ titan: 'fit', loadout: 0 });
   });

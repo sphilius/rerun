@@ -34,6 +34,11 @@ let film: FilmHook | null = null;
 export function setFilmHook(hook: FilmHook | null): void {
   film = hook;
 }
+/** R32: the film build says so before its stage is made, so the stage is in its film mode (`soft`) from its first frame. */
+let filmFromStart = false;
+export function setFilmBuild(): void {
+  filmFromStart = true;
+}
 /** R19: the stage last made, for the film build to play cues on directly. */
 export let filmStage: Stage | null = null;
 
@@ -184,6 +189,13 @@ export class Stage {
       o.position.z = k.z;
       o.rotation.y = k.ry;
     });
+  }
+
+  /** R32: the film build's effects stay in the scene: no screen flash (a beam's own lamp lights the set), a hero's glow leaves the suit readable instead of filling it with one flat colour, the finale is the five colours with no white crown, and the giant fight opens with the robot already standing (the film stages the mechs' arrival and the combine as shots of their own). */
+  private soft = filmFromStart;
+  filmSoft(): void {
+    this.soft = true;
+    this.renderer.localClippingEnabled = true;
   }
 
   /** R23: the film build turns a hero (by colour index) to face a set way while a shot holds them. */
@@ -363,6 +375,11 @@ export class Stage {
     this.world.children.forEach((c) => {
       c.visible = keep.has(c);
     });
+  }
+
+  /** R32: the film build shows the giant fight before the robot is built (the monster alone over the city). */
+  filmHideTitan(): void {
+    if (this.titan) this.titan.visible = false;
   }
 
   /** R23: the film build turns the monster for a held shot (the cover has Solvent glaring at Marco). */
@@ -935,7 +952,7 @@ export class Stage {
   }
 
   /**
-   * The Chroma Colossus, drawn from what the Garage fitted (R5.6): foam parts in
+   * The Colossus, drawn from what the Garage fitted (R5.6): foam parts in
    * the prop's pastels with seams, steel in grey metal, the wrecking arm in
    * crane yellow with a hook, the bounce core as an inflatable, the studio
    * spotlight on a shoulder. A Colossus with nothing fitted is the foam prop.
@@ -1011,7 +1028,7 @@ export class Stage {
     if (this.titan !== titan) return;
     const home = titan.position.clone();
     const ready = models.flatMap((m, i) => (m ? [{ m, fly: FLIES.has(mechs[i]!) }] : []));
-    if (ready.length) {
+    if (ready.length && !this.soft) {
       titan.visible = false;
       const starts = ready.map(({ fly }, i) => new THREE.Vector3(-20 - i * 2.4, fly ? 9 : 0, 3 - i * 2));
       const ends = ready.map(({ fly }, i) => {
@@ -1047,7 +1064,7 @@ export class Stage {
       titan.add(combo);
       combo.traverse((o) => o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && this.titanParts.push(o as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>));
     }
-    if (ready.length || combo) await Promise.all(this.titanParts.map((p) => this.pulse(p, 0xffffff, 520)));
+    if ((ready.length || combo) && !this.soft) await Promise.all(this.titanParts.map((p) => this.pulse(p, 0xffffff, 520)));
   }
 
   private braceNextBuilding = false;
@@ -1176,7 +1193,7 @@ export class Stage {
   }
 
   private flashScreen(colour: string): void {
-    if (this.reduced) return;
+    if (this.reduced || this.soft) return;
     const el = document.createElement('div');
     el.className = 'rr-flash';
     el.style.background = colour;
@@ -1188,6 +1205,15 @@ export class Stage {
   private monsterTop(): THREE.Vector3 {
     const p = this.monster?.position.clone() ?? new THREE.Vector3();
     p.y += this.mode === 'giant' ? 6.4 : 2.6;
+    return p;
+  }
+
+  /** R32, film: where a beam lands on the monster: its own body at 62 % of its height, not a fixed point over its head. */
+  private beamTarget(): THREE.Vector3 {
+    if (!this.monster) return new THREE.Vector3();
+    const box = new THREE.Box3().setFromObject(this.monster);
+    const p = box.getCenter(new THREE.Vector3());
+    p.y = box.min.y + (box.max.y - box.min.y) * 0.62;
     return p;
   }
 
@@ -1264,13 +1290,13 @@ export class Stage {
     const base = mat.emissive.clone();
     const flash = new THREE.Color(colour);
     return this.tween(ms, (k) => {
-      mat.emissive.copy(base).lerp(flash, Math.sin(k * Math.PI));
+      mat.emissive.copy(base).lerp(flash, Math.sin(k * Math.PI) * (this.soft ? 0.35 : 1));
       if (k >= 1) mat.emissive.copy(base);
     });
   }
 
   /** R31: a beam is a thin white core in a sheath of its colour, shot from `from` to `to`, with a flare and a light where it lands (`tip` sizes them). */
-  private beam(from: THREE.Vector3, to: THREE.Vector3, colour: number, ms = 500, tip = 1): Promise<void> {
+  private beam(from: THREE.Vector3, to: THREE.Vector3, colour: number, ms = 500, tip = 1, width = 1): Promise<void> {
     const len = from.distanceTo(to);
     const g = new THREE.Group();
     g.position.copy(from);
@@ -1283,10 +1309,10 @@ export class Stage {
       g.add(m);
       return m;
     };
-    const core = tube(0.035, glow(0xffffff, 1));
-    const sheath = tube(0.1, glow(colour, 0.6));
-    const halo = tube(0.24, glow(colour, 0.16));
-    const flare = new THREE.Mesh(new THREE.SphereGeometry(0.24 * tip, 14, 10), glow(colour, 0.7));
+    const core = tube(0.035 * width, glow(0xffffff, 1));
+    const sheath = tube(0.1 * width, glow(colour, 0.6));
+    const halo = tube(0.24 * width, glow(colour, this.soft ? 0.07 : 0.16));
+    const flare = new THREE.Mesh(new THREE.SphereGeometry((this.soft ? 0.13 : 0.24) * tip, 14, 10), glow(colour, this.soft ? 0.45 : 0.7));
     flare.position.z = len;
     const lamp = new THREE.PointLight(colour, 0, 7, 1.6);
     lamp.position.z = len;
@@ -1320,7 +1346,8 @@ export class Stage {
       if (group.length === 1 && (group[0]!.kind === 'finale' || group[0]!.kind === 'titan-finisher')) await this.finisher(group[0]!);
       else if (group.length === 1) await this.playOne(group[0]!);
       else await this.aimLands(group);
-      if (group[0]!.kind === 'won') this.confetti();
+      // R32, film: no confetti over the giant fight, where the title stands in the sky above the fallen monster.
+      if (group[0]!.kind === 'won' && !(this.soft && this.mode === 'giant')) this.confetti();
     }
   }
 
@@ -1473,17 +1500,30 @@ export class Stage {
         const b = hero(cue.partner);
         if (!a || !b || !this.monster) return;
         const colour = new THREE.Color(cue.hex).getHex();
+        // R32, film: the two throw a blow as they leap, and the charge is a light between them, not a tint on their suits.
+        const charge = this.soft ? new THREE.PointLight(colour, 0, 7, 1.5) : null;
+        if (charge) {
+          const mid = a.group.position.clone().lerp(b.group.position, 0.5);
+          charge.position.copy(mid.clone().lerp(this.monster.position, 0.2)).setY(1.7);
+          this.world.add(charge);
+          act(a.group, 'attack', 0.7);
+          act(b.group, 'attack', 0.7);
+        }
         await Promise.all([
           this.tween(350, (k) => {
-            a.group.position.y = a.home.y + Math.sin(k * Math.PI) * 0.8;
-            b.group.position.y = b.home.y + Math.sin(k * Math.PI) * 0.8;
+            a.group.position.y = a.home.y + Math.sin(k * Math.PI) * (this.soft ? 0.45 : 0.8);
+            b.group.position.y = b.home.y + Math.sin(k * Math.PI) * (this.soft ? 0.45 : 0.8);
+            if (charge) charge.intensity = 26 * k * k;
           }),
-          this.pulse(this.skin(a), colour, 350),
-          this.pulse(this.skin(b), colour, 350),
+          ...(this.soft ? [] : [this.pulse(this.skin(a), colour, 350), this.pulse(this.skin(b), colour, 350)]),
         ]);
         const from = a.group.position.clone().lerp(b.group.position, 0.5).add(new THREE.Vector3(0, 1.2, 0));
         this.flashScreen(cue.hex + '44');
-        await Promise.all([this.beam(from, this.monsterTop().add(new THREE.Vector3(0, -1.2, 0)), colour), this.shake(this.monster)]);
+        await Promise.all([
+          this.beam(from, this.soft ? this.beamTarget() : this.monsterTop().add(new THREE.Vector3(0, -1.2, 0)), colour),
+          this.shake(this.monster),
+          ...(charge ? [this.tween(300, (k) => { charge.intensity = 26 * (1 - k); if (k >= 1) this.world.remove(charge); })] : []),
+        ]);
         if (cue.dmg) this.float(this.monsterTop(), `-${cue.dmg}`, cue.hex);
         return;
       }
@@ -1494,11 +1534,13 @@ export class Stage {
         const from = this.board && standing.length
           ? standing.reduce((p, r) => p.add(r.group.position), new THREE.Vector3()).divideScalar(standing.length).add(new THREE.Vector3(0, 1.4, 0))
           : new THREE.Vector3(-2.5, 1.4, 0);
-        const top = this.monsterTop();
+        const top = this.soft ? this.beamTarget() : this.monsterTop();
         const chest = new THREE.Vector3(0, 1.4, 0);
+        if (this.soft) for (const r of standing) act(r.group, 'attack', 0.8);
         // R31: each hero's own colour converges on the monster, and the white beam from their middle crowns it.
-        const own = this.board ? standing.map((r) => this.beam(r.group.position.clone().add(chest), top, new THREE.Color(HERO_HEX[r.colour]!).getHex(), 800, 0.4)) : [];
-        await Promise.all([...own, this.beam(from, top, 0xffffff, 800), this.shake(this.monster, 700)]);
+        const own = this.board ? standing.map((r) => this.beam(r.group.position.clone().add(chest), top, new THREE.Color(HERO_HEX[r.colour]!).getHex(), 800, 0.4, this.soft ? 0.5 : 1)) : [];
+        // R32, film: the five colours land alone; the white crown is the game's.
+        await Promise.all([...own, ...(this.soft && own.length ? [] : [this.beam(from, top, 0xffffff, 800)]), this.shake(this.monster, 700)]);
         this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
         return;
       }
@@ -1597,6 +1639,7 @@ export class Stage {
         return;
       case 'won':
         if (this.titan) act(this.titan, 'cheer', 1.4);
+        if (this.soft) for (const r of this.heroes) if (r?.group.visible) act(r.group, 'cheer', 1.2);
         if (this.monster) {
           const m = this.monster;
           await this.tween(700, (k) => {

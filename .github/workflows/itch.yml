@@ -1,6 +1,9 @@
-# Pushes the build on gh-pages to itch.io with butler, so itch always plays the same build as
-# https://sphilius.github.io/rerun/. Runs whenever gh-pages is published
-# successfully (the page_build event, at the commit Pages built) and by hand from the Actions tab.
+# Pushes the release build to itch.io with butler: the same game as https://sphilius.github.io/rerun/
+# with the dev tools left out (the ?debug=, ?film= and ?bot= switches and the playtest timings in
+# Settings; see src/app/devtools.ts). Runs whenever gh-pages is published successfully (the page_build
+# event) and by hand from the Actions tab. It builds main, which is pushed just before every publish,
+# with `npm run build:release`, and `npm run check:release` stops the push if a dev tool is still in it.
+# itch.io has no upload allowance, so every approved change that reaches Pages reaches itch too.
 #
 # Setup, once:
 #   - Repository secret BUTLER_API_KEY: itch.io > Settings > API keys > Generate new API key.
@@ -16,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag or commit to push (default gh-pages)
+        description: Branch, tag or commit to build and push (default main)
         required: false
-        default: gh-pages
+        default: main
 
 concurrency:
   group: itch-publish
@@ -49,21 +52,29 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check out the published build
+      - name: Check out the source
         if: steps.setup.outputs.ready == 'true'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.build.commit || github.event.inputs.ref || 'gh-pages' }}
-          path: build
+          ref: ${{ github.event.inputs.ref || 'main' }}
 
-      - name: Check the build
+      - name: Set up Node
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build without the dev tools
         id: build
         if: steps.setup.outputs.ready == 'true'
         run: |
-          test -f build/index.html || { echo "::error::index.html is not at the top of the build"; exit 1; }
-          echo "version=$(date -u +%Y.%m.%d)-$(git -C build rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
-          rm -rf build/.git build/.nojekyll
-          echo "files: $(find build -type f | wc -l), size: $(du -sh build | cut -f1)"
+          npm ci
+          npm run build:release
+          npm run check:release
+          test -f dist-release/index.html || { echo "::error::index.html is not at the top of the build"; exit 1; }
+          echo "version=$(date -u +%Y.%m.%d)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "files: $(find dist-release -type f | wc -l), size: $(du -sh dist-release | cut -f1)"
 
       - name: Install butler
         if: steps.setup.outputs.ready == 'true'
@@ -77,5 +88,5 @@ jobs:
       - name: Push to itch.io
         if: steps.setup.outputs.ready == 'true'
         run: |
-          butler push build "$ITCH_TARGET:$ITCH_CHANNEL" --userversion "${{ steps.build.outputs.version }}"
+          butler push dist-release "$ITCH_TARGET:$ITCH_CHANNEL" --userversion "${{ steps.build.outputs.version }}"
           butler status "$ITCH_TARGET:$ITCH_CHANNEL"

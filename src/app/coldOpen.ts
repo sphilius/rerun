@@ -5,7 +5,7 @@ import { ExitToHome, onAbort, type Session } from './pause';
 import { COLD_OPEN, COLD_OPEN_OUT, coachFor, coldOpenOver, coldOpenStart } from './view/coldOpen';
 
 /**
- * R15.2: the Pilot's "Tonight on Chroma Crew!" cold open, before the titles. A
+ * R15.2: the Pilot's "Tonight on Spectrum Five!" cold open, before the titles. A
  * banner coaches three turns on the real battle screen (a strike, a pose, a
  * mix), then "Rewind." hands over to the episode. Skip (the button or S) goes
  * straight on. Nothing here is scored or saved.

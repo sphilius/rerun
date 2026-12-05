@@ -2,7 +2,7 @@ import { FIGHTS, type BattleState, type FightDef } from '../../sim/battle';
 import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../../sim/episode';
 
 /**
- * R15.2, the Pilot's "Tonight on Chroma Crew!" cold open: before the titles, a
+ * R15.2, the Pilot's "Tonight on Spectrum Five!" cold open: before the titles, a
  * few guided turns from later that night, Marco and Ingrid already suited up on
  * the backlot against Solvent. A strike lands, Ingrid plays to the cameras and
  * the ratings jump, then the two mix their colours into Violet Lance. It is a
@@ -53,7 +53,7 @@ export function coachFor(b: BattleState, picking: string | null): Coach | null {
   if (b.outcome !== 'ongoing') return null;
   const [red, blue] = b.heroes;
   if (!red || !blue) return null;
-  if (b.round === 1 && !red.acted) return { text: 'Tonight on Chroma Crew! Marco and Ingrid against Solvent, live. Click Strike.', match: /^Strike/ };
+  if (b.round === 1 && !red.acted) return { text: 'Tonight on Spectrum Five! Marco and Ingrid against Solvent, live. Click Strike.', match: /^Strike/ };
   if (b.round === 1 && !blue.acted) return { text: 'Now play to the cameras: click Pose, and watch the ratings climb.', match: /^Pose/ };
   if (b.round === 2 && !red.acted) {
     return picking?.startsWith('Mix')

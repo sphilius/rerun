@@ -1,6 +1,7 @@
 import { loadSave, resetProgress, setSetting, writeSave, type SaveData, type Settings } from '../save/save';
 import { SHOW } from '../story';
 import { audio } from './audio';
+import { DEV_TOOLS } from './devtools';
 import { clearTimings, loadTimings, summarise, timingsText } from './timings';
 
 /**
@@ -55,9 +56,12 @@ export function openSettings(root: HTMLElement): Promise<void> {
         slider('Voices', '', s.voice, (v) => commit(setSetting(save, 'voice', v))),
         slider('Effects', '', s.sfx, (v) => commit(setSetting(save, 'sfx', v))),
         toggle('Mute', '', s.muted, (v) => commit(setSetting(save, 'muted', v))),
-        toggle('Record playtest timings', 'How long each move and line takes you. Kept in this browser only.', s.timings, (v) => commit(setSetting(save, 'timings', v))),
       );
-      card.appendChild(timingsPanel(draw));
+      // R32: the playtest timings are a dev tool; the release build shows neither the switch nor the table.
+      if (DEV_TOOLS) {
+        card.append(toggle('Record playtest timings', 'How long each move and line takes you. Kept in this browser only.', s.timings, (v) => commit(setSetting(save, 'timings', v))));
+        card.appendChild(timingsPanel(draw));
+      }
       const reset = button('Erase saved progress', 'st-danger', () => {
         if (reset.dataset.armed) {
           commit(resetProgress(save));

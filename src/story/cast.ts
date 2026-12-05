@@ -1,4 +1,5 @@
 import type { SpeakerId } from './types';
+import { COLOSSUS } from '../sim/names';
 
 /** Who says what, by colour index for the heroes. Placeholders from the spine until the owner rewrites them. */
 export const CAST = [
@@ -9,7 +10,7 @@ export const CAST = [
   { colour: 'Pink', name: 'Keisha Moore', short: 'Keisha', id: 'bea' },
 ] as const;
 
-export const SHOW = { name: 'Chroma Crew!', word: 'Shine bright!', service: 'Evermore', titan: 'Chroma Colossus' } as const;
+export const SHOW = { name: 'Spectrum Five!', word: 'Colorburst!', service: 'Evermore', titan: COLOSSUS } as const;
 
 export const SPEAKERS: Record<SpeakerId, string> = {
   caption: '',

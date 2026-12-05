@@ -19,7 +19,7 @@ export interface Tip {
 export const TIPS: Record<TipId, string> = {
   marks: 'Rehearsal, people! Hit your marks: a panel in your own colour makes your hits land harder. Pick who acts, then a move.',
   'red-tiles': 'See the red tiles? That is where it swings at the end of the round. Step off them, or guard.',
-  morph: 'The meter is full enough. Say the words, "Shine bright!": the suit hits harder and takes half.',
+  morph: 'The meter is full enough. Say the words, "Colorburst!": the suit hits harder and takes half.',
   facing: 'Mind which way it faces. Hit it from the side or from behind and you land more often, and the cameras love it.',
   height: 'Crates and scaffold are high ground. Strike from up there for a better chance to land.',
   throw: 'Standing next to a teammate? T throws them across the set, into a better spot.',

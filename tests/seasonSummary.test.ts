@@ -55,7 +55,7 @@ describe('the season complete (R6.6)', async () => {
   });
 
   it('says on the end card which ending it was, and whether another is left', () => {
-    expect(endingLine('end', 0, 1)).toBe('You ended the broadcast: the true ending. Chroma Crew! is off the air for good. There is another ending.');
+    expect(endingLine('end', 0, 1)).toBe('You ended the broadcast: the true ending. Spectrum Five! is off the air for good. There is another ending.');
     expect(endingLine('record', 160, 2)).toBe('You went for record ratings: +160. Evermore renewed the show, and something is coming back. You have seen both endings.');
   });
 

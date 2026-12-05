@@ -102,7 +102,7 @@ export const CLIFFHANGER: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Chroma Crew!: "Series Finale". Four of them, one empty seat, and the biggest night Evermore has ever had.' },
+        { who: 'announcer', text: 'Next time on Spectrum Five!: "Series Finale". Four of them, one empty seat, and the biggest night Evermore has ever had.' },
       ],
     },
   ],
@@ -115,7 +115,7 @@ export const CLIFFHANGER: EpisodeScript = {
       chapter: 'The lobby',
       intro: [
         { who: 'caption', text: 'Three of them against a lobby full of Greylings, live. Leon watches from the mezzanine.' },
-        { who: 'dex', text: 'Together, then. Shine bright!' },
+        { who: 'dex', text: 'Together, then. Colorburst!' },
       ],
     },
     { scene: 'confront' },
@@ -147,7 +147,7 @@ export const CLIFFHANGER: EpisodeScript = {
       { who: 'caption', text: 'Leon vaults the mezzanine rail with a green morpher he swore he threw in a canal in 2007.' },
       { who: 'theo', text: 'For the record, I am here under protest.' },
       { who: 'dex', text: 'Leon!' },
-      { who: 'theo', text: 'And for a cut. We talk numbers after. Shine bright!' },
+      { who: 'theo', text: 'And for a cut. We talk numbers after. Colorburst!' },
     ],
   },
   retake: [{ who: 'caption', text: 'Rewind. Take two.' }],

@@ -8,6 +8,7 @@ RERUN is a turn-based sentai RPG mini-season (4 episodes, 4 to 5 minutes each) f
 - Update docs/STATE.md with every item.
 - Never merge or push without the owner's typed go-ahead.
 - Every batch starts on a new branch cut from the previous batch's tip (`r0-setup`, `r1-battle`, ...). Never build on main.
+- Every approved change that is published to GitHub Pages also goes to itch.io, as the release build with the dev tools left out (`npm run build:release`; `.github/workflows/itch.yml` does it after each Pages publish). Only OpenGame has an upload allowance.
 
 ## Jam constraints the code must respect
 - Desktop browser, mouse and keyboard; static files only.

@@ -1,5 +1,8 @@
-// R19: captures one trailer shot from the film build, frame by frame: the page's clock is stepped 1/60 s at a time
-// and every frame is saved, so slow machines still give smooth, exact 60 fps.
+// R19: captures one trailer shot from the film build, frame by frame: the page's clock is stepped one animation frame
+// at a time and every frame is saved, so slow machines still give smooth, exact 60 fps.
+// R32: the stepped clock fires an animation frame every 16 ms, so each capture steps exactly 16 ms. A step of 1000/60
+// rounded up to 17 ms, and every 16th capture then held two animation frames: a double step, seen as judder. A shot's
+// time in ms lands on frame ms / 16 (the film plays at 0.96 of real speed).
 // Usage: node scripts/film-capture.mjs <base url> <shot> <seconds> <out folder> [width height]
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -24,9 +27,10 @@ await page.waitForFunction(() => window.__filmReady === true, null, { timeout: 1
 await page.waitForTimeout(1500);
 await page.clock.pauseAt(Date.now() + 5000);
 await page.evaluate(() => window.__filmGo());
+const STEP_MS = 16;
 const frames = Math.round(Number(seconds) * 60);
 for (let f = 0; f < frames; f++) {
-  await page.clock.runFor(1000 / 60);
+  await page.clock.runFor(STEP_MS);
   await page.screenshot({ path: join(out, `${String(f).padStart(5, '0')}.png`) });
   if (f % 60 === 0) process.stdout.write(`${shot} ${f}/${frames}\r`);
 }

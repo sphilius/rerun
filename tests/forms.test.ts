@@ -14,7 +14,7 @@ describe('the seven forms (R10.1)', () => {
     expect(GIANTS['previously-on']!.forms).toBeUndefined();
     for (const k of ep3.forms!) expect(FORMS[k]!.mechs).not.toContain(4);
     expect(FORMS[ep3.forms![0]!]!.id).toBe('broken-colossus');
-    expect(FORMS[ep4.forms![0]!]!.id).toBe('chroma-colossus');
+    expect(FORMS[ep4.forms![0]!]!.id).toBe('colossus');
     const all = new Set([...ep3.forms!, ...ep4.forms!]);
     expect(all.size).toBe(7);
     for (const def of [ep3, ep4]) expect(FORMS[def.forms![0]!]!.cost).toBe(0);
@@ -25,7 +25,7 @@ describe('the seven forms (R10.1)', () => {
     const s = r.init(1);
     expect(giantInputs(ep4, s)).toHaveLength(27 * ep4.forms!.length);
     const fitted = r.step(s, { titan: 'fit', loadout: 0 });
-    expect(fitted.form).toBe(formIndex('chroma-colossus'));
+    expect(fitted.form).toBe(formIndex('colossus'));
     expect(() => r.step(s, { titan: 'fit', loadout: 0, form: formIndex('broken-colossus') })).toThrow();
   });
 
@@ -36,7 +36,7 @@ describe('the seven forms (R10.1)', () => {
     expect(shell.titan.name).toMatch(/^Siege Shell/);
     expect(titanFor(ep3, 0, formIndex('ground-knight')).titan.guardShift).toBe(2);
     expect(titanFor(ep4, 0, formIndex('sky-trio')).buildingAimQuarters).toBe(ep4.buildingAimQuarters - 1);
-    expect(titanFor(ep4, 0, formIndex('chroma-colossus')).titan).toMatchObject({ hp: ep4.titan.hp, punch: ep4.titan.punch });
+    expect(titanFor(ep4, 0, formIndex('colossus')).titan).toMatchObject({ hp: ep4.titan.hp, punch: ep4.titan.punch });
   });
 
   it('the drill: a charged punch from the Siege Shell hits three times as hard', () => {

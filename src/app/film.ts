@@ -7,8 +7,8 @@ import { GIANTS } from '../sim/giant';
 import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { PILOT } from '../story';
 import { PhaseScreen } from './phaseScreen';
-import { filmStage, setFilmHook } from './stage/stage';
-import { act, CLIP_TWEAKS, FILM_MODELS, modelCopy, stepWalks, type Move } from './stage/models';
+import { filmStage, setFilmBuild, setFilmHook } from './stage/stage';
+import { act, CLIP_TWEAKS, FILM_MODELS, modelCopy, stepWalks, type Move, type Puppet } from './stage/models';
 import { buildSet } from './stage/cutscene';
 import { dressCity, halo } from './stage/dressing';
 import { assetUrl } from './assets/assets';
@@ -50,7 +50,8 @@ interface Actor {
   path: { t: number; pos: V }[];
   /** Where it faces while it stands; walking, it faces the way it goes. */
   look?: V;
-  acts?: { t: number; move: Move; seconds: number }[];
+  /** R32: `clip` names the one clip of the move's pool to play (else the puppet takes its next). */
+  acts?: { t: number; move: Move; seconds: number; clip?: string }[];
   /** Shown only from `from` ms to `to` ms. */
   from?: number;
   to?: number;
@@ -58,6 +59,21 @@ interface Actor {
   fly?: boolean;
   /** Held in its bind pose, no moves at all: for checking a model's mesh. */
   bind?: boolean;
+  /** R32: seconds its moves run ahead of the others', so walkers side by side are not in step like copies. */
+  phase?: number;
+  /** R32: its side of the shot's `forge`: 'in' is drawn only below the climbing ring, 'out' only above it. */
+  forged?: 'in' | 'out';
+}
+/** R32: a combine played as action, not a swap behind a flash: a ring of light climbs from `y0` to `y1` over `ms`, and what stands above it gives way to what stands below it, as geometry, with no fade. */
+interface Forge {
+  t: number;
+  ms: number;
+  at: V;
+  y0: number;
+  y1: number;
+  radius: number;
+  colour: number;
+  light: number;
 }
 interface Burst {
   t: number;
@@ -66,6 +82,10 @@ interface Burst {
   /** A screen flash with it, as a CSS colour. */
   flash?: string;
   size?: number;
+  /** R32: the glow swells to its full size over this many ms before `t` and dies quickly after it, so the burst is led into, not popped on, and never washes the frame. */
+  rise?: number;
+  /** R32: a real light at the burst, this bright at `t`, rising and dying with the glow: it colours the set and the cast, where a screen flash only tints the picture. */
+  light?: number;
 }
 interface Shot {
   /** The game's own fight to stage, or a built set: a cutscene set's art key, or 'city'. */
@@ -79,9 +99,10 @@ interface Shot {
   cues?: { t: number; cue: Cue }[];
   cam: Key[];
   /** Moves every puppet on stage plays at set times (ms). */
-  acts?: { t: number; move: Move; seconds: number }[];
+  acts?: { t: number; move: Move; seconds: number; clip?: string }[];
   actors?: Actor[];
   bursts?: Burst[];
+  forge?: Forge;
   /** Background and fog for a built set. */
   sky?: number;
   fog?: [number, number];
@@ -100,6 +121,8 @@ interface Shot {
   scale?: readonly [number, number];
   /** R24: hold the monster in its modelled pose. */
   monsterRest?: boolean;
+  /** R32: the giant fight without the robot, for the monster alone over the city. */
+  noRobot?: boolean;
   /** R28: turns (degrees) laid over the rest pose of the monster, by bone. */
   monsterPose?: Record<string, readonly [number, number, number]>;
   /** R28: `face` turns are taken from each hero looking straight down the lens, not from facing the back wall. */
@@ -196,8 +219,22 @@ const aim = (a: string, h: number, b?: string, k = 0.5): P => (_m, l) => up(b ? 
 const aimHome = (a: string, h: number, b?: string, k = 0.5): P => (m) => up(b ? mid(v(m, a), v(m, b), k) : v(m, a), h);
 const resolve = (p: P, home: Marks, live: Marks): V => (typeof p === 'function' ? p(home, live) : p);
 const CREW = 'hero:0+hero:1+hero:2+hero:3+hero:4';
+/** R32: a roll call along a line of heroes facing the lens: on each in turn the camera settles for `settle` ms, still drifting the way it travels, then crosses to the next in `travel` ms. */
+const rollStops = (order: number[], travel: number, settle: number): Key[] =>
+  order.flatMap((c, i) => {
+    const t = i * (travel + settle);
+    const at = (dx: number, when: number): Key => ({
+      t: when,
+      pos: (m) => add(v(m, `hero:${c}`), [dx, 1.6, -2.3]),
+      look: (m) => add(v(m, `hero:${c}`), [dx, 1.6, 0]),
+      fov: 30,
+    });
+    return [at(0.03, t), at(-0.03, t + settle)];
+  });
 
 const battleEp = (fight: FightDef): EpisodeDef => ({ id: `film-${fight.id}`, phases: [{ kind: 'battle', fight: { ...fight, arrivals: {} } }], retries: 0 });
+/** R32: the same fight with only some of its heroes on the board (by colour index), for a shot one hero carries: nobody waits idle behind the action. */
+const castEp = (fight: FightDef, keep: readonly number[]): EpisodeDef => battleEp({ ...fight, heroes: fight.heroes.filter((c) => keep.includes((COLOUR as readonly string[]).indexOf(c))) });
 const giantEp = (id: string): EpisodeDef => ({ id: `film-${id}`, phases: [{ kind: 'giant', giant: GIANTS[id]! }], retries: 0 });
 
 const COLOUR = ['red', 'blue', 'yellow', 'green', 'pink'] as const;
@@ -208,6 +245,8 @@ const LINE: Record<number, number> = { 0: 27, 1: 26, 2: 25, 3: 29, 4: 28 };
 const COVER_LINE: Record<number, number> = { 0: 21, 1: 20, 2: 19, 3: 23, 4: 22 };
 const COVER_MONSTER = 7;
 const MONSTER = 13;
+/** R32: every tile of the board, for a shot that wants its set pieces out of the lens's way. */
+const ALL_TILES: readonly number[] = Array.from({ length: 36 }, (_, i) => i);
 const hero = (c: number): V => tile(LINE[c]!);
 const mon = tile(MONSTER);
 
@@ -249,39 +288,43 @@ const walk = (a: V, b: V, t0: number, t1: number): Actor['path'] => [
 const civ = (c: number, path: Actor['path'], extra: Partial<Actor> = {}): Actor => ({ use: `model:civ-${COLOUR[c]}`, height: 1.78, path, ...extra });
 const suit = (c: number, path: Actor['path'], extra: Partial<Actor> = {}): Actor => ({ use: `model:hero-${COLOUR[c]}`, height: 1.85, path, ...extra });
 
-/** One street-clothes walk toward the camera on a set, the camera backing away in front, for the roll call. */
-function rollCall(c: number, set: string, sky: number, lights: Light[] = []): Shot {
-  const a: V = [0.3, 0, -3.2];
-  const b: V = [-0.2, 0, 0.4];
+/** One street-clothes walk toward the camera on a set, the camera backing away in front, for the roll call. R32: no two in a row share a frame: the camera stands to the walker's right or left (`flip`), and the shot is a medium, a close (head and shoulders, long lens) or a low wide (the whole figure against the set). */
+function rollCall(c: number, set: string, sky: number, lights: Light[] = [], size: 'mid' | 'close' | 'low' = 'mid', flip = false): Shot {
+  const f = flip ? -1 : 1;
+  const x = (p: V): V => [p[0] * f, p[1], p[2]];
+  const lens = { mid: { fov: 30, eye: [1.4, 1.5], look: 1.35 }, close: { fov: 21, eye: [1.55, 1.6], look: 1.52 }, low: { fov: 37, eye: [0.45, 0.6], look: 1.1 } }[size];
   return {
     set,
     sky,
     fog: [6, 26],
-    lights,
-    actors: [civ(c, walk(a, b, 0, 3000))],
+    lights: lights.map((l) => ({ ...l, pos: x(l.pos) })),
+    actors: [civ(c, walk(x([0.3, 0, -3.2]), x([-0.2, 0, 0.4]), 0, 3000))],
     cam: [
-      { t: 0, pos: [1.3, 1.4, 0.4], look: [0.25, 1.35, -3.0], fov: 30 },
-      { t: 3000, pos: [0.9, 1.5, 2.6], look: [-0.15, 1.35, 0.2], fov: 30 },
+      { t: 0, pos: x([1.3, lens.eye[0]!, 0.4]), look: x([0.25, lens.look, -3.0]), fov: lens.fov },
+      { t: 3000, pos: x([0.9, lens.eye[1]!, 2.6]), look: x([-0.15, lens.look, 0.2]), fov: lens.fov },
     ],
   };
 }
 
-/** One hero's blow, side on. R31: wide enough to hold the hero's start and the monster, so the lunge crosses the frame and the hit is never off screen; the camera stands on the open side of the board (Dolly's line runs along its edge, so hers stands on the other). */
-const blow = (c: number): Shot => {
-  const s = c === 2 ? 1 : -1;
-  return {
-    ep: battleEp(FIGHTS.full!),
-    seed: 2,
-    setup: place(LINE, true),
-    cues: [{ t: 80, cue: { kind: 'hero-strike', hero: c, dmg: 10 } }],
-    cam: [
-      { t: 0, pos: side('monster', `hero:${c}`, 5.0, 1.3, s, 0.5), look: aimHome('monster', 1.2, `hero:${c}`, 0.45), fov: 42 },
-      { t: 1200, pos: side('monster', `hero:${c}`, 4.0, 1.15, s, 0.35), look: aimHome('monster', 1.3, `hero:${c}`, 0.3), fov: 40 },
-    ],
-  };
-};
+/** One hero's blow, side on, wide enough to hold the hero's start and the monster, so the lunge crosses the frame and the hit is never off screen. R32: the hero is alone on the board (nobody idles behind the blow) and starts three or so metres out, on one of two tiles turn about, so every one of the five is in frame from the first frame: heroes come from the left, the monster holds the right. */
+const blow = (c: number): Shot => ({
+  ep: castEp(FIGHTS.full!, [c]),
+  seed: 2,
+  setup: place({ [c]: c % 2 ? 25 : 26 }, true),
+  cues: [{ t: 80, cue: { kind: 'hero-strike', hero: c, dmg: 10 } }],
+  cam: [
+    { t: 0, pos: side('monster', `hero:${c}`, 4.4, 1.2, -1, 0.5), look: aimHome('monster', 1.2, `hero:${c}`, 0.45), fov: 42 },
+    { t: 1200, pos: side('monster', `hero:${c}`, 3.5, 1.05, -1, 0.35), look: aimHome('monster', 1.3, `hero:${c}`, 0.3), fov: 40 },
+  ],
+});
 
 const MECHS = ['mech-volt-firefly', 'mech-tide-whirligig', 'mech-kiln-mantis', 'mech-grove-weevil', 'mech-aurora-moth'];
+/** R32: where the robot is forged on the city road (between two lamp posts, so none crosses it), and where each mech of MECHS docks round that spot: the two arms, the two legs, the head. */
+const DOCK: V = [4, 0, -6];
+const DOCKS: V[] = [[-2.3, 3.4, 0], [2.3, 3.4, 0], [-1.0, 0.1, 0.2], [1.0, 0.1, 0.2], [0, 5.9, -0.3]];
+/** R32: where the title stands over the giant fight: high over the skyline, on the monster's side of the pair so the robot's head is clear of it; and where the lens rests on it. */
+const TITLE_AT: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.2), [0, 18.5, -12]);
+const TITLE_LOOK: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.1), [0, 18.0, -12]);
 const WARM: Light = { pos: [1.5, 3, 2.5], colour: 0xffd9a8, intensity: 30 };
 
 const SHOTS: Record<string, Shot> = {
@@ -378,8 +421,8 @@ const SHOTS: Record<string, Shot> = {
     monsterPose: COVER_POSE,
     acts: [{ t: 250, move: 'cheer', seconds: 1.3 }],
     cam: [
-      { t: 0, pos: [1.6, 0.7, -2.6], look: [0.265, 1.2, 3.75], fov: 56 },
-      { t: 2200, pos: [0.9, 1.0, -0.6], look: [0.265, 1.25, 3.75], fov: 52 },
+      { t: 0, pos: [1.5, 0.7, -2.8], look: [0.5, 1.2, 3.75], fov: 56 },
+      { t: 2200, pos: [-0.3, 0.8, -1.9], look: [0.9, 1.55, 3.75], fov: 54 },
     ],
   },
   /** 2. "When the city's gone grey": Greylings shuffle along a grey street, the camera dollying with them. */
@@ -399,56 +442,57 @@ const SHOTS: Record<string, Shot> = {
   },
   /** 3-7. The roll call: each of the five in street clothes on their own set, walking at us. */
   't03-marco': rollCall(0, 'grey-park', 0x2b2c2f),
-  't04-ingrid': rollCall(1, 'vance-office', 0x0e1a2a, [WARM]),
-  't05-dolly': rollCall(2, 'party', 0x2a1838),
-  't06-leon': rollCall(3, 'leon-flat', 0x2a2a22),
-  't07-keisha': rollCall(4, 'arcade', 0x07070c, [WARM, { pos: [-2, 2.5, 0], colour: 0xee6fb0, intensity: 25 }]),
-  /** 8. "Turn it up!": Marco strides in in his jacket, a red flash on the beat, and he is in the suit. */
+  't04-ingrid': rollCall(1, 'vance-office', 0x0e1a2a, [WARM], 'close', true),
+  't05-dolly': rollCall(2, 'party', 0x2a1838, [], 'low'),
+  't06-leon': rollCall(3, 'leon-flat', 0x2a2a22, [WARM], 'close', true),
+  't07-keisha': rollCall(4, 'arcade', 0x07070c, [WARM, { pos: [-2, 2.5, 0], colour: 0xee6fb0, intensity: 25 }], 'low'),
+  /** 8. "Turn it up!": Marco strides in in his jacket; a red glow swells at his chest and lights the street, and out of it he is in the suit, already moving: a guard, then his arm sweeps out into his own stance (the cover's), which the shot stays on as it pushes in. R32: no screen tint (the light is in the scene), and the lens is close enough to read the helmet. */
   't08-morph': {
     set: 'grey-park',
     sky: 0x2b2c2f,
     fog: [5, 22],
     actors: [
-      civ(0, walk([-1.4, 0, -0.9], [0, 0, 0], 0, 700), { look: [0.3, 0, 4], to: 720 }),
-      suit(0, [{ t: 0, pos: [0, 0, 0] }], { look: [0.3, 0, 4], from: 720, acts: [{ t: 760, move: 'cheer', seconds: 1.2 }] }),
+      civ(0, walk([-1.5, 0, -1.0], [0, 0, 0], 0, 700), { look: [0.3, 0, 4], to: 720 }),
+      suit(0, [{ t: 0, pos: [0, 0, 0] }], { look: [0.3, 0, 4], from: 720, acts: [{ t: 150, move: 'cheer', seconds: 1.1, clip: 'Relax_arms_then_strike_battle_pose' }] }),
     ],
-    bursts: [{ t: 720, at: [0, 1.1, 0.2], colour: 0xff3b3b, flash: '#ff3b3b88', size: 5 }],
+    bursts: [{ t: 720, at: [0.05, 1.25, 0.35], colour: 0xff3b3b, size: 4.2, rise: 260, light: 220 }],
     cam: [
-      { t: 0, pos: [0.9, 1.5, 2.6], look: [-0.4, 1.4, -0.3], fov: 36 },
-      { t: 2200, pos: [0.6, 1.3, 3.4], look: [0, 1.25, 0], fov: 40 },
+      { t: 0, pos: [1.1, 1.35, 2.5], look: [-0.5, 1.3, -0.4], fov: 36 },
+      { t: 720, pos: [0.75, 1.3, 2.3], look: [0, 1.3, 0], fov: 35 },
+      { t: 2400, pos: [0.3, 1.2, 1.9], look: [0.15, 1.36, 0], fov: 33 },
     ],
   },
-  /** 9. "Can you see it in the sky?": Solvent over the backlot, the camera craning up from the ground. */
+  /** 9. "Can you see it in the sky?": Solvent over the backlot. R32: the shot opens on its clawed hand and its head, never under it, and climbs its front to the roar, the head against the towers. */
   't09-solvent': {
     ep: battleEp(FIGHTS.pilot!),
     seed: 2,
     setup: place({ 0: 32, 1: 33 }, true, 14),
-    acts: [{ t: 600, move: 'cheer', seconds: 1.4 }],
+    acts: [{ t: 500, move: 'cheer', seconds: 1.4 }],
     cam: [
-      { t: 0, pos: (m) => up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.45), 0.25), look: aimHome('monster', 1.0), fov: 46 },
-      { t: 2400, pos: (m) => up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.62), 1.0), look: aimHome('monster', 2.6), fov: 42 },
+      { t: 0, pos: (m) => add(up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.8), 0.7), [-1.1, 0, 0]), look: aimHome('monster', 2.3), fov: 52 },
+      { t: 2400, pos: (m) => add(up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.55), 1.1), [-0.5, 0, 0]), look: aimHome('monster', 2.5), fov: 44 },
     ],
   },
-  /** 10. "Chroma Crew!": Marco's strike lands, seen low from behind the line so the monster looms over him (the five blows after it are side on). */
+  /** 10. "Spectrum Five!": Marco's strike lands. R32: seen from beside the monster, low, so he comes at the lens with his front to us and the monster looms at the frame's edge; he is alone on the board, nobody idles behind him (the five blows after it are side on). */
   't10-strike': {
-    ep: battleEp(FIGHTS.full!),
+    ep: castEp(FIGHTS.full!, [0]),
     seed: 2,
     setup: place(LINE, true),
     cues: [{ t: 150, cue: { kind: 'hero-strike', hero: 0, dmg: 12 } }],
     cam: [
-      { t: 0, pos: back('hero:0', 'monster', -0.9, 0.5, -0.75), look: aimHome('monster', 1.5, 'hero:0', 0.3), fov: 44 },
-      { t: 1800, pos: back('hero:0', 'monster', -1.7, 0.75, -0.45), look: aimHome('monster', 1.8, 'hero:0', 0.2), fov: 40 },
+      { t: 0, pos: side('hero:0', 'monster', 3.4, 0.5, 1, 0.8), look: aimHome('hero:0', 1.2, 'monster', 0.58), fov: 44 },
+      { t: 1800, pos: side('hero:0', 'monster', 2.9, 0.6, 1, 0.85), look: aimHome('hero:0', 1.35, 'monster', 0.68), fov: 42 },
     ],
   },
-  /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, side on so the beam crosses the frame. */
+  /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, side on so the beam crosses the frame. R32: the two of them alone on the board, and the camera closes in along the beam. */
   't11-violet': {
-    ep: battleEp(FIGHTS.full!),
+    ep: castEp(FIGHTS.full!, [0, 1]),
     seed: 2,
     setup: place(LINE, true),
     cues: [{ t: 100, cue: { kind: 'mix', hero: 0, partner: 1, hex: '#8a3ffc', dmg: 30 } }],
     cam: [
-      { t: 0, pos: side('hero:0+hero:1', 'monster', 5.2, 1.5, 1, 0.5), look: aimHome('hero:0+hero:1', 1.3, 'monster', 0.5), fov: 44 },
-      { t: 1800, pos: side('hero:0+hero:1', 'monster', 4.6, 1.65, 1, 0.5), look: aimHome('hero:0+hero:1', 1.45, 'monster', 0.5), fov: 43 },
+      { t: 0, pos: side('hero:0+hero:1', 'monster', 5.2, 1.4, 1, 0.4), look: aimHome('hero:0+hero:1', 1.3, 'monster', 0.5), fov: 44 },
+      { t: 1800, pos: side('hero:0+hero:1', 'monster', 3.9, 1.5, 1, 0.6), look: aimHome('hero:0+hero:1', 1.5, 'monster', 0.6), fov: 43 },
     ],
   },
   /** 12-16. "Red, Blue, Yellow, Green and Pink": each hero's blow. */
@@ -457,7 +501,7 @@ const SHOTS: Record<string, Shot> = {
   't14-blow-yellow': blow(2),
   't15-blow-green': blow(3),
   't16-blow-pink': blow(4),
-  /** 16b. "Come shining through": the cover's line-up again, close, the lens sliding along the five helmets as they cheer. */
+  /** 16b. "Come shining through": the cover's line-up again, close. R32: the lens stops on each helmet in turn, a short travel and a longer settle, where it slid past all five too fast to read; they strike their stances, hands inside the frame. */
   't16b-shine': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
@@ -475,15 +519,12 @@ const SHOTS: Record<string, Shot> = {
     models: COVER_MODELS,
     nudge: COVER_NUDGE,
     monsterPose: COVER_POSE,
-    acts: [{ t: 100, move: 'cheer', seconds: 1.3 }],
-    cam: [
-      { t: 0, pos: [3.1, 1.45, 1.1], look: [3.3, 1.5, 3.75], fov: 40 },
-      { t: 1400, pos: [-1.3, 1.5, 1.3], look: [-1.9, 1.5, 3.75], fov: 40 },
-    ],
+    acts: [{ t: 0, move: 'cheer', seconds: 1.3, clip: 'Relax_arms_then_strike_battle_pose' }],
+    cam: rollStops([3, 4, 0, 1, 2], 100, 168),
   },
-  /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. */
+  /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. R32: she faces it alone. */
   't17-monster': {
-    ep: battleEp(FIGHTS.static!),
+    ep: castEp(FIGHTS.static!, [2]),
     seed: 2,
     setup: placeBare(LINE, true),
     cues: [{ t: 100, cue: { kind: 'monster-hit', target: 2, dmg: 9 } }],
@@ -492,107 +533,120 @@ const SHOTS: Record<string, Shot> = {
       { t: 2000, pos: back('hero:2', 'monster', 2.8, 1.75, -1.6), look: aimHome('monster', 1.5, 'hero:2', 0.35), fov: 40 },
     ],
   },
-  /** 18. The first hole, "Tonight... they're back": the five suited walk at us as one, on Stage 4. */
+  /** 18. The first hole, "Tonight... they're back": the five suited walk at us as one, on Stage 4, the camera low and backing away slower than they come, so they fill the frame. R32: each a step out of time with the next, so they are five people, not one walk copied. */
   't18-line': {
     set: 'stage4-reruns',
     sky: 0x1d2230,
     fog: [6, 24],
-    lights: [WARM],
-    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -4.9 - Math.abs(i - 2) * 0.3], [-2.2 + i * 1.1, 0, -1.6 - Math.abs(i - 2) * 0.3], 0, 2800))),
+    lights: [WARM, { pos: [-2.5, 2.2, 0.5], colour: 0x8a6cff, intensity: 22 }],
+    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -4.9 - Math.abs(i - 2) * 0.3], [-2.2 + i * 1.1, 0, -1.6 - Math.abs(i - 2) * 0.3], 0, 2800), { phase: 0.3 + ((i * 3) % 5) * 0.21 })),
     cam: [
-      { t: 0, pos: [0, 0.35, 1.4], look: [0, 1.25, -4], fov: 38 },
-      { t: 2800, pos: [0, 0.4, 0.9], look: [0, 1.35, -2], fov: 44 },
+      { t: 0, pos: [0.5, 0.45, -1.3], look: [0, 1.2, -5], fov: 46 },
+      { t: 2800, pos: [0.1, 0.5, 1.1], look: [0, 1.25, -1.8], fov: 46 },
     ],
   },
-  /** 18b. "Hold the line": the same five from the end of the line, low, as they come on. */
+  /** 18b. "Hold the line": the same blow as shot 17 from the other side, low past the monster, so the cut lands on Dolly's front as she takes it and stands her ground. (R32: this was a second line-up of the five; one is enough.) */
   't18b-hold': {
-    set: 'stage4-reruns',
-    sky: 0x1d2230,
-    fog: [6, 24],
-    lights: [WARM],
-    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -3.4], [-2.2 + i * 1.1, 0, -1.9], 0, 1300))),
-    cam: [
-      { t: 0, pos: [-4.7, 0.9, -0.8], look: [-0.2, 1.2, -2.9], fov: 40 },
-      { t: 1300, pos: [-4.3, 1.0, 0.0], look: [-0.2, 1.25, -2.0], fov: 38 },
-    ],
-  },
-  /** 19. "Cross the beams": Dolly and Leon's Lime Spark into the monster, side on. */
-  't19-lime': {
-    ep: battleEp(FIGHTS.static!),
+    ep: castEp(FIGHTS.static!, [2]),
     seed: 2,
     setup: placeBare(LINE, true),
-    cues: [{ t: 100, cue: { kind: 'mix', hero: 2, partner: 3, hex: '#a6e22e', dmg: 20 } }],
+    cues: [{ t: 100, cue: { kind: 'monster-hit', target: 2, dmg: 9 } }],
+    clear: ALL_TILES,
     cam: [
-      { t: 0, pos: side('hero:2+hero:3', 'monster', 4.4, 1.6, -1, 0.5), look: aimHome('hero:2+hero:3', 1.4, 'monster', 0.5), fov: 44 },
-      { t: 1800, pos: side('hero:2+hero:3', 'monster', 3.8, 1.9, -1, 0.6), look: aimHome('hero:2+hero:3', 1.6, 'monster', 0.6), fov: 42 },
+      { t: 0, pos: back('monster', 'hero:2', 1.7, 0.6, -1.3), look: aimHome('hero:2', 1.2, 'monster', 0.15), fov: 42 },
+      { t: 2000, pos: back('monster', 'hero:2', 0.6, 0.8, -1.5), look: aimHome('hero:2', 1.3), fov: 38 },
     ],
   },
-  /** 20. "Make the colours true": the finale beam of all five into the monster, wide and side on. */
+  /** 19. "Cross the beams": Dolly and Leon's Lime Spark. R32: the two alone, side by side, seen from beside the monster with their fronts to us, the beam flying past the lens into it. */
+  't19-lime': {
+    ep: castEp(FIGHTS.static!, [2, 3]),
+    seed: 2,
+    setup: placeBare({ 2: 26, 3: 27 }, true),
+    clear: ALL_TILES,
+    cues: [{ t: 100, cue: { kind: 'mix', hero: 2, partner: 3, hex: '#a6e22e', dmg: 20 } }],
+    cam: [
+      { t: 0, pos: side('hero:2+hero:3', 'monster', 3.7, 0.8, 1, 0.6), look: aimHome('hero:2+hero:3', 1.3, 'monster', 0.42), fov: 50 },
+      { t: 1800, pos: side('hero:2+hero:3', 'monster', 3.3, 0.95, 1, 0.52), look: aimHome('hero:2+hero:3', 1.45, 'monster', 0.46), fov: 48 },
+    ],
+  },
+  /** 20. "Make the colours true": the finale beam of all five into the monster, and the monster goes down. R32: the camera rides along the beams from the line to the monster, and the shot stays for the defeat. */
   't20-finale': {
     ep: battleEp(FIGHTS.rerun!),
     seed: 2,
     setup: placeBare(LINE, true),
-    cues: [{ t: 100, cue: { kind: 'finale', dmg: 60 } }],
+    cues: [
+      { t: 100, cue: { kind: 'finale', dmg: 60 } },
+      { t: 1050, cue: { kind: 'won' } },
+    ],
     cam: [
-      { t: 0, pos: side(CREW, 'monster', 6.4, 3.2, 1, 0.5), look: aimHome(CREW, 1.0, 'monster', 0.5), fov: 46 },
-      { t: 2000, pos: side(CREW, 'monster', 5.4, 3.0, 1, 0.58), look: aimHome(CREW, 1.1, 'monster', 0.6), fov: 44 },
+      { t: 0, pos: side(CREW, 'monster', 6.0, 1.5, 1, 0.25), look: aimHome(CREW, 1.2, 'monster', 0.5), fov: 46 },
+      { t: 2400, pos: side(CREW, 'monster', 4.0, 1.2, 1, 0.68), look: aimHome(CREW, 1.3, 'monster', 0.6), fov: 42 },
     ],
   },
-  /** 20b. The second hole, "they're gonna need a bigger robot": the giant monster over the city, from the street up. */
+  /** 20b. The second hole, "they're gonna need a bigger robot": the giant monster over the city. R32: one action, from its first frame: it brings its arm down on the ON AIR tower and the bricks go; the robot is not built yet, so it is not in the fight. (It stood with its back to us for six seconds, the first three of them legs and a wall.) */
   't20b-giant': {
     ep: giantEp('series-finale'),
     seed: 3,
     setup: fitted,
+    noRobot: true,
+    cues: [{ t: 450, cue: { kind: 'giant-hit', target: 'building', dmg: 8 } }],
     cam: [
-      { t: 0, pos: side('titan', 'monster', 7.8, 0.6, 1, 0.95), look: aimHome('monster', 2.0), fov: 48 },
-      { t: 2700, pos: side('titan', 'monster', 7.8, 0.6, 1, 0.95), look: aimHome('monster', 2.0), fov: 48 },
-      { t: 6600, pos: side('titan', 'monster', 5.6, 0.9, 1, 1.05), look: aimHome('monster', 4.5), fov: 46 },
+      { t: 0, pos: side('titan', 'monster', 7.2, 0.7, 1, 0.9), look: aimHome('monster', 3.4, 'titan', 0.2), fov: 50 },
+      { t: 3000, pos: side('titan', 'monster', 5.4, 0.95, 1, 1.0), look: aimHome('monster', 5.0, 'titan', 0.12), fov: 46 },
     ],
   },
-  /** 21. "Foam and steel, we build it big": the five mechs fly in over the city and dock, a white flash, the Colossus. */
+  /** 21. "Foam and steel, we build it big": the five mechs fly in over the city, each to its place in the robot's body, and are forged into Full Spectrum from the feet up. R32: the camera tilts down with them and backs off as the robot rises; the combine is a climbing ring of light with geometry either side of it, where it was a swap behind a white flash, and no lamp post stands in front of the robot. */
   't21-mechs': {
     set: 'city',
     sky: 0x0b0b12,
     fog: [20, 90],
+    lights: [{ pos: [7, 3, -1], colour: 0xffc890, intensity: 60 }],
     actors: [
       ...MECHS.map((m, i): Actor => {
         const a = (i / 5) * Math.PI * 2 + 0.6;
-        const from: V = [Math.cos(a) * 9, 9 + (i % 2) * 2, -6 + Math.sin(a) * 4];
-        const to: V = [Math.cos(a) * 0.9, 4.2 + (i % 2) * 0.8, -6 + Math.sin(a) * 0.9];
-        return { use: `model:${m}`, height: 3.6, fly: true, path: [{ t: 0, pos: from }, { t: 1900, pos: to }], look: [0, 4, 8], to: 2000 };
+        const from: V = [DOCK[0] + Math.cos(a) * 8, 8.5 + (i % 2) * 2, DOCK[2] + 3 + Math.sin(a) * 4];
+        const to = add(DOCK, DOCKS[i]!);
+        return { use: `model:${m}`, height: 3.6, fly: true, path: [{ t: 0, pos: from }, { t: 800 + i * 110, pos: to }], look: [DOCK[0] + 2, 4, 8], to: 2000, forged: 'out' };
       }),
-      { use: 'model:combo-a-colossus', height: 9, path: [{ t: 0, pos: [0, 0, -6] }], look: [0, 0, 8], from: 2000, acts: [{ t: 2050, move: 'cheer', seconds: 1.4 }] },
+      { use: 'model:combo-a-colossus', height: 9, path: [{ t: 0, pos: DOCK }], look: [DOCK[0] + 2, 0, 8], from: 1400, acts: [{ t: 2000, move: 'cheer', seconds: 1.3, clip: 'Relax_arms_then_strike_battle_pose' }], forged: 'in' },
     ],
-    bursts: [{ t: 1950, at: [0, 4.5, -6], colour: 0xffffff, flash: '#ffffffcc', size: 14 }],
+    forge: { t: 1400, ms: 600, at: DOCK, y0: -0.2, y1: 9.6, radius: 3.4, colour: 0xfff0c8, light: 260 },
     cam: [
-      { t: 0, pos: [2.6, 1.3, 7.5], look: [0, 6.2, -6], fov: 56 },
-      { t: 3200, pos: [1.8, 1.0, 6.0], look: [0, 5.2, -6], fov: 56 },
+      { t: 0, pos: [DOCK[0] + 2.2, 1.2, 0.5], look: [DOCK[0], 9.5, DOCK[2]], fov: 50 },
+      { t: 1400, pos: [DOCK[0] + 2.7, 1.0, 3.0], look: [DOCK[0], 4.4, DOCK[2]], fov: 52 },
+      { t: 3300, pos: [DOCK[0] + 3.2, 0.85, 5.6], look: [DOCK[0], 5.0, DOCK[2]], fov: 52 },
     ],
   },
-  /** 22. "Chroma Colossus": the combined form walks at us down the city road. */
+  /** 22. "Full Spectrum": the robot strides down the city road and strikes. R32: one action, hips in the frame, and it walks between the lamp posts, not behind one. */
   't22-colossus': {
     set: 'city',
     sky: 0x0b0b12,
     fog: [20, 90],
-    actors: [{ use: 'model:combo-a-colossus', height: 9, path: walk([0, 0, -12], [0, 0, -5], 0, 3400) }],
+    lights: [{ pos: [7, 3, -3], colour: 0xffc890, intensity: 60 }],
+    actors: [{ use: 'model:combo-a-colossus', height: 9, path: walk([DOCK[0], 0, -12.5], [DOCK[0], 0, -7.5], 0, 1700), acts: [{ t: 1700, move: 'attack', seconds: 1.0 }] }],
     cam: [
-      { t: 0, pos: [-2.0, 0.6, 2.5], look: [0, 6, -12], fov: 54 },
-      { t: 3400, pos: [-2.6, 0.5, 1.2], look: [0, 6.8, -5], fov: 58 },
+      { t: 0, pos: [DOCK[0] - 1.6, 0.8, 1.6], look: [DOCK[0], 5.4, -12.5], fov: 50 },
+      { t: 3400, pos: [DOCK[0] - 2.4, 0.7, 0.0], look: [DOCK[0], 5.2, -7.5], fov: 54 },
     ],
   },
-  /** 23. "Five colours, one light. Shine out!": the finisher in the giant fight, and the title rising over the skyline. */
+  /** 23. "Five colours, one light. Colorburst!": the finisher in the giant fight, the monster goes down, and the camera tilts up to find the title. R32: the title stands in the sky over the skyline from the shot's first frame (it rose out of nothing behind a tower), clear of the robot and the towers, lit by its own key; the robot is there from the first frame too, with no mechs and no white pulse. */
   't23-finisher': {
     ep: giantEp('series-finale'),
     seed: 3,
     setup: fitted,
-    cues: [{ t: 250, cue: { kind: 'titan-finisher', dmg: 25 } }],
-    cam: [
-      { t: 0, pos: side('titan', 'monster', 15, 3.5, 1, 0.45), look: aimHome('titan', 5.5, 'monster', 0.45), fov: 42 },
-      { t: 4500, pos: side('titan', 'monster', 12.5, 2.8, 1, 0.5), look: aimHome('titan', 7.8, 'monster', 0.5), fov: 44 },
+    cues: [
+      { t: 150, cue: { kind: 'titan-finisher', dmg: 25 } },
+      { t: 1000, cue: { kind: 'won' } },
     ],
-    title: { at: 2180, pos: (m) => { const c = mid(v(m, 'titan'), v(m, 'monster')); return [c[0], 14, c[2] - 10]; } },
+    cam: [
+      { t: 0, pos: side('titan', 'monster', 13.5, 2.6, 1, 0.45), look: aimHome('titan', 4.0, 'monster', 0.5), fov: 40 },
+      { t: 1500, pos: side('titan', 'monster', 12.6, 2.2, 1, 0.5), look: aimHome('titan', 4.6, 'monster', 0.55), fov: 41 },
+      { t: 2000, pos: side('titan', 'monster', 12.3, 2.05, 1, 0.52), look: TITLE_LOOK, fov: 44 },
+      { t: 3900, pos: side('titan', 'monster', 11.2, 1.7, 1, 0.58), look: TITLE_LOOK, fov: 43 },
+    ],
+    title: { at: -1000, pos: TITLE_AT },
   },
-  /** 24. The button: Lord Achrom in the dark of the mast, lit from below, "What's left of them." */
+  /** 24. The button: Lord Achrom in the dark of the mast, "What's left of them." R32: he faces the lens, a magenta kicker from the scaffold's side cuts him out of the dark and a low fill sits on the mask, so the face is the brightest thing in the frame; the push in is longer and never stops. */
   't24-achrom': {
     set: 'mast',
     sky: 0x050507,
@@ -600,11 +654,13 @@ const SHOTS: Record<string, Shot> = {
     lights: [
       { pos: [0.4, 0.6, 1.4], colour: 0xb45be0, intensity: 18 },
       { pos: [-2, 4, -2.5], colour: 0xff4d4d, intensity: 25 },
+      { pos: [1.9, 2.8, -2.0], colour: 0xff3fd0, intensity: 70 },
+      { pos: [-0.5, 2.3, 0.7], colour: 0xe6dcff, intensity: 9 },
     ],
-    actors: [{ use: 'model:achrom', height: 3.1, path: [{ t: 0, pos: [0, 0, -1] }], look: [0, 0, 5] }],
+    actors: [{ use: 'model:achrom', height: 3.1, path: [{ t: 0, pos: [0, 0, -1] }], look: [4.3, 0, 1.5] }],
     cam: [
-      { t: 0, pos: [0.6, 1.5, 5.4], look: [0, 1.9, -1], fov: 38 },
-      { t: 3500, pos: [0.35, 2.0, 3.6], look: [0, 2.4, -1], fov: 32 },
+      { t: 0, pos: [0.7, 1.5, 5.4], look: [0, 1.9, -1], fov: 38 },
+      { t: 3500, pos: [0.25, 2.15, 2.5], look: [0, 2.5, -1], fov: 32 },
     ],
   },
 };
@@ -612,14 +668,13 @@ const SHOTS: Record<string, Shot> = {
 /** Every shot's name, for the capture script. */
 export const FILM_SHOTS: readonly string[] = Object.keys(SHOTS);
 
-const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
-
+/** R32: the camera travels at an even pace between its keys, so a shot is already moving on its first frame and still moving on its last (it carries on past the last key at the same pace); the edit cuts inside the move. (Eased moves started and ended at rest, which read as a held frame either side of every cut.) */
 function camAt(keys: Key[], t: number, cam: THREE.PerspectiveCamera, home: Marks, live: Marks): void {
   let i = 0;
   while (i < keys.length - 2 && t > keys[i + 1]!.t) i++;
   const a = keys[i]!;
   const b = keys[Math.min(i + 1, keys.length - 1)]!;
-  const u = b.t > a.t ? ease(Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t)))) : 0;
+  const u = b.t > a.t ? Math.max(0, (t - a.t) / (b.t - a.t)) : 0;
   const lerp = (x: V, y: V): THREE.Vector3 => new THREE.Vector3(x[0] + (y[0] - x[0]) * u, x[1] + (y[1] - x[1]) * u, x[2] + (y[2] - x[2]) * u);
   cam.position.copy(lerp(resolve(a.pos, home, live), resolve(b.pos, home, live)));
   const fov = (a.fov ?? 40) + ((b.fov ?? 40) - (a.fov ?? 40)) * u;
@@ -641,7 +696,7 @@ function pathAt(path: Actor['path'], t: number): V {
   return path[path.length - 1]!.pos;
 }
 
-/** The CHROMA CREW! / RERUN title as a lit, extruded object in the scene. */
+/** The SPECTRUM FIVE! / RERUN title as a lit, extruded object in the scene. */
 function buildTitle(): THREE.Group {
   const f = new FontLoader().parse(font as unknown as Parameters<FontLoader['parse']>[0]);
   const g = new THREE.Group();
@@ -653,15 +708,20 @@ function buildTitle(): THREE.Group {
     m.position.set(-w / 2, y, 0);
     g.add(m);
   };
-  line('CHROMA CREW!', 1.6, 1.6, 0xffffff, 0x3a2a6a);
+  line('SPECTRUM FIVE!', 1.6, 1.6, 0xffffff, 0x3a2a6a);
   line('RERUN', 2.4, -1.4, 0xffd23f, 0x6a3a00);
+  // R32: its own warm key from below and in front, the city's side, so it reads brighter than the windows under it.
+  const key = new THREE.PointLight(0xffdca0, 260, 26, 1.4);
+  key.position.set(-3, -5, 9);
+  g.add(key);
   return g;
 }
 
 interface Built {
   root: THREE.Group;
   actors: { a: Actor; g: THREE.Group; did: Set<object> }[];
-  bursts: { b: Burst; s: THREE.Sprite }[];
+  bursts: { b: Burst; s: THREE.Sprite; l: THREE.PointLight | null; core: THREE.Sprite | null }[];
+  forge: { f: Forge; below: THREE.Plane; above: THREE.Plane; ring: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>; lamp: THREE.PointLight } | null;
 }
 
 /** A built set with its cast, to stand in for the stage's own world. */
@@ -691,9 +751,42 @@ async function buildStage(shot: Shot): Promise<Built> {
     const s = halo(b.at[0], b.at[1], b.at[2], b.colour, 0.01);
     s.visible = false;
     root.add(s);
-    return { b, s };
+    const l = b.light ? new THREE.PointLight(b.colour, 0, 16, 1.4) : null;
+    const core = b.light ? halo(b.at[0], b.at[1], b.at[2], 0xffffff, 0.01) : null;
+    if (l && core) {
+      l.position.set(...b.at);
+      core.visible = false;
+      root.add(l, core);
+    }
+    return { b, s, l, core };
   });
-  return { root, actors, bursts };
+  let forge: Built['forge'] = null;
+  if (shot.forge) {
+    const f = shot.forge;
+    const below = new THREE.Plane(new THREE.Vector3(0, -1, 0), f.y0);
+    const above = new THREE.Plane(new THREE.Vector3(0, 1, 0), -f.y0);
+    for (const { a, g } of actors) {
+      if (!a.forged) continue;
+      g.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        const own = (Array.isArray(o.material) ? o.material : [o.material]).map((m: THREE.Material) => {
+          const c = m.clone();
+          c.clippingPlanes = [a.forged === 'in' ? below : above];
+          return c;
+        });
+        o.material = Array.isArray(o.material) ? own : own[0]!;
+      });
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(f.radius, 0.07, 8, 48), new THREE.MeshBasicMaterial({ color: f.colour, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(...f.at);
+    ring.visible = false;
+    const lamp = new THREE.PointLight(f.colour, 0, 22, 1.3);
+    lamp.position.set(...f.at);
+    root.add(ring, lamp);
+    forge = { f, below, above, ring, lamp };
+  }
+  return { root, actors, bursts, forge };
 }
 
 function flash(colour: string): void {
@@ -717,26 +810,53 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
     for (const m of a.acts ?? []) {
       if (live && ms >= m.t && !did.has(m)) {
         did.add(m);
-        act(g, m.move, m.seconds);
+        act(g, m.move, m.seconds, m.clip);
       }
     }
   }
   stepWalks(built.root, dt);
-  for (const { b, s } of built.bursts) {
-    const k = (ms - b.t) / 600;
-    s.visible = live && k >= 0 && k < 1;
+  for (const { a, g, did } of built.actors) {
+    if (!live || !a.phase || did.has(a)) continue;
+    did.add(a);
+    g.traverse((o) => (o.userData.rig as Puppet | undefined)?.mixer.update(a.phase!));
+  }
+  for (const { b, s, l, core } of built.bursts) {
+    const k = (ms - b.t) / (b.rise ? 380 : 600);
+    const pre = b.rise && k < 0 ? Math.max(0, 1 + (ms - b.t) / b.rise) : 0;
+    s.visible = live && k < 1 && (k >= 0 || pre > 0);
     if (s.visible) {
-      s.scale.setScalar((b.size ?? 4) * (0.3 + k));
-      s.material.opacity = 1 - k;
+      const size = b.size ?? 4;
+      s.scale.setScalar(b.rise ? size * (k >= 0 ? 1 + 0.25 * k : pre * pre) : size * (0.3 + k));
+      s.material.opacity = k >= 0 ? (b.rise ? (1 - k) ** 2 : 1 - k) : pre;
     }
+    if (core) {
+      core.visible = s.visible;
+      core.scale.setScalar(s.scale.x * 0.5);
+      core.material.opacity = s.material.opacity;
+    }
+    if (l) l.intensity = !live || k >= 1 ? 0 : (b.light ?? 0) * (k >= 0 ? (1 - k) ** 2 : pre ** 2);
     if (live && b.flash && ms >= b.t && !done.has(b)) {
       done.add(b);
       flash(b.flash);
     }
   }
+  if (built.forge) {
+    const { f, below, above, ring, lamp } = built.forge;
+    const k = Math.min(1, Math.max(0, (ms - f.t) / f.ms));
+    const y = f.y0 + (f.y1 - f.y0) * k;
+    below.constant = y;
+    above.constant = -y;
+    const swell = ms < f.t ? Math.max(0, 1 + (ms - f.t) / 250) : Math.max(0, 1 - Math.max(0, ms - f.t - f.ms) / 300);
+    ring.visible = live && swell > 0;
+    ring.position.y = y;
+    ring.scale.setScalar(0.9 + 0.1 * Math.sin(k * Math.PI));
+    ring.material.opacity = 0.9 * swell;
+    lamp.position.y = y + 0.4;
+    lamp.intensity = live ? f.light * swell : 0;
+  }
 }
 
-/** `?film=turn&model=<id>[&bind=1][&move=<move>][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
+/** `?film=turn&model=<id>[&bind=1][&move=<move>[&clip=<name>][&secs=<n>]][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
 function turnShot(q: URLSearchParams): Shot {
   const use = `model:${q.get('model') ?? 'hero-red'}`;
   const h = Number(q.get('h') ?? 2);
@@ -746,7 +866,7 @@ function turnShot(q: URLSearchParams): Shot {
     sky: 0x9a9aa2,
     fog: [30, 60],
     lights: [WARM],
-    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', acts: move ? [{ t: 100, move, seconds: 2 }] : [] }],
+    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
     cam: q.get('front') !== null
       ? [{ t: 0, pos: [Math.sin((Number(q.get('front')) * Math.PI) / 180) * h * 2.4, h * 0.6, Math.cos((Number(q.get('front')) * Math.PI) / 180) * h * 2.4] as V, look: [0, h * 0.5, 0] as V, fov: 40 }]
       : [0, 1, 2, 3, 4].map((i) => ({ t: i * 1000, pos: [Math.sin((i * Math.PI) / 2) * h * 2, h * 0.6, Math.cos((i * Math.PI) / 2) * h * 2] as V, look: [0, h * 0.5, 0] as V, fov: 40 })),
@@ -792,6 +912,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   const rules = episodeRules(ep);
   let state = rules.init(shot.seed ?? 1);
   if (shot.ep) shot.setup?.(state);
+  setFilmBuild();
   const screen = new PhaseScreen(root, ep, { ...PILOT, title: 'film' });
   const cast = [...COLOUR.flatMap((c) => [`model:hero-${c}`, `model:civ-${c}`]), 'model:laugh-track', 'model:recap', 'model:static', 'model:rerun', 'model:extra', 'model:combo-a-colossus'];
   await Promise.all(cast.map((u) => modelCopy(u, 1)));
@@ -819,6 +940,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
         if (shot.sky !== undefined) scene.background = new THREE.Color(shot.sky);
         if (shot.fog) scene.fog = new THREE.Fog(shot.sky ?? 0x000000, shot.fog[0], shot.fog[1]);
       }
+      filmStage?.filmSoft();
       if (shot.nudge && filmStage) for (const [c, d] of Object.entries(shot.nudge)) filmStage.filmNudge(Number(c), d[0], d[1], d[2] ?? 0);
       if (shot.face && filmStage) {
         const marks = filmStage.filmMarks();
@@ -829,6 +951,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
           filmStage.filmFace(Number(c), shot.faceLens && at ? Math.atan2(eye[0]! - at.x, eye[2]! - at.z) + yaw : yaw);
         }
       }
+      if (shot.noRobot && filmStage) filmStage.filmHideTitan();
       if (shot.monsterFace !== undefined && filmStage) filmStage.filmFaceMonster(shot.monsterFace);
       if (shot.clear && filmStage) filmStage.filmClearTiles(shot.clear);
       if (shot.scale && filmStage) filmStage.filmScale(shot.scale[0], shot.scale[1]);
@@ -868,7 +991,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
       for (const a of shot.acts ?? []) {
         if (live && ms >= a.t && !done.has(a)) {
           done.add(a);
-          act(scene, a.move, a.seconds);
+          act(scene, a.move, a.seconds, a.clip);
         }
       }
       if (built) stepBuilt(built, ms, last < 0 ? 0 : Math.min(0.05, (t - last) / 1000), live, done);

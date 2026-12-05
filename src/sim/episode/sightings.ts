@@ -23,7 +23,7 @@ export interface DistrictDef {
 }
 
 export const DISTRICTS: readonly DistrictDef[] = [
-  { id: 'backlot', name: 'The Backlot', blurb: 'Where Chroma Crew! was shot, and where Solvent came back.', episodes: ['pilot'], at: [18, 64] },
+  { id: 'backlot', name: 'The Backlot', blurb: 'Where Spectrum Five! was shot, and where Solvent came back.', episodes: ['pilot'], at: [18, 64] },
   { id: 'funland', name: 'Funland', blurb: 'Party halls, a car wash, and Dolly every Saturday.', episodes: ['previously-on'], at: [40, 80] },
   { id: 'tower', name: 'Evermore Tower', blurb: "Royce Myers's glass tower, and its lobby.", episodes: ['cliffhanger'], at: [62, 30] },
   { id: 'stage4', name: 'Stage 4', blurb: 'The stage where it all went wrong in 2006.', episodes: ['finale-part-one', 'series-finale'], at: [82, 58] },

@@ -429,8 +429,8 @@ function puppets(root: THREE.Object3D): Puppet[] {
  * `seconds` of stage time. Puppets without that move stay as they are.
  * Returns whether any puppet made it.
  */
-export function act(root: THREE.Object3D, move: Move, seconds: number): boolean {
-  return actTimed(root, move, seconds) !== null;
+export function act(root: THREE.Object3D, move: Move, seconds: number, named?: string): boolean {
+  return actTimed(root, move, seconds, named) !== null;
 }
 
 /**
@@ -439,13 +439,13 @@ export function act(root: THREE.Object3D, move: Move, seconds: number): boolean 
  * near `seconds`). Returns the stage seconds until its blow lands, so the
  * stage can land the damage on it, or null when no puppet has the move.
  */
-export function actTimed(root: THREE.Object3D, move: Move, seconds: number): number | null {
+export function actTimed(root: THREE.Object3D, move: Move, seconds: number, named?: string): number | null {
   let hit: number | null = null;
   puppets(root).forEach((p) => {
     const list = p.pool[move];
     if (!list?.length) return;
     const turn = p.count + p.seed;
-    const a = list[turn % list.length]!;
+    const a = (named ? list.find((x) => x.getClip().name === named) : undefined) ?? list[turn % list.length]!;
     p.actions[move] = a;
     const s = sliceOf(a.getClip(), Math.floor(turn / list.length));
     p.count += 1;
