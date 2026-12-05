@@ -22,7 +22,7 @@ await page.clock.install();
 await page.goto(`${base}?film=${shot}`);
 await page.waitForFunction(() => window.__filmReady === true, null, { timeout: 120_000 });
 await page.waitForTimeout(1500);
-await page.clock.pauseAt(Date.now() + 1000);
+await page.clock.pauseAt(Date.now() + 5000);
 await page.evaluate(() => window.__filmGo());
 const frames = Math.round(Number(seconds) * 60);
 for (let f = 0; f < frames; f++) {

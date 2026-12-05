@@ -457,6 +457,30 @@ const SHOTS: Record<string, Shot> = {
   't14-blow-yellow': blow(2),
   't15-blow-green': blow(3),
   't16-blow-pink': blow(4),
+  /** 16b. "Come shining through": the cover's line-up again, close, the lens sliding along the five helmets as they cheer. */
+  't16b-shine': {
+    ep: battleEp(FIGHTS.full!),
+    seed: 2,
+    setup: place(COVER_BACK, true, COVER_SOLVENT),
+    face: COVER_LENS,
+    faceLens: true,
+    seamsByHero: true,
+    haze: true,
+    monsterShift: COVER_SHIFT,
+    monsterFace: COVER_TURN,
+    clear: COVER_CLEAR,
+    scale: COVER_BIG,
+    monsterRest: true,
+    lights: COVER_KEY3,
+    models: COVER_MODELS,
+    nudge: COVER_NUDGE,
+    monsterPose: COVER_POSE,
+    acts: [{ t: 100, move: 'cheer', seconds: 1.3 }],
+    cam: [
+      { t: 0, pos: [3.1, 1.45, 1.1], look: [3.3, 1.5, 3.75], fov: 40 },
+      { t: 1400, pos: [-1.3, 1.5, 1.3], look: [-1.9, 1.5, 3.75], fov: 40 },
+    ],
+  },
   /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. */
   't17-monster': {
     ep: battleEp(FIGHTS.static!),
@@ -468,16 +492,28 @@ const SHOTS: Record<string, Shot> = {
       { t: 2000, pos: back('hero:2', 'monster', 2.8, 1.75, -1.6), look: aimHome('monster', 1.5, 'hero:2', 0.35), fov: 40 },
     ],
   },
-  /** 18. "Hold the line": the five suited walk at us as one, on Stage 4. */
+  /** 18. The first hole, "Tonight... they're back": the five suited walk at us as one, on Stage 4. */
   't18-line': {
     set: 'stage4-reruns',
     sky: 0x1d2230,
     fog: [6, 24],
     lights: [WARM],
-    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -3.6 - Math.abs(i - 2) * 0.3], [-2.2 + i * 1.1, 0, -1.6 - Math.abs(i - 2) * 0.3], 0, 1700))),
+    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -4.9 - Math.abs(i - 2) * 0.3], [-2.2 + i * 1.1, 0, -1.6 - Math.abs(i - 2) * 0.3], 0, 2800))),
     cam: [
-      { t: 0, pos: [0, 0.45, 2.4], look: [0, 1.3, -3], fov: 52 },
-      { t: 1800, pos: [0, 0.5, 1.6], look: [0, 1.4, -2], fov: 54 },
+      { t: 0, pos: [0, 0.35, 1.4], look: [0, 1.25, -4], fov: 38 },
+      { t: 2800, pos: [0, 0.4, 0.9], look: [0, 1.35, -2], fov: 44 },
+    ],
+  },
+  /** 18b. "Hold the line": the same five from the end of the line, low, as they come on. */
+  't18b-hold': {
+    set: 'stage4-reruns',
+    sky: 0x1d2230,
+    fog: [6, 24],
+    lights: [WARM],
+    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -3.4], [-2.2 + i * 1.1, 0, -1.9], 0, 1300))),
+    cam: [
+      { t: 0, pos: [-4.7, 0.9, -0.8], look: [-0.2, 1.2, -2.9], fov: 40 },
+      { t: 1300, pos: [-4.3, 1.0, 0.0], look: [-0.2, 1.25, -2.0], fov: 38 },
     ],
   },
   /** 19. "Cross the beams": Dolly and Leon's Lime Spark into the monster, side on. */
@@ -500,6 +536,16 @@ const SHOTS: Record<string, Shot> = {
     cam: [
       { t: 0, pos: side(CREW, 'monster', 6.4, 3.2, 1, 0.5), look: aimHome(CREW, 1.0, 'monster', 0.5), fov: 46 },
       { t: 2000, pos: side(CREW, 'monster', 5.4, 3.0, 1, 0.58), look: aimHome(CREW, 1.1, 'monster', 0.6), fov: 44 },
+    ],
+  },
+  /** 20b. The second hole, "they're gonna need a bigger robot": the giant monster over the city, from the street up. */
+  't20b-giant': {
+    ep: giantEp('series-finale'),
+    seed: 3,
+    setup: fitted,
+    cam: [
+      { t: 0, pos: side('titan', 'monster', 7.5, 0.7, 1, 0.95), look: aimHome('monster', 3.4), fov: 48 },
+      { t: 3900, pos: side('titan', 'monster', 6.0, 0.9, 1, 1.05), look: aimHome('monster', 6.6), fov: 46 },
     ],
   },
   /** 21. "Foam and steel, we build it big": the five mechs fly in over the city and dock, a white flash, the Colossus. */
@@ -543,7 +589,7 @@ const SHOTS: Record<string, Shot> = {
       { t: 0, pos: side('titan', 'monster', 15, 3.5, 1, 0.45), look: aimHome('titan', 5.5, 'monster', 0.45), fov: 42 },
       { t: 4500, pos: side('titan', 'monster', 12.5, 2.8, 1, 0.5), look: aimHome('titan', 7.8, 'monster', 0.5), fov: 44 },
     ],
-    title: { at: 1300, pos: (m) => { const c = mid(v(m, 'titan'), v(m, 'monster')); return [c[0], 14, c[2] - 10]; } },
+    title: { at: 2180, pos: (m) => { const c = mid(v(m, 'titan'), v(m, 'monster')); return [c[0], 14, c[2] - 10]; } },
   },
   /** 24. The button: Lord Achrom in the dark of the mast, lit from below, "What's left of them." */
   't24-achrom': {
