@@ -487,3 +487,12 @@ The owner signed off cover B (R28), so the cover, banner and screenshots are re-
 | R30.2 | The itch kit re-shot at 1920x1080 from this build (project files, second-game/itch/r30-images): the cover through R28's fitted lens (`cover-3d`, and `cover-small` at 630x500, shot at twice the size and scaled down) and a 1920x540 banner on the same lens turned left (eye as the cover, look 1.2, 1.07, 3.75, fov 44) with room for the title; the title "RERUN / Chroma Crew! is back on the air" set in the HUD's own face and rainbow (Fredoka, white outline). Six screenshots with the R27 HUD: Evermore's home, the board against Inklash, the Colossus against Loopwyrm, the Gargolem scene, the board against Lord Achrom, Dolly and Leon in the lobby. Battle shots are the style bot's own play on a stepped clock, taken while the move tray shows. Tools in second-game/r30/tools | Done |
 
 **R30 result (2026-12-05):** verify green, 807 tests, build 41.03 MB. Merged on the owner's card (upload the new images to itch and merge the tray fix).
+
+## Batch R31: the trailer re-shot on the signed-off look (branch `r31-trailer`, cut from `r30-shots` at bb31146, started 2026-12-05)
+
+The R19 trailer's 24 shots are re-shot on the R28 set, models and lens, then cut to the theme song. Plan: project files, second-game/trailer/plan/PLAN.md.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R31.1 | The fight shots re-authored for the new set (src/app/film.ts): the opening line-up uses the cover's staging and lens; each hero's blow is side on by the monster with the hit in frame (Dolly's from the other side); the strike, Violet Lance, finale and finisher cameras pulled to keep the hit and the title clear of the cast and the mast; the monster's blow lands on Dolly, seen over her shoulder with Inklash facing the lens and the skyline behind. A film take hides the aim marker (it is part of the HUD) and breaks the standing shards in the monster, Lime Spark and finale takes (`placeBare`), since they stood between the lens and the cast | Done |
+

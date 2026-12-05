@@ -1120,6 +1120,8 @@ export class Stage {
       if (k >= 1) tw.done();
       return k < 1;
     });
+    // A film take hides the HUD, and the aim marker is part of it.
+    if (film && this.aimMarker) this.aimMarker.visible = false;
     if (this.aimMarker?.visible) this.aimMarker.position.y += Math.sin(t / 180) * 0.01;
     for (const g of this.trapped) {
       const ring = g.children.find((c) => c.userData.pulse) as THREE.Mesh | undefined;

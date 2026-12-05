@@ -226,6 +226,14 @@ function place(heroes: Record<number, number>, morphed: boolean, monster = MONST
     b.meter = 100;
   };
 }
+/** The same placing with the standing shards broken: in a film take they stand between the lens and the cast. */
+const placeBare = (heroes: Record<number, number>, morphed: boolean, monster = MONSTER) => {
+  const put = place(heroes, morphed, monster);
+  return (s: EpisodeState) => {
+    put(s);
+    for (const sh of s.battle!.shards ?? []) sh.hp = 0;
+  };
+};
 const fitted = (s: EpisodeState) => {
   const g = s.giant!;
   g.loadout = 0;
@@ -258,17 +266,20 @@ function rollCall(c: number, set: string, sky: number, lights: Light[] = []): Sh
   };
 }
 
-/** One hero's blow, close, from their own side, the eyeline following the lunge. */
-const blow = (c: number): Shot => ({
-  ep: battleEp(FIGHTS.full!),
-  seed: 2,
-  setup: place(LINE, true),
-  cues: [{ t: 80, cue: { kind: 'hero-strike', hero: c, dmg: 10 } }],
-  cam: [
-    { t: 0, pos: side(`hero:${c}`, 'monster', 2.8, 1.25, c % 2 ? -1 : 1, 0.45), look: aim(`hero:${c}`, 1.2, 'monster', 0.35), fov: 40 },
-    { t: 1200, pos: side(`hero:${c}`, 'monster', 2.4, 1.15, c % 2 ? -1 : 1, 0.7), look: aim(`hero:${c}`, 1.3, 'monster', 0.5), fov: 38 },
-  ],
-});
+/** One hero's blow, side on. R31: wide enough to hold the hero's start and the monster, so the lunge crosses the frame and the hit is never off screen; the camera stands on the open side of the board (Dolly's line runs along its edge, so hers stands on the other). */
+const blow = (c: number): Shot => {
+  const s = c === 2 ? 1 : -1;
+  return {
+    ep: battleEp(FIGHTS.full!),
+    seed: 2,
+    setup: place(LINE, true),
+    cues: [{ t: 80, cue: { kind: 'hero-strike', hero: c, dmg: 10 } }],
+    cam: [
+      { t: 0, pos: side('monster', `hero:${c}`, 5.0, 1.3, s, 0.5), look: aimHome('monster', 1.2, `hero:${c}`, 0.45), fov: 42 },
+      { t: 1200, pos: side('monster', `hero:${c}`, 4.0, 1.15, s, 0.35), look: aimHome('monster', 1.3, `hero:${c}`, 0.3), fov: 40 },
+    ],
+  };
+};
 
 const MECHS = ['mech-volt-firefly', 'mech-tide-whirligig', 'mech-kiln-mantis', 'mech-grove-weevil', 'mech-aurora-moth'];
 const WARM: Light = { pos: [1.5, 3, 2.5], colour: 0xffd9a8, intensity: 30 };
@@ -347,15 +358,28 @@ const SHOTS: Record<string, Shot> = {
 
   // ---------- the trailer, in order ----------
 
-  /** 1. "Five colours! One light!": the five strike a pose, low, pushing in past the monster's shoulder. */
+  /** 1. "Five colours! One light!": the five in their stances on Stage 4, as the cover stages them, low, pushing in past Solvent's shoulder. */
   't01-line': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
-    setup: place(LINE, true),
+    setup: place(COVER_BACK, true, COVER_SOLVENT),
+    face: COVER_LENS,
+    faceLens: true,
+    seamsByHero: true,
+    haze: true,
+    monsterShift: COVER_SHIFT,
+    monsterFace: COVER_TURN,
+    clear: COVER_CLEAR,
+    scale: COVER_BIG,
+    monsterRest: true,
+    lights: COVER_KEY3,
+    models: COVER_MODELS,
+    nudge: COVER_NUDGE,
+    monsterPose: COVER_POSE,
     acts: [{ t: 250, move: 'cheer', seconds: 1.3 }],
     cam: [
-      { t: 0, pos: back('monster', CREW, 1.0, 0.8, 1.1), look: aimHome(CREW, 1.3), fov: 50 },
-      { t: 2200, pos: back('monster', CREW, -0.9, 0.9, 0.9), look: aimHome(CREW, 1.3), fov: 46 },
+      { t: 0, pos: [1.6, 0.7, -2.6], look: [0.265, 1.2, 3.75], fov: 56 },
+      { t: 2200, pos: [0.9, 1.0, -0.6], look: [0.265, 1.25, 3.75], fov: 52 },
     ],
   },
   /** 2. "When the city's gone grey": Greylings shuffle along a grey street, the camera dollying with them. */
@@ -405,26 +429,26 @@ const SHOTS: Record<string, Shot> = {
       { t: 2400, pos: (m) => up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.62), 1.0), look: aimHome('monster', 2.6), fov: 42 },
     ],
   },
-  /** 10. "Chroma Crew!": Marco's strike lands, side on, pushing in. */
+  /** 10. "Chroma Crew!": Marco's strike lands, side on by the monster, pushing in. */
   't10-strike': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
     setup: place(LINE, true),
     cues: [{ t: 150, cue: { kind: 'hero-strike', hero: 0, dmg: 12 } }],
     cam: [
-      { t: 0, pos: side('hero:0', 'monster', 3.4, 1.3, 1, 0.55), look: aim('hero:0', 1.2, 'monster', 0.4), fov: 40 },
-      { t: 1800, pos: side('hero:0', 'monster', 2.6, 1.1, 1, 0.75), look: aim('hero:0', 1.3, 'monster', 0.5), fov: 36 },
+      { t: 0, pos: side('monster', 'hero:0', 5.4, 1.35, -1, 0.5), look: aimHome('monster', 1.2, 'hero:0', 0.45), fov: 42 },
+      { t: 1800, pos: side('monster', 'hero:0', 3.8, 1.1, -1, 0.32), look: aimHome('monster', 1.3, 'hero:0', 0.28), fov: 38 },
     ],
   },
-  /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, from low behind them. */
+  /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, side on so the beam crosses the frame. */
   't11-violet': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
     setup: place(LINE, true),
     cues: [{ t: 100, cue: { kind: 'mix', hero: 0, partner: 1, hex: '#8a3ffc', dmg: 30 } }],
     cam: [
-      { t: 0, pos: back('hero:0+hero:1', 'monster', 2.2, 0.8, 0.5), look: aimHome('monster', 1.8), fov: 46 },
-      { t: 1800, pos: back('hero:0+hero:1', 'monster', 1.5, 1.1, 0.35), look: aimHome('monster', 2.2), fov: 42 },
+      { t: 0, pos: side('hero:0+hero:1', 'monster', 5.2, 1.5, 1, 0.5), look: aimHome('hero:0+hero:1', 1.3, 'monster', 0.5), fov: 44 },
+      { t: 1800, pos: side('hero:0+hero:1', 'monster', 4.6, 1.65, 1, 0.5), look: aimHome('hero:0+hero:1', 1.45, 'monster', 0.5), fov: 43 },
     ],
   },
   /** 12-16. "Red, Blue, Yellow, Green and Pink": each hero's blow. */
@@ -433,15 +457,15 @@ const SHOTS: Record<string, Shot> = {
   't14-blow-yellow': blow(2),
   't15-blow-green': blow(3),
   't16-blow-pink': blow(4),
-  /** 17. "When the monsters come for you": the monster lunges at Leon, from behind him. */
+  /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. */
   't17-monster': {
     ep: battleEp(FIGHTS.static!),
     seed: 2,
-    setup: place(LINE, true),
-    cues: [{ t: 100, cue: { kind: 'monster-hit', target: 3, dmg: 9 } }],
+    setup: placeBare(LINE, true),
+    cues: [{ t: 100, cue: { kind: 'monster-hit', target: 2, dmg: 9 } }],
     cam: [
-      { t: 0, pos: back('hero:3', 'monster', 2.0, 1.5, -0.8), look: aimHome('monster', 1.6), fov: 44 },
-      { t: 2000, pos: back('hero:3', 'monster', 1.4, 1.4, -0.6), look: aim('monster', 1.5, 'hero:3', 0.5), fov: 40 },
+      { t: 0, pos: back('hero:2', 'monster', 3.4, 1.7, -1.9), look: aimHome('monster', 1.4, 'hero:2', 0.3), fov: 42 },
+      { t: 2000, pos: back('hero:2', 'monster', 2.8, 1.75, -1.6), look: aimHome('monster', 1.5, 'hero:2', 0.35), fov: 40 },
     ],
   },
   /** 18. "Hold the line": the five suited walk at us as one, on Stage 4. */
@@ -460,22 +484,22 @@ const SHOTS: Record<string, Shot> = {
   't19-lime': {
     ep: battleEp(FIGHTS.static!),
     seed: 2,
-    setup: place(LINE, true),
+    setup: placeBare(LINE, true),
     cues: [{ t: 100, cue: { kind: 'mix', hero: 2, partner: 3, hex: '#a6e22e', dmg: 20 } }],
     cam: [
       { t: 0, pos: side('hero:2+hero:3', 'monster', 4.4, 1.6, -1, 0.5), look: aimHome('hero:2+hero:3', 1.4, 'monster', 0.5), fov: 44 },
       { t: 1800, pos: side('hero:2+hero:3', 'monster', 3.8, 1.9, -1, 0.6), look: aimHome('hero:2+hero:3', 1.6, 'monster', 0.6), fov: 42 },
     ],
   },
-  /** 20. "Make the colours true": the finale beam of all five into the monster. */
+  /** 20. "Make the colours true": the finale beam of all five into the monster, wide and side on. */
   't20-finale': {
     ep: battleEp(FIGHTS.rerun!),
     seed: 2,
-    setup: place(LINE, true),
+    setup: placeBare(LINE, true),
     cues: [{ t: 100, cue: { kind: 'finale', dmg: 60 } }],
     cam: [
-      { t: 0, pos: back(CREW, 'monster', 3.0, 1.0, 1.2), look: aimHome('monster', 2.0), fov: 48 },
-      { t: 2000, pos: back(CREW, 'monster', 2.0, 1.6, 0.8), look: aimHome('monster', 2.4), fov: 44 },
+      { t: 0, pos: side(CREW, 'monster', 6.4, 3.2, 1, 0.5), look: aimHome(CREW, 1.0, 'monster', 0.5), fov: 46 },
+      { t: 2000, pos: side(CREW, 'monster', 5.4, 3.0, 1, 0.58), look: aimHome(CREW, 1.1, 'monster', 0.6), fov: 44 },
     ],
   },
   /** 21. "Foam and steel, we build it big": the five mechs fly in over the city and dock, a white flash, the Colossus. */
@@ -517,9 +541,9 @@ const SHOTS: Record<string, Shot> = {
     cues: [{ t: 250, cue: { kind: 'titan-finisher', dmg: 25 } }],
     cam: [
       { t: 0, pos: side('titan', 'monster', 15, 3.5, 1, 0.45), look: aimHome('titan', 5.5, 'monster', 0.45), fov: 42 },
-      { t: 4500, pos: side('titan', 'monster', 12.5, 2.8, 1, 0.5), look: aimHome('titan', 7, 'monster', 0.5), fov: 44 },
+      { t: 4500, pos: side('titan', 'monster', 12.5, 2.8, 1, 0.5), look: aimHome('titan', 7.8, 'monster', 0.5), fov: 44 },
     ],
-    title: { at: 1300, pos: (m) => { const c = mid(v(m, 'titan'), v(m, 'monster')); return [c[0], 12.5, c[2] - 10]; } },
+    title: { at: 1300, pos: (m) => { const c = mid(v(m, 'titan'), v(m, 'monster')); return [c[0], 14, c[2] - 10]; } },
   },
   /** 24. The button: Lord Achrom in the dark of the mast, lit from below, "What's left of them." */
   't24-achrom': {
