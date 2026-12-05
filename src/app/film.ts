@@ -399,8 +399,8 @@ const SHOTS: Record<string, Shot> = {
     monsterPose: COVER_POSE,
     acts: [{ t: 250, move: 'cheer', seconds: 1.3 }],
     cam: [
-      { t: 0, pos: [1.6, 0.7, -2.6], look: [0.265, 1.2, 3.75], fov: 56 },
-      { t: 2200, pos: [0.9, 1.0, -0.6], look: [0.265, 1.25, 3.75], fov: 52 },
+      { t: 0, pos: [1.5, 0.7, -2.8], look: [0.5, 1.2, 3.75], fov: 56 },
+      { t: 2200, pos: [-0.3, 0.8, -1.9], look: [0.9, 1.55, 3.75], fov: 54 },
     ],
   },
   /** 2. "When the city's gone grey": Greylings shuffle along a grey street, the camera dollying with them. */
