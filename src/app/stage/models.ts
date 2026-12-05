@@ -216,9 +216,14 @@ const MOVE_NAMES: Record<Move, RegExp> = {
  * Meshy library moves (jabs, hooks, an uppercut, a kick, a combo, reactions and victory poses) mean a hero
  * no longer throws the same punch twice in a row.
  */
+/**
+ * R35 (jam feedback, "the red ranger moves like a limp noodle"): the board's blows are the four tight ones from
+ * guard. The spinning roundhouse, the long combo and the kung-fu routine threw the limbs wide and read as floppy on
+ * a small figure; a body with none of the four still falls back to the first clip that reads as a blow.
+ */
 export const POOLS: Readonly<Partial<Record<Move, readonly string[]>>> = {
   walk: ['Walking', 'Walk_Fight_Forward'],
-  attack: ['Kung_Fu_Punch', 'Left_Jab_from_Guard', 'Right_Uppercut_from_Guard', 'Roundhouse_Kick', 'Left_Hook_from_Guard', 'Right_Jab_from_Guard', 'Punch_Combo'],
+  attack: ['Left_Jab_from_Guard', 'Right_Jab_from_Guard', 'Left_Hook_from_Guard', 'Right_Uppercut_from_Guard'],
   hit: ['Hit_Reaction', 'Face_Punch_Reaction', 'Hit_Reaction_2'],
   cheer: ['Punch_Pose', 'Victory_Fist_Pump', 'Relax_arms_then_strike_battle_pose', 'Victory_Cheer', 'Victory'],
 };
@@ -379,6 +384,9 @@ export const RATE_RANGE: readonly [number, number] = [0.8, 1.5];
 /** Seconds two moves blend over, so a puppet never pops from one pose to the next. */
 export const BLEND = 0.18;
 
+/** R35: a blow snaps up into its guard instead of melting into it, so it reads pose to pose. */
+export const ATTACK_BLEND = 0.08;
+
 /**
  * Hands a model its moves and stands it in its stance (or its first walk pose). R22: a copy keeps one idle
  * from `idles` by its `seed`, starts it part way through and breathes at its own pace, so bodies side by
@@ -470,7 +478,7 @@ export function actTimed(root: THREE.Object3D, move: Move, seconds: number, name
     const s = sliceOf(a.getClip(), Math.floor(turn / list.length));
     p.count += 1;
     const rate = Math.min(RATE_RANGE[1], Math.max(RATE_RANGE[0], (s.to - s.from) / Math.max(0.05, seconds)));
-    show(p, move, rate, s.from);
+    show(p, move, rate, s.from, move === 'attack' ? ATTACK_BLEND : BLEND);
     p.once = move;
     p.until = s.to;
     hit ??= (s.hit - s.from) / rate;

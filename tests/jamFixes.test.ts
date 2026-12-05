@@ -1,0 +1,85 @@
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { describe, expect, it } from 'vitest';
+import { ASSET_INDEX } from '../src/app/assets/index.gen';
+import { ATTACK_BLEND, BLEND, POOLS, SLICES, modelReady } from '../src/app/stage/models';
+import { CURTAIN_MAX_MS, STRIKE_REACH, reachOf, strikeGap } from '../src/app/stage/standby';
+import { castOf } from '../src/app/view/shots';
+import { OPENING_ASSETS } from '../src/app/view/prefetch';
+import { playableScript } from '../src/story';
+
+async function loadClips(file: string): Promise<THREE.AnimationClip[]> {
+  const bytes = readFileSync(`public/assets/models/${file}`);
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), './');
+  return gltf.animations;
+}
+
+/** How far the hips turn about the vertical across a slice of a clip, in degrees: a spin shows as a big turn. */
+function hipsTurn(clip: THREE.AnimationClip, from: number, to: number): number {
+  const t = clip.tracks.find((x) => x.name === 'Hips.quaternion');
+  if (!t) return 0;
+  const yaw = (i: number) => new THREE.Euler().setFromQuaternion(new THREE.Quaternion().fromArray(t.values, i * 4), 'YXZ').y;
+  const keys = Array.from(t.times, (time, i) => ({ time, i })).filter((k) => k.time >= from && k.time <= to);
+  if (keys.length < 2) return 0;
+  const y0 = yaw(keys[0]!.i);
+  return Math.max(...keys.map((k) => Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(yaw(k.i) - y0), Math.cos(yaw(k.i) - y0))))));
+}
+
+describe('R35 jam feedback: the limp-noodle blows', () => {
+  it('throws only the four tight blows from guard on the board', () => {
+    expect(POOLS.attack).toEqual(['Left_Jab_from_Guard', 'Right_Jab_from_Guard', 'Left_Hook_from_Guard', 'Right_Uppercut_from_Guard']);
+  });
+
+  it('keeps every board blow square: the hips never spin away from the monster inside its slice', async () => {
+    const fight = await loadClips('clips-fight.glb');
+    for (const name of POOLS.attack!) {
+      const clip = fight.find((c) => c.name === name)!;
+      expect(clip, name).toBeTruthy();
+      for (const s of SLICES[name]!) expect(hipsTurn(clip, s.from, s.to), name).toBeLessThan(45);
+    }
+    const kick = fight.find((c) => c.name === 'Roundhouse_Kick')!;
+    expect(hipsTurn(kick, SLICES.Roundhouse_Kick![0]!.from, SLICES.Roundhouse_Kick![0]!.to)).toBeGreaterThan(45);
+  });
+
+  it('snaps a blow up into its guard faster than other moves blend', () => {
+    expect(ATTACK_BLEND).toBeLessThan(BLEND);
+    expect(ATTACK_BLEND).toBeGreaterThan(0);
+  });
+
+  it('stops a strike at the monster\'s skin, never inside a broad monster', () => {
+    expect(strikeGap(0.95, 0)).toBe(0.95);
+    expect(strikeGap(0.95, 0.2)).toBe(0.95);
+    expect(strikeGap(0.95, 0.85)).toBeCloseTo(0.85 + STRIKE_REACH);
+    const wide = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.4, 1.2));
+    expect(reachOf(wide)).toBeCloseTo((1.6 + 1.2) / 4);
+    expect(reachOf(new THREE.Group())).toBe(0);
+  });
+});
+
+describe('R35 jam feedback: no placeholders on screen', () => {
+  it('prefetches only files the build ships, the Pilot\'s first heroes and monster among them', () => {
+    expect(OPENING_ASSETS.filter((u) => !(u in ASSET_INDEX))).toEqual([]);
+    for (const u of ['model:hero-red', 'model:hero-blue', 'model:laugh-track', 'clips:fight']) expect(OPENING_ASSETS).toContain(u);
+  });
+
+  it('counts a use with no file as ready, and one not yet fetched as not', () => {
+    expect(modelReady('model:no-such-thing')).toBe(true);
+    expect(modelReady('model:hero-red')).toBe(false);
+  });
+
+  it('lifts the stand-by card within ten seconds whatever happens', () => {
+    expect(CURTAIN_MAX_MS).toBeGreaterThan(2000);
+    expect(CURTAIN_MAX_MS).toBeLessThanOrEqual(10000);
+  });
+
+  it('never stands the model-less guest on a set: the Runner is heard, not shown as a capsule', () => {
+    const pilot = playableScript('pilot')!;
+    const threat = pilot.scenes.find((s) => s.id === 'threat')!;
+    expect(threat.lines.some((l) => l.who === 'guest')).toBe(true);
+    expect(castOf(threat)).toEqual(['dex']);
+  });
+});
