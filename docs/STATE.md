@@ -502,3 +502,12 @@ The R19 trailer's 24 shots are re-shot on the R28 set, models and lens, then cut
 | R31.6 | The trailer cut: 44.90 s, 27 shots at 1080p and 60 frames a second, cut to the theme song in three acts with two holes for the announcer ("Tonight... they're back", "And this season... they're gonna need a bigger robot"), every hit on a beat, the 3D title resting on "out!" at 89 %, Achrom's "What's left of them." as the button and the RERUN end card. Measured on the finished file: 2,694 frames, median luma jump at cuts 10.9 (none over 40), no still or black frames, at most 2 flashes in any second, -14.3 LUFS, true peak -1.5 dB. The file and the cut tools are in the project files (second-game/itch/rerun-trailer.mp4, second-game/trailer/cut), not in the repository | Done |
 
 R31 result (2026-12-05): `npm run verify` green on `r31-trailer`: 807 tests, 165 shipped files all logged, build 188 files, 41.04 MB. Merged and published on the owner's card ("Merge and publish R31 now", 2026-12-05).
+
+## Batch R32: the trailer's second cut (branch `r32-trailer-cut2`, cut from `r31-trailer` at f4cb83a, started 2026-12-05)
+
+A blind critic scored the first cut 3.5 of 10 (project files second-game/trailer/review/r01/CRITIC.md). This batch fixes what held up on the frames. The owner also chose to rename the show (the 2015 game Chroma Squad is too close to "Chroma Crew!"); the rename lands in this batch once the name is picked.
+
+| Item | What | State |
+|---|---|---|
+| R32.1 | The film capture steps the clock exactly one animation frame (16 ms) per saved frame (scripts/film-capture.mjs). It stepped 1000/60 ms, which the stepped clock rounds up to 17, so every 16th saved frame held two animation frames: a double step, seen as judder through the whole first cut. A shot's time in ms now lands on frame ms / 16. Checked on a test take: 0 double steps in 150 frames, against 10 in 210 before | Done |
+
