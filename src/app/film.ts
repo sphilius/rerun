@@ -491,9 +491,9 @@ const SHOTS: Record<string, Shot> = {
       { t: 1400, pos: [-1.3, 1.5, 1.3], look: [-1.9, 1.5, 3.75], fov: 40 },
     ],
   },
-  /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. */
+  /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. R32: she faces it alone. */
   't17-monster': {
-    ep: battleEp(FIGHTS.static!),
+    ep: castEp(FIGHTS.static!, [2]),
     seed: 2,
     setup: placeBare(LINE, true),
     cues: [{ t: 100, cue: { kind: 'monster-hit', target: 2, dmg: 9 } }],
@@ -514,16 +514,16 @@ const SHOTS: Record<string, Shot> = {
       { t: 2800, pos: [0.1, 0.5, 1.1], look: [0, 1.25, -1.8], fov: 46 },
     ],
   },
-  /** 18b. "Hold the line": the same five from the end of the line, low, as they come on. */
+  /** 18b. "Hold the line": the same blow as shot 17 from the other side, low past the monster, so the cut lands on Dolly's front as she takes it and stands her ground. (R32: this was a second line-up of the five; one is enough.) */
   't18b-hold': {
-    set: 'stage4-reruns',
-    sky: 0x1d2230,
-    fog: [6, 24],
-    lights: [WARM],
-    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -3.4], [-2.2 + i * 1.1, 0, -1.9], 0, 1300))),
+    ep: castEp(FIGHTS.static!, [2]),
+    seed: 2,
+    setup: placeBare(LINE, true),
+    cues: [{ t: 100, cue: { kind: 'monster-hit', target: 2, dmg: 9 } }],
+    clear: ALL_TILES,
     cam: [
-      { t: 0, pos: [-4.7, 0.9, -0.8], look: [-0.2, 1.2, -2.9], fov: 40 },
-      { t: 1300, pos: [-4.3, 1.0, 0.0], look: [-0.2, 1.25, -2.0], fov: 38 },
+      { t: 0, pos: back('monster', 'hero:2', 1.7, 0.6, -1.3), look: aimHome('hero:2', 1.2, 'monster', 0.15), fov: 42 },
+      { t: 2000, pos: back('monster', 'hero:2', 0.6, 0.8, -1.5), look: aimHome('hero:2', 1.3), fov: 38 },
     ],
   },
   /** 19. "Cross the beams": Dolly and Leon's Lime Spark. R32: the two alone, side by side, seen from beside the monster with their fronts to us, the beam flying past the lens into it. */
