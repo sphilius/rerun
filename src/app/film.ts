@@ -614,15 +614,16 @@ const SHOTS: Record<string, Shot> = {
       { t: 3300, pos: [DOCK[0] + 3.2, 0.85, 5.6], look: [DOCK[0], 5.0, DOCK[2]], fov: 52 },
     ],
   },
-  /** 22. "Full Spectrum": the combined form walks at us down the city road. */
+  /** 22. "Full Spectrum": the robot strides down the city road and strikes. R32: one action, hips in the frame, and it walks between the lamp posts, not behind one. */
   't22-colossus': {
     set: 'city',
     sky: 0x0b0b12,
     fog: [20, 90],
-    actors: [{ use: 'model:combo-a-colossus', height: 9, path: walk([0, 0, -12], [0, 0, -5], 0, 3400) }],
+    lights: [{ pos: [7, 3, -3], colour: 0xffc890, intensity: 60 }],
+    actors: [{ use: 'model:combo-a-colossus', height: 9, path: walk([DOCK[0], 0, -12.5], [DOCK[0], 0, -7.5], 0, 1700), acts: [{ t: 1700, move: 'attack', seconds: 1.0 }] }],
     cam: [
-      { t: 0, pos: [-2.0, 0.6, 2.5], look: [0, 6, -12], fov: 54 },
-      { t: 3400, pos: [-2.6, 0.5, 1.2], look: [0, 6.8, -5], fov: 58 },
+      { t: 0, pos: [DOCK[0] - 1.6, 0.8, 1.6], look: [DOCK[0], 5.4, -12.5], fov: 50 },
+      { t: 3400, pos: [DOCK[0] - 2.4, 0.7, 0.0], look: [DOCK[0], 5.2, -7.5], fov: 54 },
     ],
   },
   /** 23. "Five colours, one light. Colorburst!": the finisher in the giant fight, and the title rising over the skyline. */
