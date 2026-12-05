@@ -195,6 +195,7 @@ export class Stage {
   private soft = filmFromStart;
   filmSoft(): void {
     this.soft = true;
+    this.renderer.localClippingEnabled = true;
   }
 
   /** R23: the film build turns a hero (by colour index) to face a set way while a shot holds them. */

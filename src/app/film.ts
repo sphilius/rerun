@@ -61,6 +61,19 @@ interface Actor {
   bind?: boolean;
   /** R32: seconds its moves run ahead of the others', so walkers side by side are not in step like copies. */
   phase?: number;
+  /** R32: its side of the shot's `forge`: 'in' is drawn only below the climbing ring, 'out' only above it. */
+  forged?: 'in' | 'out';
+}
+/** R32: a combine played as action, not a swap behind a flash: a ring of light climbs from `y0` to `y1` over `ms`, and what stands above it gives way to what stands below it, as geometry, with no fade. */
+interface Forge {
+  t: number;
+  ms: number;
+  at: V;
+  y0: number;
+  y1: number;
+  radius: number;
+  colour: number;
+  light: number;
 }
 interface Burst {
   t: number;
@@ -89,6 +102,7 @@ interface Shot {
   acts?: { t: number; move: Move; seconds: number; clip?: string }[];
   actors?: Actor[];
   bursts?: Burst[];
+  forge?: Forge;
   /** Background and fog for a built set. */
   sky?: number;
   fog?: [number, number];
@@ -305,6 +319,9 @@ const blow = (c: number): Shot => ({
 });
 
 const MECHS = ['mech-volt-firefly', 'mech-tide-whirligig', 'mech-kiln-mantis', 'mech-grove-weevil', 'mech-aurora-moth'];
+/** R32: where the robot is forged on the city road (between two lamp posts, so none crosses it), and where each mech of MECHS docks round that spot: the two arms, the two legs, the head. */
+const DOCK: V = [4, 0, -6];
+const DOCKS: V[] = [[-2.3, 3.4, 0], [2.3, 3.4, 0], [-1.0, 0.1, 0.2], [1.0, 0.1, 0.2], [0, 5.9, -0.3]];
 const WARM: Light = { pos: [1.5, 3, 2.5], colour: 0xffd9a8, intensity: 30 };
 
 const SHOTS: Record<string, Shot> = {
@@ -575,24 +592,26 @@ const SHOTS: Record<string, Shot> = {
       { t: 3000, pos: side('titan', 'monster', 5.4, 0.95, 1, 1.0), look: aimHome('monster', 5.0, 'titan', 0.12), fov: 46 },
     ],
   },
-  /** 21. "Foam and steel, we build it big": the five mechs fly in over the city and dock, a white flash, the Colossus. */
+  /** 21. "Foam and steel, we build it big": the five mechs fly in over the city, each to its place in the robot's body, and are forged into Full Spectrum from the feet up. R32: the camera tilts down with them and backs off as the robot rises; the combine is a climbing ring of light with geometry either side of it, where it was a swap behind a white flash, and no lamp post stands in front of the robot. */
   't21-mechs': {
     set: 'city',
     sky: 0x0b0b12,
     fog: [20, 90],
+    lights: [{ pos: [7, 3, -1], colour: 0xffc890, intensity: 60 }],
     actors: [
       ...MECHS.map((m, i): Actor => {
         const a = (i / 5) * Math.PI * 2 + 0.6;
-        const from: V = [Math.cos(a) * 9, 9 + (i % 2) * 2, -6 + Math.sin(a) * 4];
-        const to: V = [Math.cos(a) * 0.9, 4.2 + (i % 2) * 0.8, -6 + Math.sin(a) * 0.9];
-        return { use: `model:${m}`, height: 3.6, fly: true, path: [{ t: 0, pos: from }, { t: 1900, pos: to }], look: [0, 4, 8], to: 2000 };
+        const from: V = [DOCK[0] + Math.cos(a) * 8, 8.5 + (i % 2) * 2, DOCK[2] + 3 + Math.sin(a) * 4];
+        const to = add(DOCK, DOCKS[i]!);
+        return { use: `model:${m}`, height: 3.6, fly: true, path: [{ t: 0, pos: from }, { t: 800 + i * 110, pos: to }], look: [DOCK[0] + 2, 4, 8], to: 2000, forged: 'out' };
       }),
-      { use: 'model:combo-a-colossus', height: 9, path: [{ t: 0, pos: [0, 0, -6] }], look: [0, 0, 8], from: 2000, acts: [{ t: 2050, move: 'cheer', seconds: 1.4 }] },
+      { use: 'model:combo-a-colossus', height: 9, path: [{ t: 0, pos: DOCK }], look: [DOCK[0] + 2, 0, 8], from: 1400, acts: [{ t: 2000, move: 'cheer', seconds: 1.3, clip: 'Relax_arms_then_strike_battle_pose' }], forged: 'in' },
     ],
-    bursts: [{ t: 1950, at: [0, 4.5, -6], colour: 0xffffff, flash: '#ffffffcc', size: 14 }],
+    forge: { t: 1400, ms: 600, at: DOCK, y0: -0.2, y1: 9.6, radius: 3.4, colour: 0xfff0c8, light: 260 },
     cam: [
-      { t: 0, pos: [2.6, 1.3, 7.5], look: [0, 6.2, -6], fov: 56 },
-      { t: 3200, pos: [1.8, 1.0, 6.0], look: [0, 5.2, -6], fov: 56 },
+      { t: 0, pos: [DOCK[0] + 2.2, 1.2, 0.5], look: [DOCK[0], 9.5, DOCK[2]], fov: 50 },
+      { t: 1400, pos: [DOCK[0] + 2.7, 1.0, 3.0], look: [DOCK[0], 4.4, DOCK[2]], fov: 52 },
+      { t: 3300, pos: [DOCK[0] + 3.2, 0.85, 5.6], look: [DOCK[0], 5.0, DOCK[2]], fov: 52 },
     ],
   },
   /** 22. "Full Spectrum": the combined form walks at us down the city road. */
@@ -687,6 +706,7 @@ interface Built {
   root: THREE.Group;
   actors: { a: Actor; g: THREE.Group; did: Set<object> }[];
   bursts: { b: Burst; s: THREE.Sprite; l: THREE.PointLight | null; core: THREE.Sprite | null }[];
+  forge: { f: Forge; below: THREE.Plane; above: THREE.Plane; ring: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>; lamp: THREE.PointLight } | null;
 }
 
 /** A built set with its cast, to stand in for the stage's own world. */
@@ -725,7 +745,33 @@ async function buildStage(shot: Shot): Promise<Built> {
     }
     return { b, s, l, core };
   });
-  return { root, actors, bursts };
+  let forge: Built['forge'] = null;
+  if (shot.forge) {
+    const f = shot.forge;
+    const below = new THREE.Plane(new THREE.Vector3(0, -1, 0), f.y0);
+    const above = new THREE.Plane(new THREE.Vector3(0, 1, 0), -f.y0);
+    for (const { a, g } of actors) {
+      if (!a.forged) continue;
+      g.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        const own = (Array.isArray(o.material) ? o.material : [o.material]).map((m: THREE.Material) => {
+          const c = m.clone();
+          c.clippingPlanes = [a.forged === 'in' ? below : above];
+          return c;
+        });
+        o.material = Array.isArray(o.material) ? own : own[0]!;
+      });
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(f.radius, 0.07, 8, 48), new THREE.MeshBasicMaterial({ color: f.colour, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(...f.at);
+    ring.visible = false;
+    const lamp = new THREE.PointLight(f.colour, 0, 22, 1.3);
+    lamp.position.set(...f.at);
+    root.add(ring, lamp);
+    forge = { f, below, above, ring, lamp };
+  }
+  return { root, actors, bursts, forge };
 }
 
 function flash(colour: string): void {
@@ -778,6 +824,20 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
       done.add(b);
       flash(b.flash);
     }
+  }
+  if (built.forge) {
+    const { f, below, above, ring, lamp } = built.forge;
+    const k = Math.min(1, Math.max(0, (ms - f.t) / f.ms));
+    const y = f.y0 + (f.y1 - f.y0) * k;
+    below.constant = y;
+    above.constant = -y;
+    const swell = ms < f.t ? Math.max(0, 1 + (ms - f.t) / 250) : Math.max(0, 1 - Math.max(0, ms - f.t - f.ms) / 300);
+    ring.visible = live && swell > 0;
+    ring.position.y = y;
+    ring.scale.setScalar(0.9 + 0.1 * Math.sin(k * Math.PI));
+    ring.material.opacity = 0.9 * swell;
+    lamp.position.y = y + 0.4;
+    lamp.intensity = live ? f.light * swell : 0;
   }
 }
 
