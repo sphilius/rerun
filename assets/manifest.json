@@ -840,32 +840,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/announcer-944df2ec.mp3",
-      "use": "voice:announcer-944df2ec",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Chroma Crew!: Yellow has been working birthday parties for twenty years. This Saturday, the party turns to stone.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "vLrdn8MUMzpDSTKbKnMG",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-f00e8e52.mp3",
-      "use": "voice:dex-f00e8e52",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "You have got to be kidding me. Shine bright!",
-      "voice": "dex (fbIG6gEosVIM95R5qOna)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "OxHxRXd4yEszozwJMFLS",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/priya-ab6dace5.mp3",
       "use": "voice:priya-ab6dace5",
       "provider": "elevenlabs",
@@ -1097,32 +1071,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "U4WUS69EuH3Is31LQhbU",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/announcer-f0fe1299.mp3",
-      "use": "voice:announcer-f0fe1299",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Chroma Crew!: \"Cliffhanger\". Green wants his money. Pink wants something she will not say. And the ink is spreading.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "2yn7eCLUxrmX3xkL6BCI",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/sunny-90471b7f.mp3",
-      "use": "voice:sunny-90471b7f",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Not at a birthday. Fine. Shine bright!",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "QjwWIOOkYNR83kZ6mtLX",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1386,45 +1334,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/announcer-6224cb70.mp3",
-      "use": "voice:announcer-6224cb70",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Chroma Crew!: \"Series Finale\". Four of them, one empty seat, and the biggest night Evermore has ever had.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "8MFOTerLPVycbJ2Gvsds",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-070032ba.mp3",
-      "use": "voice:dex-070032ba",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Together, then. Shine bright!",
-      "voice": "dex (fbIG6gEosVIM95R5qOna)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "4XueukjDnncjjIzINsdb",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-155aa850.mp3",
-      "use": "voice:theo-155aa850",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "And for a cut. We talk numbers after. Shine bright!",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "R9QE3njh7kywJTgIsOCP",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/vance-29f9bf64.mp3",
       "use": "voice:vance-29f9bf64",
       "provider": "elevenlabs",
@@ -1646,19 +1555,6 @@
       "post": "trimmed to one read of the line, then ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/dex-9f916da3.mp3",
-      "use": "voice:dex-9f916da3",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Shine bright!",
-      "voice": "dex (fbIG6gEosVIM95R5qOna)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "3q9LCv582feoK10DHDDy",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-5c0713fc.mp3",
       "use": "voice:dex-5c0713fc",
       "provider": "elevenlabs",
@@ -1682,19 +1578,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "xMK8rHweRhLXlpa08WLM",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-9f916da3.mp3",
-      "use": "voice:bea-9f916da3",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Shine bright!",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "0MlhqoLPjKa0cuuUhCxO",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1768,19 +1651,6 @@
       "ownAccount": true,
       "task": "01a240f8-f8e8-75f2-8963-87f0d2d1f78d, rigging 01a240fa-4bfa-741a-8703-3095a5831c7e",
       "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
-    },
-    {
-      "file": "voice/announcer-da395d4c.mp3",
-      "use": "voice:announcer-da395d4c",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Chroma Crew!: \"Series Finale, Part 2\". The villain who never got his ending.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-04",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "prkDkMwomHVtOLv9sMV1",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
       "file": "models/civ-red.glb",
@@ -2022,6 +1892,136 @@
       "ownAccount": true,
       "task": "01a24273-9038-752c-9dc8-6049a672e398, rigging 01a24275-496e-7678-a066-b7238b38a1f4",
       "post": "COVER VARIANT, film build only (R28): the same Meshy model and rig as models/laugh-track.glb; scripts/curl-tail.py 0.12 0.18 5 9 9 with TAIL_FAT=2.8, TAIL_RIGID=4.5, TAIL_GEM=1.75, TAIL_SMOOTH=12, TAIL_PATH [[0.15,0.5,0.08],[0.5,0.42,0.07],[0.95,0.28,0.07],[1.35,0.15,0.08],[1.55,0.08,0.13],[1.66,0.04,0.28],[1.72,0.02,0.5]], TAIL_DRIPS [[1.62,0.06,0.2,0.04],[1.54,0.09,0.1,0.025]] and four TAIL_PUDDLES pools: the tail swept long across the floor to the heroes' side as the cover target draws it, its slime stretched 2.6 times, fattened and smoothed into one wet rope, the crystal kept rigid at 1.75 times its size on a raised tip with two drips into a pool; then scripts/shrink-glb.py @2048wq"
+    },
+    {
+      "file": "voice/announcer-3552d676.mp3",
+      "use": "voice:announcer-3552d676",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Next time on Spectrum Five!: Yellow has been working birthday parties for twenty years. This Saturday, the party turns to stone.",
+      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "woj8TVZ9SsMtKz542hit",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/announcer-9ed5755f.mp3",
+      "use": "voice:announcer-9ed5755f",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Next time on Spectrum Five!: \"Cliffhanger\". Green wants his money. Pink wants something she will not say. And the ink is spreading.",
+      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "Z2Omf56dEv6jzsTZt52T",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/announcer-68b5793a.mp3",
+      "use": "voice:announcer-68b5793a",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Next time on Spectrum Five!: \"Series Finale\". Four of them, one empty seat, and the biggest night Evermore has ever had.",
+      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "YNcA4Fa4feKZSMQr0s0V",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/announcer-23c808ce.mp3",
+      "use": "voice:announcer-23c808ce",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Next time on Spectrum Five!: \"Series Finale, Part 2\". The villain who never got his ending.",
+      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "xVYkP85f6yQnpMSGOG0p",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/dex-f6ad68a4.mp3",
+      "use": "voice:dex-f6ad68a4",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "You have got to be kidding me. Colorburst!",
+      "voice": "dex (fbIG6gEosVIM95R5qOna)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "lfSH3wEG6u5yAlQuSJhc",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/sunny-0fbf2a11.mp3",
+      "use": "voice:sunny-0fbf2a11",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Not at a birthday. Fine. Colorburst!",
+      "voice": "sunny (XescS24CsOySAkKrLAO3)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "Cx0aCW0RxPQw1w0nebu8",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/dex-9f0557ac.mp3",
+      "use": "voice:dex-9f0557ac",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Together, then. Colorburst!",
+      "voice": "dex (fbIG6gEosVIM95R5qOna)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "pAuQWqTgzvMAzazaiGDG",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/theo-1888445a.mp3",
+      "use": "voice:theo-1888445a",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "And for a cut. We talk numbers after. Colorburst!",
+      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "iU8SXptqooIoPtETVzQQ",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/dex-c342557d.mp3",
+      "use": "voice:dex-c342557d",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Colorburst!",
+      "voice": "dex (fbIG6gEosVIM95R5qOna)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "wJ5Ldfmh2iDq8GTOf4Ft",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-c342557d.mp3",
+      "use": "voice:bea-c342557d",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "Colorburst!",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "flow": "eDUiW7vuZLk4j8GQ7GoA",
+      "generation": "COriA9WFEfWzOyUuZrir",
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     }
   ]
 }
