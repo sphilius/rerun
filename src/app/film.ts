@@ -646,7 +646,7 @@ const SHOTS: Record<string, Shot> = {
     ],
     title: { at: -1000, pos: TITLE_AT },
   },
-  /** 24. The button: Lord Achrom in the dark of the mast, lit from below, "What's left of them." */
+  /** 24. The button: Lord Achrom in the dark of the mast, "What's left of them." R32: he faces the lens, a magenta kicker from the scaffold's side cuts him out of the dark and a low fill sits on the mask, so the face is the brightest thing in the frame; the push in is longer and never stops. */
   't24-achrom': {
     set: 'mast',
     sky: 0x050507,
@@ -654,11 +654,13 @@ const SHOTS: Record<string, Shot> = {
     lights: [
       { pos: [0.4, 0.6, 1.4], colour: 0xb45be0, intensity: 18 },
       { pos: [-2, 4, -2.5], colour: 0xff4d4d, intensity: 25 },
+      { pos: [1.9, 2.8, -2.0], colour: 0xff3fd0, intensity: 70 },
+      { pos: [-0.5, 2.3, 0.7], colour: 0xe6dcff, intensity: 9 },
     ],
-    actors: [{ use: 'model:achrom', height: 3.1, path: [{ t: 0, pos: [0, 0, -1] }], look: [0, 0, 5] }],
+    actors: [{ use: 'model:achrom', height: 3.1, path: [{ t: 0, pos: [0, 0, -1] }], look: [4.3, 0, 1.5] }],
     cam: [
-      { t: 0, pos: [0.6, 1.5, 5.4], look: [0, 1.9, -1], fov: 38 },
-      { t: 3500, pos: [0.35, 2.0, 3.6], look: [0, 2.4, -1], fov: 32 },
+      { t: 0, pos: [0.7, 1.5, 5.4], look: [0, 1.9, -1], fov: 38 },
+      { t: 3500, pos: [0.25, 2.15, 2.5], look: [0, 2.5, -1], fov: 32 },
     ],
   },
 };
