@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
-import { BoardView, LAMP_CHAIN, LAMP_OPACITY, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
+import { BoardView, LAMP_CHAIN, LAMP_OPACITY, TILE, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
+import { GRID_H, GRID_W, TILES } from '../../sim/battle/grid';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
@@ -14,7 +15,7 @@ import { cueSound } from '../view/sounds';
 import { FLIES, dockingMechs, formFor } from '../view/mechs';
 import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
-import { cutAway, dressBattle, dressCity, surface } from './dressing';
+import { cutAway, dressBattle, dressCity, halo, hazeBeam, STAGE4_LAMPS, surface } from './dressing';
 import { buildPiece } from './pieces';
 import { blocksBoard, boardDir, gridView, nearestYaw, wrapTurn, yawOf } from './orbit';
 
@@ -207,7 +208,7 @@ export class Stage {
   }
 
   /** R24: the film build holds the monster in its modelled pose (Solvent's sculpt stands hunched with its tail curled round in front), over whatever clip it plays. */
-  filmRestMonster(): void {
+  filmRestMonster(pose: Record<string, readonly [number, number, number]> = {}): void {
     this.monster?.updateMatrixWorld(true);
     this.monster?.traverse((o) => {
       const sm = o as THREE.SkinnedMesh;
@@ -219,8 +220,139 @@ export class Stage {
       sm.skeleton.bones.forEach((b) => {
         const parent = b.parent ? (world.get(b.parent) ?? b.parent.matrixWorld) : new THREE.Matrix4();
         parent.clone().invert().multiply(world.get(b)!).decompose(b.position, b.quaternion, b.scale);
+        const turn = pose[b.name];
+        if (turn) b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn.map((d) => (d * Math.PI) / 180) as [number, number, number])));
       });
       sm.skeleton.bones[0]?.parent?.updateMatrixWorld(true);
+    });
+  }
+
+  /** R28: the film build moves the monster off its tile for a held shot. */
+  filmShiftMonster(dx: number, dz: number): void {
+    const m = this.monster;
+    if (!m) return;
+    const at = (m.userData.filmAt as THREE.Vector3 | undefined) ?? m.position.clone().add(new THREE.Vector3(dx, 0, dz));
+    m.userData.filmAt = at;
+    m.position.copy(at);
+  }
+
+  /** R28: the film build steps a hero (by colour index) off their tile's centre for a held shot, to stand exactly where the target has them. */
+  filmNudge(colour: number, dx: number, dz: number, dy = 0): void {
+    const g = this.heroes[colour]?.group;
+    if (!g) return;
+    const at = (g.userData.filmAt as THREE.Vector3 | undefined) ?? g.position.clone().add(new THREE.Vector3(dx, dy, dz));
+    g.userData.filmAt = at;
+    g.position.copy(at);
+  }
+
+  /** R28: the film build colours every tile's seams by the nearest hero, brightest under them, as the cover target draws the floor. */
+  filmSeamsByHero(): void {
+    const seams = this.board?.seams;
+    if (!seams || seams.geometry.userData.byHero) return;
+    const g = seams.geometry;
+    g.userData.byHero = true;
+    const pos = g.getAttribute('position') as THREE.BufferAttribute;
+    const col = g.getAttribute('base') as THREE.BufferAttribute;
+    const heroes = this.heroes.flatMap((r) => (r ? [{ at: r.group.position, c: new THREE.Color(HERO_HEX[r.colour]!) }] : []));
+    const white = new THREE.Color(0xe8dcee);
+    const per = pos.count / TILES;
+    for (let t = 0; t < TILES; t++) {
+      let cx = 0, cz = 0;
+      for (let v = 0; v < per; v++) (cx += pos.getX(t * per + v)), (cz += pos.getZ(t * per + v));
+      cx /= per;
+      cz /= per;
+      const mix = new THREE.Color(0, 0, 0);
+      let w = 0;
+      for (const h of heroes) {
+        const k = Math.exp(-((h.at.x - cx) ** 2) / 1.4 - ((h.at.z - cz) ** 2) / 40);
+        mix.add(h.c.clone().multiplyScalar(k));
+        w += k;
+      }
+      const c = w > 0 ? white.clone().lerp(mix.multiplyScalar(1 / w), Math.min(0.9, w * 1.2)).multiplyScalar(0.7 + Math.min(0.5, w)) : white;
+      for (let v = 0; v < per; v++) {
+        const i = t * per + v;
+        const bright = Math.max(col.getX(i), col.getY(i), col.getZ(i)) > 0.05 ? 1 : 0;
+        col.setXYZ(i, c.r * bright, c.g * bright, c.b * bright);
+      }
+    }
+    (g.getAttribute('color') as THREE.BufferAttribute).copyArray(col.array);
+    (g.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  /**
+   * R28: the film build hangs Stage 4's haze as the cover target has it: the studio's walls and roof fall to black,
+   * a low grey-mauve bank lies behind the stage and over the audience, each bank of lamps glows into it, and the
+   * floor reads as pale worn concrete with wide bright seams.
+   */
+  filmHaze(over: Record<string, unknown> = {}): void {
+    const H = { ...FILM_HAZE, ...over } as { -readonly [K in keyof typeof FILM_HAZE]: (typeof FILM_HAZE)[K] };
+    if (!this.board || this.world.getObjectByName('film-haze')) return;
+    this.scene.fog = new THREE.Fog(H.fog, H.near, H.far);
+    this.scene.background = new THREE.Color(H.fog);
+    this.world.traverse((o) => {
+      if (o.name === 'stage4-mist') o.visible = false;
+    });
+    const tex = hazeTexture();
+    H.banks.forEach(([x, y, z, w, h, o]) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, color: H.mist, transparent: true, opacity: o, depthWrite: false, fog: false }));
+      m.position.set(x, y, z);
+      m.rotation.y = Math.PI;
+      m.renderOrder = 2;
+      m.name = 'film-haze';
+      this.world.add(m);
+    });
+    H.glows.forEach(([x, y, z, size, c]) => {
+      const g = halo(x, y, z, c, size);
+      g.name = 'film-haze';
+      this.world.add(g);
+    });
+    const pool = halo(0, 0, 0, 0xffffff, 1).material.map;
+    this.heroes.forEach((r) => {
+      if (!r) return;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(H.pool[0], H.pool[0] * 0.8), new THREE.MeshBasicMaterial({ map: pool, color: HERO_HEX[r.colour]!, transparent: true, opacity: H.pool[1], depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(r.group.position.x, 0.012, r.group.position.z - 0.15);
+      m.renderOrder = 3;
+      m.name = 'film-haze';
+      this.world.add(m);
+    });
+    const core = new THREE.MeshBasicMaterial({ color: H.core[1], transparent: true, opacity: H.core[2], depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    for (let i = 0; i <= GRID_W; i++) {
+      [0, 1].forEach((along) => {
+        const line = new THREE.Mesh(new THREE.PlaneGeometry(along ? TILE * GRID_W : H.core[0], along ? H.core[0] : TILE * GRID_H), core);
+        line.rotation.x = -Math.PI / 2;
+        line.position.set(along ? 0 : (i - GRID_W / 2) * TILE, 0.013, along ? (i - GRID_H / 2) * TILE : 0);
+        line.renderOrder = 3;
+        line.name = 'film-haze';
+        this.world.add(line);
+      });
+    }
+    const beams = new THREE.Group();
+    beams.name = 'film-haze';
+    STAGE4_LAMPS.forEach(([x, y, c]) => hazeBeam(beams, new THREE.Vector3(x, y, 6.9), new THREE.Vector3(x * H.beam[0], 0, H.beam[1]), c, H.beam[2], H.beam[3]));
+    this.world.add(beams);
+    this.world.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+      if (o.name === 'audience') m?.color.set(H.crowd[0]);
+      if (o.name === 'audience-eyes') m?.color.set(H.crowd[1]);
+    });
+    const tile = this.board.tops.find((b, t) => this.board!.set.heights[t] === 0);
+    const map = ((tile as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined)?.map?.clone();
+    if (map) {
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(2.6, 2.6);
+      map.offset.set(0.37, 0.21);
+      map.needsUpdate = true;
+    }
+    const slab = new THREE.Mesh(new THREE.PlaneGeometry(TILE * GRID_W, TILE * GRID_H), new THREE.MeshStandardMaterial({ map: map ?? null, color: new THREE.Color(...H.floor), roughness: 0.9 }));
+    slab.rotation.x = -Math.PI / 2;
+    slab.position.y = 0.004;
+    slab.name = 'film-haze';
+    this.world.add(slab);
+    this.board.seams.material.color.setScalar(H.seams);
+    this.monster?.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+      if (m?.color && m.name !== 'slime-puddle') m.color.multiplyScalar(H.monster);
     });
   }
 
@@ -1840,4 +1972,60 @@ export function shortestTurn(from: number, to: number): number {
   if (d > Math.PI) d -= Math.PI * 2;
   if (d < -Math.PI) d += Math.PI * 2;
   return d;
+}
+
+/** R28: a soft cloud for the film haze, bright in the middle and gone at the edges, with a little drift in it. */
+/**
+ * R28: the cover's haze, matched to the approved target by sampling its colours: fog that takes the far walls to
+ * black, the mist's colour, soft banks of it (x, y, z, width, height, opacity), the lamps' glow into it
+ * (x, y, z, size, colour), the floor's tint, how bright the seams burn and how far the monster's own colours
+ * are held down (the target's Solvent stands in shadow at the edge of the light).
+ */
+const FILM_HAZE = {
+  fog: 0x0b0a0f,
+  near: 7,
+  far: 24,
+  mist: 0x5a4c52,
+  banks: [[0, 1.2, 12, 44, 3.6, 0.42], [7.5, 1.5, 9.2, 10, 3.8, 0.4], [-6.5, 1.5, 9.4, 11, 3.8, 0.4], [7, 0.7, 5.9, 7.5, 1.6, 0.14], [-6, 0.7, 5.9, 8.5, 1.6, 0.14], [1.4, 0.6, 7.3, 8.5, 1.8, 0.22], [0, 0.3, 5.0, 15, 1.0, 0.16]],
+  glows: [[5.6, 3.8, 7.8, 7, 0x24182a], [3.6, 3.6, 7.8, 6, 0x1c1e12], [-3.0, 3.4, 7.8, 8, 0x3a2826], [-5.2, 3.2, 7.8, 10, 0x38301e], [-7.5, 2.6, 7.8, 9, 0x2a2420], [-9, 4.6, 7.8, 7, 0x161c26], [-0.34, 0.36, 1.75, 1.5, 0x8a5ad0]],
+  floor: [2.1, 1.95, 1.45],
+  seams: 1.25,
+  monster: 0.6,
+  beam: [0.6, 3.5, 1.9, 0.012],
+  pool: [3.2, 0.9],
+  core: [0.045, 0xc8b8d0, 0.28],
+  crowd: [0x15121a, 0xa8a0b8],
+} as const satisfies { fog: number; near: number; far: number; mist: number; banks: readonly (readonly number[])[]; glows: readonly (readonly number[])[]; floor: readonly [number, number, number]; seams: number; monster: number; beam: readonly [number, number, number, number]; pool: readonly [number, number]; core: readonly [number, number, number]; crowd: readonly [number, number] };
+
+function hazeTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext('2d')!;
+  for (let i = 0; i < 40; i++) {
+    const x = 20 + ((i * 97) % 216), y = 30 + ((i * 53) % 70), r = 30 + ((i * 31) % 40);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 128);
+  }
+  const edge = g.createLinearGradient(0, 0, 256, 0);
+  edge.addColorStop(0, 'rgba(0,0,0,1)');
+  edge.addColorStop(0.15, 'rgba(0,0,0,0)');
+  edge.addColorStop(0.85, 'rgba(0,0,0,0)');
+  edge.addColorStop(1, 'rgba(0,0,0,1)');
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = edge;
+  g.fillRect(0, 0, 256, 128);
+  const top = g.createLinearGradient(0, 0, 0, 128);
+  top.addColorStop(0, 'rgba(0,0,0,1)');
+  top.addColorStop(0.25, 'rgba(0,0,0,0)');
+  top.addColorStop(0.8, 'rgba(0,0,0,0)');
+  top.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = top;
+  g.fillRect(0, 0, 256, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }

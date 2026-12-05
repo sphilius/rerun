@@ -17,10 +17,13 @@ interface Loaded {
 
 const cache = new Map<string, Promise<Loaded | null>>();
 
+/** R28: the film build's stand-ins: a model use and the use whose file a held shot loads in its place (the cover's Solvent with his tail swept out as the target has it, too long for a board tile). */
+export const FILM_MODELS: Record<string, string> = {};
+
 function load(use: string): Promise<Loaded | null> {
   let p = cache.get(use);
   if (!p) {
-    p = fetchAsset(use).then(async (bytes) => {
+    p = fetchAsset(FILM_MODELS[use] ?? use).then(async (bytes) => {
       if (!bytes) return null;
       try {
         const loader = new GLTFLoader();
@@ -239,11 +242,12 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
  * Marco's left arm points straight at the monster with his right fist down at his side; Keisha, on Marco's stance with
  * her left arm aimed palm out (scripts/aim-clip.py), drops into a wide upright lunge with her right fist on her hip;
  * Dolly, on Ingrid's calm stance with both arms aimed into finger guns, cocks her hip; Leon plants his feet wider;
- * Solvent stands up into his hunch.
+ * Solvent stands up into his hunch. R28 (owner: Red's arm and Pink's legs looked stretched): Marco's right arm hangs
+ * straight down to his fist, and Keisha's lunge is narrower with her palm arm bent, so the suit's hip panels stretch less.
  */
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
-  Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [0, 0, 30], RightForeArm: [0, 0, -30] },
-  Stance_Pink: { RightUpLeg: [0, 0, 35], LeftUpLeg: [-50, 0, -20], LeftLeg: [65, 0, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90] },
+  Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [-50, -15, 0] },
+  Stance_Pink: { RightUpLeg: [0, 0, 28], LeftUpLeg: [-42, 0, -15], LeftLeg: [58, 0, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90], LeftForeArm: [0, 0, -35] },
   Stance_Yellow: { Hips: [0, 0, 8], neck: [0, 0, 12] },
   Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
