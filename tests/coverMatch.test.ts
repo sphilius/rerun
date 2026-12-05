@@ -32,6 +32,14 @@ describe('R24 cover match', () => {
     expect(src).toMatch(/'cover-3d': \{[^}]*faceLens: true,\s*seamsByHero: true,\s*haze: true,\s*monsterShift/);
   });
 
+  it('lays Stage 4 as the target has it: the flat wide behind the back row and nine lamps on two rails', async () => {
+    const { STAGE4_FLAT, STAGE4_LAMPS } = await import('../src/app/stage/dressing');
+    expect(STAGE4_LAMPS).toHaveLength(9);
+    expect(STAGE4_LAMPS.filter(([x]) => x > 0)).toHaveLength(4);
+    expect(STAGE4_FLAT.w / STAGE4_FLAT.h).toBeCloseTo(1024 / 616, 1);
+    expect(STAGE4_FLAT.z).toBeGreaterThan(4.5);
+  });
+
   it('opens every haze beam at the lamp so no point shows through the lens, and sizes cameras', async () => {
     const THREE = await import('three');
     const { lightCone, studioCamera } = await import('../src/app/stage/dressing');

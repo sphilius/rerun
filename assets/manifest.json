@@ -2000,6 +2000,17 @@
       "ownAccount": true,
       "task": "PgIUQuxRHErlocDmJ9cm",
       "post": "Pillow: 1376x768 PNG to WebP, quality 86. Film build only: the cover's background plate."
+    },
+    {
+      "file": "sets/stage4-flat.webp",
+      "use": "art:stage4-flat",
+      "provider": "elevenlabs",
+      "model": "gemini-3.1-flash-image (ElevenLabs flow YrYhCbU85O8iaQIMOx8T)",
+      "prompt": "No new generation: the painted skyline flat cut out of art:stage4-plate (the clean plate edited from the owner's signed-off R23 cover target, target-plum-back), so the modelled flat on Stage 4 wears the approved concept's own painting.",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "task": "PgIUQuxRHErlocDmJ9cm",
+      "post": "scripts/stage4-flat.py: the flat's four corners squared up to 1024x616, the ON AIR box, a studio camera and the near end of the audience painted out (OpenCV inpaint), WebP quality 84"
     }
   ]
 }

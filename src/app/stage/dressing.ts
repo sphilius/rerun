@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { assetUrl } from '../assets/assets';
 
 /**
  * R20.5: set dressing shared by the fights and the cutscenes. Everything is
@@ -392,6 +393,29 @@ export function lightCone(world: THREE.Object3D, from: THREE.Vector3, to: THREE.
   world.add(m);
 }
 
+/** R28: a beam through haze for a held film shot: three nested cones for a soft edge, bright at the lamp and gone before the floor. */
+export function hazeBeam(world: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, colour: number, radius: number, opacity: number): void {
+  const fade = painted('beam-fade', 4, 128, (g, w, h) => {
+    const r = g.createLinearGradient(0, 0, 0, h);
+    r.addColorStop(0, '#fff');
+    r.addColorStop(0.35, '#777');
+    r.addColorStop(0.75, '#1c1c1c');
+    r.addColorStop(1, '#000');
+    g.fillStyle = r;
+    g.fillRect(0, 0, w, h);
+  });
+  const len = from.distanceTo(to);
+  [0.45, 0.75, 1.05].forEach((k) => {
+    const geo = new THREE.CylinderGeometry(0.12 * k, radius * k, len, 20, 1, true);
+    geo.translate(0, -len / 2, 0);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, map: fade, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    m.position.copy(from);
+    m.lookAt(to);
+    m.rotateX(-Math.PI / 2);
+    world.add(m);
+  });
+}
+
 /** A wooden crate, textured. */
 export function crate(world: THREE.Object3D, x: number, z: number, s: number, y = 0): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), std({ map: surface('wood', 0x8a6a3e) }));
@@ -411,7 +435,7 @@ export function studioCamera(world: THREE.Object3D, x: number, z: number, look: 
     leg.rotation.set(Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35);
     g.add(leg);
   }
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.8), std({ color: 0x1a1a20, metalness: 0.4, roughness: 0.4 }));
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.8), std({ color: 0x33333c, emissive: 0x17171c, metalness: 0.4, roughness: 0.4 }));
   body.position.y = 1.62;
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.4, 14), std({ color: 0x0a0a0c, metalness: 0.7, roughness: 0.2 }));
   lens.rotation.x = Math.PI / 2;
@@ -419,6 +443,7 @@ export function studioCamera(world: THREE.Object3D, x: number, z: number, look: 
   const tally = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
   tally.position.set(0, 1.88, 0.3);
   g.add(body, lens, tally);
+  if (typeof document !== 'undefined') g.add(halo(0, 1.88, 0.3, 0xff2a2a, 0.45));
   g.position.set(x, 0, z);
   g.scale.setScalar(size);
   g.lookAt(look.x, 0, look.z);
@@ -558,6 +583,12 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
 
 /** R23: Stage 4's plum haze: the fog colour and range, thick enough to swallow the audience's faces but not the board. */
 export const STAGE4_FOG = { colour: 0x1d1126, near: 9.5, far: 27 } as const;
+/** R28: where the target puts the painted flat (centre x, width, height, depth) and the nine gel lamps (x, y, colour), read back from the approved cover through its recovered lens. */
+export const STAGE4_FLAT = { x: 1.38, w: 7.3, h: 4.4, z: 7.6 } as const;
+export const STAGE4_LAMPS: readonly (readonly [number, number, number])[] = [
+  [6.48, 4.94, 0xe0a6f2], [5.39, 4.79, 0xffb48a], [4.34, 4.67, 0xffe58a], [3.35, 4.55, 0x7fe08a],
+  [-2.39, 4.59, 0xd67cff], [-3.36, 4.72, 0xff5a6a], [-4.59, 4.94, 0xffd36a], [-5.99, 5.17, 0x7af0a0], [-8.99, 5.8, 0xb4d2ff],
+];
 
 /**
  * R23: Stage 4 as the owner's A2 concept: a black studio with a peeling
@@ -565,75 +596,90 @@ export const STAGE4_FOG = { colour: 0x1d1126, near: 9.5, far: 27 } as const;
  * on wires, two gel trusses, cameras on tripods, and bleachers of the
  * vanished 2006 audience (dark silhouettes, faint eye glints) at both ends,
  * all sunk in plum haze. Unlit or Lambert, merged into a few draw calls.
+ * R28: every piece stands where the approved cover target has it, measured
+ * back through the target's recovered lens, and the flat wears the target's
+ * own painting (art:stage4-flat, loaded after the first frame; the code-drawn
+ * skyline stands in until then and offline).
  */
 function dressStage4(world: THREE.Object3D, look: THREE.Vector3): { floor: THREE.Texture; fog: number; near: number; far: number } {
   ground(world, 'studio', 0x1a1620, 60);
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(19, 19, 16, 32, 1, true), new THREE.MeshBasicMaterial({ map: studioWall(), side: THREE.BackSide }));
   wall.position.y = 7.5;
   world.add(wall);
-  const flat = new THREE.Mesh(new THREE.PlaneGeometry(11, 6.2), new THREE.MeshBasicMaterial({ map: peelingFlat(), color: 0xc4c6d4, fog: false }));
-  flat.position.set(0, 3.0, 11.2);
+  const F = STAGE4_FLAT;
+  const paint = new THREE.MeshBasicMaterial({ map: peelingFlat(), color: 0xc4c6d4, fog: false });
+  const flat = new THREE.Mesh(new THREE.PlaneGeometry(F.w, F.h), paint);
+  flat.position.set(F.x, F.h / 2, F.z);
   flat.rotation.y = Math.PI;
+  flat.name = 'stage4-flat';
   world.add(flat);
-  const wood = std({ map: surface('wood', 0x7a5a36) });
-  ([[0.6, 2.9, 0.22, 5.6, 0], [-4.4, 4.8, 0.2, 2.8, 0.9], [4.4, 4.8, 0.2, 2.8, -0.9], [-5.6, 2.9, 0.22, 5.6, 0], [5.6, 2.9, 0.22, 5.6, 0], [0, 6.1, 11.4, 0.22, Math.PI / 2], [0, 0.12, 11.4, 0.22, Math.PI / 2]] as const).forEach(([x, y, w, h, r]) => {
-    const plank = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), wood);
-    plank.position.set(x, y, 11.1);
-    plank.rotation.z = r;
-    world.add(plank);
-  });
-  const box = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 0.4), std({ color: 0x17131a }));
-  box.position.set(0, 6.15, 10.4);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.66), new THREE.MeshBasicMaterial({ map: onAir(), fog: false }));
-  face.position.set(0, 6.15, 10.19);
+  const paintUrl = assetUrl('art:stage4-flat');
+  if (paintUrl && typeof document !== 'undefined') {
+    new THREE.TextureLoader().load(paintUrl, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      paint.map = tex;
+      paint.color.set(0xffffff);
+      paint.needsUpdate = true;
+    });
+  }
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.78, 0.34), std({ color: 0x17131a }));
+  box.position.set(0.05, 4.52, 7.1);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 0.6), new THREE.MeshBasicMaterial({ map: onAir(), fog: false }));
+  face.position.set(0.05, 4.52, 6.92);
   face.rotation.y = Math.PI;
-  world.add(box, face, halo(0, 6.15, 10.0, 0xff3a2a, 2.6));
-  [-0.9, 0.9].forEach((x) => {
-    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 2.4, 4), std({ color: 0x111114 }));
-    wire.position.set(x, 7.75, 10.4);
+  world.add(box, face, halo(0.05, 4.52, 6.8, 0x8a2218, 1.7));
+  [-0.55, 0.65].forEach((x) => {
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 3, 4), std({ color: 0x111114 }));
+    wire.position.set(x, 6.4, 7.1);
     world.add(wire);
   });
-  const gels = [0xb45be0, 0xffb07a, 0xffe58a, 0x6fe08a, 0xd67cff, 0xff5a6a, 0xffd36a, 0x7af0a0, 0x9cc4ff];
-  ([[-1, -7.5, -1.5], [1, 1.5, 7.5]] as const).forEach(([side, x0, x1]) => {
-    const truss = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0) + 0.6, 0.28, 0.28), std({ color: 0x2c2c34, map: surface('metal', 0x4a4a54) }));
-    truss.position.set((x0 + x1) / 2, 7.2 - (side < 0 ? 0 : 0.15), 10.4);
-    truss.rotation.z = side * 0.06;
-    world.add(truss);
-    for (let i = 0; i < 4; i++) {
-      const x = x0 + ((x1 - x0) * (i + 0.5)) / 4;
-      const c = gels[(i + (side > 0 ? 4 : 0)) % gels.length]!;
-      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.42, 10), std({ color: 0x0e0e12 }));
-      can.position.set(x, 6.85, 10.2);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.25, 16), new THREE.MeshBasicMaterial({ color: c, fog: false }));
-      lens.position.set(x, 6.8, 9.9);
-      lens.rotation.y = Math.PI;
-      world.add(can, lens, halo(x, 6.8, 9.8, c, 3.2));
-      if (i % 2) lightCone(world, new THREE.Vector3(x, 6.7, 10), new THREE.Vector3(x * 0.5, 0, 1.5), c, 1.3, 0.035);
-    }
+  const metal = std({ color: 0x2c2c34, map: surface('metal', 0x4a4a54) });
+  ([[7.2, 5.5, 2.8, 5.1], [-1.9, 5.25, -9.4, 6.5]] as const).forEach(([ax, ay, bx, by]) => {
+    [0, 0.34].forEach((dy) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(bx - ax, by - ay), 0.07, 0.07), metal);
+      rail.position.set((ax + bx) / 2, (ay + by) / 2 + dy, 7.3);
+      rail.rotation.z = Math.atan2(by - ay, bx - ax);
+      world.add(rail);
+    });
   });
-  [-6, -2, 2, 6].forEach((x, i) => {
+  STAGE4_LAMPS.forEach(([x, y, c]) => {
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.36, 10), std({ color: 0x0e0e12 }));
+    can.position.set(x, y + 0.1, 7.15);
+    can.rotation.x = -0.9;
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.2, 18), new THREE.MeshBasicMaterial({ color: c, fog: false }));
+    lens.position.set(x, y, 6.96);
+    lens.rotation.y = Math.PI;
+    world.add(can, lens, halo(x, y, 6.9, c, 1.5));
+    lightCone(world, new THREE.Vector3(x, y, 6.9), new THREE.Vector3(x * 0.45, 0, 2.5), c, 1.5, 0.007);
+  });
+  [-6, -2, 2, 6].forEach((x) => {
     const can = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 12), std({ color: 0x111114 }));
     can.position.set(x, 6.7, -1);
     world.add(can);
   });
-  studioCamera(world, -6.9, 7.0, look, 1.15);
-  studioCamera(world, 2.6, 9.6, look);
-  studioCamera(world, 7.2, 6.4, look, 1.15);
+  studioCamera(world, 6.45, 6.3, look, 1.02);
+  studioCamera(world, -0.8, 6.95, look, 0.88);
+  studioCamera(world, -5.85, 6.6, look, 1.0);
   studioCamera(world, -6.8, -6.2, look);
   bleachers(world, [
-    { x: -9.4, z: 10.2, w: 7.6, rows: 7, yaw: Math.PI * 0.93 },
-    { x: 9.4, z: 10.2, w: 7.6, rows: 7, yaw: -Math.PI * 0.93 },
+    { x: 6.9, z: 6.6, w: 6.2, rows: 6, yaw: Math.PI * 1.03, base: 0.25, rise: 0.3, depth: 0.6 },
+    { x: -6.0, z: 6.7, w: 7.2, rows: 6, yaw: Math.PI * 0.98, base: 0.25, rise: 0.3, depth: 0.6 },
     { x: 0, z: -8, w: 17, rows: 5, yaw: 0 },
   ]);
   crate(world, -6.4, -1, 1.1);
   crate(world, 6.6, -4, 0.8);
-  [[-9, 1.2, 10.4], [9, 1.2, 10.4], [-6, 1, -8.5], [6, 1, -8.5], [0, 1, 10.8]].forEach(([x, y, z]) => world.add(halo(x!, y!, z!, 0x4a2860, 11)));
-  [-10.5, -8, -5.8, 5.8, 8, 10.5].forEach((x, i) => [1.6, 3.4].forEach((y, j) => world.add(halo(x, y + hash(i * 5 + j) * 0.6, 8.2 + hash(i + j * 3), 0x2a2236, 7 + hash(i * 3 + j) * 2))));
+  const mist = (x: number, y: number, z: number, colour: number, size: number) => {
+    const m = halo(x, y, z, colour, size);
+    m.name = 'stage4-mist';
+    world.add(m);
+  };
+  [[-8, 1.2, 9.4], [8.5, 1.2, 9.4], [-6, 1, -8.5], [6, 1, -8.5], [1, 1, 9.6]].forEach(([x, y, z]) => mist(x!, y!, z!, 0x3a2a48, 11));
+  [-10.5, -8, -5.8, 5.8, 8, 10.5].forEach((x, i) => [1.6, 3.4].forEach((y, j) => mist(x, y + hash(i * 5 + j) * 0.6, 9.2 + hash(i + j * 3), 0x2a2630, 7 + hash(i * 3 + j) * 2)));
   return { floor: floorOf('concrete', 0x76727a, 1), fog: STAGE4_FOG.colour, near: STAGE4_FOG.near, far: STAGE4_FOG.far };
 }
 
 /** R23: rows of seats stepping up and away from the stage, each filled with the lost audience. */
-function bleachers(world: THREE.Object3D, banks: readonly { x: number; z: number; w: number; rows: number; yaw: number }[]): void {
+function bleachers(world: THREE.Object3D, banks: readonly { x: number; z: number; w: number; rows: number; yaw: number; base?: number; rise?: number; depth?: number }[]): void {
   const seats: THREE.BufferGeometry[] = [];
   const bodies: THREE.BufferGeometry[] = [];
   const eyes: THREE.BufferGeometry[] = [];
@@ -643,23 +689,24 @@ function bleachers(world: THREE.Object3D, banks: readonly { x: number; z: number
   banks.forEach((b, bi) => {
     const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.yaw);
     const at = (lx: number, y: number, lz: number) => new THREE.Vector3(lx, y, lz).applyQuaternion(turn).add(new THREE.Vector3(b.x, 0, b.z));
+    const [base, rise, depth] = [b.base ?? 0.5, b.rise ?? 0.55, b.depth ?? 0.9];
     for (let r = 0; r < b.rows; r++) {
-      const step = new THREE.BoxGeometry(b.w, 0.5 + r * 0.55, 0.9);
-      m.compose(at(0, (0.5 + r * 0.55) / 2, -r * 0.9), turn, one);
+      const step = new THREE.BoxGeometry(b.w, base + r * rise, depth);
+      m.compose(at(0, (base + r * rise) / 2, -r * depth), turn, one);
       seats.push(step.applyMatrix4(m));
       const n = Math.floor(b.w / 0.62);
       for (let i = 0; i < n; i++) {
         if (hash(bi * 997 + r * 61 + i) < 0.12) continue;
         const lx = -b.w / 2 + 0.31 + i * 0.62 + (hash(i * 7 + r) - 0.5) * 0.12;
-        const seat = 0.5 + r * 0.55;
+        const seat = base + r * rise;
         const tall = 0.95 + hash(i * 13 + r * 5 + bi) * 0.2;
         const lean = (hash(i * 3 + r * 11 + bi) - 0.5) * 0.25;
         q.copy(turn).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), lean));
         const torso = new THREE.CapsuleGeometry(0.2, tall * 0.45, 3, 8);
-        m.compose(at(lx, seat + tall * 0.42, -r * 0.9 - 0.1), q, one);
+        m.compose(at(lx, seat + tall * 0.42, -r * depth - 0.1), q, one);
         bodies.push(torso.applyMatrix4(m));
         const head = new THREE.SphereGeometry(0.16, 10, 8);
-        const hp = at(lx, seat + tall * 0.42 + tall * 0.42 + 0.14, -r * 0.9 - 0.1);
+        const hp = at(lx, seat + tall * 0.42 + tall * 0.42 + 0.14, -r * depth - 0.1);
         m.compose(hp, q, new THREE.Vector3(0.92, 1.1, 0.95));
         bodies.push(head.applyMatrix4(m));
         [-0.055, 0.055].forEach((ex) => {
@@ -671,11 +718,11 @@ function bleachers(world: THREE.Object3D, banks: readonly { x: number; z: number
       }
     }
   });
-  world.add(
-    new THREE.Mesh(mergeGeometries(seats), std({ color: 0x241f2c })),
-    new THREE.Mesh(mergeGeometries(bodies), new THREE.MeshBasicMaterial({ color: 0x07050a })),
-    new THREE.Mesh(mergeGeometries(eyes), new THREE.MeshBasicMaterial({ color: 0xf2ecff, fog: false })),
-  );
+  const crowd = new THREE.Mesh(mergeGeometries(bodies), new THREE.MeshBasicMaterial({ color: 0x07050a }));
+  crowd.name = 'audience';
+  const glints = new THREE.Mesh(mergeGeometries(eyes), new THREE.MeshBasicMaterial({ color: 0xf2ecff, fog: false }));
+  glints.name = 'audience-eyes';
+  world.add(new THREE.Mesh(mergeGeometries(seats), std({ color: 0x241f2c })), crowd, glints);
 }
 
 /** R23: a black studio wall: soft panels, a few hanging cables and rails, darker toward the top. */
