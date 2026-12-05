@@ -1,5 +1,5 @@
 import { assetUrl } from './assets/assets';
-import { audio, HOME_LOOP_FROM } from './audio';
+import { audio } from './audio';
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW, cardOf } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
@@ -35,7 +35,7 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
   const el = div('hc-home');
   root.appendChild(el);
   // R7: the theme loops quietly under Evermore (it starts on the first key or click).
-  void audio.playMusic('music:theme', { loop: true, from: HOME_LOOP_FROM });
+  void audio.playPlace({ kind: 'home' });
   return new Promise((resolve) => {
     const choose = (c: HomeChoice) => {
       audio.stopMusic();

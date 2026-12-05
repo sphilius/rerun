@@ -110,6 +110,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         const scene = script.scenes.find((s) => s.id === step.scene)!;
         // R6: an ending's scenes play only after that ending was chosen.
         if (scene.ending && scene.ending !== state.report.ending) continue;
+        void audio.playPlace({ kind: 'story', episode: ep.id });
         await playScene(root, scene, session, script);
         continue;
       }
@@ -120,6 +121,8 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         continue;
       }
       await fitIfNeeded();
+      // R34: the crew's grid and Full Spectrum's fights each have their own music; a retake carries on with it.
+      void audio.playPlace({ kind: phaseOf(ep, state).kind === 'giant' ? 'giant' : 'fight', episode: ep.id });
       if (!screen) {
         screen = new PhaseScreen(root, ep, script, session);
         screen.rehearsal = PhaseScreen.rehearsalFor(ep);
@@ -150,6 +153,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     await repairs();
     screen?.dispose();
     screen = null;
+    audio.stopMusic(2);
     if (state.outcome === 'won') whole();
     const { code, score, slot } = result();
     if (state.outcome === 'won') bank(code, score, slot);

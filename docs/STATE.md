@@ -532,3 +532,12 @@ A blind critic scored the first cut 3.5 of 10 (project files second-game/trailer
 
 
 R32 result (2026-12-05): `npm run verify` green on `r32-trailer-cut2`: 807 tests, 165 shipped files all logged, build 188 files, 41.04 MB (the release build for itch.io: 182 files, 40.93 MB, no dev tools). The show is renamed Spectrum Five! (morph word Colorburst!, robot Full Spectrum) with theme song take 2 as the default for now, and every shot the blind critic flagged is re-staged in the film build. The trailer's re-shoot and re-cut wait for the owner's song choice and become their own batch. Merged and published on the owner's card ("Merge and publish R32 now", 2026-12-05).
+
+## Batch R34: the sound mixer and music by place (branch `claude/project-thread-lsf4gp`, cut from `main` at 8524fa6, started 2026-12-05)
+
+Owner, 5 Dec: music, effects and voices each with their own volume and mute, all of them at once too; music quieter by default so it does not drown the rest; and in place of one short loop, music of its own for each episode, for the crew's grid fights and for Full Spectrum's.
+
+| Item | What | State |
+|---|---|---|
+| R34.1 | Settings has a Sound section: Master with Mute all (M and the sound button still mute all), then Music, Voices and Sound effects, each with a level and its own mute (`musicMuted`, `voiceMuted`, `sfxMuted` in the save). A level applies as the slider moves and saves when let go; the effects slider plays a sample. The music slider's default is 50 % (was 60 %). | Done |
+| R34.2 | Music by place (`src/app/view/music.ts`). The music bus sits 6 dB under its slider (`MUSIC_TRIM`): the music files are mastered about 6 dB louder than the voices and effects (theme -11 LUFS, voices and effects -15 to -20), so by default music now sits 4 to 6 dB under them, where it sat about 3 dB over. The opening titles play the theme at its own level. Each place names cues: Evermore `home` then the theme, the city map `city`, an episode's scenes `<episode>-story`, its grid fights `<episode>-fight` and its Full Spectrum fights `<episode>-giant`, each falling back to a shared `story`, `fight` or `giant`; a sighting uses the episode it opens after. A cue is one file or numbered variants (`music:pilot-fight-1`, `-2`, ...) played in turn, each handing over to the next, or to its own start, with a 3 s crossfade; each new fight starts on the next variant. A retake carries on with the music; the end card fades it out. A fight with no file of its own stays quiet rather than loop the theme, so nothing changes until the tracks land. | Done |
