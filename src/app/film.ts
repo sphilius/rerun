@@ -215,6 +215,8 @@ const LINE: Record<number, number> = { 0: 27, 1: 26, 2: 25, 3: 29, 4: 28 };
 const COVER_LINE: Record<number, number> = { 0: 21, 1: 20, 2: 19, 3: 23, 4: 22 };
 const COVER_MONSTER = 7;
 const MONSTER = 13;
+/** R32: every tile of the board, for a shot that wants its set pieces out of the lens's way. */
+const ALL_TILES: readonly number[] = Array.from({ length: 36 }, (_, i) => i);
 const hero = (c: number): V => tile(LINE[c]!);
 const mon = tile(MONSTER);
 
@@ -446,15 +448,15 @@ const SHOTS: Record<string, Shot> = {
       { t: 1800, pos: side('hero:0', 'monster', 2.9, 0.6, 1, 0.85), look: aimHome('hero:0', 1.35, 'monster', 0.68), fov: 42 },
     ],
   },
-  /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, side on so the beam crosses the frame. */
+  /** 11. "Split the night in two": Violet Lance, Marco and Ingrid's mix, side on so the beam crosses the frame. R32: the two of them alone on the board, and the camera closes in along the beam. */
   't11-violet': {
-    ep: battleEp(FIGHTS.full!),
+    ep: castEp(FIGHTS.full!, [0, 1]),
     seed: 2,
     setup: place(LINE, true),
     cues: [{ t: 100, cue: { kind: 'mix', hero: 0, partner: 1, hex: '#8a3ffc', dmg: 30 } }],
     cam: [
-      { t: 0, pos: side('hero:0+hero:1', 'monster', 5.2, 1.5, 1, 0.5), look: aimHome('hero:0+hero:1', 1.3, 'monster', 0.5), fov: 44 },
-      { t: 1800, pos: side('hero:0+hero:1', 'monster', 4.6, 1.65, 1, 0.5), look: aimHome('hero:0+hero:1', 1.45, 'monster', 0.5), fov: 43 },
+      { t: 0, pos: side('hero:0+hero:1', 'monster', 5.2, 1.4, 1, 0.4), look: aimHome('hero:0+hero:1', 1.3, 'monster', 0.5), fov: 44 },
+      { t: 1800, pos: side('hero:0+hero:1', 'monster', 3.9, 1.5, 1, 0.6), look: aimHome('hero:0+hero:1', 1.5, 'monster', 0.6), fov: 43 },
     ],
   },
   /** 12-16. "Red, Blue, Yellow, Green and Pink": each hero's blow. */
@@ -522,26 +524,30 @@ const SHOTS: Record<string, Shot> = {
       { t: 1300, pos: [-4.3, 1.0, 0.0], look: [-0.2, 1.25, -2.0], fov: 38 },
     ],
   },
-  /** 19. "Cross the beams": Dolly and Leon's Lime Spark into the monster, side on. */
+  /** 19. "Cross the beams": Dolly and Leon's Lime Spark. R32: the two alone, side by side, seen from beside the monster with their fronts to us, the beam flying past the lens into it. */
   't19-lime': {
-    ep: battleEp(FIGHTS.static!),
+    ep: castEp(FIGHTS.static!, [2, 3]),
     seed: 2,
-    setup: placeBare(LINE, true),
+    setup: placeBare({ 2: 26, 3: 27 }, true),
+    clear: ALL_TILES,
     cues: [{ t: 100, cue: { kind: 'mix', hero: 2, partner: 3, hex: '#a6e22e', dmg: 20 } }],
     cam: [
-      { t: 0, pos: side('hero:2+hero:3', 'monster', 4.4, 1.6, -1, 0.5), look: aimHome('hero:2+hero:3', 1.4, 'monster', 0.5), fov: 44 },
-      { t: 1800, pos: side('hero:2+hero:3', 'monster', 3.8, 1.9, -1, 0.6), look: aimHome('hero:2+hero:3', 1.6, 'monster', 0.6), fov: 42 },
+      { t: 0, pos: side('hero:2+hero:3', 'monster', 3.7, 0.8, 1, 0.6), look: aimHome('hero:2+hero:3', 1.3, 'monster', 0.42), fov: 50 },
+      { t: 1800, pos: side('hero:2+hero:3', 'monster', 3.3, 0.95, 1, 0.52), look: aimHome('hero:2+hero:3', 1.45, 'monster', 0.46), fov: 48 },
     ],
   },
-  /** 20. "Make the colours true": the finale beam of all five into the monster, wide and side on. */
+  /** 20. "Make the colours true": the finale beam of all five into the monster, and the monster goes down. R32: the camera rides along the beams from the line to the monster, and the shot stays for the defeat. */
   't20-finale': {
     ep: battleEp(FIGHTS.rerun!),
     seed: 2,
     setup: placeBare(LINE, true),
-    cues: [{ t: 100, cue: { kind: 'finale', dmg: 60 } }],
+    cues: [
+      { t: 100, cue: { kind: 'finale', dmg: 60 } },
+      { t: 1050, cue: { kind: 'won' } },
+    ],
     cam: [
-      { t: 0, pos: side(CREW, 'monster', 6.4, 3.2, 1, 0.5), look: aimHome(CREW, 1.0, 'monster', 0.5), fov: 46 },
-      { t: 2000, pos: side(CREW, 'monster', 5.4, 3.0, 1, 0.58), look: aimHome(CREW, 1.1, 'monster', 0.6), fov: 44 },
+      { t: 0, pos: side(CREW, 'monster', 6.0, 1.5, 1, 0.25), look: aimHome(CREW, 1.2, 'monster', 0.5), fov: 46 },
+      { t: 2400, pos: side(CREW, 'monster', 4.0, 1.2, 1, 0.68), look: aimHome(CREW, 1.3, 'monster', 0.6), fov: 42 },
     ],
   },
   /** 20b. The second hole, "they're gonna need a bigger robot": the giant monster over the city, from the street up. */
@@ -839,6 +845,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
         if (shot.sky !== undefined) scene.background = new THREE.Color(shot.sky);
         if (shot.fog) scene.fog = new THREE.Fog(shot.sky ?? 0x000000, shot.fog[0], shot.fog[1]);
       }
+      filmStage?.filmSoft();
       if (shot.nudge && filmStage) for (const [c, d] of Object.entries(shot.nudge)) filmStage.filmNudge(Number(c), d[0], d[1], d[2] ?? 0);
       if (shot.face && filmStage) {
         const marks = filmStage.filmMarks();
