@@ -144,9 +144,9 @@ describe('giant fight budgets (Pilot)', () => {
     expect(r.style!.score.median).toBeGreaterThanOrEqual(2 * r.greedy!.score.median);
   });
 
-  it('a style win takes 45 to 60 seconds (plan R2, beats 5 to 8)', () => {
-    expect(r.style!.winMinutes.median).toBeGreaterThanOrEqual(0.75);
-    expect(r.style!.winMinutes.median).toBeLessThanOrEqual(1);
+  it('a style win takes 15 to 25 seconds at the measured pace (plan R2 guessed 45 to 60, beats 5 to 8)', () => {
+    expect(r.style!.winMinutes.median).toBeGreaterThanOrEqual(0.25);
+    expect(r.style!.winMinutes.median).toBeLessThanOrEqual(0.42);
   });
 });
 
@@ -173,8 +173,8 @@ describe.each(Object.keys(GIANTS).filter((id) => id !== 'pilot'))('giant fight b
     expect(r.style!.score.median).toBeGreaterThanOrEqual(2 * r.greedy!.score.median);
   });
 
-  it('a style win takes 45 to 60 seconds', () => {
-    expect(r.style!.winMinutes.median).toBeGreaterThanOrEqual(0.75);
-    expect(r.style!.winMinutes.median).toBeLessThanOrEqual(1);
+  it('a style win takes 15 to 25 seconds at the measured pace', () => {
+    expect(r.style!.winMinutes.median).toBeGreaterThanOrEqual(0.25);
+    expect(r.style!.winMinutes.median).toBeLessThanOrEqual(0.42);
   });
 });

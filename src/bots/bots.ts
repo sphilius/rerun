@@ -274,11 +274,12 @@ export function secondsFor(inputs: number, monsterBeats: number, kind: 'battle' 
 }
 
 /**
- * The owner's length rule (29 Nov): the Pilot's two-hero fight runs about
- * 2 minutes, and every further hero adds 90 s. An estimate, not a lock.
+ * The owner's length rule (29 Nov: the Pilot's two-hero fight about 2 minutes, every further hero +90 s), restated
+ * at the owner's measured pace (R29, 5 Dec, fights kept as played): the same fights run about a minute and a half
+ * for two heroes and 45 s more for every further hero. An estimate, not a lock.
  */
 export function targetMinutes(fight: FightDef): number {
-  return 2 + 1.5 * (fight.heroes.length - 2);
+  return 1.5 + 0.75 * (fight.heroes.length - 2);
 }
 
 export function runBot(fight: FightDef, bot: Bot, seed: number): BotRun {
