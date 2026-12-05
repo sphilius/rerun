@@ -100,6 +100,14 @@ interface Shot {
   scale?: readonly [number, number];
   /** R24: hold the monster in its modelled pose. */
   monsterRest?: boolean;
+  /** R28: `face` turns are taken from each hero looking straight down the lens, not from facing the back wall. */
+  faceLens?: boolean;
+  /** R28: moves the monster off its tile by this much (x, z), for a held shot framed like the target. */
+  monsterShift?: readonly [number, number];
+  /** R28: colours each tile's seams by the nearest hero, as the cover target draws them. */
+  seamsByHero?: boolean;
+  /** R28: Stage 4's plum fog drawn thick between the cast and the audience, for a held shot. */
+  haze?: boolean;
 }
 
 /** R23: the cover's facings: everyone toward the camera, Marco a touch to his right with his left arm out at Solvent, Dolly and Keisha turned toward the monster. */
@@ -113,6 +121,15 @@ const COVER_SCALE = [1.1, 0.82] as const;
 const COVER_MONSTER_FACE = -0.1;
 /** R24: a soft key from the lens side, so the cast reads as bright as the painted target's toys. */
 const COVER_KEY: Light[] = [{ pos: [-1.2, 3.4, -2.6], colour: 0xfff1e4, intensity: 34 }, { pos: [3.2, 2.6, -2.2], colour: 0xe8dcff, intensity: 10 }];
+/** R28: the target's turns, from each hero looking down the lens (negative turns toward the frame's left): all five square to the lens or a touch left, as the owner asked, none turned toward Solvent. */
+/** R28: the target's lens: lower and nearer than R24's, near the heroes' chest height, so they stand taller in the frame over less floor. */
+const COVER_EYE: V = [1.0, 1.4, -7.3];
+const COVER_AIM: V = [0.35, 1.45, 0.75];
+/** R28: the target's toys stand taller beside each other than the board's spacing gives, so the cover sizes them up (Solvent with them). */
+const COVER_BIG = [1.38, 0.94] as const;
+const COVER_LENS: Record<number, number> = { 0: -0.3, 1: -0.3, 2: -0.35, 3: -0.3, 4: -0.4 };
+/** R28: Solvent stepped in from the frame's edge and nearer the lens, so the whole of him and his tail's sweep show as in the target. */
+const COVER_SHIFT = [0.05, 0.25] as const;
 const COVER_FACE: Record<number, number> = { 0: Math.PI - 0.25, 1: Math.PI, 2: Math.PI - 0.25, 3: Math.PI + 0.12, 4: Math.PI + 0.15 };
 
 const tile = (t: number): V => [((t % 6) - 2.5) * 1.5, 0, (Math.floor(t / 6) - 2.5) * 1.5];
@@ -249,26 +266,34 @@ const SHOTS: Record<string, Shot> = {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
     setup: place(COVER_LINE, true, COVER_MONSTER),
-    face: COVER_FACE,
+    face: COVER_LENS,
+    faceLens: true,
+    seamsByHero: true,
+    haze: true,
+    monsterShift: COVER_SHIFT,
     monsterFace: COVER_MONSTER_FACE,
     clear: COVER_CLEAR,
-    scale: COVER_SCALE,
+    scale: COVER_BIG,
     monsterRest: true,
     lights: COVER_KEY,
-    cam: [{ t: 0, pos: [1.2, 1.6, -6.4], look: [0.25, 1.15, 0.75], fov: 46 }],
+    cam: [{ t: 0, pos: COVER_EYE, look: COVER_AIM, fov: 39 }],
   },
-  /** The same at the itch cover's shape (630 by 500), pulled back so all five and Solvent fit. */
+  /** The same at the itch cover's shape (630 by 500), pulled back so all five and Solvent fit. R28: matched to the target like cover-3d. */
   'cover-small': {
     ep: battleEp(FIGHTS.full!),
     seed: 2,
     setup: place(COVER_LINE, true, COVER_MONSTER),
-    face: COVER_FACE,
+    face: COVER_LENS,
+    faceLens: true,
+    seamsByHero: true,
+    haze: true,
+    monsterShift: COVER_SHIFT,
     monsterFace: COVER_MONSTER_FACE,
     clear: COVER_CLEAR,
-    scale: COVER_SCALE,
+    scale: COVER_BIG,
     monsterRest: true,
     lights: COVER_KEY,
-    cam: [{ t: 0, pos: [1.0, 2.0, -8.1], look: [0.1, 1.0, 0.75], fov: 46 }],
+    cam: [{ t: 0, pos: [0.75, 1.5, -7.3], look: [0.05, 1.4, 0.75], fov: 50 }],
   },
   /** R22: all five side by side, each with their own idle, then two rounds of blows, a hit and a pose. */
   moves: {
@@ -629,6 +654,8 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
     CLIP_TWEAKS[clip!] = Object.fromEntries(bones.filter(Boolean).map((b) => { const [n, r] = b.split(':'); return [n!, r!.split(',').map(Number)]; }));
   });
   const shot = name === 'turn' ? turnShot(q) : SHOTS[name];
+  const faces = q.get('face');
+  if (shot && faces) shot.face = { ...shot.face, ...Object.fromEntries(faces.split(',').map((f) => f.split(':').map(Number) as [number, number])) };
   if (!shot) throw new Error(`film: no shot ${name}`);
   const style = document.createElement('style');
   style.textContent =
@@ -666,11 +693,22 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
         if (shot.sky !== undefined) scene.background = new THREE.Color(shot.sky);
         if (shot.fog) scene.fog = new THREE.Fog(shot.sky ?? 0x000000, shot.fog[0], shot.fog[1]);
       }
-      if (shot.face && filmStage) for (const [c, yaw] of Object.entries(shot.face)) filmStage.filmFace(Number(c), yaw);
+      if (shot.face && filmStage) {
+        const marks = filmStage.filmMarks();
+        const p0 = shot.cam[0]!.pos;
+        const eye = typeof p0 === 'function' ? [cam.position.x, cam.position.y, cam.position.z] : p0;
+        for (const [c, yaw] of Object.entries(shot.face)) {
+          const at = marks[`hero:${c}`];
+          filmStage.filmFace(Number(c), shot.faceLens && at ? Math.atan2(eye[0]! - at.x, eye[2]! - at.z) + yaw : yaw);
+        }
+      }
       if (shot.monsterFace !== undefined && filmStage) filmStage.filmFaceMonster(shot.monsterFace);
       if (shot.clear && filmStage) filmStage.filmClearTiles(shot.clear);
       if (shot.scale && filmStage) filmStage.filmScale(shot.scale[0], shot.scale[1]);
       if (shot.monsterRest && filmStage) filmStage.filmRestMonster();
+      if (shot.monsterShift && filmStage) filmStage.filmShiftMonster(shot.monsterShift[0], shot.monsterShift[1]);
+      if (shot.seamsByHero && filmStage) filmStage.filmSeamsByHero();
+      if (shot.haze && filmStage) filmStage.filmHaze();
       if (!built && shot.lights && !keyed) {
         keyed = true;
         for (const l of shot.lights) {

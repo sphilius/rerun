@@ -9,13 +9,27 @@ describe('R24 cover match', () => {
     expect(assetFile(COVER_PLATE)).toBe('film/stage4-plate.webp');
   });
 
-  it('stands Keisha in a wide lunge, Leon planted wider and Marco with his right arm down', async () => {
+  it('stands Keisha in a lunge narrow enough not to stretch her suit, Leon planted wider and Marco with his right arm hanging down', async () => {
     const { CLIP_TWEAKS } = await import('../src/app/stage/models');
-    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeGreaterThan(20);
+    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeGreaterThan(10);
+    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeLessThanOrEqual(20);
+    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeLessThanOrEqual(35);
     expect(CLIP_TWEAKS.Stance_Pink!.LeftLeg![0]).toBeGreaterThan(30);
     expect(CLIP_TWEAKS.Stance_Green!.RightUpLeg![2]).toBeGreaterThan(0);
     expect(CLIP_TWEAKS.Stance_Green!.LeftUpLeg![2]).toBeLessThan(0);
-    expect(CLIP_TWEAKS.Stance_Red!.RightArm![2]).toBeGreaterThan(0);
+    expect(CLIP_TWEAKS.Stance_Red!.RightArm![0]).toBeLessThan(-30);
+    expect(CLIP_TWEAKS.Stance_Red!.RightForeArm).toBeUndefined();
+  });
+
+  it('frames cover B like the target: heroes square to the lens, a low lens, Solvent moved in, haze and hero seams on', async () => {
+    const { FILM_SHOTS } = await import('../src/app/film');
+    expect(FILM_SHOTS).toContain('cover-3d');
+    const src = (await import('node:fs')).readFileSync('src/app/film.ts', 'utf8');
+    const lens = /const COVER_LENS[^=]*= \{([^}]*)\}/.exec(src)![1]!.split(',').map((p) => Number(p.split(':')[1]));
+    lens.forEach((v) => expect(Math.abs(v)).toBeLessThanOrEqual(0.45));
+    const eye = /const COVER_EYE: V = \[([^\]]*)\]/.exec(src)![1]!.split(',').map(Number);
+    expect(eye[1]).toBeLessThan(1.6);
+    expect(src).toMatch(/'cover-3d': \{[^}]*faceLens: true,\s*seamsByHero: true,\s*haze: true,\s*monsterShift/);
   });
 
   it('opens every haze beam at the lamp so no point shows through the lens, and sizes cameras', async () => {

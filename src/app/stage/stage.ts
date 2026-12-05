@@ -3,6 +3,7 @@ import { COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type F
 import { BoardView, LAMP_CHAIN, LAMP_OPACITY, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
+import { TILES } from '../../sim/battle/grid';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
@@ -221,6 +222,68 @@ export class Stage {
         parent.clone().invert().multiply(world.get(b)!).decompose(b.position, b.quaternion, b.scale);
       });
       sm.skeleton.bones[0]?.parent?.updateMatrixWorld(true);
+    });
+  }
+
+  /** R28: the film build moves the monster off its tile for a held shot. */
+  filmShiftMonster(dx: number, dz: number): void {
+    const m = this.monster;
+    if (!m) return;
+    const at = (m.userData.filmAt as THREE.Vector3 | undefined) ?? m.position.clone().add(new THREE.Vector3(dx, 0, dz));
+    m.userData.filmAt = at;
+    m.position.copy(at);
+  }
+
+  /** R28: the film build colours every tile's seams by the nearest hero, brightest under them, as the cover target draws the floor. */
+  filmSeamsByHero(): void {
+    const seams = this.board?.seams;
+    if (!seams || seams.geometry.userData.byHero) return;
+    const g = seams.geometry;
+    g.userData.byHero = true;
+    const pos = g.getAttribute('position') as THREE.BufferAttribute;
+    const col = g.getAttribute('base') as THREE.BufferAttribute;
+    const heroes = this.heroes.flatMap((r) => (r ? [{ at: r.group.position, c: new THREE.Color(HERO_HEX[r.colour]!) }] : []));
+    const white = new THREE.Color(0xe8dcee);
+    const per = pos.count / TILES;
+    for (let t = 0; t < TILES; t++) {
+      let cx = 0, cz = 0;
+      for (let v = 0; v < per; v++) (cx += pos.getX(t * per + v)), (cz += pos.getZ(t * per + v));
+      cx /= per;
+      cz /= per;
+      const mix = new THREE.Color(0, 0, 0);
+      let w = 0;
+      for (const h of heroes) {
+        const k = Math.exp(-((h.at.x - cx) ** 2) / 1.4 - ((h.at.z - cz) ** 2) / 40);
+        mix.add(h.c.clone().multiplyScalar(k));
+        w += k;
+      }
+      const c = w > 0 ? white.clone().lerp(mix.multiplyScalar(1 / w), Math.min(0.9, w * 1.2)).multiplyScalar(0.7 + Math.min(0.5, w)) : white;
+      for (let v = 0; v < per; v++) {
+        const i = t * per + v;
+        const bright = Math.max(col.getX(i), col.getY(i), col.getZ(i)) > 0.05 ? 1 : 0;
+        col.setXYZ(i, c.r * bright, c.g * bright, c.b * bright);
+      }
+    }
+    (g.getAttribute('color') as THREE.BufferAttribute).copyArray(col.array);
+    (g.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+  }
+
+  /** R28: the film build hangs Stage 4's plum fog thick between the cast and the audience: soft layers that wash the back of the set toward violet. */
+  filmHaze(): void {
+    if (!this.board || this.world.getObjectByName('film-haze')) return;
+    this.scene.fog = new THREE.Fog(0x3a3145, 7, 36);
+    this.world.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+      if (m && 'fog' in m && !m.fog && o.position.z > 10.5 && o.position.y < 5) m.fog = true;
+    });
+    const tex = hazeTexture();
+    [[0, 4, 15.5, 44, 12, 0.6], [-9, 2.6, 12.6, 12, 7, 0.55], [9, 2.6, 12.6, 12, 7, 0.55], [-8, 1.4, 8.6, 9, 3.2, 0.35], [8, 1.4, 8.6, 9, 3.2, 0.35], [0, 0.5, 5.5, 26, 1.6, 0.28], [-5, 0.4, 0.5, 9, 1.4, 0.25]].forEach(([x, y, z, w, h, o]) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, color: 0x6e6479, transparent: true, opacity: o, depthWrite: false, fog: false }));
+      m.position.set(x!, y!, z!);
+      m.rotation.y = Math.PI;
+      m.renderOrder = 2;
+      m.name = 'film-haze';
+      this.world.add(m);
     });
   }
 
@@ -1840,4 +1903,38 @@ export function shortestTurn(from: number, to: number): number {
   if (d > Math.PI) d -= Math.PI * 2;
   if (d < -Math.PI) d += Math.PI * 2;
   return d;
+}
+
+/** R28: a soft cloud for the film haze, bright in the middle and gone at the edges, with a little drift in it. */
+function hazeTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const g = c.getContext('2d')!;
+  for (let i = 0; i < 40; i++) {
+    const x = 20 + ((i * 97) % 216), y = 30 + ((i * 53) % 70), r = 30 + ((i * 31) % 40);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 128);
+  }
+  const edge = g.createLinearGradient(0, 0, 256, 0);
+  edge.addColorStop(0, 'rgba(0,0,0,1)');
+  edge.addColorStop(0.15, 'rgba(0,0,0,0)');
+  edge.addColorStop(0.85, 'rgba(0,0,0,0)');
+  edge.addColorStop(1, 'rgba(0,0,0,1)');
+  g.globalCompositeOperation = 'destination-out';
+  g.fillStyle = edge;
+  g.fillRect(0, 0, 256, 128);
+  const top = g.createLinearGradient(0, 0, 0, 128);
+  top.addColorStop(0, 'rgba(0,0,0,1)');
+  top.addColorStop(0.25, 'rgba(0,0,0,0)');
+  top.addColorStop(0.8, 'rgba(0,0,0,0)');
+  top.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = top;
+  g.fillRect(0, 0, 256, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
