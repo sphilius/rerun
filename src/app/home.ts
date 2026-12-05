@@ -1,4 +1,5 @@
-import { assetUrl } from './assets/assets';
+import { assetUrl, fetchAsset } from './assets/assets';
+import { OPENING_ASSETS, PREFETCH_AFTER_MS } from './view/prefetch';
 import { audio, HOME_LOOP_FROM } from './audio';
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW, cardOf } from '../story';
@@ -36,6 +37,8 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
   root.appendChild(el);
   // R7: the theme loops quietly under Evermore (it starts on the first key or click).
   void audio.playMusic('music:theme', { loop: true, from: HOME_LOOP_FROM });
+  // R35: the opening cast's files come in while the player looks around, one after another so the home screen stays quick.
+  setTimeout(() => void OPENING_ASSETS.reduce((p, use) => p.then(() => fetchAsset(use)).then(() => undefined), Promise.resolve()), PREFETCH_AFTER_MS);
   return new Promise((resolve) => {
     const choose = (c: HomeChoice) => {
       audio.stopMusic();

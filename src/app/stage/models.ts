@@ -16,6 +16,8 @@ interface Loaded {
 }
 
 const cache = new Map<string, Promise<Loaded | null>>();
+/** R35: the uses whose file has been fetched and parsed (or has failed), so a copy of them is made at once. */
+const settled = new Set<string>();
 
 /** R28: the film build's stand-ins: a model use and the use whose file a held shot loads in its place (the cover's Solvent with his tail swept out as the target has it, too long for a board tile). */
 export const FILM_MODELS: Record<string, string> = {};
@@ -36,8 +38,26 @@ function load(use: string): Promise<Loaded | null> {
       }
     });
     cache.set(use, p);
+    void p.then(() => settled.add(use));
   }
   return p;
+}
+
+/**
+ * R35: whether a copy of `use` can be made without waiting on the network: its own file and the files it borrows
+ * its moves from are in (or have failed, which also means nothing more is coming). A use with no file is ready.
+ */
+export function modelReady(use: string): boolean {
+  if (!hasAsset(use)) return true;
+  return settled.has(FILM_MODELS[use] ?? use) && clipsFor(use).every((u) => !hasAsset(u) || settled.has(u));
+}
+
+/**
+ * R35: starts fetching and parsing models ahead of use (and the clip files they borrow moves from), so the
+ * stage they appear on has them ready.
+ */
+export function preloadModels(uses: readonly string[]): Promise<void> {
+  return Promise.all(uses.filter(hasAsset).flatMap((u) => [load(u), ...clipsFor(u).filter(hasAsset).map(load)])).then(() => undefined);
 }
 
 /** R18: textures seen at a slant stay sharp (anisotropic filtering; three.js clamps it to what the GPU allows). */
