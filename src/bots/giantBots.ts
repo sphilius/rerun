@@ -1,7 +1,7 @@
 import { nextInt, seedRng, type RngState } from '../sim/rng';
 import { finisherOpen, giantDefFor, giantInputs, giantRules, isFit, needsFit, type GiantDef, type GiantInput, type GiantState } from '../sim/giant';
 import { LOADOUTS, formIndex, loadoutFromIds, type FormId } from '../sim/garage';
-import { SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, spread, type Spread } from './bots';
+import { monsterBeat, secondsFor, spread, type Spread } from './bots';
 
 /**
  * A headless player for the giant fight. Its randomness comes from its own
@@ -97,12 +97,14 @@ export function runGiantBot(def: GiantDef, bot: GiantBot, seed: number): GiantRu
   let rng = seedRng((seed ^ 0x6147) >>> 0);
   const inputs: GiantInput[] = [];
   let monsterAttacks = 0;
+  let monsterBeats = 0;
   while (!rules.isOver(state)) {
     let input: GiantInput;
     [input, rng] = chooseGiant(bot, state, def, rng);
     inputs.push(input);
     state = rules.step(state, input);
     monsterAttacks += state.events.filter((e) => e.e === 'giant-hit').length;
+    if (!isFit(input) && monsterBeat(state.events)) monsterBeats += 1;
   }
   return {
     won: state.outcome === 'won',
@@ -111,8 +113,7 @@ export function runGiantBot(def: GiantDef, bot: GiantBot, seed: number): GiantRu
     score: rules.score(state),
     standing: state.building.hp > 0,
     monsterAttacks,
-    minutes:
-      (inputs.filter((i) => !isFit(i)).length * (SECONDS_PER_INPUT + SECONDS_PLAYBACK) + monsterAttacks * (SECONDS_PER_MONSTER_INPUT + SECONDS_PLAYBACK)) / 60,
+    minutes: secondsFor(inputs.filter((i) => !isFit(i)).length, monsterBeats, 'giant') / 60,
   };
 }
 

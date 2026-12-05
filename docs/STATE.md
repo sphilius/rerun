@@ -465,3 +465,11 @@ Owner's ask (5 Dec): compare cover B with the approved concept (`r23-concepts/ta
 <!-- r28-rows -->
 **R28 second pass (2026-12-05):** verify green, 800 tests, build 41.03 MB. Similarity to the target on one fixed measure (the mean of region colour, layout and palette at fixed sizes): 35.8% at the first R28 shot, 62.0% now; cover A (the target's own painted plate behind our heroes) scores 72.9% on the same measure, so 90% is out of reach for modelled figures against a painting. Solvent keeps the owner's green R26 look where the target paints him orange. Signed off and merged on the owner's card (sign off, merge and publish at 62% likeness).
 
+
+## Batch R29: episode timing retuned to the owner's playtest (branch `r29-pacing`, cut from `r28-cover-target` at f364d6a, started 2026-12-05)
+
+Owner's playtest medians (5 Dec, the R3.9 stopwatch): 3.5 s to choose a hero move (75 samples), 2.2 s a Colossus move (18), 0.9 s for a move to play out (56), 1.9 s when the monster hits back (37), 1.2 s a story line (78); one whole episode took 5.1 minutes. The guess they replace: 4 s to choose, 3 s to play out, 1.5 + 3 s a monster attack, 4 s a line.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R29.1 | The time model runs on the measured medians (`src/bots/bots.ts`: SECONDS_PER_INPUT 3.5, SECONDS_PER_GIANT_INPUT 2.2, SECONDS_PLAYBACK 0.9, SECONDS_PLAYBACK_MONSTER 1.9; a beat counts as the stopwatch files it, `monsterBeat`; a move on the board is an input like any other) and a story line reads in 1.2 s (`LINE_SECONDS`). Style bot, story included: Pilot 3.0 min (was 5.8 on the guess), Previously On 4.2 (7.6), Cliffhanger 4.7 (9.7), Finale Part 1 4.1 (7.8), Part 2 4.5 (7.4), before title cards and cutscenes. Home's chapter widths (`phaseSeconds`) follow the new medians. A Colossus fight plays in about 20 s against the 45 to 60 s the R2 plan guessed | Done |

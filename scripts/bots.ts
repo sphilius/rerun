@@ -1,6 +1,6 @@
 // Headless bot playtests: npm run bots [-- --seeds 500 --fight duo]
 // Prints win rate, fight length and score spread per bot per fight.
-import { BOTS, SECONDS_PER_INPUT, SECONDS_PER_MONSTER_INPUT, SECONDS_PLAYBACK, playtest, targetMinutes, type Spread } from '../src/bots/bots';
+import { BOTS, SECONDS_PER_INPUT, SECONDS_PLAYBACK, SECONDS_PLAYBACK_MONSTER, playtest, targetMinutes, type Spread } from '../src/bots/bots';
 import { BOSSES, FIGHTS, WAVES } from '../src/sim/battle';
 import { GIANTS } from '../src/sim/giant';
 import { GIANT_BOTS, giantPlaytest } from '../src/bots/giantBots';
@@ -17,7 +17,7 @@ const fights = [...Object.values(WAVES), ...Object.values(FIGHTS), ...Object.val
 const fmt = (s: Spread, digits = 0) =>
   `${s.median.toFixed(digits)} (${s.p25.toFixed(digits)} to ${s.p75.toFixed(digits)}, max ${s.max.toFixed(digits)})`;
 
-console.log(`bots: ${seeds} seeds per bot per fight; minutes assume ${SECONDS_PER_INPUT} + ${SECONDS_PLAYBACK} s per hero input and ${SECONDS_PER_MONSTER_INPUT} + ${SECONDS_PLAYBACK} s per monster attack\n`);
+console.log(`bots: ${seeds} seeds per bot per fight; minutes on the owner's measured pace (5 Dec): ${SECONDS_PER_INPUT} s to choose an input, ${SECONDS_PLAYBACK} s to play it out, ${SECONDS_PLAYBACK_MONSTER} s when the monster hits back\n`);
 for (const fight of fights) {
   const joins = Object.entries(fight.arrivals ?? {}).map(([c, r]) => `${c} from round ${r}`);
   console.log(`${fight.id}: ${fight.heroes.join(', ')}${joins.length ? ` (${joins.join(', ')})` : ''} vs ${fight.monster.name} (${fight.monster.hp} HP, ${fight.maxRounds} rounds), target ${targetMinutes(fight)} min`);

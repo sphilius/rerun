@@ -1,7 +1,7 @@
 import { LINE_SECONDS } from '../story/season';
 import { seedRng, type RngState } from '../sim/rng';
 import { episodeInputs, episodeRules, isChoice, isGiantInput, isNext, isRetry, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
-import { attacksIn, greedyBot, randomBot, secondsFor, spread, styleBot, type Bot, type Spread } from './bots';
+import { attacksIn, greedyBot, monsterBeat, randomBot, secondsFor, spread, styleBot, type Bot, type Spread } from './bots';
 import { chooseGiant, greedyGiant, randomGiant, styleGiant, type GiantBot } from './giantBots';
 
 /** A whole-episode player: one battle bot and one giant bot, going on after a won phase and retrying a lost one whenever it may. */
@@ -50,7 +50,7 @@ export function runEpisodeBot(ep: EpisodeDef, bot: EpisodeBot, seed: number): Ep
   return { won: state.outcome === 'won', inputs, score: rules.score(state), state };
 }
 
-/** Reading time per story line, a placeholder like the fight's time model until R3 measures it. */
+/** Reading time per story line, measured like the fight's time model (R29). */
 export const SECONDS_PER_LINE = LINE_SECONDS;
 
 export interface PhaseTime {
@@ -60,14 +60,16 @@ export interface PhaseTime {
   /** R8.7: of the inputs, the moves on the board. */
   moves: number;
   monsterAttacks: number;
+  /** R29: of the inputs, the beats where the monster hit back (they play out longer). */
+  monsterBeats: number;
   minutes: number;
 }
 
-/** Estimated minutes of each phase of a bot's run, retakes included, on the owner's time model. */
+/** Estimated minutes of each phase of a bot's run, retakes included, on the owner's measured time model. */
 export function phaseTimes(ep: EpisodeDef, run: EpisodeRun, seed: number): PhaseTime[] {
   const rules = episodeRules(ep);
   let state = rules.init(seed);
-  const out: PhaseTime[] = ep.phases.map((p, i) => ({ phase: i, kind: p.kind, inputs: 0, moves: 0, monsterAttacks: 0, minutes: 0 }));
+  const out: PhaseTime[] = ep.phases.map((p, i) => ({ phase: i, kind: p.kind, inputs: 0, moves: 0, monsterAttacks: 0, monsterBeats: 0, minutes: 0 }));
   for (const input of run.inputs) {
     const at = state.phase;
     state = rules.step(state, input);
@@ -79,8 +81,9 @@ export function phaseTimes(ep: EpisodeDef, run: EpisodeRun, seed: number): Phase
     t.monsterAttacks +=
       (state.battle ? attacksIn(state.battle.events) : 0) +
       (state.giant?.events.filter((e) => e.e === 'giant-hit').length ?? 0);
+    if (monsterBeat([...(state.battle?.events ?? []), ...(state.giant?.events ?? [])])) t.monsterBeats += 1;
   }
-  for (const t of out) t.minutes = secondsFor(t.inputs, t.monsterAttacks, t.moves) / 60;
+  for (const t of out) t.minutes = secondsFor(t.inputs, t.monsterBeats, t.kind) / 60;
   return out;
 }
 
