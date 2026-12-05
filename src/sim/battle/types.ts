@@ -249,6 +249,11 @@ export interface BattleState {
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;
+  /**
+   * R33: heroes still to arrive who were in their suits when the episode's last fight was won, so they run in suited.
+   * Absent when there are none, so every other fight hashes exactly as before.
+   */
+  arriveSuited?: Colour[];
 }
 
 /**

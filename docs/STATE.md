@@ -532,3 +532,13 @@ A blind critic scored the first cut 3.5 of 10 (project files second-game/trailer
 
 
 R32 result (2026-12-05): `npm run verify` green on `r32-trailer-cut2`: 807 tests, 165 shipped files all logged, build 188 files, 41.04 MB (the release build for itch.io: 182 files, 40.93 MB, no dev tools). The show is renamed Spectrum Five! (morph word Colorburst!, robot Full Spectrum) with theme song take 2 as the default for now, and every shot the blind critic flagged is re-staged in the film build. The trailer's re-shoot and re-cut wait for the owner's song choice and become their own batch. Merged and published on the owner's card ("Merge and publish R32 now", 2026-12-05).
+
+## Batch R33: suits stay on between fights (branch `r33-suits-carry`, cut from `r32-trailer-cut2` at 31397de, started 2026-12-05)
+
+From the owner's playtest (5 Dec): in the Pilot, Red morphed against the Greylings and was back in street clothes when the fight with Solvent began. The owner's rule: the team stays transformed until the end of the fight, unless a monster or a trap or hazard makes them morph back.
+
+| Item | What | State |
+|---|---|---|
+| R33.1 | A suit carries from one fight of an episode to the next. Every fight used to start everyone in street clothes; now whoever ends a won fight suited (and standing) starts the next fight suited, a retry of that fight starts the same way, and a hero who runs in later arrives in the suit they kept. Only the fight takes a suit off, as before: a suit break, a monster's move, a hazard. The rest of a new fight is unchanged (full health, the starting meter, round 1), and a fight played by itself (a sighting, the debug screen) is the fight it was. The episode state has a new list, `suited`; `initBattle` takes it. This changes how an episode replays, so `EPISODE_VERSION` is 7 (was 6) and the golden hash in `tests/episode.test.ts` is updated on purpose: share codes and a "continue watching" save from an older build no longer load (the game already says so). Tests (`tests/suitsCarry.test.ts`, 6): the carry, no carry for a hero who never morphed or whose suit came off, the retry, the late arrival, and every episode as each bot plays it, the Pilot's Red in particular. Seen in the game: `?debug=screen&ep=pilot&from=1` opens Solvent's fight with Marco in the suit, his badge the helmet, and Pose where the morph was. | Done |
+
+R33 result (2026-12-05): `npm run verify` green on `r33-suits-carry`: 813 tests, 165 shipped files all logged, build 188 files, 41.04 MB (release build 182 files, 40.93 MB, no dev tools). Waiting for the owner's go-ahead to merge and publish.
