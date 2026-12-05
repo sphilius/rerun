@@ -34,6 +34,11 @@ let film: FilmHook | null = null;
 export function setFilmHook(hook: FilmHook | null): void {
   film = hook;
 }
+/** R32: the film build says so before its stage is made, so the stage is in its film mode (`soft`) from its first frame. */
+let filmFromStart = false;
+export function setFilmBuild(): void {
+  filmFromStart = true;
+}
 /** R19: the stage last made, for the film build to play cues on directly. */
 export let filmStage: Stage | null = null;
 
@@ -186,8 +191,8 @@ export class Stage {
     });
   }
 
-  /** R32: the film build's effects stay in the scene: no screen flash (a beam's own lamp lights the set), a hero's glow leaves the suit readable instead of filling it with one flat colour, and the finale's crowning beam is cream and thinner at its tip, not a clipped white. */
-  private soft = false;
+  /** R32: the film build's effects stay in the scene: no screen flash (a beam's own lamp lights the set), a hero's glow leaves the suit readable instead of filling it with one flat colour, the finale is the five colours with no white crown, and the giant fight opens with the robot already standing (the film stages the mechs' arrival and the combine as shots of their own). */
+  private soft = filmFromStart;
   filmSoft(): void {
     this.soft = true;
   }
@@ -369,6 +374,11 @@ export class Stage {
     this.world.children.forEach((c) => {
       c.visible = keep.has(c);
     });
+  }
+
+  /** R32: the film build shows the giant fight before the robot is built (the monster alone over the city). */
+  filmHideTitan(): void {
+    if (this.titan) this.titan.visible = false;
   }
 
   /** R23: the film build turns the monster for a held shot (the cover has Solvent glaring at Marco). */
@@ -1017,7 +1027,7 @@ export class Stage {
     if (this.titan !== titan) return;
     const home = titan.position.clone();
     const ready = models.flatMap((m, i) => (m ? [{ m, fly: FLIES.has(mechs[i]!) }] : []));
-    if (ready.length) {
+    if (ready.length && !this.soft) {
       titan.visible = false;
       const starts = ready.map(({ fly }, i) => new THREE.Vector3(-20 - i * 2.4, fly ? 9 : 0, 3 - i * 2));
       const ends = ready.map(({ fly }, i) => {
@@ -1053,7 +1063,7 @@ export class Stage {
       titan.add(combo);
       combo.traverse((o) => o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial && this.titanParts.push(o as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>));
     }
-    if (ready.length || combo) await Promise.all(this.titanParts.map((p) => this.pulse(p, 0xffffff, 520)));
+    if ((ready.length || combo) && !this.soft) await Promise.all(this.titanParts.map((p) => this.pulse(p, 0xffffff, 520)));
   }
 
   private braceNextBuilding = false;

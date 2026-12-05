@@ -7,7 +7,7 @@ import { GIANTS } from '../sim/giant';
 import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { PILOT } from '../story';
 import { PhaseScreen } from './phaseScreen';
-import { filmStage, setFilmHook } from './stage/stage';
+import { filmStage, setFilmBuild, setFilmHook } from './stage/stage';
 import { act, CLIP_TWEAKS, FILM_MODELS, modelCopy, stepWalks, type Move, type Puppet } from './stage/models';
 import { buildSet } from './stage/cutscene';
 import { dressCity, halo } from './stage/dressing';
@@ -107,6 +107,8 @@ interface Shot {
   scale?: readonly [number, number];
   /** R24: hold the monster in its modelled pose. */
   monsterRest?: boolean;
+  /** R32: the giant fight without the robot, for the monster alone over the city. */
+  noRobot?: boolean;
   /** R28: turns (degrees) laid over the rest pose of the monster, by bone. */
   monsterPose?: Record<string, readonly [number, number, number]>;
   /** R28: `face` turns are taken from each hero looking straight down the lens, not from facing the back wall. */
@@ -561,15 +563,16 @@ const SHOTS: Record<string, Shot> = {
       { t: 2400, pos: side(CREW, 'monster', 4.0, 1.2, 1, 0.68), look: aimHome(CREW, 1.3, 'monster', 0.6), fov: 42 },
     ],
   },
-  /** 20b. The second hole, "they're gonna need a bigger robot": the giant monster over the city, from the street up. */
+  /** 20b. The second hole, "they're gonna need a bigger robot": the giant monster over the city. R32: one action, from its first frame: it brings its arm down on the ON AIR tower and the bricks go; the robot is not built yet, so it is not in the fight. (It stood with its back to us for six seconds, the first three of them legs and a wall.) */
   't20b-giant': {
     ep: giantEp('series-finale'),
     seed: 3,
     setup: fitted,
+    noRobot: true,
+    cues: [{ t: 450, cue: { kind: 'giant-hit', target: 'building', dmg: 8 } }],
     cam: [
-      { t: 0, pos: side('titan', 'monster', 7.8, 0.6, 1, 0.95), look: aimHome('monster', 2.0), fov: 48 },
-      { t: 2700, pos: side('titan', 'monster', 7.8, 0.6, 1, 0.95), look: aimHome('monster', 2.0), fov: 48 },
-      { t: 6600, pos: side('titan', 'monster', 5.6, 0.9, 1, 1.05), look: aimHome('monster', 4.5), fov: 46 },
+      { t: 0, pos: side('titan', 'monster', 7.2, 0.7, 1, 0.9), look: aimHome('monster', 3.4, 'titan', 0.2), fov: 50 },
+      { t: 3000, pos: side('titan', 'monster', 5.4, 0.95, 1, 1.0), look: aimHome('monster', 5.0, 'titan', 0.12), fov: 46 },
     ],
   },
   /** 21. "Foam and steel, we build it big": the five mechs fly in over the city and dock, a white flash, the Colossus. */
@@ -834,6 +837,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   const rules = episodeRules(ep);
   let state = rules.init(shot.seed ?? 1);
   if (shot.ep) shot.setup?.(state);
+  setFilmBuild();
   const screen = new PhaseScreen(root, ep, { ...PILOT, title: 'film' });
   const cast = [...COLOUR.flatMap((c) => [`model:hero-${c}`, `model:civ-${c}`]), 'model:laugh-track', 'model:recap', 'model:static', 'model:rerun', 'model:extra', 'model:combo-a-colossus'];
   await Promise.all(cast.map((u) => modelCopy(u, 1)));
@@ -872,6 +876,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
           filmStage.filmFace(Number(c), shot.faceLens && at ? Math.atan2(eye[0]! - at.x, eye[2]! - at.z) + yaw : yaw);
         }
       }
+      if (shot.noRobot && filmStage) filmStage.filmHideTitan();
       if (shot.monsterFace !== undefined && filmStage) filmStage.filmFaceMonster(shot.monsterFace);
       if (shot.clear && filmStage) filmStage.filmClearTiles(shot.clear);
       if (shot.scale && filmStage) filmStage.filmScale(shot.scale[0], shot.scale[1]);
