@@ -256,19 +256,20 @@ const walk = (a: V, b: V, t0: number, t1: number): Actor['path'] => [
 const civ = (c: number, path: Actor['path'], extra: Partial<Actor> = {}): Actor => ({ use: `model:civ-${COLOUR[c]}`, height: 1.78, path, ...extra });
 const suit = (c: number, path: Actor['path'], extra: Partial<Actor> = {}): Actor => ({ use: `model:hero-${COLOUR[c]}`, height: 1.85, path, ...extra });
 
-/** One street-clothes walk toward the camera on a set, the camera backing away in front, for the roll call. */
-function rollCall(c: number, set: string, sky: number, lights: Light[] = []): Shot {
-  const a: V = [0.3, 0, -3.2];
-  const b: V = [-0.2, 0, 0.4];
+/** One street-clothes walk toward the camera on a set, the camera backing away in front, for the roll call. R32: no two in a row share a frame: the camera stands to the walker's right or left (`flip`), and the shot is a medium, a close (head and shoulders, long lens) or a low wide (the whole figure against the set). */
+function rollCall(c: number, set: string, sky: number, lights: Light[] = [], size: 'mid' | 'close' | 'low' = 'mid', flip = false): Shot {
+  const f = flip ? -1 : 1;
+  const x = (p: V): V => [p[0] * f, p[1], p[2]];
+  const lens = { mid: { fov: 30, eye: [1.4, 1.5], look: 1.35 }, close: { fov: 21, eye: [1.55, 1.6], look: 1.52 }, low: { fov: 37, eye: [0.45, 0.6], look: 1.1 } }[size];
   return {
     set,
     sky,
     fog: [6, 26],
-    lights,
-    actors: [civ(c, walk(a, b, 0, 3000))],
+    lights: lights.map((l) => ({ ...l, pos: x(l.pos) })),
+    actors: [civ(c, walk(x([0.3, 0, -3.2]), x([-0.2, 0, 0.4]), 0, 3000))],
     cam: [
-      { t: 0, pos: [1.3, 1.4, 0.4], look: [0.25, 1.35, -3.0], fov: 30 },
-      { t: 3000, pos: [0.9, 1.5, 2.6], look: [-0.15, 1.35, 0.2], fov: 30 },
+      { t: 0, pos: x([1.3, lens.eye[0]!, 0.4]), look: x([0.25, lens.look, -3.0]), fov: lens.fov },
+      { t: 3000, pos: x([0.9, lens.eye[1]!, 2.6]), look: x([-0.15, lens.look, 0.2]), fov: lens.fov },
     ],
   };
 }
@@ -403,10 +404,10 @@ const SHOTS: Record<string, Shot> = {
   },
   /** 3-7. The roll call: each of the five in street clothes on their own set, walking at us. */
   't03-marco': rollCall(0, 'grey-park', 0x2b2c2f),
-  't04-ingrid': rollCall(1, 'vance-office', 0x0e1a2a, [WARM]),
-  't05-dolly': rollCall(2, 'party', 0x2a1838),
-  't06-leon': rollCall(3, 'leon-flat', 0x2a2a22),
-  't07-keisha': rollCall(4, 'arcade', 0x07070c, [WARM, { pos: [-2, 2.5, 0], colour: 0xee6fb0, intensity: 25 }]),
+  't04-ingrid': rollCall(1, 'vance-office', 0x0e1a2a, [WARM], 'close', true),
+  't05-dolly': rollCall(2, 'party', 0x2a1838, [], 'low'),
+  't06-leon': rollCall(3, 'leon-flat', 0x2a2a22, [WARM], 'close', true),
+  't07-keisha': rollCall(4, 'arcade', 0x07070c, [WARM, { pos: [-2, 2.5, 0], colour: 0xee6fb0, intensity: 25 }], 'low'),
   /** 8. "Turn it up!": Marco strides in in his jacket; a red glow swells at his chest and lights the street, and out of it he is in the suit, already moving: a guard, then his arm sweeps out into his own stance (the cover's), which the shot stays on as it pushes in. R32: no screen tint (the light is in the scene), and the lens is close enough to read the helmet. */
   't08-morph': {
     set: 'grey-park',
