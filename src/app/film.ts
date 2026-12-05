@@ -544,8 +544,9 @@ const SHOTS: Record<string, Shot> = {
     seed: 3,
     setup: fitted,
     cam: [
-      { t: 0, pos: side('titan', 'monster', 7.5, 0.7, 1, 0.95), look: aimHome('monster', 3.4), fov: 48 },
-      { t: 3900, pos: side('titan', 'monster', 6.0, 0.9, 1, 1.05), look: aimHome('monster', 6.6), fov: 46 },
+      { t: 0, pos: side('titan', 'monster', 7.8, 0.6, 1, 0.95), look: aimHome('monster', 2.0), fov: 48 },
+      { t: 2700, pos: side('titan', 'monster', 7.8, 0.6, 1, 0.95), look: aimHome('monster', 2.0), fov: 48 },
+      { t: 6600, pos: side('titan', 'monster', 5.6, 0.9, 1, 1.05), look: aimHome('monster', 4.5), fov: 46 },
     ],
   },
   /** 21. "Foam and steel, we build it big": the five mechs fly in over the city and dock, a white flash, the Colossus. */
