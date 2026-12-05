@@ -424,15 +424,15 @@ const SHOTS: Record<string, Shot> = {
       { t: 2400, pos: [0.3, 1.2, 1.9], look: [0.15, 1.36, 0], fov: 33 },
     ],
   },
-  /** 9. "Can you see it in the sky?": Solvent over the backlot, the camera craning up from the ground. */
+  /** 9. "Can you see it in the sky?": Solvent over the backlot. R32: the shot opens on its clawed hand and its head, never under it, and climbs its front to the roar, the head against the towers. */
   't09-solvent': {
     ep: battleEp(FIGHTS.pilot!),
     seed: 2,
     setup: place({ 0: 32, 1: 33 }, true, 14),
-    acts: [{ t: 600, move: 'cheer', seconds: 1.4 }],
+    acts: [{ t: 500, move: 'cheer', seconds: 1.4 }],
     cam: [
-      { t: 0, pos: (m) => up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.45), 0.25), look: aimHome('monster', 1.0), fov: 46 },
-      { t: 2400, pos: (m) => up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.62), 1.0), look: aimHome('monster', 2.6), fov: 42 },
+      { t: 0, pos: (m) => add(up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.8), 0.7), [-1.1, 0, 0]), look: aimHome('monster', 2.3), fov: 52 },
+      { t: 2400, pos: (m) => add(up(mid(v(m, 'monster'), v(m, 'hero:0+hero:1'), 0.55), 1.1), [-0.5, 0, 0]), look: aimHome('monster', 2.5), fov: 44 },
     ],
   },
   /** 10. "Spectrum Five!": Marco's strike lands, seen low from behind the line so the monster looms over him (the five blows after it are side on). */
