@@ -1269,22 +1269,47 @@ export class Stage {
     });
   }
 
-  private beam(from: THREE.Vector3, to: THREE.Vector3, colour: number, ms = 500): Promise<void> {
+  /** R31: a beam is a thin white core in a sheath of its colour, shot from `from` to `to`, with a flare and a light where it lands (`tip` sizes them). */
+  private beam(from: THREE.Vector3, to: THREE.Vector3, colour: number, ms = 500, tip = 1): Promise<void> {
     const len = from.distanceTo(to);
-    const geo = new THREE.CylinderGeometry(0.12, 0.12, len, 8);
-    const mat = new THREE.MeshBasicMaterial({ color: colour, transparent: true });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.copy(from).lerp(to, 0.5);
-    m.lookAt(to);
-    m.rotateX(Math.PI / 2);
-    this.world.add(m);
+    const g = new THREE.Group();
+    g.position.copy(from);
+    g.lookAt(to);
+    const glow = (c: number, opacity: number) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+    const tube = (r: number, mat: THREE.MeshBasicMaterial) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10, 1, true), mat);
+      m.rotation.x = Math.PI / 2;
+      m.position.z = len / 2;
+      g.add(m);
+      return m;
+    };
+    const core = tube(0.035, glow(0xffffff, 1));
+    const sheath = tube(0.1, glow(colour, 0.6));
+    const halo = tube(0.24, glow(colour, 0.16));
+    const flare = new THREE.Mesh(new THREE.SphereGeometry(0.24 * tip, 14, 10), glow(colour, 0.7));
+    flare.position.z = len;
+    const lamp = new THREE.PointLight(colour, 0, 7, 1.6);
+    lamp.position.z = len;
+    g.add(flare, lamp);
+    this.world.add(g);
+    const parts = [core, sheath, halo, flare];
+    const full = parts.map((m) => m.material.opacity);
     return this.tween(ms, (k) => {
-      mat.opacity = 1 - k;
-      m.scale.x = m.scale.z = 1 + k * 2;
+      const shot = Math.min(1, k / 0.16);
+      const fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
+      const flicker = 0.85 + 0.15 * Math.sin(k * 55);
+      g.scale.z = Math.max(0.001, shot);
+      parts.forEach((m, i) => (m.material.opacity = full[i]! * fade * (i ? flicker : 1)));
+      sheath.scale.x = sheath.scale.z = 1 + k * 0.7;
+      halo.scale.x = halo.scale.z = 1 + k * 1.2;
+      flare.scale.setScalar((0.5 + shot * 0.7) * (0.4 + fade * 0.6) * flicker);
+      lamp.intensity = 9 * tip * shot * fade;
       if (k >= 1) {
-        this.world.remove(m);
-        geo.dispose();
-        mat.dispose();
+        this.world.remove(g);
+        parts.forEach((m) => {
+          m.geometry.dispose();
+          m.material.dispose();
+        });
       }
     });
   }
@@ -1469,7 +1494,11 @@ export class Stage {
         const from = this.board && standing.length
           ? standing.reduce((p, r) => p.add(r.group.position), new THREE.Vector3()).divideScalar(standing.length).add(new THREE.Vector3(0, 1.4, 0))
           : new THREE.Vector3(-2.5, 1.4, 0);
-        await Promise.all([this.beam(from, this.monsterTop(), 0xffffff, 800), this.shake(this.monster, 700)]);
+        const top = this.monsterTop();
+        const chest = new THREE.Vector3(0, 1.4, 0);
+        // R31: each hero's own colour converges on the monster, and the white beam from their middle crowns it.
+        const own = this.board ? standing.map((r) => this.beam(r.group.position.clone().add(chest), top, new THREE.Color(HERO_HEX[r.colour]!).getHex(), 800, 0.4)) : [];
+        await Promise.all([...own, this.beam(from, top, 0xffffff, 800), this.shake(this.monster, 700)]);
         this.float(this.monsterTop(), `-${cue.dmg}`, '#ffffff');
         return;
       }
