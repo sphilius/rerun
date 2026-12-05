@@ -579,7 +579,11 @@ export class PhaseScreen {
   private chooseGiant(def: GiantDef, g: GiantState, state: EpisodeState, done: (i: EpisodeInput) => void): void {
     this.render(state, -1);
     this.menu.innerHTML = '';
-    this.menu.appendChild(span('rr-menu-title', `${giantDefFor(def, g).titan.name}`));
+    // The tray names the Colossus's form; its parts (already on the ratings card) stay in the hover text, so the title never runs under the buttons.
+    const form = giantDefFor(def, g).titan.name;
+    const formTitle = span('rr-menu-title', shortForm(form));
+    formTitle.title = form;
+    this.menu.appendChild(formTitle);
     const options = giantActions(def, g);
     for (const o of options) this.menu.appendChild(button(o.key, o.label, o.detail, () => done(o.input!)));
     this.setKeys((e) => {
@@ -809,6 +813,11 @@ function div(cls: string): HTMLElement {
   const d = document.createElement('div');
   d.className = cls;
   return d;
+}
+
+/** A Colossus form's name without its list of parts: "Guardian (wrecking arm, steel frame)" reads "Guardian". */
+export function shortForm(name: string): string {
+  return name.replace(/\s*\(.*$/, '');
 }
 
 function span(cls: string, text: string): HTMLElement {

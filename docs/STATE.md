@@ -476,3 +476,14 @@ Owner's playtest medians (5 Dec, the R3.9 stopwatch): 3.5 s to choose a hero mov
 | R29.2 | Length checks restated at the measured pace, fights kept as played (the owner's card, 5 Dec: keep fights as played, over lengthening them about 1.6 times or restoring Part 1's R13 cuts): the length rule reads a minute and a half for two heroes and +45 s per further hero (`targetMinutes`; it was 2 min and +90 s on the guess), the Pilot fight 1.3 to 1.7 min, Lord Achrom 2 to 3.5 min, a Colossus fight 15 to 25 s, and every episode 2.5 to 6 min with story, round the jam brief of 4 to 5. The 8-minute cap on the finale parts stays | Done |
 
 **R29 result (2026-12-05):** verify green, 805 tests, build 41.03 MB. The owner chose to keep fights as played; no content changed. Merged on the owner's card (merge and publish the pacing retune now).
+
+## Batch R30: itch images re-shot on the signed-off cover look (branch `r30-shots`, cut from `r29-pacing` at e98909e, started 2026-12-05)
+
+The owner signed off cover B (R28), so the cover, banner and screenshots are re-shot on it with the R27 HUD. Nothing goes to itch before the owner has seen them.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R30.1 | The move tray's title stays on one line inside the tray (`.rr-menu-title`: no wrap, an ellipsis at the tray's edge), and the Colossus's tray names its form only ("Guardian"; the parts stay on the ratings card and in the title's hover text, `shortForm`). Found while shooting the Colossus fight: "Guardian (wrecking arm, steel frame, spotlight)" wrapped and ran under the buttons. Test: tests/hudTray.test.ts | Done |
+| R30.2 | The itch kit re-shot at 1920x1080 from this build (project files, second-game/itch/r30-images): the cover through R28's fitted lens (`cover-3d`, and `cover-small` at 630x500, shot at twice the size and scaled down) and a 1920x540 banner on the same lens turned left (eye as the cover, look 1.2, 1.07, 3.75, fov 44) with room for the title; the title "RERUN / Chroma Crew! is back on the air" set in the HUD's own face and rainbow (Fredoka, white outline). Six screenshots with the R27 HUD: Evermore's home, the board against Inklash, the Colossus against Loopwyrm, the Gargolem scene, the board against Lord Achrom, Dolly and Leon in the lobby. Battle shots are the style bot's own play on a stepped clock, taken while the move tray shows. Tools in second-game/r30/tools | Done |
+
+**R30 result (2026-12-05):** verify green, 807 tests, build 41.03 MB. Merged on the owner's card (upload the new images to itch and merge the tray fix).
