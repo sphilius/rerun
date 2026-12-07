@@ -42,6 +42,7 @@ export const ASSET_INDEX: Record<string, string> = {
   "model:rerun": "models/rerun.glb",
   "model:royce": "models/royce.glb",
   "model:static": "models/static.glb",
+  "music:pilot-fight": "music/pilot-fight.mp3",
   "music:theme": "music/theme.mp3",
   "music:theme-song": "music/theme-song.mp3",
   "sfx:cheer": "sfx/cheer.mp3",

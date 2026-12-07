@@ -2022,6 +2022,16 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "COriA9WFEfWzOyUuZrir",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "music/pilot-fight.mp3",
+      "use": "music:pilot-fight",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 2-minute instrumental battle track for a turn-based tactics game. Instrumental only, no vocals. Bright, driving garage rock at about 160 bpm: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and a bouncing synth arpeggio and analog synth lead carrying the hook. Hopeful and determined, B minor lifting to D major in the second half. Steady energy throughout with no long silence or big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), take 1 of 2, owner's pick 6 Dec; ffmpeg: trailing 2.5 s silence cut, 0.8 s fade out, loudnorm -11 LUFS, 64 kbps stereo"
     }
   ]
 }
