@@ -42,6 +42,8 @@ class Engine {
   private decoded = new Map<string, Promise<AudioBuffer | null>>();
   private music: { key: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private token = 0;
+  /** The list whose first track is still loading, if any. */
+  private pending: string | null = null;
   private handover = 0;
   private turn = new Map<string, number>();
   private voice: AudioBufferSourceNode | null = null;
@@ -125,16 +127,24 @@ class Engine {
       this.wanted = { key, tracks, opts };
       return;
     }
-    if (loop && this.music?.key === key) return;
-    const token = ++this.token;
-    clearTimeout(this.handover);
+    if (loop && this.music?.key === key) {
+      // Back to what is playing: a change still loading (a skipped scene's music) is called off.
+      if (this.pending !== null) {
+        this.token++;
+        this.pending = null;
+      }
+      return;
+    }
+    this.pending = key;
     let i = loop ? (this.turn.get(key) ?? 0) % tracks.length : 0;
     if (loop) this.turn.set(key, i + 1);
     const level = opts.level ?? 1;
-    const play = async (use: string, from: number): Promise<void> => {
+    const play = async (use: string, from: number, token: number): Promise<void> => {
       const next = tracks[(i + 1) % tracks.length]!;
       const buf = await this.buffer(use);
-      if (token !== this.token || !buf || !this.ctx || !this.gains) return;
+      if (token !== this.token) return;
+      this.pending = null;
+      if (!buf || !this.ctx || !this.gains) return;
       if (loop) void this.buffer(next);
       const ctx = this.ctx;
       const t = ctx.currentTime;
@@ -168,13 +178,14 @@ class Engine {
       if (!loop) return;
       const left = buf.duration - at - CROSSFADE;
       if (left < CROSSFADE) return;
+      // Hands over only while this track is still the one playing and nothing else is on its way; else it loops on.
       this.handover = window.setTimeout(() => {
-        if (token !== this.token) return;
+        if (this.music !== playing || this.pending !== null) return;
         i = (i + 1) % tracks.length;
-        void play(tracks[i]!, repeatFrom(tracks[i]!));
+        void play(tracks[i]!, repeatFrom(tracks[i]!), ++this.token);
       }, left * 1000);
     };
-    await play(tracks[i]!, opts.start ?? repeatFrom(tracks[i]!));
+    await play(tracks[i]!, opts.start ?? repeatFrom(tracks[i]!), ++this.token);
   }
 
   private fadeOut(m: { src: AudioBufferSourceNode; gain: GainNode } | null, fade: number): void {
@@ -192,6 +203,7 @@ class Engine {
 
   stopMusic(fade = 0.6): void {
     this.wanted = null;
+    this.pending = null;
     this.token++;
     clearTimeout(this.handover);
     this.fadeOut(this.music, fade);
