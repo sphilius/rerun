@@ -1,0 +1,194 @@
+[
+ {
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Algenib",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-3.8-flash-tts-Algenib.wav",
+  "secs": 21.061666666666667,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 523,
+   "totalTokenCount": 595,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 523
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ },
+ {
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Gacrux",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-3.8-flash-tts-Gacrux.wav",
+  "secs": 22.671666666666667,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 563,
+   "totalTokenCount": 635,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 563
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ },
+ {
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Alnilam",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-3.8-flash-tts-Alnilam.wav",
+  "secs": 20.471666666666668,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 508,
+   "totalTokenCount": 580,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 508
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ },
+ {
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Orus",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-3.8-flash-tts-Orus.wav",
+  "secs": 22.971666666666668,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 571,
+   "totalTokenCount": 643,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 571
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ },
+ {
+  "model": "gemini-2.5-pro-preview-tts",
+  "voice": "Algenib",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-2.5-pro-preview-tts-Algenib.wav",
+  "secs": 2.8109583333333332,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 70,
+   "totalTokenCount": 142,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 70
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ },
+ {
+  "model": "gemini-2.5-pro-preview-tts",
+  "voice": "Gacrux",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-2.5-pro-preview-tts-Gacrux.wav",
+  "secs": 2.0109583333333334,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 50,
+   "totalTokenCount": 122,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 50
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ },
+ {
+  "model": "gemini-2.5-pro-preview-tts",
+  "voice": "Alnilam",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-2.5-pro-preview-tts-Alnilam.wav",
+  "secs": 2.1309583333333335,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 53,
+   "totalTokenCount": 125,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 53
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ },
+ {
+  "model": "gemini-2.5-pro-preview-tts",
+  "voice": "Orus",
+  "file": "C:\\Users\\sphil\\Downloads\\rerun-r7\\bakeoff\\raw\\voice\\v3\\gemini-2.5-pro-preview-tts-Orus.wav",
+  "secs": 2.210958333333333,
+  "usage": {
+   "promptTokenCount": 72,
+   "candidatesTokenCount": 55,
+   "totalTokenCount": 127,
+   "promptTokensDetails": [
+    {
+     "modality": "TEXT",
+     "tokenCount": 72
+    }
+   ],
+   "candidatesTokensDetails": [
+    {
+     "modality": "AUDIO",
+     "tokenCount": 55
+    }
+   ],
+   "serviceTier": "standard"
+  }
+ }
+]
