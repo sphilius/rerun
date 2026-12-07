@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLIES, FORM_MODELS, MECHS, dockingMechs, formFor, mechsFor } from '../src/app/view/mechs';
+import { FLIES, FORM_MODELS, MECHS, dockingMechs, formFor, mechsFor, propFor } from '../src/app/view/mechs';
 import { FORMS, formIndex } from '../src/sim/garage';
 import { loadoutFromIds } from '../src/sim/garage';
 import { GIANTS } from '../src/sim/giant';
@@ -32,6 +32,18 @@ describe('the mechs in each giant fight', () => {
     expect(formFor({ id: 'pilot' })).toBeNull();
     expect(formFor({ id: 'previously-on', fitted: fitted('steel-frame') })).toBeNull();
     expect(formFor({ id: 'cliffhanger', fitted: fitted('bounce-core') })).toBe('model:combo-no-pink');
+  });
+
+  it('R36: draws the 2006 prop as the Colossus model, a little shorter, never as boxes', () => {
+    const pilot = propFor(GIANTS.pilot!)!;
+    expect(pilot).toEqual({ model: FORM_MODELS.colossus, height: 7.6 });
+    expect(ASSET_INDEX).toHaveProperty(pilot.model);
+    expect(pilot.height).toBeLessThan(8.4);
+    expect(propFor(GIANTS['previously-on']!)).toEqual(pilot);
+    expect(propFor({ id: 'previously-on', fitted: loadoutFromIds({ arms: 'steel-fist', body: 'steel-frame', rig: 'spotlight' }) })).toEqual(pilot);
+    Object.values(GIANTS).forEach((g) => expect(!!propFor(g), g.id).toBe(formFor(g) === null));
+    expect(propFor(GIANTS.cliffhanger!)).toBeNull();
+    expect(propFor(GIANTS['series-finale']!)).toBeNull();
   });
 
   it('lets the finale body pick the five-mech form', () => {
