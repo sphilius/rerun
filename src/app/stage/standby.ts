@@ -17,14 +17,49 @@ export function strikeGap(base: number, reach: number, extra = STRIKE_REACH): nu
   return reach > 0 ? Math.max(base, reach + extra) : base;
 }
 
-/** R35: half the mean floor span of a posed model's bounds: how far its body reaches from its middle, in metres. */
+/**
+ * How far a posed model's body reaches from its middle, in metres. R35 took half the mean floor span of the whole
+ * bounds, so a monster's outstretched arms, curled tail and puddle counted as body and heroes jabbed at the air
+ * from two metres out (R37). Now only the trunk counts: the model's points between `SLICE` of its height (hips to
+ * belly, below the arms), measured from their own middle, and the reach is the `REACH_RANK` share of them; a model
+ * with no points there falls back to the bounds.
+ */
 export function reachOf(model: THREE.Object3D): number {
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model, true);
   if (box.isEmpty()) return 0;
   const size = box.getSize(new THREE.Vector3());
-  return (size.x + size.z) / 4;
+  const lo = box.min.y + size.y * SLICE[0];
+  const hi = box.min.y + size.y * SLICE[1];
+  const pts: THREE.Vector3[] = [];
+  const p = new THREE.Vector3();
+  model.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || !o.visible) return;
+    const pos = o.geometry.getAttribute('position');
+    if (!pos) return;
+    const step = Math.max(1, Math.floor(pos.count / 4000));
+    for (let i = 0; i < pos.count; i += step) {
+      if (o instanceof THREE.SkinnedMesh) o.getVertexPosition(i, p);
+      else p.fromBufferAttribute(pos, i);
+      o.localToWorld(p);
+      if (p.y >= lo && p.y <= hi) pts.push(p.clone());
+    }
+  });
+  if (pts.length < 8) return (size.x + size.z) / 4;
+  const mid = (k: 'x' | 'z') => {
+    const v = pts.map((q) => q[k]).sort((a, b) => a - b);
+    return v[Math.floor(v.length / 2)]!;
+  };
+  const cx = mid('x');
+  const cz = mid('z');
+  const r = pts.map((q) => Math.hypot(q.x - cx, q.z - cz)).sort((a, b) => a - b);
+  return r[Math.min(r.length - 1, Math.floor(r.length * REACH_RANK))]!;
 }
+
+/** R37: the height band, as shares of a model's height, that counts as its trunk for `reachOf`. */
+export const SLICE: readonly [number, number] = [0.3, 0.55];
+/** R37: the share of the trunk's points inside the reach: most of the body, not the odd spike. */
+export const REACH_RANK = 0.85;
 
 let styled = false;
 

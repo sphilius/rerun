@@ -58,6 +58,25 @@ describe('R35 jam feedback: the limp-noodle blows', () => {
     expect(reachOf(wide)).toBeCloseTo((1.6 + 1.2) / 4);
     expect(reachOf(new THREE.Group())).toBe(0);
   });
+
+  it('R37: measures a monster\'s reach from its trunk, not its outstretched arms, tail or puddle', () => {
+    const monster = new THREE.Group();
+    monster.add(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 2.6, 24, 12)));
+    monster.children[0]!.position.y = 1.3;
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.25, 0.25, 12, 2, 2));
+    arm.position.set(1.4, 2.0, 0);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 2.4, 2, 2, 12));
+    tail.position.set(0, 0.1, -1.6);
+    const puddle = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.05, 32, 1));
+    puddle.position.y = 0.03;
+    monster.add(arm, tail, puddle);
+    const reach = reachOf(monster);
+    expect(reach).toBeGreaterThan(0.4);
+    expect(reach).toBeLessThan(0.55);
+    const box = new THREE.Box3().setFromObject(monster).getSize(new THREE.Vector3());
+    expect((box.x + box.z) / 4).toBeGreaterThan(1.3);
+    expect(strikeGap(0.95, reach)).toBeLessThan(1.05);
+  });
 });
 
 describe('R35 jam feedback: no placeholders on screen', () => {
