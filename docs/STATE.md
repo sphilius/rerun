@@ -566,3 +566,11 @@ From the jam host's playthrough (5 Dec) and the check of every giant fight on 6 
 | R36.1 | The 2006 prop robot is drawn as a model. While the Colossus has no form yet (`formFor` gives null: the Pilot and Previously On), the stage now loads the Colossus model (`propFor` in `src/app/view/mechs.ts`) in its own colours, the same bold red, green, cyan and pearl as in episodes 4 and 5, a head shorter than the real one (7.6 against 8.4), instead of the code-drawn pastel boxes. It moves with the suits' clips like the other forms, the mechs still fly in and lock together first, and the Garage's sword and lamp stay. A first take washed the colours to the prop's pastels; the owner turned that down (6 Dec: as bold and vibrant as the other colours in the game), so the model keeps its own materials. The fitted parts (steel fist, hook, bounce core) no longer show as shapes in those two episodes, as they already did not in episodes 3 to 5. The boxes remain only as the fallback when the model is missing or still loading. Tests: `propFor` in `tests/mechs.test.ts`. | Done |
 
 R36 result (2026-12-07): `npm run verify` green on `r36-prop-robot` (run in the cloud): 829 tests, 165 shipped files all logged, build 188 files, 41.05 MB (release build 182 files, 40.94 MB, no dev tools). Merged and published to GitHub Pages and itch.io on the owner's card ("Merge and publish R36 now", 2026-12-07). OpenGame stays held until the owner says so.
+
+## Batch R37: Marco's new voice (branch `r37-marco-voice`, cut from `main` at 8d60fcd, started 2026-12-07)
+
+The owner asked for a gruffer Marco with a light LA Latino accent (6 Dec) and picked the ElevenLabs library voice Pablo Marshal over three others and four Gemini voices (7 Dec, after hearing test lines).
+
+| Item | What | Status |
+|---|---|---|
+| R37.1 | All 23 of Marco's lines re-voiced in Pablo Marshal's voice (eleven_v4, one take each with a short direction tag; "Story of my life." is the take the owner downloaded). Each new take is gained to the loudness of the line it replaces, so the voice mix does not move, then encoded by `scripts/voice-import.mjs` as before. Same files and uses, so no code changes. | Done |
