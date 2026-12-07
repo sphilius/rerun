@@ -1,5 +1,5 @@
 import { IllegalInput, type Rules } from '../core';
-import { battleRules, legalInputs as battleInputs, type BattleInput } from '../battle';
+import { COLOURS, battleRules, initBattle, legalInputs as battleInputs, type BattleInput } from '../battle';
 import { giantInputs, giantRules, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
 import { reelCode } from './reel';
@@ -10,7 +10,7 @@ import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, Ph
  * an existing episode replay, once codes are out in the world (from the first
  * OpenGame upload in R3). The golden episode test fails first as a reminder.
  */
-export const EPISODE_VERSION = 6;
+export const EPISODE_VERSION = 7;
 
 const RETRY: RetryInput = { retry: true };
 const NEXT: NextInput = { next: true };
@@ -66,6 +66,7 @@ export function initEpisode(ep: EpisodeDef, seed: number): EpisodeState {
     seeds,
     battle: null,
     giant: null,
+    suited: [],
     banked: 0,
     phaseScores: [],
     retries: 0,
@@ -85,7 +86,7 @@ export const phaseOf = (ep: EpisodeDef, state: EpisodeState): PhaseDef => ep.pha
 function startPhase(ep: EpisodeDef, s: EpisodeState): void {
   const phase = phaseOf(ep, s);
   const seed = attemptSeed(s.seeds[s.phase]!, s.attempt);
-  s.battle = phase.kind === 'battle' ? battleRules(phase.fight).init(seed) : null;
+  s.battle = phase.kind === 'battle' ? initBattle(phase.fight, seed, s.suited) : null;
   s.giant = phase.kind === 'giant' ? giantRules(phase.giant).init(seed) : null;
 }
 
@@ -129,6 +130,7 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
   const s: EpisodeState = {
     ...prev,
     seeds: [...prev.seeds],
+    suited: [...prev.suited],
     phaseScores: [...prev.phaseScores],
     report: {
       ...prev.report,
@@ -138,6 +140,9 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
   };
   if (isNext(input)) {
     if (!awaitingNext(s)) throw new IllegalInput('nothing to go on from');
+    // R33: whoever ends a won fight in a suit keeps it on for the next one. A hero who sat this fight out keeps what they had.
+    const fought = s.battle;
+    if (fought) s.suited = COLOURS.filter((c) => (fought.heroes.some((h) => h.colour === c) ? fought.heroes.some((h) => h.colour === c && h.morphed && !h.down) : s.suited.includes(c)));
     s.phase += 1;
     s.attempt = 0;
     startPhase(ep, s);
