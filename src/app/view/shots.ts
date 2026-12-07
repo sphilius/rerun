@@ -76,8 +76,12 @@ export const setLook = (art: string): SetLook => SET_LOOKS[art] ?? look('void', 
 /** The heroes' speaker ids, by colour index (as in CAST). */
 export const HERO_SPEAKERS: readonly SpeakerId[] = ['dex', 'priya', 'sunny', 'theo', 'bea'];
 
-/** Who never stands on the set: the narration, the voice over the PA. */
-const OFFSTAGE: ReadonlySet<SpeakerId> = new Set(['caption', 'announcer', 'director']);
+/**
+ * Who never stands on the set: the narration, the voice over the PA, and (R35) the episode's guest, who has no
+ * model of their own and read as a capsule with a smiley face; their lines are heard over the shot of whoever
+ * they speak to.
+ */
+const OFFSTAGE: ReadonlySet<SpeakerId> = new Set(['caption', 'announcer', 'director', 'guest']);
 
 /** The monster each episode's `monster` speaker is, as a model id. */
 export const EPISODE_MONSTER: Record<string, string> = {

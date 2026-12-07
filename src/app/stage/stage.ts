@@ -7,7 +7,8 @@ import { GRID_H, GRID_W, TILES } from '../../sim/battle/grid';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
-import { act, actTimed, firstMesh, modelCopy, stepWalks } from './models';
+import { act, actTimed, firstMesh, modelCopy, modelReady, setDowned, stepWalks } from './models';
+import { CURTAIN_MAX_MS, FALL_MS, MS_PER_METRE, ensureStandbyStyles, reachOf, runInEase, runInMs, strikeGap } from './standby';
 import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
@@ -95,6 +96,13 @@ export class Stage {
   private lastDraw = -1;
   /** R14: until when the stage holds still for a blow's hit-stop. */
   private freezeUntil = 0;
+  /** R35: the model loads a fight's opening needs, gathered while it is set up; null outside the setup. */
+  private gather: Promise<unknown>[] | null = null;
+  /** R35: the "Stand by" card over the canvas while a fight's cast loads, and which setup it belongs to. */
+  private curtain: HTMLDivElement | null = null;
+  private castGen = 0;
+  /** R35: how far the monster's posed body reaches from its middle, so a blow stops at its skin instead of inside it. */
+  private monsterReach = 0;
   private mode: 'battle' | 'giant' | 'none' = 'none';
   /** Animation speed: 1 normal, higher while the player holds the fast-forward key. */
   speed = 1;
@@ -405,6 +413,7 @@ export class Stage {
     this.clear();
     this.renderer.dispose();
     this.renderer.domElement.remove();
+    this.curtain?.remove();
   }
 
   private resize(): void {
@@ -416,6 +425,9 @@ export class Stage {
   }
 
   private clear(): void {
+    this.castGen += 1;
+    this.gather = null;
+    this.liftCurtain();
     this.tweens = [];
     this.occluders = [];
     this.camBusy = 0;
@@ -466,6 +478,7 @@ export class Stage {
     const set = fight.set ? SETS[fight.set] : undefined;
     if (set && state.monster.tile !== undefined) return this.setBoard(fight, set, state);
     this.clear();
+    this.beginCast();
     this.mode = 'battle';
     this.camera.position.set(0, 2.8, 9.5);
     this.camera.lookAt(0, 1.1, 0);
@@ -481,11 +494,13 @@ export class Stage {
     if (state.monster.id === 'extras') this.buildExtras();
     else this.buildMonster(1.15, state.monster.id);
     this.syncBattle(state);
+    this.endCast();
   }
 
   /** R8.8: a grid fight: the set's board from above and behind the heroes, everyone on their tile. */
   private setBoard(fight: FightDef, set: StageSet, state: BattleState): void {
     this.clear();
+    this.beginCast();
     this.mode = 'battle';
     const dressed = dressBattle(this.world, set.id);
     this.occluders = this.world.children.map((obj) => ({ obj, box: new THREE.Box3().setFromObject(obj) })).filter((o) => !o.box.isEmpty());
@@ -512,6 +527,7 @@ export class Stage {
     this.shards = (state.shards ?? []).map((sh) => this.buildShard(sh.tile));
     this.trapped = (state.trapped ?? []).map((t, k) => this.buildTrapped(t.tile, k));
     this.syncBattle(state);
+    this.endCast();
   }
 
   /** R18.3: a trapped bystander, crouched on their tile inside a pulsing gold ring, so it reads as someone to reach. */
@@ -557,7 +573,7 @@ export class Stage {
       m.position.copy(spots[i] ?? new THREE.Vector3()).setY(0.42);
       group.add(m);
       bodies.set(id, m);
-      void modelCopy('model:extra', 1.05).then((model) => {
+      void this.track('model:extra', modelCopy('model:extra', 1.05)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
         model.position.set(0, -0.42, 0);
         (m.material as THREE.Material).visible = false;
@@ -664,8 +680,10 @@ export class Stage {
       rig.head.material.color.set(h.morphed ? hex : new THREE.Color(0xe0b8a0));
       rig.visor.visible = h.morphed;
       rig.sash.visible = !h.morphed;
-      rig.group.rotation.z = h.down ? Math.PI / 2 : 0;
-      rig.group.position.y = rig.home.y + (h.down ? 0.35 : 0);
+      // R35: a body with a fall lies on the floor in it; only a stand-in without one is tipped over.
+      const tipped = h.down && !setDowned(rig.group, h.down);
+      rig.group.rotation.z = tipped ? Math.PI / 2 : 0;
+      rig.group.position.y = rig.home.y + (tipped ? 0.35 : 0);
       rig.group.scale.setScalar(h.acted && !h.down ? 0.94 : 1);
       rig.colour = h.suit ?? c;
       rig.morphed = h.morphed;
@@ -703,7 +721,7 @@ export class Stage {
         const m = rig.bodies.get(b.id);
         if (!m) continue;
         m.visible = b.fate !== 'destroyed';
-        m.rotation.z = b.fate === 'downed' ? Math.PI / 2 : 0;
+        m.rotation.z = b.fate === 'downed' && !setDowned(m, true) ? Math.PI / 2 : 0;
         m.position.y = b.fate === 'downed' ? 0.2 : 0.42;
         if (b.fate === 'destroyed') ashFor(rig.group, m).scale.setScalar(1);
       }
@@ -752,6 +770,58 @@ export class Stage {
     this.world.add(monitor);
   }
 
+  /** R35: notes a load the opening of the fight being set up waits for. */
+  private track<T>(use: string, p: Promise<T>): Promise<T> {
+    if (!modelReady(use)) this.gather?.push(p);
+    return p;
+  }
+
+  /** R35: starts gathering the loads of a fight's opening cast. */
+  private beginCast(): void {
+    this.gather = [];
+    this.monsterReach = 0;
+  }
+
+  /**
+   * R35 (jam feedback: capsule heroes and a purple blob for the first seconds of a fight): the board stays behind a
+   * "Stand by" card until every model the opening shows has loaded, or CURTAIN_MAX_MS has passed, so a player never
+   * sees the code-drawn stand-ins; a missing or broken file still leaves its stand-in in place once the card lifts.
+   */
+  private endCast(): void {
+    const loads = this.gather ?? [];
+    this.gather = null;
+    const gen = ++this.castGen;
+    if (!loads.length) return this.liftCurtain();
+    this.dropCurtain();
+    const timeout = new Promise<void>((r) => setTimeout(r, CURTAIN_MAX_MS));
+    void Promise.race([Promise.allSettled(loads), timeout]).then(() => {
+      if (gen === this.castGen) this.liftCurtain();
+    });
+  }
+
+  /** R35: whether the "Stand by" card is up (for tests and the capture tools). */
+  get standingBy(): boolean {
+    return !!this.curtain && !this.curtain.classList.contains('rr-standby-off');
+  }
+
+  private dropCurtain(): void {
+    if (typeof document === 'undefined') return;
+    if (!this.curtain) {
+      ensureStandbyStyles();
+      const el = document.createElement('div');
+      el.className = 'rr-standby';
+      el.setAttribute('role', 'status');
+      el.innerHTML = '<div class="rr-standby-bars"></div><div class="rr-standby-word">Stand by</div><div class="rr-standby-sub">Places, everyone</div>';
+      this.renderer.domElement.after(el);
+      this.curtain = el;
+    }
+    this.curtain.classList.remove('rr-standby-off');
+  }
+
+  private liftCurtain(): void {
+    this.curtain?.classList.add('rr-standby-off');
+  }
+
   private buildHero(c: number, home: THREE.Vector3): HeroRig {
     const group = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.8, 6, 12), new THREE.MeshStandardMaterial({ color: STREET, roughness: 0.6 }));
@@ -777,7 +847,7 @@ export class Stage {
   /** R16: the hero's own street clothes (a Meshy model moving with their suit's clips), in place of the capsule out of the suit. */
   private dressStreet(rig: HeroRig): void {
     const colour = COLOURS[rig.colour];
-    void modelCopy(`model:civ-${colour}`, 1.8).then((m) => {
+    void this.track(`model:civ-${colour}`, modelCopy(`model:civ-${colour}`, 1.8)).then((m) => {
       if (!m || !this.heroes.includes(rig)) return;
       m.rotation.y = 0.65;
       m.visible = false;
@@ -790,7 +860,7 @@ export class Stage {
   /** R7.16: puts the hero in the Meshy suit of `colour` (null: street clothes), loading it the first time. */
   private dressSuit(rig: HeroRig, colour: number | null): void {
     if (!wear(rig.wardrobe, colour) || colour === null) return;
-    void modelCopy(`model:hero-${COLOURS[colour]}`, 1.85).then((m) => {
+    void this.track(`model:hero-${COLOURS[colour]}`, modelCopy(`model:hero-${COLOURS[colour]}`, 1.85)).then((m) => {
       if (!m || !this.heroes.includes(rig)) return;
       m.rotation.y = 0.65;
       m.visible = false;
@@ -829,7 +899,7 @@ export class Stage {
     this.world.add(group);
     this.monster = group;
     this.monsterBody = body;
-    void this.dressMonster(group, id, size * 2.4);
+    void this.track(`model:${id}`, this.dressMonster(group, id, size * 2.4));
   }
 
   /**
@@ -869,7 +939,7 @@ export class Stage {
     this.monster = group;
     this.monsterBody = chest;
     // R16: his Meshy model, moving with the monsters' clips; the primitives stay as the stand-in.
-    void this.dressMonster(group, 'achrom', size * 2.8);
+    void this.track('model:achrom', this.dressMonster(group, 'achrom', size * 2.8));
   }
 
   /** R7.6: swaps the code-drawn monster for its Meshy model once it loads, if the fight is still on. */
@@ -880,6 +950,7 @@ export class Stage {
     group.add(model);
     const body = firstMesh(model);
     if (body) this.monsterBody = body;
+    this.monsterReach = reachOf(model);
   }
 
   private buildExtras(): void {
@@ -895,7 +966,7 @@ export class Stage {
     this.world.add(group);
     this.monster = group;
     this.monsterBody = this.extras[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
-    void this.dressExtras(group);
+    void this.track('model:extra', this.dressExtras(group));
   }
 
   /** R7.6: each Greyling becomes the Meshy foot soldier, keeping the capsule as the thing the HP bar hides. */
@@ -1223,7 +1294,7 @@ export class Stage {
     const r0 = obj.rotation.y;
     const r1 = from.distanceToSquared(to) > 1e-4 ? lookAngle(from, to) - (this.heroes.some((r) => r?.group === obj) ? 0.62 : 0) : r0;
     const turn = shortestTurn(r0, r1);
-    const len = Math.max(ms, Math.min(900, Math.hypot(to.x - from.x, to.z - from.z) * 380));
+    const len = Math.max(ms, Math.min(1100, Math.hypot(to.x - from.x, to.z - from.z) * MS_PER_METRE));
     return this.tween(len, (k) => {
       obj.rotation.y = r0 + turn * ease(Math.min(1, k * 4));
       const e = ease(k);
@@ -1444,7 +1515,7 @@ export class Stage {
       case 'hero-strike': {
         const rig = hero(cue.hero);
         if (!rig || !this.monster) return;
-        const to = this.board ? approach(rig.group.position, this.monster.position, 0.95) : this.monster.position.clone().add(new THREE.Vector3(-1.3, 0, 0.3));
+        const to = this.board ? approach(rig.group.position, this.monster.position, strikeGap(0.95, this.monsterReach)) : this.monster.position.clone().add(new THREE.Vector3(-1.3, 0, 0.3));
         const contact = (actTimed(rig.group, 'attack', 0.75) ?? 0.22) * 1000;
         await this.strike(rig.group, to, contact, () => {
           this.hitStop();
@@ -1547,7 +1618,7 @@ export class Stage {
       case 'monster-hit': {
         const rig = hero(cue.target);
         if (!rig || !this.monster) return;
-        const to = this.board ? approach(this.monster.position, rig.group.position, 1.1) : rig.group.position.clone().add(new THREE.Vector3(1.4, 0, 0));
+        const to = this.board ? approach(this.monster.position, rig.group.position, strikeGap(1.1, this.monsterReach)) : rig.group.position.clone().add(new THREE.Vector3(1.4, 0, 0));
         const contact = (actTimed(this.monster, 'attack', 0.9) ?? 0.23) * 1000;
         await this.strike(this.monster, to, contact, () => {
           this.hitStop();
@@ -1572,7 +1643,8 @@ export class Stage {
       case 'hero-down': {
         const rig = hero(cue.hero);
         if (!rig) return;
-        await this.tween(400, (k) => (rig.group.rotation.z = (k * Math.PI) / 2));
+        if (setDowned(rig.group, true)) await this.wait(FALL_MS);
+        else await this.tween(400, (k) => (rig.group.rotation.z = (k * Math.PI) / 2));
         return;
       }
       case 'arrive': {
@@ -1581,7 +1653,15 @@ export class Stage {
         rig.group.visible = true;
         const home = rig.home.clone();
         const start = home.clone().add(this.board ? new THREE.Vector3(0, 0, 6) : new THREE.Vector3(-8, 0, 0));
-        await this.tween(700, (k) => rig.group.position.lerpVectors(start, home, 1 - (1 - k) * (1 - k)));
+        // R35 (jam feedback: Ingrid slid onto the board): she runs in facing where she goes, at a pace her feet keep, and turns to the fight as she arrives.
+        const face = rig.group.rotation.y;
+        const run = lookAngle(start, home) - 0.62;
+        const turn = shortestTurn(run, face);
+        const ms = runInMs(start.distanceTo(home));
+        await this.tween(ms, (k) => {
+          rig.group.position.lerpVectors(start, home, runInEase(k));
+          rig.group.rotation.y = run + turn * Math.max(0, (k - 0.75) / 0.25);
+        });
         return;
       }
       case 'monster-heal': {
@@ -1671,7 +1751,7 @@ export class Stage {
           const rig = hero(cue.hero);
           if (rig) {
             const contact = (actTimed(rig.group, 'attack', 0.7) ?? 0.2) * 1000;
-            await this.strike(rig.group, approach(rig.group.position, this.monster.position, 1.6), contact, () => undefined);
+            await this.strike(rig.group, approach(rig.group.position, this.monster.position, strikeGap(1.6, this.monsterReach + 0.5)), contact, () => undefined);
           }
           this.float(this.monsterTop(), 'MISS', '#c8c8d0');
         }
@@ -1683,7 +1763,7 @@ export class Stage {
         const rig = hero(cue.hero);
         if (!rig || !this.monster) return;
         const contact = (actTimed(rig.group, 'attack', 0.6) ?? 0.18) * 1000;
-        await this.strike(rig.group, approach(rig.group.position, this.monster.position, 1.0), contact, () => {
+        await this.strike(rig.group, approach(rig.group.position, this.monster.position, strikeGap(1.0, this.monsterReach)), contact, () => {
           this.hitStop(50);
           void this.shake(this.monster!, 240, rig.group.position);
           this.float(this.monsterTop(), `TEAM -${cue.dmg}`, HERO_HEX[cue.hero]!);
@@ -1709,8 +1789,9 @@ export class Stage {
         const body = q.bodies.get(cue.body);
         if (body) {
           body.visible = cue.fate !== 'destroyed';
-          body.rotation.z = cue.fate === 'downed' ? Math.PI / 2 : 0;
-          body.position.y = cue.fate === 'downed' ? 0.2 : 0.42;
+          const tipped = cue.fate === 'downed' && !setDowned(body, true);
+          body.rotation.z = tipped ? Math.PI / 2 : 0;
+          body.position.y = tipped ? 0.2 : 0.42;
           // R8.16: a Greyling finished for the cameras crumbles to ash and a 2006 ticket stub.
           if (cue.fate === 'destroyed') void this.tween(500, (k) => ashFor(q.group, body).scale.setScalar(Math.max(0.05, k)));
         }

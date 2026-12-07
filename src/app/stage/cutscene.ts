@@ -3,6 +3,7 @@ import { COLOURS } from '../../sim/battle';
 import { HERO_HEX } from '../battleText';
 import { hasAsset } from '../assets/assets';
 import type { Scene, SpeakerId } from '../../story/types';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { act, modelCopy, stepWalks } from './models';
 import { backdrop, floorOf, halo, lightCone, skyline, streetlamp, tower, type Surface } from './dressing';
 import { EPISODE_MONSTER, HERO_SPEAKERS, between, castOf, drifted, marksOf, setLook, shotsOf, type Camera, type Mark, type Shot } from '../view/shots';
@@ -71,6 +72,7 @@ export class CutsceneStage {
     this.marks = marksOf(castOf(scene));
     this.shots = shotsOf(scene);
     this.marks.forEach((m) => this.place(m, suited, episode));
+    void this.seatAudience();
     this.from = null;
     this.to = null;
     this.shot = null;
@@ -160,22 +162,60 @@ export class CutsceneStage {
     requestAnimationFrame(step);
   }
 
+  /**
+   * R35 (jam feedback: the bleachers read as placeholder capsules): the grey audience is the Greylings' own model,
+   * one copy posed once and shared seat to seat, every one of them perfectly still. The simple shapes stay only
+   * when there is no model or it fails to load.
+   */
+  private async seatAudience(): Promise<void> {
+    const seats = this.world.children.filter((o) => o.userData.seat);
+    if (!seats.length || !hasAsset(AUDIENCE_MODEL)) return;
+    const gen = this.generation;
+    const shapes = this.world.children.filter((o) => o.userData.audience);
+    shapes.forEach((o) => (o.visible = false));
+    const first = await modelCopy(AUDIENCE_MODEL, AUDIENCE_HEIGHT);
+    if (gen !== this.generation) return;
+    if (!first) {
+      shapes.forEach((o) => (o.visible = true));
+      return;
+    }
+    delete first.userData.rig;
+    seats.forEach((seat, i) => {
+      const [x, y, z] = seat.userData.seat as [number, number, number];
+      const body = i === 0 ? first : (cloneSkinned(first) as THREE.Group);
+      body.position.set(x, y, z);
+      body.rotation.y = ((i * 7) % 5 - 2) * 0.04;
+      this.world.add(body);
+    });
+  }
+
   private place(m: Mark, suited: boolean, episode: string): void {
     const fig = new THREE.Group();
     fig.position.set(m.x, 0, m.z);
     fig.rotation.y = m.face;
-    const stand = puppetFor(m.who);
-    fig.add(stand);
-    fig.userData.body = stand;
     this.world.add(fig);
     this.figures.set(m.who, fig);
     const use = modelFor(m.who, suited, episode);
-    if (!use) return;
+    // R35 (jam feedback): a speaker with a model waits for it, unseen, instead of standing in as a capsule; the
+    // code-drawn stand-in shows only when there is no model, the model fails, or it is still loading after STAND_IN_MS.
+    let stand: THREE.Group | null = null;
+    const standIn = () => {
+      if (stand || !fig.parent) return;
+      stand = puppetFor(m.who);
+      fig.add(stand);
+      fig.userData.body = stand;
+    };
+    if (!use) return standIn();
     const gen = this.generation;
+    const late = setTimeout(() => gen === this.generation && standIn(), STAND_IN_MS);
     void modelCopy(use.id, use.height).then((model) => {
-      if (!model || gen !== this.generation || !fig.parent) return;
-      fig.remove(stand);
-      dispose(stand);
+      clearTimeout(late);
+      if (gen !== this.generation || !fig.parent) return;
+      if (!model) return standIn();
+      if (stand) {
+        fig.remove(stand);
+        dispose(stand);
+      }
       fig.add(model);
       fig.userData.body = model;
     });
@@ -198,6 +238,13 @@ export class CutsceneStage {
     });
   }
 }
+
+/** R35: the bleachers' audience model and how tall each figure stands on its row. */
+export const AUDIENCE_MODEL = 'model:extra';
+export const AUDIENCE_HEIGHT = 1.25;
+
+/** R35: how long a speaker's model may take before the code-drawn stand-in shows in its place. */
+export const STAND_IN_MS = 4000;
 
 let shared: CutsceneStage | null | undefined;
 
@@ -323,8 +370,10 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
         const z = -3 - r * 0.9;
         const g = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.35, 4, 8), mat(0x8a8e96));
         g.position.set(x, y + 0.38, z);
+        g.userData.seat = [x, y, z];
+        g.userData.audience = true;
         world.add(g);
-        ball(0.17, 0xe8e2d6, x, y + 0.86, z);
+        ball(0.17, 0xe8e2d6, x, y + 0.86, z).userData.audience = true;
       }
       break;
     case 'park':
