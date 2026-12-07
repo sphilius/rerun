@@ -163,7 +163,7 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
       o.material = Array.isArray(o.material) ? o.material.map((m: THREE.Material) => m.clone()) : (o.material as THREE.Material).clone();
     }
   });
-  const rig = clips.length ? puppetOf(copy, clips, { idles: idlesFor(use), seed: (IDLE_OF[use] ?? seedOf(use)) + n * 7 }) : null;
+  const rig = clips.length ? puppetOf(copy, clips, { idles: idlesFor(use), seed: (IDLE_OF[use] ?? seedOf(use)) + n * 7, stride: STRIDE_PER_HEIGHT * height }) : null;
   copy.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(copy, true);
   const size = box.getSize(new THREE.Vector3());
@@ -332,6 +332,10 @@ export interface Puppet {
   playing: THREE.AnimationAction | null;
   /** R22: this copy's own number: which idle it keeps, and where its turns start. */
   seed: number;
+  /** R35: metres a second the walk covers at rate 1 for this body (0: unknown, walk at WALK_RATE). */
+  stride: number;
+  /** R35: the body's facing last step, to see it turn on the spot. */
+  yaw: number | null;
 }
 
 /**
@@ -392,7 +396,7 @@ export const ATTACK_BLEND = 0.08;
  * from `idles` by its `seed`, starts it part way through and breathes at its own pace, so bodies side by
  * side never move in step.
  */
-export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationClip[], opts: { idles?: readonly string[]; seed?: number } = {}): Puppet {
+export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationClip[], opts: { idles?: readonly string[]; seed?: number; stride?: number } = {}): Puppet {
   const mixer = new THREE.AnimationMixer(copy);
   const seed = opts.seed ?? 0;
   const pool: Puppet['pool'] = {};
@@ -411,7 +415,7 @@ export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationCl
     const list = pool[m]!;
     actions[m] = list[m === 'idle' ? seed % list.length : 0];
   });
-  const p: Puppet = { mixer, actions, current: null, once: null, until: 0, last: null, count: 0, pool, playing: null, seed };
+  const p: Puppet = { mixer, actions, current: null, once: null, until: 0, last: null, count: 0, pool, playing: null, seed, stride: opts.stride ?? 0, yaw: null };
   if (actions.idle) {
     show(p, 'idle', idleRate(seed), (seed % 97) / 97 * actions.idle.getClip().duration, 0);
   } else show(p, 'walk', 1, 0, 0);
@@ -494,20 +498,31 @@ export function actTimed(root: THREE.Object3D, move: Move, seconds: number, name
  */
 export function stepWalks(root: THREE.Object3D, dt: number): void {
   const at = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
   root.traverse((o) => {
     const p = o.userData.rig as Puppet | undefined;
     if (!p) return;
     o.getWorldPosition(at);
+    o.getWorldQuaternion(q);
+    const yaw = new THREE.Euler().setFromQuaternion(q, 'YXZ').y;
     const moved = p.last ? Math.hypot(at.x - p.last.x, at.z - p.last.z) : 0;
+    const turned = p.yaw === null ? 0 : Math.abs(Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw)));
     p.last = (p.last ?? new THREE.Vector3()).copy(at);
+    p.yaw = yaw;
     if (p.once) {
       const a = p.actions[p.once]!;
       p.mixer.update(dt);
       if (a.time < Math.min(p.until, a.getClip().duration) - 1e-3) return;
       p.once = null;
     }
-    if (moved > 0.001) {
-      if (p.current !== 'walk') show(p, 'walk', WALK_RATE);
+    // A snap of the facing (a set-up, a cut) is not a turn: only a turn spread over frames steps round.
+    const turning = dt > 0 && turned < 0.5 && turned / dt > TURN_STEP_SPEED;
+    if (moved > 0.001 || turning) {
+      o.getWorldScale(scale);
+      const rate = walkRate(dt > 0 ? moved / dt : 0, p.stride * scale.x, turning);
+      if (p.current !== 'walk') show(p, 'walk', rate);
+      else p.actions.walk!.timeScale = rate;
       p.mixer.update(dt);
     } else if (p.actions.idle) {
       if (p.current !== 'idle') show(p, 'idle', idleRate(p.seed));
@@ -518,6 +533,30 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
     }
   });
 }
+
+/**
+ * R35 (jam feedback: bodies glided across the board): the walk's pace for a body moving `speed` metres a second
+ * whose walk covers `stride` metres a second at rate 1, so the feet keep up with the floor instead of skating;
+ * a body turning on the spot takes slow steps (TURN_RATE). With no stride known, the old brisk WALK_RATE.
+ */
+export function walkRate(speed: number, stride: number, turning = false): number {
+  if (stride <= 0) return WALK_RATE;
+  const pace = speed / stride;
+  if (turning && pace < TURN_RATE) return TURN_RATE;
+  return Math.min(WALK_RATE_RANGE[1], Math.max(WALK_RATE_RANGE[0], pace));
+}
+
+/** R35: how fast a walk may be played to keep up with its body, slowest to fastest. */
+export const WALK_RATE_RANGE: readonly [number, number] = [0.7, 2.6];
+
+/** R35: the walk's pace while a body turns on the spot: small steps round. */
+export const TURN_RATE = 0.9;
+
+/** R35: radians a second of turning on the spot that make a body step round instead of spinning on planted feet. */
+export const TURN_STEP_SPEED = 1.2;
+
+/** R35: metres a second the shipped walk covers at rate 1, per metre of body height (the bake-off's `Walking`: 1.28 m/s on 1.8 m). */
+export const STRIDE_PER_HEIGHT = 1.28 / 1.8;
 
 /** Walk cycles a second of moving: brisk, so a lunge reads as steps. */
 export const WALK_RATE = 1.6;

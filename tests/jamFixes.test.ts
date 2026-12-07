@@ -4,8 +4,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { describe, expect, it } from 'vitest';
 import { ASSET_INDEX } from '../src/app/assets/index.gen';
-import { ATTACK_BLEND, BLEND, POOLS, SLICES, modelReady } from '../src/app/stage/models';
-import { CURTAIN_MAX_MS, STRIKE_REACH, reachOf, strikeGap } from '../src/app/stage/standby';
+import { ATTACK_BLEND, BLEND, POOLS, SLICES, STRIDE_PER_HEIGHT, TURN_RATE, WALK_RATE, WALK_RATE_RANGE, clipsFor, modelReady, puppetOf, stepWalks, walkRate, type Puppet } from '../src/app/stage/models';
+import { CURTAIN_MAX_MS, MS_PER_METRE, RUN_IN_SPEED, STRIKE_REACH, reachOf, runInEase, runInMs, strikeGap } from '../src/app/stage/standby';
 import { castOf } from '../src/app/view/shots';
 import { OPENING_ASSETS } from '../src/app/view/prefetch';
 import { playableScript } from '../src/story';
@@ -81,5 +81,54 @@ describe('R35 jam feedback: no placeholders on screen', () => {
     const threat = pilot.scenes.find((s) => s.id === 'threat')!;
     expect(threat.lines.some((l) => l.who === 'guest')).toBe(true);
     expect(castOf(threat)).toEqual(['dex']);
+  });
+});
+
+/** A one-bone body with a walk, an idle and a fall, each a second long. */
+function body(): THREE.Group {
+  const root = new THREE.Group();
+  const hips = new THREE.Bone();
+  hips.name = 'Hips';
+  root.add(hips);
+  const clips = ['Walking', 'Idle', 'Knock_Down'].map((n) => new THREE.AnimationClip(n, 1, [new THREE.VectorKeyframeTrack('Hips.position', [0, 1], [0, 1, 0, 0, n === 'Knock_Down' ? 0.1 : 1, 0])]));
+  const g = new THREE.Group();
+  g.add(root);
+  g.userData.rig = puppetOf(root, clips, { idles: ['Idle'], stride: STRIDE_PER_HEIGHT * 1.8 });
+  return g;
+}
+
+describe('R35 jam feedback: no gliding', () => {
+  it('plays the walk at the pace the body moves, inside its range, with slow steps for a turn on the spot', () => {
+    const stride = STRIDE_PER_HEIGHT * 1.8;
+    expect(walkRate(stride, stride)).toBeCloseTo(1);
+    expect(walkRate(2 * stride, stride)).toBeCloseTo(2);
+    expect(walkRate(100, stride)).toBe(WALK_RATE_RANGE[1]);
+    expect(walkRate(0.01, stride)).toBe(WALK_RATE_RANGE[0]);
+    expect(walkRate(0, stride, true)).toBe(TURN_RATE);
+    expect(walkRate(1, 0)).toBe(WALK_RATE);
+  });
+
+  it('walks a tile at a pace the feet can keep, and runs in at a run, not a slide', () => {
+    expect(1000 / MS_PER_METRE / (STRIDE_PER_HEIGHT * 1.85)).toBeLessThanOrEqual(WALK_RATE_RANGE[1]);
+    expect(runInMs(6)).toBeGreaterThan(1500);
+    expect(6 / (runInMs(6) / 1000)).toBeCloseTo(RUN_IN_SPEED, 1);
+    expect(runInEase(0)).toBe(0);
+    expect(runInEase(1)).toBeCloseTo(1);
+    for (let k = 0; k < 1; k += 0.05) expect(runInEase(k + 0.05)).toBeGreaterThanOrEqual(runInEase(k));
+  });
+
+  it('steps a body round when it turns on the spot over several frames, but not on a snap of its facing', () => {
+    const g = body();
+    const p = g.userData.rig as Puppet;
+    stepWalks(g, 1 / 60);
+    expect(p.current).toBe('idle');
+    g.rotation.y = 1.4;
+    stepWalks(g, 1 / 60);
+    expect(p.current).toBe('idle');
+    for (let i = 0; i < 5; i++) {
+      g.rotation.y += 0.06;
+      stepWalks(g, 1 / 60);
+    }
+    expect(p.current).toBe('walk');
   });
 });

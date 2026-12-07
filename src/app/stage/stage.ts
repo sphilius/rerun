@@ -8,7 +8,7 @@ import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { act, actTimed, firstMesh, modelCopy, modelReady, stepWalks } from './models';
-import { CURTAIN_MAX_MS, ensureStandbyStyles, reachOf, strikeGap } from './standby';
+import { CURTAIN_MAX_MS, MS_PER_METRE, ensureStandbyStyles, reachOf, runInEase, runInMs, strikeGap } from './standby';
 import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
@@ -1292,7 +1292,7 @@ export class Stage {
     const r0 = obj.rotation.y;
     const r1 = from.distanceToSquared(to) > 1e-4 ? lookAngle(from, to) - (this.heroes.some((r) => r?.group === obj) ? 0.62 : 0) : r0;
     const turn = shortestTurn(r0, r1);
-    const len = Math.max(ms, Math.min(900, Math.hypot(to.x - from.x, to.z - from.z) * 380));
+    const len = Math.max(ms, Math.min(1100, Math.hypot(to.x - from.x, to.z - from.z) * MS_PER_METRE));
     return this.tween(len, (k) => {
       obj.rotation.y = r0 + turn * ease(Math.min(1, k * 4));
       const e = ease(k);
@@ -1650,7 +1650,15 @@ export class Stage {
         rig.group.visible = true;
         const home = rig.home.clone();
         const start = home.clone().add(this.board ? new THREE.Vector3(0, 0, 6) : new THREE.Vector3(-8, 0, 0));
-        await this.tween(700, (k) => rig.group.position.lerpVectors(start, home, 1 - (1 - k) * (1 - k)));
+        // R35 (jam feedback: Ingrid slid onto the board): she runs in facing where she goes, at a pace her feet keep, and turns to the fight as she arrives.
+        const face = rig.group.rotation.y;
+        const run = lookAngle(start, home) - 0.62;
+        const turn = shortestTurn(run, face);
+        const ms = runInMs(start.distanceTo(home));
+        await this.tween(ms, (k) => {
+          rig.group.position.lerpVectors(start, home, runInEase(k));
+          rig.group.rotation.y = run + turn * Math.max(0, (k - 0.75) / 0.25);
+        });
         return;
       }
       case 'monster-heal': {

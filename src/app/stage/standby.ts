@@ -44,3 +44,22 @@ export function ensureStandbyStyles(): void {
 `;
   document.head.appendChild(style);
 }
+
+/** R35: a tile-to-tile walk's time per metre: about 2.1 m/s, a pace the walk clip keeps without skating (was 380). */
+export const MS_PER_METRE = 480;
+
+/** R35: a hero running in from off the board, metres a second. */
+export const RUN_IN_SPEED = 3.4;
+
+/** R35: how long a run-in of `metres` takes (it was 700 ms whatever the distance: 8.6 m/s, a slide). */
+export function runInMs(metres: number): number {
+  return Math.round(Math.max(600, (metres / RUN_IN_SPEED) * 1000));
+}
+
+/** R35: a run-in's progress: an even run that slows only over its last fifth, so the feet keep pace until the stop. */
+export function runInEase(k: number): number {
+  const c = Math.min(1, Math.max(0, k));
+  if (c <= 0.8) return c * (0.9 / 0.8);
+  const t = (c - 0.8) / 0.2;
+  return 0.9 + 0.1 * (1 - (1 - t) * (1 - t));
+}
