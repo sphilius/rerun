@@ -54,6 +54,23 @@ export function formFor(def: Pick<GiantDef, 'id' | 'fitted' | 'form' | 'forms'>)
   return body === 'steel-frame' ? 'model:combo-b-guardian' : body === 'bounce-core' ? 'model:combo-c-skyform' : 'model:combo-a-colossus';
 }
 
+/** R36: the 2006 prop as a model: which one and how tall. */
+export interface Prop {
+  model: string;
+  height: number;
+}
+
+/**
+ * R36: while the Colossus is still the 2006 prop (formFor gives null: the
+ * Pilot and Previously On), it is drawn as the Colossus model in its own bold
+ * colours, a head shorter than the real one (7.6 against 8.4), instead of
+ * the code-drawn boxes. Owner, 6 Dec: no pastels, as bold and vibrant as the
+ * rest of the game. Null when a real form stands there.
+ */
+export function propFor(def: Pick<GiantDef, 'id' | 'fitted' | 'form' | 'forms'>): Prop | null {
+  return formFor(def) ? null : { model: FORM_MODELS.colossus, height: 7.6 };
+}
+
 /** R10: the mechs that fly in and lock together: the form's own (a mech's index is its pilot's colour), else the crew so far. */
 export function dockingMechs(def: Pick<GiantDef, 'id' | 'form' | 'forms'>): Mech[] {
   const k = shownForm(def);
