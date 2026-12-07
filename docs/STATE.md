@@ -575,4 +575,4 @@ The owner asked for a gruffer Marco with a light LA Latino accent (6 Dec) and pi
 |---|---|---|
 | R37.1 | All 23 of Marco's lines re-voiced in Pablo Marshal's voice (eleven_v4, one take each with a short direction tag; "Story of my life." is the take the owner downloaded). Each new take is gained to the loudness of the line it replaces, so the voice mix does not move, then encoded by `scripts/voice-import.mjs` as before. Same files and uses, so no code changes. | Done |
 
-R37 result (2026-12-07): `npm run verify` green on `r37-marco-voice` (run in the cloud): 829 tests, build 188 files, 41.11 MB (release build 182 files, 41.00 MB, no dev tools). Not merged: waits for the owner.
+R37 result (2026-12-07): `npm run verify` green on `r37-marco-voice` (run in the cloud): 829 tests, build 188 files, 41.11 MB (release build 182 files, 41.00 MB, no dev tools). Merged and published to GitHub Pages and itch.io on the owner's card ("Merge and publish R37 now", 2026-12-07). OpenGame stays held until the owner says so.
