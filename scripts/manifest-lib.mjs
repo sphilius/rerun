@@ -93,9 +93,10 @@ export function modelsUsed(assets) {
 }
 
 // R7: a cap per kind of use, so one heavy file cannot eat the build budget. Bytes. R18 (owner, 4 Dec, the sharper-models pass):
-// models 3 MB each and 45 MB for all shipped assets, so the build stays under the jam's 50 MB.
+// models 3 MB each and 45 MB (46 MB from R34.5) for all shipped assets, so the build stays under the jam's 50 MB.
 export const CAPS = { voice: 300_000, sfx: 200_000, music: 3_000_000, model: 3_000_000, clips: 300_000, card: 700_000, art: 700_000 };
-export const ASSETS_BUDGET = 45 * 1024 * 1024;
+// R34.5 (owner, 7 Dec): 46 MB, to fit the nine fight tracks; the build stays under the jam's 50 MB.
+export const ASSETS_BUDGET = 46 * 1024 * 1024;
 
 /** Problems with file sizes: a use over its kind's cap, or all shipped assets over the budget. `sizes` maps file -> bytes. */
 export function sizeProblems(assets, sizes) {

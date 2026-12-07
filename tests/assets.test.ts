@@ -27,7 +27,7 @@ describe('asset sizes (R7.3)', () => {
     const a = [{ ...entry, use: 'model:laugh-track', file: 'm.glb' }];
     expect(sizeProblems(a, { 'm.glb': 400_000 })).toEqual([]);
     expect(sizeProblems(a, { 'm.glb': 3_200_000 })).toEqual([expect.stringMatching(/over the model cap/)]);
-    expect(sizeProblems([], { 'x.bin': 46 * 1024 * 1024 })).toEqual([expect.stringMatching(/budget/)]);
+    expect(sizeProblems([], { 'x.bin': 47 * 1024 * 1024 })).toEqual([expect.stringMatching(/budget/)]);
     expect(sizeProblems([{ ...entry, use: 'clips:hero', file: 'c.glb' }], { 'c.glb': 400_000 })).toEqual([expect.stringMatching(/over the clips cap/)]);
   });
 });
