@@ -13,7 +13,7 @@ import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
-import { FLIES, dockingMechs, formFor } from '../view/mechs';
+import { FLIES, dockingMechs, formFor, propFor } from '../view/mechs';
 import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
 import { cutAway, dressBattle, dressCity, halo, hazeBeam, STAGE4_LAMPS, surface } from './dressing';
@@ -1085,16 +1085,19 @@ export class Stage {
    * R7.19: the crew's mechs (Meshy models) come in from the left, flyers from
    * above, and lock together where the Colossus stands; the combined form's
    * model then replaces the code-drawn prop, keeping the Garage's sword and
-   * lamp. Whatever has not loaded is skipped: no mechs, no arrival; no form,
-   * the prop. View only.
+   * lamp. R36: before there is a form, the prop is a model too (propFor): the
+   * Colossus in its own colours, a little shorter. Whatever has not loaded is skipped: no mechs,
+   * no arrival; no model, the code-drawn prop. View only.
    */
   private async mechsArrive(def: GiantDef, titan: THREE.Group): Promise<void> {
     const mechs = dockingMechs(def);
     const form = formFor(def);
+    const prop = propFor(def);
     const [models, combo] = await Promise.all([
       Promise.all(mechs.map((m) => modelCopy(`model:mech-${m}`, FLIES.has(m) ? 2.2 : 2.6))),
       // R16: the forms are rigged on the same skeleton as the suits, and fight with the suits' moves (clipsFor).
-      form ? modelCopy(form, 8.4) : Promise.resolve(null),
+      // R36: with no form yet, the 2006 prop is the Colossus model, a little shorter.
+      form ? modelCopy(form, 8.4) : prop ? modelCopy(prop.model, prop.height) : Promise.resolve(null),
     ]);
     if (this.titan !== titan) return;
     const home = titan.position.clone();

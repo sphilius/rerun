@@ -558,6 +558,15 @@ From the jam's comments on 5 Dec. The host said the game "needs a lot of work on
 R35 result (2026-12-07): `npm run verify` green on `r35-jam-fixes` (run in the cloud, twice: by the jam feedback thread and again before the merge): 828 tests, 165 shipped files all logged, build 188 files, 41.05 MB (release build 182 files, 40.94 MB, no dev tools). Merged and published to GitHub Pages and itch.io on the owner's card ("Push, merge, publish, upload", 2026-12-07). The OpenGame upload is held: the owner said to wait before uploading, so the OpenGame build is still the one from before 4 Dec until they give the word.
 ## Batch R34: the sound mixer and music by place (branch `claude/project-thread-lsf4gp`, cut from `main` at 8524fa6, started 2026-12-05)
 
+## Batch R36: the prop robot is a model (branch `r36-prop-robot`, cut from `r35-jam-fixes` at 05231d0, started 2026-12-07)
+
+From the jam host's playthrough (5 Dec) and the check of every giant fight on 6 Dec: in the Pilot and in episode 2 the giant robot was still the code-drawn prop made of pastel boxes, the "blocky robot" a judge meets in the first ten minutes; episodes 3 and 4 already show rigged models. View only: no rule, number or asset changes.
+
+| Item | What | State |
+|---|---|---|
+| R36.1 | The 2006 prop robot is drawn as a model. While the Colossus has no form yet (`formFor` gives null: the Pilot and Previously On), the stage now loads the Colossus model (`propFor` in `src/app/view/mechs.ts`) in its own colours, the same bold red, green, cyan and pearl as in episodes 4 and 5, a head shorter than the real one (7.6 against 8.4), instead of the code-drawn pastel boxes. It moves with the suits' clips like the other forms, the mechs still fly in and lock together first, and the Garage's sword and lamp stay. A first take washed the colours to the prop's pastels; the owner turned that down (6 Dec: as bold and vibrant as the other colours in the game), so the model keeps its own materials. The fitted parts (steel fist, hook, bounce core) no longer show as shapes in those two episodes, as they already did not in episodes 3 to 5. The boxes remain only as the fallback when the model is missing or still loading. Tests: `propFor` in `tests/mechs.test.ts`. | Done |
+
+R36 result (2026-12-07): `npm run verify` green on `r36-prop-robot` (run in the cloud): 829 tests, 165 shipped files all logged, build 188 files, 41.05 MB (release build 182 files, 40.94 MB, no dev tools). Merged and published to GitHub Pages and itch.io on the owner's card ("Merge and publish R36 now", 2026-12-07). OpenGame stays held until the owner says so.
 Owner, 5 Dec: music, effects and voices each with their own volume and mute, all of them at once too; music quieter by default so it does not drown the rest; and in place of one short loop, music of its own for each episode, for the crew's grid fights and for Full Spectrum's.
 
 | Item | What | State |
