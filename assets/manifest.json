@@ -2022,6 +2022,96 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "COriA9WFEfWzOyUuZrir",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "music/pilot-fight.mp3",
+      "use": "music:pilot-fight",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 2-minute instrumental battle track for a turn-based tactics game. Instrumental only, no vocals. Bright, driving garage rock at about 160 bpm: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and a bouncing synth arpeggio and analog synth lead carrying the hook. Hopeful and determined, B minor lifting to D major in the second half. Steady energy throughout with no long silence or big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-05",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), take 1 of 2, owner's pick 6 Dec; ffmpeg: trailing 2.5 s silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/previously-on-fight.mp3",
+      "use": "music:previously-on-fight",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 2-minute instrumental battle track for a turn-based tactics game. Bouncy party rock at about 165 bpm with funky slap-style bass, handclap accents on the drums and a wobbly VHS-warped synth lead. Cheeky and playful, E major. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 1 of 2; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/cliffhanger-fight.mp3",
+      "use": "music:cliffhanger-fight",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 2-minute instrumental battle track for a turn-based tactics game. Tense grunge at about 150 bpm in drop-D, chugging palm-muted riffs, a cold ticking synth pulse and a glassy synth lead. Uneasy and urgent, D minor. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 1 of 2; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/finale-part-one-fight.mp3",
+      "use": "music:finale-part-one-fight",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 2-minute instrumental battle track for a turn-based tactics game. Off-kilter synth rock at about 158 bpm with riffs that stutter and repeat like a tape caught in a loop, short odd-meter bursts, and a nagging synth hook that returns slightly changed each time. Deja vu and dread, F sharp minor. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 2 of 2; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/series-finale-fight.mp3",
+      "use": "music:series-finale-fight",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 2-minute instrumental boss battle track for a turn-based tactics game. Dark synth-metal: opens slow and menacing at half time with a heavy down-tuned riff and organ-like synth chords, then charges to full speed at about 170 bpm with double-kick drums and a soaring heroic synth lead fighting back. C minor. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 2 of 2; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/pilot-giant.mp3",
+      "use": "music:pilot-giant",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 90-second instrumental giant-robot battle track for a turn-based tactics game. Big anthemic rock at about 128 bpm, wide heavy guitars, huge reverb-rich drums, deep synth bass, brass-like synth stabs and a triumphant synth lead. The swagger of five machines combining for the first time, D major. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 1 of 2; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/previously-on-giant.mp3",
+      "use": "music:previously-on-giant",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 90-second instrumental giant-robot battle track for a turn-based tactics game. Stomping glam rock at about 125 bpm, a strutting fuzz riff, hand claps on the backbeat, a bright brass-like synth hook. Fun and huge, A major. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 1 of 2; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/cliffhanger-giant.mp3",
+      "use": "music:cliffhanger-giant",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 90-second instrumental giant-robot battle track for a turn-based tactics game. Down-tuned sludge riff at about 120 bpm under a soaring, desperate synth lead, slow crushing drums, sirens of synth pads. Heavy and dramatic, B flat minor. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 2 of 2; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/finale-part-one-giant.mp3",
+      "use": "music:finale-part-one-giant",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Create a 90-second instrumental giant-robot battle track for a turn-based tactics game. Full-band climax rock at about 132 bpm, building the whole time: pounding toms, stacked guitars, choir-like synth pads with no words and a heroic synth lead that keeps climbing. G major to E minor. Instrumental only, no vocals, no choir words. Same band palette throughout the season: crunchy rhythm guitars with a little grunge grit, punchy live drums, melodic bass, and analog synth arpeggios and leads. Steady energy with no long silence and no big ending; the last bars should flow back into the opening groove so it can loop.",
+      "date": "2026-12-07",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), the owner's pick, take 1 of 1; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
     }
   ]
 }

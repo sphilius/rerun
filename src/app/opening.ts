@@ -1,7 +1,7 @@
 import { CAST, SHOW, cardOf, type EpisodeScript } from '../story';
 import { ExitToHome, onAbort, type Session } from './pause';
 import { startTitleCard } from './titleCard';
-import { audio } from './audio';
+import { audio, MUSIC_TRIM } from './audio';
 import { assetUrl, hasAsset } from './assets/assets';
 
 /** Seconds the opening titles run when not skipped. */
@@ -64,7 +64,8 @@ export function playOpening(root: HTMLElement, script: EpisodeScript, skip: bool
     window.addEventListener('keydown', onKey);
     button.onclick = done;
     el.onclick = done;
-    void audio.playMusic(openingTheme(), { loop: false, from: 0, length: OPENING_SECONDS + 0.5 });
+    // R34: the titles play the theme at its own level, over the music trim, with nothing under it.
+    void audio.playMusic(openingTheme(), { loop: false, from: 0, length: OPENING_SECONDS + 0.5, level: 1 / MUSIC_TRIM });
     at(0.6, () => button.classList.add('on'));
     at(0.2, () => logo.classList.add('on'));
     CAST.forEach((c, i) => {

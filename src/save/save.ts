@@ -36,7 +36,12 @@ export interface Settings {
   music: number;
   voice: number;
   sfx: number;
+  /** Mutes everything (M and the sound button). */
   muted: boolean;
+  /** R34: each bus has its own mute too, under the master's. */
+  musicMuted: boolean;
+  voiceMuted: boolean;
+  sfxMuted: boolean;
   skipIntro: boolean;
   /** Count down to the next episode on the end card (R3.6). */
   autoplay: boolean;
@@ -55,7 +60,7 @@ export interface Settings {
 }
 
 export function defaultSettings(): Settings {
-  return { volume: 0.8, music: 0.6, voice: 1, sfx: 0.8, muted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false, tips: true, tipsSeen: [], reducedMotion: false };
+  return { volume: 0.8, music: 0.5, voice: 1, sfx: 0.8, muted: false, musicMuted: false, voiceMuted: false, sfxMuted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false, tips: true, tipsSeen: [], reducedMotion: false };
 }
 
 /** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */
@@ -103,7 +108,9 @@ export function parseSave(text: string | null): SaveData {
     const v = settings[k];
     if (typeof v === 'number' && v >= 0 && v <= 1) save.settings[k] = v;
   }
-  if (typeof settings.muted === 'boolean') save.settings.muted = settings.muted;
+  for (const k of ['muted', 'musicMuted', 'voiceMuted', 'sfxMuted'] as const) {
+    if (typeof settings[k] === 'boolean') save.settings[k] = settings[k];
+  }
   if (typeof settings.skipIntro === 'boolean') save.settings.skipIntro = settings.skipIntro;
   if (typeof settings.autoplay === 'boolean') save.settings.autoplay = settings.autoplay;
   if (settings.speed === 1 || settings.speed === 2) save.settings.speed = settings.speed;

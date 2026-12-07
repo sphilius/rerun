@@ -1,5 +1,7 @@
 import { loadSave, setSetting, writeSave, type Settings } from '../save/save';
 import { fetchAsset, hasAsset } from './assets/assets';
+import { ASSET_INDEX } from './assets/index.gen';
+import { CROSSFADE, musicCues, musicTracks, repeatFrom, type MusicPlace } from './view/music';
 
 /**
  * R7: the game's sound. Three buses (music, voices, effects) under a master
@@ -9,16 +11,24 @@ import { fetchAsset, hasAsset } from './assets/assets';
  * under a voice. Nothing here touches the simulation.
  */
 
-/** Where Evermore's loop starts in the theme: past the opening fanfare. */
-export const HOME_LOOP_FROM = 4;
+/**
+ * R34: the music bus sits this far under its slider. The music files are
+ * mastered about 6 dB louder than the voices and effects (theme -11 LUFS,
+ * voices and effects -15 to -20), so at equal sliders music sits under them.
+ */
+export const MUSIC_TRIM = 0.5;
 
 /** How loud music plays while someone speaks, as a share of its level. */
 export const DUCK = 0.35;
 
-/** The gain of each bus for the settings: master times the bus level, all zero when muted. */
-export function busGains(s: Pick<Settings, 'volume' | 'music' | 'voice' | 'sfx' | 'muted'>): { music: number; voice: number; sfx: number } {
+/** The gain of each bus for the settings: master times the bus level (music under its trim), zero when the bus or everything is muted. */
+export function busGains(s: Pick<Settings, 'volume' | 'music' | 'voice' | 'sfx' | 'muted' | 'musicMuted' | 'voiceMuted' | 'sfxMuted'>): { music: number; voice: number; sfx: number } {
   const m = s.muted ? 0 : clamp(s.volume);
-  return { music: m * clamp(s.music), voice: m * clamp(s.voice), sfx: m * clamp(s.sfx) };
+  return {
+    music: s.musicMuted ? 0 : m * clamp(s.music) * MUSIC_TRIM,
+    voice: s.voiceMuted ? 0 : m * clamp(s.voice),
+    sfx: s.sfxMuted ? 0 : m * clamp(s.sfx),
+  };
 }
 
 const clamp = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
@@ -30,10 +40,15 @@ class Engine {
   private gains: Record<Bus, GainNode> | null = null;
   private duck: GainNode | null = null;
   private decoded = new Map<string, Promise<AudioBuffer | null>>();
-  private music: { use: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private music: { key: string; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private token = 0;
+  /** The list whose first track is still loading, if any. */
+  private pending: string | null = null;
+  private handover = 0;
+  private turn = new Map<string, number>();
   private voice: AudioBufferSourceNode | null = null;
   private voiceDone: (() => void) | null = null;
-  private wanted: { use: string; loop: boolean; from: number; length?: number } | null = null;
+  private wanted: { key: string; tracks: readonly string[]; opts: { loop?: boolean; start?: number; length?: number; level?: number } } | null = null;
   /** R15.3: told whenever a sound starts, so the sound button can pulse with it. */
   onPlay: (() => void) | null = null;
 
@@ -60,7 +75,7 @@ class Engine {
       if (this.wanted) {
         const w = this.wanted;
         this.wanted = null;
-        void this.playMusic(w.use, w);
+        void this.playList(w.key, w.tracks, w.opts);
       }
     } catch {
       this.ctx = null;
@@ -85,48 +100,96 @@ class Engine {
     return p;
   }
 
-  /** Starts a music use (looping or not, from a second, for a length), fading out what played before. */
-  async playMusic(use: string, opts: { loop?: boolean; from?: number; length?: number } = {}): Promise<void> {
-    const loop = opts.loop ?? true;
-    const from = opts.from ?? 0;
-    if (!this.ctx) {
-      this.wanted = { use, loop, from, ...(opts.length !== undefined ? { length: opts.length } : {}) };
-      return;
-    }
-    if (this.music?.use === use && loop) return;
-    this.stopMusic(0.4);
-    const buf = await this.buffer(use);
-    if (!buf || !this.ctx || !this.gains) return;
-    const ctx = this.ctx;
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.loop = loop;
-    if (loop) {
-      src.loopStart = Math.min(from, buf.duration);
-      src.loopEnd = buf.duration;
-    }
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.3);
-    src.connect(gain).connect(this.gains.music);
-    if (opts.length !== undefined) {
-      const end = ctx.currentTime + opts.length;
-      gain.gain.setValueAtTime(1, Math.max(ctx.currentTime + 0.3, end - 0.6));
-      gain.gain.linearRampToValueAtTime(0, end);
-      src.start(0, from, opts.length);
-    } else src.start(0, from);
-    this.onPlay?.();
-    this.music = { use, src, gain };
-    src.onended = () => {
-      if (this.music?.src === src) this.music = null;
-    };
+  /** Starts one music use (looping or not, from a second, for a length), crossfading from what played before. */
+  playMusic(use: string, opts: { loop?: boolean; from?: number; length?: number; level?: number } = {}): Promise<void> {
+    return this.playList(use, [use], { ...opts, start: opts.from ?? 0 });
   }
 
-  stopMusic(fade = 0.6): void {
-    this.wanted = null;
-    const m = this.music;
+  /** R34: the music for a place (src/app/view/music.ts): its cue's tracks in turn, crossfading, or quiet when it has none. */
+  playPlace(place: MusicPlace): Promise<void> {
+    const tracks = musicTracks(musicCues(place), hasAsset, Object.keys(ASSET_INDEX));
+    if (!tracks.length) {
+      this.stopMusic(1.5);
+      return Promise.resolve();
+    }
+    return this.playList(tracks.join('|'), tracks, {});
+  }
+
+  /**
+   * Plays tracks one after another, each handing over to the next (or to its
+   * own start) with a CROSSFADE-second overlap. A list already playing carries
+   * on. Each new entry to a list starts on its next variant, so fights in a
+   * row do not open on the same bars.
+   */
+  private async playList(key: string, tracks: readonly string[], opts: { loop?: boolean; start?: number; length?: number; level?: number }): Promise<void> {
+    const loop = opts.loop ?? true;
+    if (!this.ctx) {
+      this.wanted = { key, tracks, opts };
+      return;
+    }
+    if (loop && this.music?.key === key) {
+      // Back to what is playing: a change still loading (a skipped scene's music) is called off.
+      if (this.pending !== null) {
+        this.token++;
+        this.pending = null;
+      }
+      return;
+    }
+    this.pending = key;
+    let i = loop ? (this.turn.get(key) ?? 0) % tracks.length : 0;
+    if (loop) this.turn.set(key, i + 1);
+    const level = opts.level ?? 1;
+    const play = async (use: string, from: number, token: number): Promise<void> => {
+      const next = tracks[(i + 1) % tracks.length]!;
+      const buf = await this.buffer(use);
+      if (token !== this.token) return;
+      this.pending = null;
+      if (!buf || !this.ctx || !this.gains) return;
+      if (loop) void this.buffer(next);
+      const ctx = this.ctx;
+      const t = ctx.currentTime;
+      const fade = this.music ? CROSSFADE : 0.3;
+      this.fadeOut(this.music, fade);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const at = Math.min(from, Math.max(0, buf.duration - 0.1));
+      // Looping is a safety net: a late handover (a hidden tab) wraps instead of going quiet.
+      src.loop = loop;
+      if (loop) {
+        src.loopStart = Math.min(repeatFrom(use), at);
+        src.loopEnd = buf.duration;
+      }
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(level, t + fade);
+      src.connect(gain).connect(this.gains.music);
+      if (opts.length !== undefined) {
+        const end = t + opts.length;
+        gain.gain.setValueAtTime(level, Math.max(t + fade, end - 0.6));
+        gain.gain.linearRampToValueAtTime(0, end);
+        src.start(0, at, opts.length);
+      } else src.start(0, at);
+      this.onPlay?.();
+      const playing = { key, src, gain };
+      this.music = playing;
+      src.onended = () => {
+        if (this.music === playing) this.music = null;
+      };
+      if (!loop) return;
+      const left = buf.duration - at - CROSSFADE;
+      if (left < CROSSFADE) return;
+      // Hands over only while this track is still the one playing and nothing else is on its way; else it loops on.
+      this.handover = window.setTimeout(() => {
+        if (this.music !== playing || this.pending !== null) return;
+        i = (i + 1) % tracks.length;
+        void play(tracks[i]!, repeatFrom(tracks[i]!), ++this.token);
+      }, left * 1000);
+    };
+    await play(tracks[i]!, opts.start ?? repeatFrom(tracks[i]!), ++this.token);
+  }
+
+  private fadeOut(m: { src: AudioBufferSourceNode; gain: GainNode } | null, fade: number): void {
     if (!m || !this.ctx) return;
-    this.music = null;
     const t = this.ctx.currentTime;
     m.gain.gain.cancelScheduledValues(t);
     m.gain.gain.setValueAtTime(m.gain.gain.value, t);
@@ -136,6 +199,15 @@ class Engine {
     } catch {
       /* already stopped */
     }
+  }
+
+  stopMusic(fade = 0.6): void {
+    this.wanted = null;
+    this.pending = null;
+    this.token++;
+    clearTimeout(this.handover);
+    this.fadeOut(this.music, fade);
+    this.music = null;
   }
 
   /** Speaks a voice use; resolves when it ends, is cut, or has no file. A new line cuts the last one. */

@@ -1,4 +1,4 @@
-import { audio, HOME_LOOP_FROM } from './audio';
+import { audio } from './audio';
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW, SIGHTING_SCRIPTS } from '../story';
 import { cityModel, fogged, pinByKey, routeBetween, weekOf, ROADS, TRAM, type CityModel, type DistrictView, type SightingPin } from './view/cityMap';
@@ -21,7 +21,7 @@ export function showCityMap(root: HTMLElement, save: SaveData = loadSave()): Pro
   const model = cityModel(save);
   const el = div('cm-map');
   root.appendChild(el);
-  void audio.playMusic('music:theme', { loop: true, from: HOME_LOOP_FROM });
+  void audio.playPlace({ kind: 'city' });
   return new Promise((resolve) => {
     let leaving = false;
     const choose = (c: MapChoice) => {
