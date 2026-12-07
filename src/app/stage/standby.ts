@@ -45,6 +45,9 @@ export function ensureStandbyStyles(): void {
   document.head.appendChild(style);
 }
 
+/** R35: how long a fall takes before the play goes on: the body is on the floor by then. */
+export const FALL_MS = 1100;
+
 /** R35: a tile-to-tile walk's time per metre: about 2.1 m/s, a pace the walk clip keeps without skating (was 380). */
 export const MS_PER_METRE = 480;
 

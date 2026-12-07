@@ -7,8 +7,8 @@ import { GRID_H, GRID_W, TILES } from '../../sim/battle/grid';
 import type { Cue } from '../view/model';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
-import { act, actTimed, firstMesh, modelCopy, modelReady, stepWalks } from './models';
-import { CURTAIN_MAX_MS, MS_PER_METRE, ensureStandbyStyles, reachOf, runInEase, runInMs, strikeGap } from './standby';
+import { act, actTimed, firstMesh, modelCopy, modelReady, setDowned, stepWalks } from './models';
+import { CURTAIN_MAX_MS, FALL_MS, MS_PER_METRE, ensureStandbyStyles, reachOf, runInEase, runInMs, strikeGap } from './standby';
 import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
@@ -680,8 +680,10 @@ export class Stage {
       rig.head.material.color.set(h.morphed ? hex : new THREE.Color(0xe0b8a0));
       rig.visor.visible = h.morphed;
       rig.sash.visible = !h.morphed;
-      rig.group.rotation.z = h.down ? Math.PI / 2 : 0;
-      rig.group.position.y = rig.home.y + (h.down ? 0.35 : 0);
+      // R35: a body with a fall lies on the floor in it; only a stand-in without one is tipped over.
+      const tipped = h.down && !setDowned(rig.group, h.down);
+      rig.group.rotation.z = tipped ? Math.PI / 2 : 0;
+      rig.group.position.y = rig.home.y + (tipped ? 0.35 : 0);
       rig.group.scale.setScalar(h.acted && !h.down ? 0.94 : 1);
       rig.colour = h.suit ?? c;
       rig.morphed = h.morphed;
@@ -719,7 +721,7 @@ export class Stage {
         const m = rig.bodies.get(b.id);
         if (!m) continue;
         m.visible = b.fate !== 'destroyed';
-        m.rotation.z = b.fate === 'downed' ? Math.PI / 2 : 0;
+        m.rotation.z = b.fate === 'downed' && !setDowned(m, true) ? Math.PI / 2 : 0;
         m.position.y = b.fate === 'downed' ? 0.2 : 0.42;
         if (b.fate === 'destroyed') ashFor(rig.group, m).scale.setScalar(1);
       }
@@ -1641,7 +1643,8 @@ export class Stage {
       case 'hero-down': {
         const rig = hero(cue.hero);
         if (!rig) return;
-        await this.tween(400, (k) => (rig.group.rotation.z = (k * Math.PI) / 2));
+        if (setDowned(rig.group, true)) await this.wait(FALL_MS);
+        else await this.tween(400, (k) => (rig.group.rotation.z = (k * Math.PI) / 2));
         return;
       }
       case 'arrive': {
@@ -1786,8 +1789,9 @@ export class Stage {
         const body = q.bodies.get(cue.body);
         if (body) {
           body.visible = cue.fate !== 'destroyed';
-          body.rotation.z = cue.fate === 'downed' ? Math.PI / 2 : 0;
-          body.position.y = cue.fate === 'downed' ? 0.2 : 0.42;
+          const tipped = cue.fate === 'downed' && !setDowned(body, true);
+          body.rotation.z = tipped ? Math.PI / 2 : 0;
+          body.position.y = tipped ? 0.2 : 0.42;
           // R8.16: a Greyling finished for the cameras crumbles to ash and a 2006 ticket stub.
           if (cue.fate === 'destroyed') void this.tween(500, (k) => ashFor(q.group, body).scale.setScalar(Math.max(0.05, k)));
         }

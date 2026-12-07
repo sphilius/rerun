@@ -23,7 +23,7 @@ describe('clipsFor', () => {
     expect(clipsFor('model:royce')).toEqual(['clips:civ', 'clips:hero', 'clips:fight']);
     expect(clipsFor('model:laugh-track')).toEqual(['clips:monster', 'clips:stance']);
     expect(clipsFor('model:achrom')).toEqual(['clips:monster']);
-    expect(clipsFor('model:extra')).toEqual(['clips:monster']);
+    expect(clipsFor('model:extra')).toEqual(['clips:monster', 'clips:fight']);
     expect(clipsFor('model:mech-kiln-mantis')).toEqual([]);
   });
 });

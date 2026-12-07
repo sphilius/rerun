@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { describe, expect, it } from 'vitest';
 import { ASSET_INDEX } from '../src/app/assets/index.gen';
-import { ATTACK_BLEND, BLEND, POOLS, SLICES, STRIDE_PER_HEIGHT, TURN_RATE, WALK_RATE, WALK_RATE_RANGE, clipsFor, modelReady, puppetOf, stepWalks, walkRate, type Puppet } from '../src/app/stage/models';
+import { ATTACK_BLEND, BLEND, POOLS, SLICES, STRIDE_PER_HEIGHT, TURN_RATE, WALK_RATE, WALK_RATE_RANGE, canFall, clipsFor, modelReady, puppetOf, setDowned, stepWalks, walkRate, type Puppet } from '../src/app/stage/models';
 import { CURTAIN_MAX_MS, MS_PER_METRE, RUN_IN_SPEED, STRIKE_REACH, reachOf, runInEase, runInMs, strikeGap } from '../src/app/stage/standby';
 import { castOf } from '../src/app/view/shots';
 import { OPENING_ASSETS } from '../src/app/view/prefetch';
@@ -130,5 +130,46 @@ describe('R35 jam feedback: no gliding', () => {
       stepWalks(g, 1 / 60);
     }
     expect(p.current).toBe('walk');
+  });
+});
+
+describe('R35 jam feedback: real knockdowns', () => {
+  it('ships the fall in the fight pack and lends it to the Greylings', async () => {
+    const fight = await loadClips('clips-fight.glb');
+    expect(POOLS.fall).toEqual(['Knock_Down']);
+    expect(fight.some((c) => c.name === 'Knock_Down')).toBe(true);
+    expect(clipsFor('model:extra')).toContain('clips:fight');
+    expect(clipsFor('model:hero-red')).toContain('clips:fight');
+    expect(clipsFor('model:civ-red')).toContain('clips:fight');
+  });
+
+  it('ends the fall with the hips low: the body is on the floor, not standing', async () => {
+    const clip = (await loadClips('clips-fight.glb')).find((c) => c.name === 'Knock_Down')!;
+    const t = clip.tracks.find((x) => x.name === 'Hips.position')!;
+    const y0 = t.values[1]!;
+    const y1 = t.values[t.values.length - 2]!;
+    expect(y1).toBeLessThan(y0 * 0.5);
+  });
+
+  it('puts a body with a fall on the floor and keeps it there until it is stood up', () => {
+    const g = body();
+    const p = g.userData.rig as Puppet;
+    expect(canFall(g)).toBe(true);
+    expect(setDowned(g, true)).toBe(true);
+    expect(p.down).toBe(true);
+    for (let i = 0; i < 200; i++) stepWalks(g, 1 / 30);
+    expect(p.current).toBe('fall');
+    g.position.x += 1;
+    stepWalks(g, 1 / 30);
+    expect(p.current).toBe('fall');
+    expect(setDowned(g, false)).toBe(true);
+    expect(p.down).toBe(false);
+    expect(p.current).toBe('idle');
+  });
+
+  it('leaves a body without a fall to the stage to tip over', () => {
+    const g = new THREE.Group();
+    expect(setDowned(g, true)).toBe(false);
+    expect(canFall(g)).toBe(false);
   });
 });

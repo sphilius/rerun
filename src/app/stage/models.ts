@@ -87,7 +87,8 @@ export function clipsFor(use: string): string[] {
   if (/^combo-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
   if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
   if (id === 'laugh-track') return ['clips:monster', 'clips:stance'];
-  if (/^(recap|static|rerun|extra|achrom)$/.test(id)) return ['clips:monster'];
+  if (id === 'extra') return ['clips:monster', 'clips:fight'];
+  if (/^(recap|static|rerun|achrom)$/.test(id)) return ['clips:monster'];
   return [];
 }
 
@@ -201,7 +202,7 @@ function hipsHeight(scene: THREE.Object3D): number {
 }
 
 /** R7.15: the moves a rigged model can make, read from its clip names. */
-export type Move = 'walk' | 'idle' | 'attack' | 'hit' | 'cheer';
+export type Move = 'walk' | 'idle' | 'attack' | 'hit' | 'cheer' | 'fall';
 
 const MOVE_NAMES: Record<Move, RegExp> = {
   walk: /walk|run/i,
@@ -209,6 +210,7 @@ const MOVE_NAMES: Record<Move, RegExp> = {
   attack: /attack|punch|slash|swing/i,
   hit: /hit|react/i,
   cheer: /taunt|cheer|victory/i,
+  fall: /knock_?down|death|dying/i,
 };
 
 /**
@@ -226,6 +228,7 @@ export const POOLS: Readonly<Partial<Record<Move, readonly string[]>>> = {
   attack: ['Left_Jab_from_Guard', 'Right_Jab_from_Guard', 'Left_Hook_from_Guard', 'Right_Uppercut_from_Guard'],
   hit: ['Hit_Reaction', 'Face_Punch_Reaction', 'Hit_Reaction_2'],
   cheer: ['Punch_Pose', 'Victory_Fist_Pump', 'Relax_arms_then_strike_battle_pose', 'Victory_Cheer', 'Victory'],
+  fall: ['Knock_Down'],
 };
 
 /**
@@ -334,6 +337,8 @@ export interface Puppet {
   seed: number;
   /** R35: metres a second the walk covers at rate 1 for this body (0: unknown, walk at WALK_RATE). */
   stride: number;
+  /** R35: down on the floor after its fall, staying there until stood up. */
+  down: boolean;
   /** R35: the body's facing last step, to see it turn on the spot. */
   yaw: number | null;
 }
@@ -415,7 +420,7 @@ export function puppetOf(copy: THREE.Object3D, clips: readonly THREE.AnimationCl
     const list = pool[m]!;
     actions[m] = list[m === 'idle' ? seed % list.length : 0];
   });
-  const p: Puppet = { mixer, actions, current: null, once: null, until: 0, last: null, count: 0, pool, playing: null, seed, stride: opts.stride ?? 0, yaw: null };
+  const p: Puppet = { mixer, actions, current: null, once: null, until: 0, last: null, count: 0, pool, playing: null, seed, stride: opts.stride ?? 0, down: false, yaw: null };
   if (actions.idle) {
     show(p, 'idle', idleRate(seed), (seed % 97) / 97 * actions.idle.getClip().duration, 0);
   } else show(p, 'walk', 1, 0, 0);
@@ -475,7 +480,7 @@ export function actTimed(root: THREE.Object3D, move: Move, seconds: number, name
   let hit: number | null = null;
   puppets(root).forEach((p) => {
     const list = p.pool[move];
-    if (!list?.length) return;
+    if (!list?.length || (p.down && move !== 'fall')) return;
     const turn = p.count + p.seed;
     const a = (named ? list.find((x) => x.getClip().name === named) : undefined) ?? list[turn % list.length]!;
     p.actions[move] = a;
@@ -516,6 +521,8 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
       if (a.time < Math.min(p.until, a.getClip().duration) - 1e-3) return;
       p.once = null;
     }
+    // R35: a body on the floor stays there, held on its fall's last pose, until it is stood up.
+    if (p.down) return;
     // A snap of the facing (a set-up, a cut) is not a turn: only a turn spread over frames steps round.
     const turning = dt > 0 && turned < 0.5 && turned / dt > TURN_STEP_SPEED;
     if (moved > 0.001 || turning) {
@@ -557,6 +564,42 @@ export const TURN_STEP_SPEED = 1.2;
 
 /** R35: metres a second the shipped walk covers at rate 1, per metre of body height (the bake-off's `Walking`: 1.28 m/s on 1.8 m). */
 export const STRIDE_PER_HEIGHT = 1.28 / 1.8;
+
+/**
+ * R35 (jam feedback: a downed hero or Greyling tipped over stiff as a board): puts every puppet under `root` that
+ * can fall on the floor with its fall (`Knock_Down`), held there, or stands it back up into its idle. Returns
+ * whether any puppet under `root` has a fall, so the stage tips over only the bodies that cannot.
+ */
+export function setDowned(root: THREE.Object3D, down: boolean, seconds = 1.1): boolean {
+  let any = false;
+  puppets(root).forEach((p) => {
+    if (!p.pool.fall?.length) return;
+    any = true;
+    if (down === p.down) return;
+    if (down) {
+      p.down = false;
+      actTimed(fallOnly(root, p), 'fall', seconds);
+      p.down = true;
+    } else {
+      p.down = false;
+      p.once = null;
+      show(p, p.actions.idle ? 'idle' : 'walk', p.actions.idle ? idleRate(p.seed) : 1);
+    }
+  });
+  return any;
+}
+
+/** Whether any puppet under `root` can fall. */
+export function canFall(root: THREE.Object3D): boolean {
+  return puppets(root).some((p) => !!p.pool.fall?.length);
+}
+
+/** A stand-in root holding only `p`, so a fall plays on one puppet. */
+function fallOnly(_root: THREE.Object3D, p: Puppet): THREE.Object3D {
+  const o = new THREE.Object3D();
+  o.userData.rig = p;
+  return o;
+}
 
 /** Walk cycles a second of moving: brisk, so a lunge reads as steps. */
 export const WALK_RATE = 1.6;
