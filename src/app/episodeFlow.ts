@@ -1,8 +1,10 @@
 import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteEnding, noteLost, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
+import { awardJp, episodeJp, sightingJp } from '../save/crew';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, sightingById, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type FitInput, type GiantDef } from '../sim/giant';
+import type { Colour } from '../sim/battle';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
 import { audio } from './audio';
@@ -76,7 +78,9 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     saveQuietly((s) => {
       const done = side ? s : setInProgress(s, null);
       const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
-      const kept = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
+      const noted = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
+      // R42: everyone who fought earns job points.
+      const kept = awardJp(noted, crewOf(ep), side ? sightingJp(state.report.ratings) : episodeJp(state.report.ratings)).save;
       // R6: the finale keeps the ending its best run took, and every ending seen.
       return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
     });
@@ -583,4 +587,11 @@ function ensureStyles(): void {
 .rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
 `;
   document.head.appendChild(s);
+}
+
+/** R42: the heroes who fight in an episode's battles, who earn its job points. */
+function crewOf(ep: EpisodeDef): Colour[] {
+  const out = new Set<Colour>();
+  for (const p of ep.phases) if (p.kind === 'battle') for (const c of p.fight.heroes) out.add(c);
+  return [...out];
 }
