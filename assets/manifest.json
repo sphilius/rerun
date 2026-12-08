@@ -1678,13 +1678,13 @@
     {
       "file": "models/civ-yellow.glb",
       "use": "model:civ-yellow",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Dolly Albright in street clothes: a grown Hispanic woman in her mid-forties, Puerto Rican, a former TV hero who now performs at children's birthday parties, warm and tired face with laugh lines, long dark wavy hair tied up with a yellow scarf, wearing an adult mustard yellow hoodie with a homemade star patch, black leggings, a knee brace on one knee and white sneakers. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
-      "date": "2026-12-04",
+      "provider": "fal (tripo3d, meshy)",
+      "model": "R39 rebuild (2026-12-08), the bake-off's route: FLUX.1 Kontext [pro] A-pose edit of the R16 street-clothes concept, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 40,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:civ, clips:hero and clips:fight",
+      "prompt": "Dolly Albright in street clothes: a grown Hispanic woman in her mid-forties, Puerto Rican, a former TV hero who now performs at children's birthday parties, warm and tired face with laugh lines, long dark wavy hair tied up with a yellow scarf, wearing an adult mustard yellow hoodie with a homemade star patch, black leggings, a knee brace on one knee and white sneakers. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. R39 A-pose edit prompt: Keep exactly the same person, face, hair, skin tone, age, clothes, colours, materials, toy-figure render style, lighting and plain light grey background. Change only the pose: a clean A-pose for 3D rigging, standing straight and facing the camera, both arms straight and held out about 35 degrees away from the body, hands open and well clear of the hips and thighs, nothing touching the arms, legs a little apart, full body with both feet visible.",
+      "date": "2026-12-08",
       "ownAccount": true,
-      "task": "01a240f5-35ef-768c-95c8-97002164f827, rigging 01a240f6-45f9-74e2-9a75-9c59ab2ae4aa",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: A-pose edit 01a25559-a4cc-7f01-b1be-47fe6a5f4db9, Tripo 01a25560-02b1-7d60-94f6-bda9129d2c14, rigging 01a25568-2d7a-7a12-8ef9-56c5a70099f0",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
     },
     {
       "file": "models/civ-green.glb",
