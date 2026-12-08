@@ -82,7 +82,7 @@ function describe(e: BattleEvent): string {
     case 'lost':
       return e.why === 'wiped' ? 'The whole team is down.' : 'The network cuts the feed.';
     case 'move':
-      return `${name(e.hero)} moves.`;
+      return e.dash ? `${name(e.hero)} dashes.` : `${name(e.hero)} moves.`;
     case 'miss':
       return `${name(e.hero)} misses!`;
     case 'flank':
@@ -109,6 +109,30 @@ function describe(e: BattleEvent): string {
       return `${name(e.hero)} gets to a trapped bystander and brings them out!`;
     case 'greyed':
       return 'The Greylings reach a trapped bystander first. The grey takes them.';
+    case 'camera-hit':
+      return e.left > 0
+        ? `${FOE} smashes into a camera! The feed shakes: -${e.meter} meter${e.ratings ? `, -${e.ratings} ratings` : ''}.`
+        : `${FOE} smashes a camera, and it goes dark! Lose both and the network cuts the feed.`;
+    case 'cover':
+      return `${name(e.hero)} throws themselves in front of the camera and takes ${e.dmg}.`;
+    case 'caught':
+      return e.destroyed.length
+        ? `${FOE} tramples its own Greylings. ${e.destroyed.length} of them ${e.destroyed.length === 1 ? 'is' : 'are'} not coming home.`
+        : `${FOE} tramples its own Greylings for ${e.dmg}.`;
+    case 'push':
+      return e.to === e.from ? `${name(e.hero)} drives it into the scenery! It takes ${e.slam}.` : `${name(e.hero)} shoves ${FOE.toLowerCase().startsWith('the ') ? FOE.toLowerCase() : FOE} back a step, and its aim goes with it.`;
+    case 'shoot':
+      return e.dmg === 0 ? `${name(e.hero)} fires the blaster and misses.` : e.what === 'monster' ? `${name(e.hero)} blasts ${FOE.toLowerCase().startsWith('the ') ? FOE.toLowerCase() : FOE} for ${e.dmg}.` : e.what === 'squad' ? `${name(e.hero)} blasts a Greyling for ${e.dmg}.` : `${name(e.hero)} blasts the crystal for ${e.dmg}.`;
+    case 'watch':
+      return `${name(e.hero)} holds on overwatch.`;
+    case 'overwatch':
+      return e.dmg === 0 ? `${name(e.hero)} fires on overwatch and misses.` : `Overwatch! ${name(e.hero)} hits it on the move for ${e.dmg}.`;
+    case 'in-cover':
+      return `${name(e.hero)} ducks behind cover and takes half.`;
+    case 'bolt':
+      return `${FOE} fires a bolt down the line.`;
+    case 'squad-throw':
+      return `The Greylings throw debris at ${name(e.target)} for ${e.dmg}.`;
     case 'shatter':
       return `${HERO_NAMES[e.colour]} floods back across the floor!${e.bodies.length ? ` ${e.bodies.length} Greyling${e.bodies.length === 1 ? '' : 's'} caught in it.` : ''}${e.monster ? ` ${FOE} takes ${e.monster}.` : ''}`;
   }
@@ -138,6 +162,10 @@ export function describeInput(state: BattleState, input: BattleInput): string {
       return 'Move';
     case 'guard':
       return 'Guard (halves its hits this round)';
+    case 'watch':
+      return 'Overwatch (ends the turn: shoot it when it steps into reach)';
+    case 'shoot':
+      return `Blaster ${['north', 'east', 'south', 'west'][input.dir]}`;
     case 'throw':
       return input.who < 5 ? `Throw ${name(input.who)}` : `Throw Greyling squad ${input.who - 4}`;
   }
