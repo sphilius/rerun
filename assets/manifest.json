@@ -1667,13 +1667,13 @@
     {
       "file": "models/civ-blue.glb",
       "use": "model:civ-blue",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Ingrid Lundorf in street clothes: an insurance assessor, blonde low bun, navy blazer, white shirt, grey trousers, lanyard and badge, tablet at the hip, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4).",
-      "date": "2026-12-04",
+      "provider": "fal (tripo3d, meshy)",
+      "model": "R39 rebuild (2026-12-08), the bake-off's route: Gemini 2.5 Flash Image (nano-banana) edit A-pose edit of the R16 street-clothes concept, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 40,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:civ, clips:hero and clips:fight",
+      "prompt": "Ingrid Lundorf in street clothes: an insurance assessor, blonde low bun, navy blazer, white shirt, grey trousers, lanyard and badge, tablet at the hip, as a premium collector action figure toy render, single full-body figure in a relaxed A-pose, front view, plain light grey background. R39 A-pose edit prompt: Edit this image. Keep exactly the same person, face, hair, skin tone, age, clothes, colours, materials, collector toy-figure render style, lighting and plain light grey background. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides, angled about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips, fingers relaxed, legs slightly apart, full body with both feet visible, same framing. She still holds her small grey tablet in her right hand, at the end of the spread arm.",
+      "date": "2026-12-08",
       "ownAccount": true,
-      "task": "01a240f5-203d-7111-97c9-f20d29e45980, rigging 01a240f6-284a-77bb-ac9c-363ea09efb97",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: A-pose edit 01a2555b-bcc0-79b0-9ad6-f56e3f6f61ed, Tripo 01a25560-04b6-78c1-a74b-69c9706f360e, rigging 01a25568-19bb-79f0-98b8-42e93a1760ad",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
     },
     {
       "file": "models/civ-yellow.glb",
