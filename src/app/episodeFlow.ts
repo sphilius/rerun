@@ -5,9 +5,9 @@ import { awardJp, episodeJp, sightingJp } from '../save/crew';
 import type { RankNews } from './crewRoom';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, sightingById, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type FitInput, type GiantDef } from '../sim/giant';
-import type { Colour } from '../sim/battle';
+import { COLOURS, type Colour } from '../sim/battle';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
-import { SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
+import { CAST, SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
 import { audio } from './audio';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT, AUTO_ENDING, autoActive, autoInput, autoLineMs, isWatching } from './autodrive';
@@ -391,6 +391,12 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     text('rr-e-note', slot.note),
   );
   card.appendChild(slotBox);
+  // R42: the job points everyone who fought earned tonight.
+  if (won && !watching) {
+    const jp = sightingById(ep.id) ? sightingJp(state.report.ratings) : episodeJp(state.report.ratings);
+    const who = crewOf(ep).map((c) => CAST[COLOURS.indexOf(c)]!.short);
+    card.appendChild(text('rr-e-note', `Job points: +${jp} each for ${who.join(', ')}. Jobs and skills: Crew on the home screen, or J in the Garage.`));
+  }
   const table = document.createElement('table');
   table.className = 'rr-e-table';
   for (const [k, v] of reportRows(state.report)) {

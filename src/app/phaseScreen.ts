@@ -670,7 +670,7 @@ export class PhaseScreen {
       c.style.setProperty('--hero', card.suitHex);
       c.style.setProperty('--hp', String(card.maxHp > 0 ? Math.max(0, Math.min(1, card.hp / card.maxHp)) : 0));
       const status = !card.present ? 'Not here yet' : card.down ? 'Down' : card.acted ? 'Done this round' : card.morphed ? 'Suited' : 'Street clothes';
-      c.title = `${card.name} (${card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`}): ${card.hp}/${card.maxHp}, ${status.toLowerCase()}. Press ${card.key.toUpperCase()}.`;
+      c.title = `${card.name} (${card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`}): ${card.hp}/${card.maxHp}, ${status.toLowerCase()}.${card.job ? ` ${card.job}.` : ''} Press ${card.key.toUpperCase()}.`;
       const face = div('rr-face');
       this.paintFace(face, card.colour, card.morphed);
       c.append(face, span('rr-key', card.key.toUpperCase()), span('rr-name', card.name), span('rr-status', card.present && !card.down ? `${card.hp}/${card.maxHp}` : status));

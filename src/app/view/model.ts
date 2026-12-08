@@ -42,6 +42,9 @@ import {
   jobOf,
   JOB_TUNING,
   healReach,
+  JOB_DEFS,
+  skillsOf,
+  type Colour,
 } from '../../sim/battle';
 import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
@@ -74,6 +77,8 @@ export interface HeroCard {
   suit: number;
   suitName: string;
   suitHex: string;
+  /** R42: the hero's job and skills in this fight, for the badge's hover line ("Brawler: Haymaker, Tumble"); empty with none. */
+  job: string;
 }
 
 export interface ActionOption {
@@ -121,6 +126,7 @@ export function heroCards(fight: FightDef, state: BattleState): HeroCard[] {
       down: h?.down ?? false,
       acted: h?.acted ?? false,
       actions: h ? (onGrid(state) ? actionsLeft(h) : h.acted || h.down ? 0 : 1) : 0,
+      job: jobLine(fight, colour),
       ready: ready.has(colour),
       key: HERO_KEYS[c]!,
       suit: h ? suitOf(h) : c,
@@ -645,4 +651,13 @@ export function reportRows(report: import('../../sim/episode').ReportCard): [str
     ['Buildings saved', `${report.buildingsSaved} saved, ${report.buildingsLost} lost`],
     ...(report.greylings ? [['Greylings', `${report.greylings.met.length} met, ${report.greylings.lost.length} destroyed (they will not come home)`] as [string, string]] : []),
   ];
+}
+
+/** R42: "Brawler: Haymaker, Tumble" for a hero with a job in this fight; empty without one. */
+export function jobLine(fight: FightDef, colour: Colour): string {
+  const b = fight.crew?.[colour];
+  if (!b) return '';
+  const def = JOB_DEFS[b.job];
+  const names = skillsOf(b).map((id) => def.ranks.flatMap((r) => [...r]).find((s) => s.id === id)!.name);
+  return names.length ? `${def.name}: ${names.join(', ')}` : def.name;
 }
