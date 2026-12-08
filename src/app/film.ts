@@ -522,27 +522,27 @@ const SHOTS: Record<string, Shot> = {
     acts: [{ t: 0, move: 'cheer', seconds: 1.3, clip: 'Relax_arms_then_strike_battle_pose' }],
     cam: rollStops([3, 4, 0, 1, 2], 100, 168),
   },
-  /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. R32: she faces it alone. */
+  /** 17. "When the monsters come for you": the monster's blow lands on Dolly, seen over her shoulder with the monster facing us. R32: she faces it alone. R37: the blow comes a second later, so the lens closes in on the stand-off first and the blow lands on "you". */
   't17-monster': {
     ep: castEp(FIGHTS.static!, [2]),
     seed: 2,
     setup: placeBare(LINE, true),
-    cues: [{ t: 100, cue: { kind: 'monster-hit', target: 2, dmg: 9 } }],
+    cues: [{ t: 1150, cue: { kind: 'monster-hit', target: 2, dmg: 9 } }],
     cam: [
-      { t: 0, pos: back('hero:2', 'monster', 3.4, 1.7, -1.9), look: aimHome('monster', 1.4, 'hero:2', 0.3), fov: 42 },
-      { t: 2000, pos: back('hero:2', 'monster', 2.8, 1.75, -1.6), look: aimHome('monster', 1.5, 'hero:2', 0.35), fov: 40 },
+      { t: 0, pos: back('hero:2', 'monster', 3.6, 1.7, -2.0), look: aimHome('monster', 1.4, 'hero:2', 0.3), fov: 42 },
+      { t: 2200, pos: back('hero:2', 'monster', 2.8, 1.75, -1.6), look: aimHome('monster', 1.5, 'hero:2', 0.35), fov: 40 },
     ],
   },
-  /** 18. The first hole, "Tonight... they're back": the five suited walk at us as one, on Stage 4, the camera low and backing away slower than they come, so they fill the frame. R32: each a step out of time with the next, so they are five people, not one walk copied. */
+  /** 18. The first hole, "Tonight... they're back": the five suited walk at us as one, on Stage 4, the camera low and backing away slower than they come, so they fill the frame. R32: each a step out of time with the next, so they are five people, not one walk copied. R37: a slower walk, so it carries on into the chorus. */
   't18-line': {
     set: 'stage4-reruns',
     sky: 0x1d2230,
     fog: [6, 24],
     lights: [WARM, { pos: [-2.5, 2.2, 0.5], colour: 0x8a6cff, intensity: 22 }],
-    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -4.9 - Math.abs(i - 2) * 0.3], [-2.2 + i * 1.1, 0, -1.6 - Math.abs(i - 2) * 0.3], 0, 2800), { phase: 0.3 + ((i * 3) % 5) * 0.21 })),
+    actors: [3, 1, 0, 2, 4].map((c, i) => suit(c, walk([-2.2 + i * 1.1, 0, -4.9 - Math.abs(i - 2) * 0.3], [-2.2 + i * 1.1, 0, -1.6 - Math.abs(i - 2) * 0.3], 0, 4200), { phase: 0.3 + ((i * 3) % 5) * 0.21 })),
     cam: [
       { t: 0, pos: [0.5, 0.45, -1.3], look: [0, 1.2, -5], fov: 46 },
-      { t: 2800, pos: [0.1, 0.5, 1.1], look: [0, 1.25, -1.8], fov: 46 },
+      { t: 4200, pos: [0.1, 0.5, 1.1], look: [0, 1.25, -1.8], fov: 46 },
     ],
   },
   /** 18b. "Hold the line": the same blow as shot 17 from the other side, low past the monster, so the cut lands on Dolly's front as she takes it and stands her ground. (R32: this was a second line-up of the five; one is enough.) */
