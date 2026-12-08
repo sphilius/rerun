@@ -631,3 +631,14 @@ The only combat comment on the jam page said the fights came down to "stand outs
 | R40.7 | The menu and the coached cold open. Blaster shots sit under Strike, and Guard, Overwatch and Distract under one "Hold..." entry, so the menu keeps to six. The cold open teaches two actions, red tiles, the camera and the mix. | Done |
 | R40.8 | Board visuals. Two action pips on each hero badge; studio cameras stand on their tiles (tally lit, tipped and dulled at no lives); the stage plays blaster bolts, overwatch shots, cover saves, monster shots, debris throws, pushes and dashes, each with a sound and a line of battle text. | Done |
 | R40 result | Merged and published on the owner's card ("Merge and publish R40 now", 2026-12-08 19:08 UTC). | Done |
+
+## Batch R41: the trailers on the home screen (branch `r41-trailers`, cut from `main` at c9b4301, started 2026-12-08)
+
+The owner could not open the trailer files in the project chat because they were too large, and asked for a button in the streaming menu that plays both cuts, on GitHub Pages and on itch (8 Dec).
+
+| Item | What | Status |
+|---|---|---|
+| R41.1 | A "▶ Trailers" button in the home screen's top bar opens a player card: cut 2 (the anime theme with the rebuilt cast, 8 Dec) and cut 1 (5 Dec, before the rename), newest first, each a button that plays it in the card with the browser's own controls; Esc or Close shuts it, and the home music pauses while it is open. The videos (1080p60, about 28 MB each) are not in the build, which keeps the 50 MB budget: they sit in `site/trailers/` and stream from `https://sphilius.github.io/rerun/trailers/` for the Pages copy and the itch copy alike (`src/app/trailers.ts`). With no network the card says the trailers need the web. Tests: `tests/trailers.test.ts`. | Done |
+| R41.2 | `scripts/publish-pages.sh` publishes Pages as dist/ plus site/ in one orphan commit, so the trailers survive every later publish. Use it in place of the hand-made gh-pages commit. | Done |
+
+R41 result (2026-12-08): `npm run verify` green: 850 tests, build 197 files, 43.89 MB (release build 191 files, 43.79 MB, no dev tools); the trailers are outside the build. Merged and published to GitHub Pages and itch.io on the owner's typed request (8 Dec, 2:14 PM ET). OpenGame stays held.
