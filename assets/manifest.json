@@ -1689,13 +1689,13 @@
     {
       "file": "models/civ-green.glb",
       "use": "model:civ-green",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Leon Thompson in street clothes: a 46-year-old Black man, a bitter former TV actor, lean, close-cropped greying hair and a short beard, wearing a rumpled olive green overcoat over a sweater, brown trousers and loafers, holding a thick folder of papers under one arm. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. (fal blackforestlabs/flux-3/text-to-image on the owner's fal account, 3:4)",
-      "date": "2026-12-04",
+      "provider": "fal (tripo3d, meshy)",
+      "model": "R39 rebuild (2026-12-08), the bake-off's route: Gemini 2.5 Flash Image (nano-banana) edit A-pose edit of the R16 street-clothes concept, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 40,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:civ, clips:hero and clips:fight",
+      "prompt": "Leon Thompson in street clothes: a 46-year-old Black man, a bitter former TV actor, lean, close-cropped greying hair and a short beard, wearing a rumpled olive green overcoat over a sweater, brown trousers and loafers, holding a thick folder of papers under one arm. Premium collector action figure toy render, glossy painted vinyl and resin, realistic adult proportions, studio lighting, single full-body figure standing in a relaxed A-pose, arms slightly away from the body, front view, feet visible, plain light grey seamless background, no text, no logo, no other figures. R39 A-pose edit prompt: Edit this image. Keep exactly the same person, face, hair, skin tone, age, clothes, colours, materials, collector toy-figure render style, lighting and plain light grey background. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides, angled about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips, fingers relaxed, legs slightly apart, full body with both feet visible, same framing. He still holds the thick folder of papers in his left hand, at the end of the spread arm, away from the coat.",
+      "date": "2026-12-08",
       "ownAccount": true,
-      "task": "01a240f5-3b26-7740-ac9d-640460b88109, rigging 01a240f6-51f7-701e-96f5-2b64290af2ee",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: A-pose edit 01a2555b-f74c-7db2-a579-8d47e1726954, Tripo 01a25560-0701-7d83-8ab3-13e4a26cbb55, rigging 01a25568-2a79-70e2-ad1f-98992c40e5f4",
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
     },
     {
       "file": "models/civ-pink.glb",
