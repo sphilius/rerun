@@ -1,4 +1,5 @@
 import { assetUrl, fetchAsset } from './assets/assets';
+import { OFFLINE_NOTE, TRAILERS, trailerUrl, type Trailer } from './trailers';
 import { OPENING_ASSETS, PREFETCH_AFTER_MS } from './view/prefetch';
 import { audio } from './audio';
 import { loadSave, type SaveData } from '../save/save';
@@ -57,7 +58,18 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
       el.appendChild(detail);
       focusFirst(detail);
     };
-    el.append(topBar(choose), banner(model, choose, openDetail));
+    const openTrailers = () => {
+      detail?.remove();
+      detail = trailersPanel(() => {
+        detail?.remove();
+        detail = null;
+        void audio.playPlace({ kind: 'home' });
+        focusFirst(el);
+      });
+      el.appendChild(detail);
+      focusFirst(detail);
+    };
+    el.append(topBar(choose, openTrailers), banner(model, choose, openDetail));
     if (model.continuing) el.appendChild(row('Continue watching', [tileEl(model.continuing, openDetail, true)]));
     el.appendChild(row(`${SHOW.name} · Season 1`, model.tiles.map((t) => tileEl(t, openDetail))));
     el.appendChild(castRow(model));
@@ -66,11 +78,14 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
       const scope = detail ?? el;
       if (e.key === 'Escape' && detail) {
         e.preventDefault();
+        const wasTrailers = detail.classList.contains('hc-trailers');
         detail.remove();
         detail = null;
+        if (wasTrailers) void audio.playPlace({ kind: 'home' });
         focusFirst(el);
         return;
       }
+      if (e.target instanceof HTMLVideoElement) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
         e.preventDefault();
         moveFocus(scope, e.key);
@@ -86,7 +101,7 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
   });
 }
 
-function topBar(choose: (c: HomeChoice) => void): HTMLElement {
+function topBar(choose: (c: HomeChoice) => void, openTrailers: () => void): HTMLElement {
   const bar = div('hc-top');
   const brand = text('hc-brand', SHOW.service.toUpperCase());
   const nav = div('hc-nav');
@@ -98,8 +113,11 @@ function topBar(choose: (c: HomeChoice) => void): HTMLElement {
   // R11.3: the City map, with the Greyling sightings between episodes.
   const map = btn('hc-gear', 'City map (C)', () => choose({ kind: 'map' }));
   map.dataset.row = '0';
+  // R41: the trailers, streamed from the web.
+  const trailers = btn('hc-gear', '▶ Trailers', openTrailers);
+  trailers.dataset.row = '0';
   const right = div('hc-top-right');
-  right.append(map, room, gear);
+  right.append(trailers, map, room, gear);
   bar.append(brand, nav, right);
   return bar;
 }
@@ -228,6 +246,55 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
   return shade;
 }
 
+/** R41: the trailers, newest first; picking one plays it full width in the same card, with the browser's own controls. */
+export function trailersPanel(close: () => void, list: readonly Trailer[] = TRAILERS): HTMLElement {
+  audio.stopMusic();
+  const shade = div('hc-detail hc-trailers');
+  const card = div('hc-detail-card hc-trailer-card');
+  const player = document.createElement('video');
+  player.className = 'hc-trailer-video';
+  player.controls = true;
+  player.playsInline = true;
+  player.preload = 'none';
+  const status = text('hc-tile-meta hc-trailer-status', '');
+  const nowTitle = text('hc-show small', list[0]?.title ?? 'Trailers');
+  const play = (t: Trailer) => {
+    nowTitle.textContent = t.title;
+    status.textContent = '';
+    player.poster = trailerUrl(t.poster);
+    player.src = trailerUrl(t.file);
+    void player.play().catch(() => undefined);
+  };
+  player.onerror = () => {
+    status.textContent = OFFLINE_NOTE;
+  };
+  if (list[0]) player.poster = trailerUrl(list[0].poster);
+  const pick = div('hc-trailer-list');
+  for (const t of list) {
+    const b = btn('hc-trailer-pick', '', () => play(t));
+    b.append(text('hc-tile-title', `▶  ${t.title}`), text('hc-tile-meta', t.note));
+    b.dataset.row = '8';
+    b.dataset.trailer = t.id;
+    pick.appendChild(b);
+  }
+  const buttons = div('hc-banner-buttons');
+  const shut = btn('hc-more', 'Close (Esc)', () => {
+    player.pause();
+    close();
+  });
+  shut.dataset.row = '9';
+  buttons.appendChild(shut);
+  card.append(nowTitle, player, status, pick, buttons);
+  shade.appendChild(card);
+  shade.onclick = (e) => {
+    if (e.target === shade) {
+      player.pause();
+      close();
+    }
+  };
+  return shade;
+}
+
 /** Arrow keys move between focusable buttons: left and right within a row, up and down to the nearest one in the next row. */
 function moveFocus(scope: HTMLElement, key: string): void {
   const items = Array.from(scope.querySelectorAll<HTMLElement>('button[data-row]'));
@@ -260,7 +327,7 @@ function moveFocus(scope: HTMLElement, key: string): void {
 }
 
 function focusFirst(scope: HTMLElement): void {
-  const first = scope.querySelector<HTMLElement>('.hc-play') ?? scope.querySelector<HTMLElement>('button[data-row]');
+  const first = scope.querySelector<HTMLElement>('.hc-play') ?? scope.querySelector<HTMLElement>('.hc-trailer-pick') ?? scope.querySelector<HTMLElement>('button[data-row]');
   first?.focus();
 }
 
@@ -341,6 +408,11 @@ function ensureStyles(): void {
 .hc-foot { padding: 28px clamp(16px, 4vw, 56px) 0; font-size: 11px; opacity: 0.45; }
 .hc-detail { position: fixed; inset: 0; z-index: 10; background: #000000b0; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .hc-detail-card { width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; background: #16141d; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px #000; }
+.hc-trailer-card { width: min(1100px, 96vw); }
+.hc-trailer-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
+.hc-trailer-list { display: flex; gap: 10px; flex-wrap: wrap; }
+.hc-trailer-pick { flex: 1 1 240px; text-align: left; border: 1px solid #ffffff33; background: #ffffff10; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.hc-trailer-status { color: #ffd27a; opacity: 1; }
 .hc-ch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; font-size: 13px; opacity: 0.85; }
 `;
   document.head.appendChild(s);
