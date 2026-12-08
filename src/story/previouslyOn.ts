@@ -74,7 +74,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 9,
       art: 'party',
       lines: [
-        { who: 'caption', text: 'Later. The party hall has three walls left. Where the grey figures fell, there is ash, and more ticket stubs. G3. G4. H11.' },
+        { who: 'caption', text: 'Later. The party hall has three walls left. The ambulances take the Greylings who went down to St. Lumen\'s, to the ward beside Walt\'s. Under the bouncy castle, more ticket stubs. G3. G4. H11.' },
         { who: 'guest', text: 'You are the real Yellow.' },
         { who: 'sunny', text: 'I am Dolly. Yellow is just the suit.' },
       ],
@@ -87,6 +87,8 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'That evening. Leon Thompson\'s flat, every surface buried in fifteen years of lawsuit against Evermore. He does not ask them to sit down.' },
         { who: 'theo', text: 'Fifteen years I have been suing them, and now you work for them.' },
+        { who: 'sunny', text: 'We visited Walt. He signed his own brace. He asked about you.' },
+        { who: 'theo', text: 'Tell him I hit the one that did it. Twice.' },
         { who: 'sunny', text: 'We work for the kids, Leon.' },
         { who: 'theo', text: 'Then let the kids pay you.' },
         { who: 'caption', text: 'Dolly leaves a ticket stub on his table on the way out. Seat G3. Leon looks at it for a long time after the door closes.' },
