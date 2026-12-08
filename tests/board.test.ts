@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { FIGHTS, SETS, battleRules, legalInputs, tileAt } from '../src/sim/battle';
+import { FIGHTS, SETS, battleRules, legalInputs, tileAt, walksFor } from '../src/sim/battle';
 import { approach, facingAngle, lookAngle, tileMarks, tileWorld, TILE, LEVEL } from '../src/app/stage/board';
 import { battleCues } from '../src/app/view/model';
 
@@ -45,7 +45,8 @@ describe('the board on the stage (R8.8)', () => {
   it('cues a move, a stalk and the squads for the stage', () => {
     const rules = battleRules(FIGHTS.recap!);
     let s = rules.init(3);
-    const move = legalInputs(s).find((i) => i.act === 'move')!;
+    // R40.4: a plain walk (a dash cue carries dash: true).
+    const move = legalInputs(s).find((i) => i.act === 'move' && walksFor(FIGHTS.recap!, s, s.heroes[i.hero]!).walk.includes((i as { to: number }).to))!;
     s = rules.step(s, move);
     expect(battleCues(s.events)).toEqual([{ kind: 'move', hero: move.hero, to: (move as { to: number }).to }]);
     for (let i = 0; i < 40 && !battleCues(s.events).some((c) => c.kind === 'stalk') && s.outcome === 'ongoing'; i++) {
