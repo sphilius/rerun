@@ -643,7 +643,7 @@ The owner could not open the trailer files in the project chat because they were
 
 R41 result (2026-12-08): `npm run verify` green: 850 tests, build 197 files, 43.89 MB (release build 191 files, 43.79 MB, no dev tools); the trailers are outside the build. Merged and published to GitHub Pages and itch.io on the owner's typed request (8 Dec, 2:14 PM ET). OpenGame stays held.
 
-## Batch R42: combat redesign, phase 2: jobs, job points and rank picks (branch `r41-jobs`, cut from `main` at c9b4301, started 2026-12-08)
+## Batch R42: combat redesign, phase 2: jobs, job points and rank picks (branch `claude/project-thread-snqqnb`, cut from `main` at 9a6be82, started 2026-12-08)
 
 Owner's pick (8 Dec card "C: both, phased") and direction (8 Dec, typed): lean away from Chroma Squad and toward FF Tactics and XCOM. So no fixed role per colour: any hero takes any job in the Garage, job points are kept per hero per job (FFT), and each rank offers a pick of two skills (XCOM promotions).
 
