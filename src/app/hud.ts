@@ -91,6 +91,9 @@ export const HUD_CSS = `
 .rr-status { bottom: -15px; font-size: 9px; font-weight: 600; opacity: 0.85; }
 .rr-card.sel .rr-name, .rr-card:hover .rr-name { display: block; }
 .rr-card.sel .rr-status { display: block; }
+.rr-pips { position: absolute; left: -4px; bottom: -3px; display: flex; gap: 2px; padding: 2px 3px; border-radius: 8px; background: #170c26e0; border: 1px solid #ffffff60; }
+.rr-pip { width: 7px; height: 7px; border-radius: 50%; background: #ffffff2a; }
+.rr-pip.on { background: #ffd23a; box-shadow: 0 0 5px #ffd23a; }
 
 .rr-tray { pointer-events: auto; position: relative; width: max-content; display: flex; flex-direction: column; gap: 5px; padding: 24px 9px 9px; border-radius: 20px; background: var(--panel); border: 1.5px solid var(--edge); box-shadow: var(--panel-shadow); max-width: min(52vw, 640px); }
 .rr-hint { font-size: clamp(10px, 0.85vw, 12px); font-weight: 500; color: #ffe2a3; padding: 0 30px 0 4px; }

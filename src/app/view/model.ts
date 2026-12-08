@@ -6,6 +6,7 @@ import {
   MIX,
   TUNING,
   actionsFor,
+  actionsLeft,
   finaleReady,
   isRerun,
   MIXES,
@@ -58,6 +59,8 @@ export interface HeroCard {
   morphed: boolean;
   down: boolean;
   acted: boolean;
+  /** R40.1: actions left this round on the board (0 to 2); off the board 1 until they act. */
+  actions: number;
   ready: boolean;
   key: string;
   /** The colour of the suit worn now: their own unless Inklash retuned it. */
@@ -110,6 +113,7 @@ export function heroCards(fight: FightDef, state: BattleState): HeroCard[] {
       morphed: h?.morphed ?? false,
       down: h?.down ?? false,
       acted: h?.acted ?? false,
+      actions: h ? (onGrid(state) ? actionsLeft(h) : h.acted || h.down ? 0 : 1) : 0,
       ready: ready.has(colour),
       key: HERO_KEYS[c]!,
       suit: h ? suitOf(h) : c,
@@ -399,7 +403,18 @@ export type Cue =
   | { kind: 'clip'; hex: string; booed: boolean }
   | { kind: 'won' }
   | { kind: 'lost' }
-  | { kind: 'move'; hero: number; to: number }
+  | { kind: 'move'; hero: number; to: number; dash?: boolean }
+  /** R40: the stakes and the XCOM / Into the Breach moves on the board. */
+  | { kind: 'camera-hit'; camera: number; left: number; ratings: number }
+  | { kind: 'cover-camera'; hero: number; camera: number; dmg: number }
+  | { kind: 'caught'; squad: number; destroyed: number[] }
+  | { kind: 'push'; hero: number; from: number; to: number; slam: number }
+  | { kind: 'shoot'; hero: number; at: number; what: 'monster' | 'squad' | 'shard'; dmg: number }
+  | { kind: 'watch'; hero: number }
+  | { kind: 'overwatch'; hero: number; at: number; dmg: number }
+  | { kind: 'in-cover'; hero: number }
+  | { kind: 'bolt'; at: number }
+  | { kind: 'squad-throw'; squad: number; target: number; dmg: number }
   | { kind: 'stalk'; to: number; aims: number[][] }
   | { kind: 'miss'; hero: number }
   | { kind: 'flank'; hero: number; angle: 'side' | 'back' }
@@ -470,7 +485,27 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'lost':
         return [{ kind: 'lost' }];
       case 'move':
-        return [{ kind: 'move', hero: e.hero, to: e.to }];
+        return [e.dash ? { kind: 'move', hero: e.hero, to: e.to, dash: true } : { kind: 'move', hero: e.hero, to: e.to }];
+      case 'camera-hit':
+        return [{ kind: 'camera-hit', camera: e.camera, left: e.left, ratings: e.ratings }];
+      case 'cover':
+        return [{ kind: 'cover-camera', hero: e.hero, camera: e.camera, dmg: e.dmg }];
+      case 'caught':
+        return [{ kind: 'caught', squad: e.squad, destroyed: e.destroyed }];
+      case 'push':
+        return [{ kind: 'push', hero: e.hero, from: e.from, to: e.to, slam: e.slam }];
+      case 'shoot':
+        return [{ kind: 'shoot', hero: e.hero, at: e.at, what: e.what, dmg: e.dmg }];
+      case 'watch':
+        return [{ kind: 'watch', hero: e.hero }];
+      case 'overwatch':
+        return [{ kind: 'overwatch', hero: e.hero, at: e.at, dmg: e.dmg }];
+      case 'in-cover':
+        return [{ kind: 'in-cover', hero: e.hero }];
+      case 'bolt':
+        return [{ kind: 'bolt', at: e.at }];
+      case 'squad-throw':
+        return [{ kind: 'squad-throw', squad: e.squad, target: e.target, dmg: e.dmg }];
       case 'stalk':
         return [{ kind: 'stalk', to: e.to, aims: e.aims }];
       case 'miss':
