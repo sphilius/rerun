@@ -34,6 +34,8 @@ export interface FightDef {
   shards?: readonly number[];
   /** R18.3, a rescue: tiles where people are trapped. A hero who steps onto one brings them out; a Greyling squad next to one greys them first. */
   trapped?: readonly number[];
+  /** R40.2: hits each camera takes before it goes dark (CAMERA.hp when absent). */
+  cameraHp?: number;
   /** R18.2, an investigation that found the hide: the squads and the Greylings' leader start facing away from the crew. */
   ambush?: boolean;
 }
@@ -55,6 +57,15 @@ export interface BodyState {
   id: number;
   hp: number;
   fate: 'standing' | 'downed' | 'destroyed';
+  /**
+   * R40: what destroyed this body, once it is: `finish` a hero finished it on
+   * the floor, `monster` the monster's aim or shot caught it, `push` or
+   * `friendly` a slam or a hero's own fire (kept for the story; nothing in the
+   * rules does that yet).
+   */
+  cause?: 'finish' | 'monster' | 'push' | 'friendly';
+  /** R40: a hero's blow, shot, throw, slam or shard chain has hit this body; absent means none has ("avoided" when it still stands at the end). */
+  touched?: boolean;
 }
 
 /** R8.5: a squad of three Greylings on one tile, front body first. It moves and attacks as one. */
@@ -89,6 +100,13 @@ export interface MonsterDef {
    * Absent means `single`.
    */
   pattern?: 'single' | 'line' | 'cross' | 'cone' | 'pair';
+  /**
+   * R40.5, grid fights: how many of its aims each round (the last ones) are
+   * shots instead (Into the Breach): a bolt fired along a row or a column from
+   * the monster that hits the first thing in its way (a hero, a squad, a
+   * camera, a shard) or stops at a crate. Absent is none.
+   */
+  shots?: number;
 }
 
 export interface HeroState {
@@ -107,10 +125,17 @@ export interface HeroState {
   suit?: number;
   /** R8, grid fights only: the tile the hero stands on. */
   tile?: number;
-  /** R8: has moved this round (a hero moves at most once a round, before acting). */
+  /** R8: has walked this round. */
   moved?: boolean;
+  /**
+   * R40.1, grid fights only: actions spent this round. A hero on the board has
+   * GRID.actions a round: a walk, a strike, a pose, a guard each take one. Absent is none.
+   */
+  spent?: number;
   /** R8.3: braced this round, so the monster's hits on them are halved. */
   guard?: boolean;
+  /** R40.4: on overwatch this round: the first step the monster takes into this hero's reach draws a shot. */
+  watch?: boolean;
 }
 
 export interface MonsterState {
@@ -133,6 +158,8 @@ export interface MonsterState {
   facing?: number;
   /** R8.3: the tiles each of its next attacks will hit, shown to the player a round ahead. */
   aims?: number[][];
+  /** R40.5: which of the aims are shots (their tiles run out from the monster in flight order). */
+  shots?: number[];
 }
 
 export type MixId = 'violet' | 'sunburst' | 'amber' | 'ruby' | 'seafoam' | 'teal' | 'lilac' | 'lime' | 'coral' | 'mint';
@@ -169,7 +196,7 @@ export type BattleEvent =
   /** R8.3: the monster walked, then marked the tiles its next attacks will hit. */
   | { e: 'stalk'; from: number; to: number; aims: number[][] }
   /** R8: a hero walked from one tile to another. */
-  | { e: 'move'; hero: number; from: number; to: number }
+  | { e: 'move'; hero: number; from: number; to: number; dash?: boolean }
   | { e: 'ratings'; points: number; why: RatingReason }
   | { e: 'mix'; mix: MixId; hero: number; partner: number; dmg: number }
   | { e: 'finale'; hero: number; dmg: number }
@@ -200,10 +227,30 @@ export type BattleEvent =
   | { e: 'rescue'; hero: number; k: number }
   /** R18.3: a squad reached a trapped person first. */
   | { e: 'greyed'; k: number }
+  /** R40.2: an aim (`aim`) landed on camera `camera`: the meter and the show lost this much. */
+  | { e: 'camera-hit'; camera: number; aim: number; meter: number; ratings: number; left: number }
+  /** R40.2: braced hero `hero` stepped in front of camera `camera` and took aim `aim` for it. */
+  | { e: 'cover'; hero: number; camera: number; aim: number; dmg: number }
+  /** R40.2: squad `squad` stood in aim `aim`; `bodies` are the roster ids hit, `destroyed` those it destroyed. */
+  | { e: 'caught'; squad: number; aim: number; dmg: number; bodies: number[]; destroyed: number[]; ratings: number }
+  /** R40.3: a strike shoved the monster from one tile to another (`to` equals `from` when it slammed into something and took `slam`). */
+  | { e: 'push'; hero: number; from: number; to: number; slam: number }
+  /** R40.3: a hero's blaster bolt flew from `from` along `dir` and stopped at `at`; `dmg` 0 is a miss. `what` is what it hit. */
+  | { e: 'shoot'; hero: number; from: number; at: number; dir: number; what: 'monster' | 'squad' | 'shard'; dmg: number }
+  /** R40.4: a hero went on overwatch. */
+  | { e: 'watch'; hero: number }
+  /** R40.4: an overwatch shot as the monster stepped to `at`; `dmg` 0 is a miss. */
+  | { e: 'overwatch'; hero: number; at: number; dmg: number }
+  /** R40.2: a hero in the aim stood behind cover (a crate or a shard on the monster's side), so it took half. */
+  | { e: 'in-cover'; hero: number; aim: number }
+  /** R40.5: a monster's shot flew out along its aim and stopped at `at` (the board's edge, a crate, or what it hit). */
+  | { e: 'bolt'; aim: number; at: number }
+  /** R40.5: a Greyling squad threw debris along a row or a column at a hero up to 3 tiles off. */
+  | { e: 'squad-throw'; squad: number; target: number; dmg: number }
   | { e: 'won' }
   | { e: 'lost'; why: 'wiped' | 'feed-cut' };
 
-export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish' | 'panel' | 'chain' | 'throw' | 'rescue';
+export type RatingReason = 'action' | 'risk' | 'new-mix' | 'flair' | 'comeback' | 'win' | 'recap' | 'booed' | 'flank' | 'height' | 'team' | 'dodge' | 'finish' | 'panel' | 'chain' | 'throw' | 'rescue' | 'push' | 'blaster' | 'overwatch' | 'cover';
 
 /** How the final blow landed, which decides the flair bonus. */
 export type Blow = 'strike' | 'mix' | 'finale' | 'burn';
@@ -246,6 +293,10 @@ export interface BattleState {
   shards?: ShardState[];
   /** R18.3: the trapped people of a rescue, in the fight's order. */
   trapped?: TrappedState[];
+  /** R40.2: the tiles of the two studio cameras (they never move, and a dark one still stands there). */
+  cameras?: number[];
+  /** R40.2: each camera's hits left; at 0 it is dark. */
+  cameraHp?: number[];
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;
@@ -273,6 +324,10 @@ export type BattleAction =
   | { act: 'finale' }
   /** R8.3, grid fights only: brace against the monster's shown attack; its hits on this hero are halved this round. */
   | { act: 'guard' }
+  /** R40.4, grid fights only: overwatch, for the rest of the turn: shoot the monster when it steps into reach. */
+  | { act: 'watch' }
+  /** R40.3, grid fights only: fire the blaster along a row or a column (`dir` a Facing, 0 to 3); it hits the first thing in its way. */
+  | { act: 'shoot'; dir: number }
   /** R8, grid fights only: walk to a tile, then act. Not an action of its own: the same hero acts next. */
   | { act: 'move'; to: number }
   /**

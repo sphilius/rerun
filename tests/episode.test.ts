@@ -146,9 +146,9 @@ describe('episodes', () => {
     const r = runReplay(rules, { rules: rules.id, version: EPISODE_VERSION, seed: 1234, inputs });
     expect({ hash: r.hash, applied: r.applied, score: r.score }).toMatchInlineSnapshot(`
       {
-        "applied": 40,
-        "hash": "e9343bd8",
-        "score": 0,
+        "applied": 38,
+        "hash": "e97a9a46",
+        "score": 162,
       }
     `);
   });

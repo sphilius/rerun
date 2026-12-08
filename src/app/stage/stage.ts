@@ -124,6 +124,8 @@ export class Stage {
   /** R9.2: the colours the standing violet shards drain, and the shards' crystals. */
   private drained: number[] = [];
   private shards: THREE.Mesh[] = [];
+  /** R40.2: the two studio cameras on the board that the monster aims at. */
+  private boardCams: THREE.Group[] = [];
   /** R18.3: the trapped people of a rescue, each a small figure with a ring on its tile. */
   private trapped: THREE.Group[] = [];
   private reach = new Set<number>();
@@ -467,6 +469,7 @@ export class Stage {
     this.wax = [];
     this.drained = [];
     this.shards = [];
+    this.boardCams = [];
     this.trapped = [];
     this.reach = new Set();
     this.cursor = -1;
@@ -525,6 +528,7 @@ export class Stage {
     } else this.buildMonster(1.0, state.monster.id);
     this.squads = (state.squads ?? []).map((q) => this.buildSquad(q.bodies.map((b) => b.id)));
     this.shards = (state.shards ?? []).map((sh) => this.buildShard(sh.tile));
+    this.boardCams = (state.cameras ?? []).map((t) => this.buildBoardCam(t));
     this.trapped = (state.trapped ?? []).map((t, k) => this.buildTrapped(t.tile, k));
     this.syncBattle(state);
     this.endCast();
@@ -561,6 +565,35 @@ export class Stage {
     m.userData.puppet = true;
     this.world.add(m);
     return m;
+  }
+
+  /** R40.2: a studio camera the crew must keep rolling: a squat tripod rig on its tile, lens to the board's middle, red tally lit. */
+  private buildBoardCam(t: number): THREE.Group {
+    const g = new THREE.Group();
+    const metal = new THREE.MeshStandardMaterial({ color: 0x4a4e5a, roughness: 0.5, metalness: 0.4 });
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.9, 6), metal);
+      leg.position.set(Math.cos(a) * 0.22, 0.42, Math.sin(a) * 0.22);
+      leg.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3);
+      g.add(leg);
+    }
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.72), new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.45 }));
+    body.position.y = 1.02;
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.74), new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.5 }));
+    stripe.position.y = 1.02;
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.34, 14), new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.2, metalness: 0.6 }));
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(0, 1.02, 0.5);
+    const tally = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
+    tally.position.set(0, 1.3, 0.22);
+    g.add(body, stripe, lens, tally);
+    g.position.copy(this.at(t));
+    // Yaw only (not lookAt): lookAt can give an Euler with x and z at pi, which camDark's tilt would flip upside down.
+    g.rotation.set(0, Math.atan2(-g.position.x, -g.position.z), 0);
+    g.userData.puppet = true;
+    this.world.add(g);
+    return g;
   }
 
   /** Three Greylings on one tile, the front one toward the heroes. */
@@ -734,6 +767,7 @@ export class Stage {
       const m = this.shards[k];
       if (m) m.visible = sh.hp > 0;
     });
+    this.boardCams.forEach((g, k) => camDark(g, (state.cameraHp?.[k] ?? 1) <= 0));
     (state.trapped ?? []).forEach((t, k) => {
       const g = this.trapped[k];
       if (!g) return;
@@ -1738,8 +1772,113 @@ export class Stage {
       case 'move': {
         const rig = hero(cue.hero);
         if (!rig || !this.board) return;
-        await this.walk(rig.group, this.at(cue.to), 520);
+        if (cue.dash) this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), 'DASH', HERO_HEX[cue.hero]!);
+        await this.walk(rig.group, this.at(cue.to), cue.dash ? 640 : 520);
         rig.home.copy(this.at(cue.to));
+        return;
+      }
+      case 'camera-hit': {
+        // R40.2: the studio camera takes the blow: it rocks, sparks, and goes dark on its last life.
+        const g = this.boardCams[cue.camera];
+        if (!g) return;
+        void this.shake(g, 360);
+        this.flashScreen(cue.left <= 0 ? '#ff2a2a55' : '#ff2a2a22');
+        const top = g.position.clone().add(new THREE.Vector3(0, 2, 0));
+        this.float(top, cue.left <= 0 ? 'CAMERA DOWN' : `CAMERA -1 (${cue.left} left)`, '#ff6b6b');
+        if (cue.ratings) this.float(top.clone().add(new THREE.Vector3(0, 0.45, 0)), `-${cue.ratings} ratings`, '#ffb3b3');
+        if (cue.left <= 0) camDark(g, true);
+        await this.wait(380);
+        return;
+      }
+      case 'cover-camera': {
+        const rig = hero(cue.hero);
+        if (!rig) return;
+        await this.pulse(this.skin(rig), 0x3a8aff, 380);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `COVERS THE CAMERA -${cue.dmg}`, '#8fc0ff');
+        return;
+      }
+      case 'caught': {
+        const q = this.squads[cue.squad];
+        if (!q) return;
+        void this.shake(q.group, 300);
+        for (const id of cue.destroyed) {
+          const body = q.bodies.get(id);
+          if (!body) continue;
+          body.visible = false;
+          void this.tween(500, (k) => ashFor(q.group, body).scale.setScalar(Math.max(0.05, k)));
+        }
+        this.float(q.group.position.clone().add(new THREE.Vector3(0, 1.4, 0)), cue.destroyed.length ? `CAUGHT: ${cue.destroyed.length} GONE` : 'CAUGHT', '#ff9a9a');
+        await this.wait(300);
+        return;
+      }
+      case 'push': {
+        // R40.3: the shove: the monster slides a tile (its aims slide too), or slams into the scenery.
+        if (!this.monster || !this.board) return;
+        if (cue.to !== cue.from) {
+          await this.walk(this.monster, this.at(cue.to), 260);
+          this.aims = this.aims.map((a) => a.map((t) => t + (cue.to - cue.from)));
+          this.paintBoard();
+          this.float(this.monsterTop(), 'SHOVED!', '#ffd23a');
+        } else {
+          this.hitStop(80);
+          await this.shake(this.monster, 300);
+          this.float(this.monsterTop(), `SLAM -${cue.slam}`, '#ffd23a');
+        }
+        return;
+      }
+      case 'shoot':
+      case 'overwatch': {
+        // R40.3 / R40.4: a blaster bolt in the hero's colour from the chest to what it hit.
+        const rig = hero(cue.hero);
+        if (!rig || !this.board) return;
+        act(rig.group, 'attack', 0.5);
+        const from = rig.group.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+        const what = cue.kind === 'shoot' ? cue.what : 'monster';
+        const to = what === 'monster' && this.monster ? this.monsterTop().add(new THREE.Vector3(0, -1, 0)) : this.at(cue.at).add(new THREE.Vector3(0, 0.9, 0));
+        if (cue.kind === 'overwatch') this.float(from.clone().add(new THREE.Vector3(0, 1, 0)), 'OVERWATCH!', '#ffd23a');
+        await this.beam(from, to, new THREE.Color(HERO_HEX[cue.hero]!).getHex(), 420, 0.6, 0.7);
+        if (cue.dmg === 0) this.float(to.clone().add(new THREE.Vector3(0, 0.6, 0)), 'MISS', '#c8c8d0');
+        else {
+          if (what === 'monster' && this.monster) void this.shake(this.monster, 260, rig.group.position);
+          this.float(to.clone().add(new THREE.Vector3(0, 0.6, 0)), `-${cue.dmg}`, '#ffffff');
+        }
+        return;
+      }
+      case 'watch': {
+        const rig = hero(cue.hero);
+        if (!rig) return;
+        await this.pulse(this.skin(rig), 0xffb020, 400);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), 'OVERWATCH', '#ffd27a');
+        return;
+      }
+      case 'in-cover': {
+        const rig = hero(cue.hero);
+        if (rig) this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.5, 0)), 'IN COVER: HALF', '#9fd8ff');
+        return;
+      }
+      case 'bolt': {
+        // R40.5: the monster's shot flies down its line and stops at the first thing in the way.
+        if (!this.monster || !this.board || cue.at < 0) return;
+        await this.beam(this.monsterTop().add(new THREE.Vector3(0, -0.8, 0)), this.at(cue.at).add(new THREE.Vector3(0, 0.9, 0)), 0xb04cff, 420, 0.8, 1);
+        return;
+      }
+      case 'squad-throw': {
+        const rig = hero(cue.target);
+        const q = this.squads[cue.squad];
+        if (!rig || !q) return;
+        const junk = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
+        const from = q.group.position.clone().add(new THREE.Vector3(0, 1, 0));
+        const to = rig.group.position.clone().add(new THREE.Vector3(0, 1, 0));
+        this.world.add(junk);
+        await this.tween(480, (k) => {
+          junk.position.lerpVectors(from, to, k);
+          junk.position.y += Math.sin(k * Math.PI) * 1.4;
+          junk.rotation.x = k * 6;
+        });
+        this.world.remove(junk);
+        junk.geometry.dispose();
+        void this.shake(rig.group, 240, q.group.position);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
         return;
       }
       case 'stalk': {
@@ -2034,6 +2173,17 @@ function greyOut(g: THREE.Group): void {
     if (!(o instanceof THREE.Mesh)) return;
     if (o.userData.pulse) o.visible = false;
     else (o.material as THREE.MeshStandardMaterial).color.setHex(0x8a8e96);
+  });
+}
+
+/** R40.2: a board camera that has lost its last life: tipped on its tripod, lens dull, tally light off. */
+function camDark(g: THREE.Group, dark: boolean): void {
+  g.rotation.z = dark ? 0.35 : 0;
+  g.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+    if (!m || !('color' in m)) return;
+    if (o.userData.lit === undefined) o.userData.lit = m.color.getHex();
+    m.color.setHex(dark ? 0x3a3a40 : (o.userData.lit as number));
   });
 }
 

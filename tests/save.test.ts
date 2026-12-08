@@ -11,13 +11,16 @@ const sample: Replay<BattleInput> = {
   rules: duo.id,
   version: BATTLE_VERSION,
   seed: 0xdeadbeef,
+  // R40: two actions a hero; the sample also carries a blaster shot and overwatch (two-byte and new one-byte inputs).
   inputs: [
-    { hero: 0, act: 'morph' },
-    { hero: 1, act: 'play' },
+    { hero: 0, act: 'play' },
     { hero: 0, act: 'play' },
     { hero: 1, act: 'play' },
+    { hero: 1, act: 'play' },
+    { hero: 0, act: 'morph' },
+    { hero: 0, act: 'shoot', dir: 0 },
     { hero: 1, act: 'morph' },
-    { hero: 0, act: 'strike' },
+    { hero: 1, act: 'watch' },
     { hero: 0, act: 'mix', partner: 1 },
   ],
 };

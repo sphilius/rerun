@@ -15,7 +15,17 @@ import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
  * +45 s; time model in src/bots/bots.ts), style scores clearly above safe play, and choices matter
  * (random play loses). Never loosen one to get green; retune the battle
  * instead (npm run bots shows the numbers).
+ *
+ * R40 (owner, 8 Dec, card "C: both, phased", which named this change): the jam
+ * comment was that the fights came down to "stand outside of red and attack".
+ * The greedy bot is that player, so it now wins 50 to 70 % of the season's
+ * fights (Gargolem, Inklash, Loopwyrm; Lord Achrom in achrom.test.ts), not 80 %
+ * or more; the R1 test fights and the Pilot keep it at 50 % or more.
+ * Owner, 8 Dec (typed): "Allow longer fights" (a style win may run up to 50 %
+ * over the target length) and stylish play wins 80 % or more (was 85 %).
  */
+/** R40: the season's fights, where safe play must lose sometimes. */
+const SEASON_FIGHTS = ['recap', 'static', 'rerun'];
 const SEEDS = 300;
 const reports = new Map<string, Record<string, BotReport>>();
 const report = (fight: string) => {
@@ -29,12 +39,13 @@ const report = (fight: string) => {
 };
 
 describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
-  it('the style bot wins at least 85 % of fights', () => {
-    expect(report(fight).style!.winRate).toBeGreaterThanOrEqual(0.85);
+  it('the style bot wins at least 80 % of fights (owner, 8 Dec: stylish play 80 %+)', () => {
+    expect(report(fight).style!.winRate).toBeGreaterThanOrEqual(0.8);
   });
 
-  it('safe, efficient play still wins at least 80 % of fights', () => {
-    expect(report(fight).greedy!.winRate).toBeGreaterThanOrEqual(0.8);
+  it('safe "step out of red and hit" play wins at least half the fights, and in the season at most 70 % (R40)', () => {
+    expect(report(fight).greedy!.winRate).toBeGreaterThanOrEqual(0.5);
+    if (SEASON_FIGHTS.includes(fight)) expect(report(fight).greedy!.winRate).toBeLessThanOrEqual(0.7);
   });
 
   it('random legal play wins at most 10 %, so choices matter', () => {
@@ -55,11 +66,11 @@ describe.each(Object.keys(FIGHTS))('balance: %s', (fight) => {
     expect(median).toBeLessThanOrEqual(FIGHTS[fight]!.maxRounds);
   });
 
-  it('a style win lasts within 25 % of the target length (the owner\'s rule at the measured pace: 1.5 min for two heroes, +45 s per hero)', () => {
+  it('a style win lasts from 25 % under to 50 % over the target length (the owner\'s rule at the measured pace: 1.5 min for two heroes, +45 s per hero; owner, 8 Dec: "Allow longer fights")', () => {
     const m = report(fight).style!.winMinutes.median;
     const target = targetMinutes(FIGHTS[fight]!);
     expect(m).toBeGreaterThanOrEqual(0.75 * target);
-    expect(m).toBeLessThanOrEqual(1.25 * target);
+    expect(m).toBeLessThanOrEqual(1.5 * target);
   });
 
   it('style scores spread out, so play changes the result', () => {
@@ -91,10 +102,10 @@ describe('the done-when of R1', () => {
     expect(r.style!.score.median).toBeGreaterThanOrEqual(2 * r.greedy!.score.median);
   });
 
-  it('a bot wins the Pilot in about a minute and a half at the owner\'s measured pace (the base of the length rule)', () => {
+  it('a bot wins the Pilot in a minute and a half to a little over two at the owner\'s measured pace (the base of the length rule; longer allowed 8 Dec)', () => {
     const m = report('pilot').style!.winMinutes.median;
     expect(m).toBeGreaterThanOrEqual(1.3);
-    expect(m).toBeLessThanOrEqual(1.7);
+    expect(m).toBeLessThanOrEqual(2.25);
   });
 
   it('a won bot fight round-trips through a share code and replays to the same hash and score', () => {

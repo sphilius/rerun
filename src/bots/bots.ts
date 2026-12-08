@@ -143,6 +143,8 @@ export const greedyBot: Bot = {
         case 'move':
         case 'guard':
         case 'throw':
+        case 'watch':
+        case 'shoot':
           return -1;
       }
     };
@@ -214,6 +216,8 @@ export const styleBot: Bot = {
         case 'move':
         case 'guard':
         case 'throw':
+        case 'watch':
+        case 'shoot':
           return -1;
       }
     };

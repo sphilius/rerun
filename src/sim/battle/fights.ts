@@ -40,6 +40,8 @@ export const staticMonster = (hp: number, attacks = 2): MonsterDef => ({
   attacks,
   gimmick: 'static',
   pattern: 'pair',
+  // R40.5: an ink jet down a row or a column.
+  shots: 1,
 });
 
 /** Episode 4's monster (R6): born from every episode ever aired, it knows the moves you made this season and plays them back at you. */
@@ -51,6 +53,8 @@ export const theRerun = (hp: number, attacks = 3): MonsterDef => ({
   attacks,
   gimmick: 'rerun',
   pattern: 'line',
+  // R40.5: a looping tail-bolt down a row or a column.
+  shots: 1,
 });
 
 /** The finale's last fight (R8.11): the villain himself, masked in porcelain, on the stage where it all went wrong in 2006. */
@@ -62,6 +66,8 @@ export const lordAchrom = (hp: number, attacks = 2): MonsterDef => ({
   attacks,
   gimmick: 'achrom',
   pattern: 'cone',
+  // R40.5: a staff beam down a row or a column.
+  shots: 1,
 });
 
 const fight = (
@@ -98,13 +104,13 @@ export const FIGHTS: Record<string, FightDef> = {
   pilot: fight('pilot', ['red', 'blue'], laughTrack(80, 1), MAX_ROUNDS, { blue: 4 }, { set: 'backlot' }),
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS, undefined, { set: 'stage4' }),
   trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(116, 2), MAX_ROUNDS, undefined, { set: 'stage4' }),
-  recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(88, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: [1] }),
+  recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(98, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: [1] }),
   /** Episode 3: Marco, Ingrid and Dolly; Leon runs in at round 3, for his cut. */
-  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(68, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: [2, 3], shards: [tileAt(1, 3)] }),
+  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(124, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: [2, 3], shards: [tileAt(1, 3)] }),
   full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(200, 3), MAX_ROUNDS, undefined, { set: 'stage4' }),
   /** Episode 4 (R6): all five for the first time; Keisha runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
   rerun: {
-    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(110, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: [4], shards: [tileAt(4, 3)] }),
+    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(176, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: [4], shards: [tileAt(4, 3)] }),
     reel: ['violet', 'sunburst', 'seafoam'],
   },
 };
@@ -128,9 +134,10 @@ export const WAVES: Record<string, FightDef> = {
  * brings Loopwyrm down and before the choice. A short duel with its own
  * budget: all five, a six-round cap, nobody else on the stage.
  */
-export const BOSS_ROUNDS = 6;
+export const BOSS_ROUNDS = 7;
 export const BOSSES: Record<string, FightDef> = {
-  achrom: fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(54, 3), BOSS_ROUNDS, undefined, { set: 'stage4', shards: [tileAt(1, 3), tileAt(4, 2)] }),
+  // R40.2: a short duel, so his cameras take two hits each, not three.
+  achrom: { ...fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(70, 3), BOSS_ROUNDS, undefined, { set: 'stage4', shards: [tileAt(1, 3), tileAt(4, 2)] }), cameraHp: 2 },
 };
 
 /** A fight as it played before the board (R1 to R7): no set, no squads. The off-board rules stay for tests of the battle's own maths. */

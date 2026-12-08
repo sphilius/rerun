@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { IllegalInput, runReplay, type Replay } from '../src/sim/core';
 import { nextInt, seedRng } from '../src/sim/rng';
 import { FIGHTS, battleRules, legalInputs, type BattleInput } from '../src/sim/battle';
-import { MOVE_BASE, battleCodec } from '../src/save/battleCodec';
+import { MOVE_BASE, SHOOT_BASE, battleCodec } from '../src/save/battleCodec';
 import { BadShareCode, decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 
 const full = battleRules(FIGHTS.full!);
@@ -56,7 +56,10 @@ describe('battle input codec', () => {
       const enc = battleCodec.encode(input);
       expect(Array.isArray(enc) ? enc[0] : enc).toBe(b);
     }
-    expect(accepted).toBe(5 * 20 + 5 + 5);
+    // R40: 21 one-byte actions a hero (overwatch is the 21st); moves and throws take 7 as their second byte; a shot refuses direction 7.
+    expect(accepted).toBe(5 * 21 + 5 + 5);
+    expect(battleCodec.decode(SHOOT_BASE + 2, () => 3)).toEqual({ hero: 2, act: 'shoot', dir: 3 });
+    expect(() => battleCodec.decode(SHOOT_BASE, () => 4)).toThrow(BadShareCode);
     expect(() => battleCodec.decode(MOVE_BASE, () => 36)).toThrow(BadShareCode);
   });
 

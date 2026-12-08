@@ -23,6 +23,21 @@ export function cueSound(cue: Cue): { use: string; delayMs: number } | null {
       return s('strike', 120);
     case 'squad-attack':
       return s('monster-hit', 200);
+    // R40: the board's new moves reuse the existing sounds.
+    case 'shoot':
+    case 'overwatch':
+      return s('strike', 120);
+    case 'push':
+      return s('strike');
+    case 'camera-hit':
+    case 'caught':
+    case 'squad-throw':
+      return s('monster-hit');
+    case 'bolt':
+      return s('monster-hit', 300);
+    case 'watch':
+    case 'cover-camera':
+      return s('guard');
     case 'guard':
       return s('guard');
     case 'hero-morph':

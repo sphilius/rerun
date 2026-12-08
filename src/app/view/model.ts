@@ -6,6 +6,7 @@ import {
   MIX,
   TUNING,
   actionsFor,
+  actionsLeft,
   finaleReady,
   isRerun,
   MIXES,
@@ -24,6 +25,12 @@ import {
   throwsFor,
   SHARDS,
   THROW,
+  BLASTER,
+  OVERWATCH,
+  blasterChance,
+  gridFight,
+  boltPath,
+  type Facing,
   type BattleEvent,
   type BattleInput,
   type BattleState,
@@ -52,6 +59,8 @@ export interface HeroCard {
   morphed: boolean;
   down: boolean;
   acted: boolean;
+  /** R40.1: actions left this round on the board (0 to 2); off the board 1 until they act. */
+  actions: number;
   ready: boolean;
   key: string;
   /** The colour of the suit worn now: their own unless Inklash retuned it. */
@@ -104,6 +113,7 @@ export function heroCards(fight: FightDef, state: BattleState): HeroCard[] {
       morphed: h?.morphed ?? false,
       down: h?.down ?? false,
       acted: h?.acted ?? false,
+      actions: h ? (onGrid(state) ? actionsLeft(h) : h.acted || h.down ? 0 : 1) : 0,
       ready: ready.has(colour),
       key: HERO_KEYS[c]!,
       suit: h ? suitOf(h) : c,
@@ -160,24 +170,48 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     return { colour: -1, key: String(k + 1), label: targetName(t), detail: strikeDetail(input), input };
   };
   const weak = h.morphed ? 'Strike' : 'Strike (weak)';
-  if (strikes.length === 1) {
+  // R40.3: blaster shots sit with the strikes: one "Attack" entry, so the menu keeps to six.
+  const [blo, bhi] = h.morphed ? BLASTER.morphed : BLASTER.unmorphed;
+  const shots = legal.filter((i) => i.act === 'shoot');
+  const shotTarget = (input: BattleInput, k: number): TargetOption => {
+    const dir = (input.act === 'shoot' ? input.dir : 0) as Facing;
+    const f = fight ?? gridFight(state);
+    const b = boltPath(f, state, h.tile!, dir, BLASTER.range);
+    const what = b.what === 'monster' ? (state.monster.id === 'extras' ? 'the Greylings' : 'the monster') : b.what === 'squad' ? `Greyling squad ${b.k + 1}` : `violet shard ${b.k + 1}`;
+    const detail =
+      b.what === 'monster'
+        ? `${blasterChance(f, state, h, b.dist)} % to hit, ${blo} to ${bhi} damage, shoves it a tile; ${b.dist} tiles off`
+        : `Always lands, ${blo} to ${bhi} damage; ${b.dist} tiles off`;
+    return { colour: -1, key: String(strikes.length + k + 1), label: `Blaster at ${what}`, detail, input };
+  };
+  const attacks = strikes.length + shots.length;
+  if (attacks === 1 && strikes.length === 1) {
     const only = strikes[0]!;
     const t = only.act === 'strike' ? (only.target ?? 0) : 0;
     add(t >= 3 ? `${weak}: violet shard ${t - 2}` : t ? `${weak}: squad ${t}` : weak, strikeDetail(only), { input: only });
-  } else if (strikes.length > 1) {
-    add(`${weak}...`, 'More than one target in reach: pick which', { targets: strikes.map(strikeTarget) });
+  } else if (attacks === 1) {
+    const one = shotTarget(shots[0]!, 0);
+    add(one.label, one.detail, { input: shots[0]! });
+  } else if (attacks > 1) {
+    add(strikes.length ? `${weak}...` : 'Blaster...', 'More than one target: pick which', { targets: [...strikes.map(strikeTarget), ...shots.map(shotTarget)] });
   }
+  // R40.4: the stances (brace, overwatch, draw its eye) share one entry.
+  const stances: TargetOption[] = [];
   for (const input of legal) {
     if (input.act === 'morph') {
       add(`"${SHOW.word}"`, `Suit up for ${TUNING.morphCost} meter: hit harder, take half`, { input });
     } else if (input.act === 'play') {
       add(h.morphed ? 'Pose' : 'Play to the cameras', `+${h.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed} meter, ratings`, { input });
     } else if (input.act === 'distract') {
-      add('Distract', 'Draw the next attack, for half damage', { input });
+      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Distract', detail: 'Draw the next attack, for half damage', input });
     } else if (input.act === 'guard') {
-      add('Guard', 'Take half from every hit until your next turn', { input });
+      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Guard', detail: 'Take half from every hit until your next turn; covers a camera next to you', input });
+    } else if (input.act === 'watch') {
+      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Overwatch', detail: `Ends your turn: the first step it takes into your reach draws a shot (${OVERWATCH.penalty} % less to hit)`, input });
     }
   }
+  if (stances.length === 1) add(stances[0]!.label, stances[0]!.detail, { input: stances[0]!.input as BattleInput });
+  else if (stances.length > 1) add('Hold...', 'Guard, Overwatch or Distract: pick one', { targets: stances });
   const heals = legal.flatMap((input): TargetOption[] =>
     input.act === 'heal'
       ? [{ colour: input.target, label: input.target === hero ? 'Patch yourself up' : `Patch up ${heroName(input.target)}`, detail: `+${TUNING.heal} HP`, input }]
@@ -369,7 +403,18 @@ export type Cue =
   | { kind: 'clip'; hex: string; booed: boolean }
   | { kind: 'won' }
   | { kind: 'lost' }
-  | { kind: 'move'; hero: number; to: number }
+  | { kind: 'move'; hero: number; to: number; dash?: boolean }
+  /** R40: the stakes and the XCOM / Into the Breach moves on the board. */
+  | { kind: 'camera-hit'; camera: number; left: number; ratings: number }
+  | { kind: 'cover-camera'; hero: number; camera: number; dmg: number }
+  | { kind: 'caught'; squad: number; destroyed: number[] }
+  | { kind: 'push'; hero: number; from: number; to: number; slam: number }
+  | { kind: 'shoot'; hero: number; at: number; what: 'monster' | 'squad' | 'shard'; dmg: number }
+  | { kind: 'watch'; hero: number }
+  | { kind: 'overwatch'; hero: number; at: number; dmg: number }
+  | { kind: 'in-cover'; hero: number }
+  | { kind: 'bolt'; at: number }
+  | { kind: 'squad-throw'; squad: number; target: number; dmg: number }
   | { kind: 'stalk'; to: number; aims: number[][] }
   | { kind: 'miss'; hero: number }
   | { kind: 'flank'; hero: number; angle: 'side' | 'back' }
@@ -440,7 +485,27 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'lost':
         return [{ kind: 'lost' }];
       case 'move':
-        return [{ kind: 'move', hero: e.hero, to: e.to }];
+        return [e.dash ? { kind: 'move', hero: e.hero, to: e.to, dash: true } : { kind: 'move', hero: e.hero, to: e.to }];
+      case 'camera-hit':
+        return [{ kind: 'camera-hit', camera: e.camera, left: e.left, ratings: e.ratings }];
+      case 'cover':
+        return [{ kind: 'cover-camera', hero: e.hero, camera: e.camera, dmg: e.dmg }];
+      case 'caught':
+        return [{ kind: 'caught', squad: e.squad, destroyed: e.destroyed }];
+      case 'push':
+        return [{ kind: 'push', hero: e.hero, from: e.from, to: e.to, slam: e.slam }];
+      case 'shoot':
+        return [{ kind: 'shoot', hero: e.hero, at: e.at, what: e.what, dmg: e.dmg }];
+      case 'watch':
+        return [{ kind: 'watch', hero: e.hero }];
+      case 'overwatch':
+        return [{ kind: 'overwatch', hero: e.hero, at: e.at, dmg: e.dmg }];
+      case 'in-cover':
+        return [{ kind: 'in-cover', hero: e.hero }];
+      case 'bolt':
+        return [{ kind: 'bolt', at: e.at }];
+      case 'squad-throw':
+        return [{ kind: 'squad-throw', squad: e.squad, target: e.target, dmg: e.dmg }];
       case 'stalk':
         return [{ kind: 'stalk', to: e.to, aims: e.aims }];
       case 'miss':

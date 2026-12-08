@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 5;
+export const BATTLE_VERSION = 6;
 
 export const TUNING = {
   heroHp: 30,
@@ -136,6 +136,12 @@ export const RERUN = {
 
 /** R8, the grid battle: how far a hero walks and reaches. Placeholders until the bots tune them. */
 export const GRID = {
+  /**
+   * R40.1: actions a hero has each round on the board. A walk takes one, and so
+   * does every other action, so stepping out of a shown aim costs a blow. A mix
+   * or the finale ends the turn.
+   */
+  actions: 2,
   moveMorphed: 3,
   moveUnmorphed: 2,
   /** Patch up reaches an ally this many steps away. */
@@ -230,3 +236,66 @@ export const THROW = {
   squadRatings: 3,
 } as const;
 
+
+/**
+ * R40.2, the camera crew: two cameras film every fight on the board, and
+ * they are the show's lifeline. The monster aims at one of them (every round
+ * with two or more attacks, every other round with one). An aim that lands on a
+ * camera takes one of its `hp`, the morph meter loses `meter` and the show
+ * `ratings`, unless a hero who braced (Guard) stands next to it and takes the
+ * blow instead (on top of the aim's own hit, if they stand in it). A camera at 0 goes dark; with both dark the
+ * network cuts the feed and the fight is lost. A Greyling squad
+ * standing in a shown aim is caught by it too: each standing body takes the
+ * blow, a body at 0 is destroyed (it never comes home), and the show loses
+ * `caughtRatings` for each.
+ */
+export const CAMERA = {
+  hp: 3,
+  meter: 10,
+  ratings: 6,
+  caughtRatings: 3,
+} as const;
+
+/**
+ * R40.3, push: a strike that lands from behind the monster or from higher
+ * ground shoves it one step away from the striker, and its shown aims slide
+ * with it. Shoved into a crate it cannot climb, a camera, a squad, a shard or a
+ * hero, it stays and takes `slam`; a squad or a shard it is shoved into takes
+ * `slam` too. A push pays `ratings`.
+ */
+export const PUSH = {
+  slam: 4,
+  ratings: 2,
+} as const;
+
+/**
+ * R40.3: the heroes' blasters (owner, 8 Dec: long-range weapons). A bolt flies
+ * along a row or a column and hits the first thing in its way, from 2 to `range`
+ * tiles off (next to the monster, a hero strikes). It does less than a strike,
+ * its chance falls `fallOff` a tile past the second, and a bolt that hits the
+ * monster shoves it a tile along the bolt's line (Into the Breach).
+ */
+export const BLASTER = {
+  range: 4,
+  unmorphed: [1, 3] as const,
+  morphed: [4, 6] as const,
+  fallOff: 10,
+  ratings: 2,
+} as const;
+
+/**
+ * R40.4: overwatch (XCOM). A hero who watches gives up the rest of the turn;
+ * the first step the monster takes to a tile the hero could strike or shoot
+ * draws a shot, at `penalty` less chance. No shove.
+ */
+export const OVERWATCH = { penalty: 15, ratings: 3 } as const;
+
+/**
+ * R40.2: cover (XCOM). A hero in an aim with a crate (a higher tile) or a
+ * standing shard next to them on the monster's side takes half the blow. A
+ * monster's shot stops at a crate outright.
+ */
+export const COVER = { ratings: 1 } as const;
+
+/** R40.5: Greyling squads throw debris at a hero in a clear row or column up to `range` tiles off: `perBody` a body standing. */
+export const SQUAD_THROW = { range: 3, perBody: 1 } as const;

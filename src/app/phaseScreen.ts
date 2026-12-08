@@ -1,4 +1,4 @@
-import { COLOURS, moveRange, onGrid, type BattleState, type FightDef } from '../sim/battle';
+import { COLOURS, GRID, moveRange, onGrid, type BattleState, type FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
 import { CAST, SHOW, speakerName, voiceUse, type EpisodeScript, type Line } from '../story';
@@ -455,7 +455,7 @@ export class PhaseScreen {
       const steps = moves();
       if (steps.length) {
         const h = b.heroes.find((x) => COLOURS.indexOf(x.colour) === hero)!;
-        const m = button('M', 'Move', `Move first, up to ${moveRange(h)} tiles`, () => startCursor());
+        const m = button('M', 'Move', `Walk up to ${moveRange(h)} tiles for one action, or dash up to ${2 * moveRange(h)} for both`, () => startCursor());
         m.classList.add('rr-act-small');
         this.menu.appendChild(m);
       }
@@ -674,6 +674,13 @@ export class PhaseScreen {
       const face = div('rr-face');
       this.paintFace(face, card.colour, card.morphed);
       c.append(face, span('rr-key', card.key.toUpperCase()), span('rr-name', card.name), span('rr-status', card.present && !card.down ? `${card.hp}/${card.maxHp}` : status));
+      // R40.1: two pips on the board: the actions this hero has left this round.
+      if (board && card.present && !card.down) {
+        const pips = div('rr-pips');
+        for (let k = 0; k < GRID.actions; k++) pips.appendChild(span(k < card.actions ? 'rr-pip on' : 'rr-pip', ''));
+        pips.title = `${card.actions} of ${GRID.actions} actions left this round`;
+        c.appendChild(pips);
+      }
       if (picking?.targets?.some((t) => t.colour === card.colour)) c.classList.add('target');
       this.cards.appendChild(c);
     }
@@ -688,7 +695,7 @@ export class PhaseScreen {
             : 'Pick a hero: a badge or their letter · Esc back'
           : '';
     this.help.title = board
-      ? "Pick who acts: a badge, a hero on the board, or R, B, Y, G, P. Click a cyan tile (or M, arrows, Enter) to move first, T to throw someone next to you, then act with 1 to 6 (F for the finale). Your own colour's panel hits harder; grey tiles hit softer. Q and E (or a drag) turn the view. Hold Space to speed up."
+      ? "Pick who acts: a badge, a hero on the board, or R, B, Y, G, P. Each hero has two actions a round (the pips): a walk is one, an attack is one; a far tile is a dash and takes both. Click a cyan tile (or M, arrows, Enter) to move, T to throw someone next to you, then act with 1 to 6 (F for the finale). Strike hits next to you; the blaster shoots down a clear row or column and shoves the monster. Hold... has Guard, Overwatch and Distract. A crate between you and the monster halves its blast; its bolts stop at the first thing in line. Protect the two studio cameras: lose both and the feed is cut. Your own colour's panel hits harder; grey tiles hit softer. Q and E (or a drag) turn the view. Hold Space to speed up."
       : 'Pick who acts: a badge or R, B, Y, G, P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
   }
 

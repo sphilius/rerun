@@ -1,6 +1,19 @@
 import type { RngState } from '../sim/rng';
 import {
   GRID,
+  actionsLeft,
+  aimReach,
+  blasterChance,
+  BLASTER,
+  boltPath,
+  OVERWATCH,
+  shotsFor,
+  SQUAD_THROW,
+  strikeReach,
+  walksFor,
+  CAMERA,
+  PUSH,
+  heightOver,
   GRID_RATINGS,
   MIX,
   PANELS,
@@ -15,6 +28,8 @@ import {
   panelOf,
   colourIndex,
   distance,
+  tileX,
+  tileY,
   finaleReady,
   flankDamage,
   maskDamage,
@@ -64,7 +79,9 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
   s.squads?.forEach((q, k) => canStrikeSquad(fight, me, q) && out.push({ hero: c, act: 'strike', target: k + 1 }));
   s.shards?.forEach((sh, k) => canStrikeShard(fight, me, sh) && out.push({ hero: c, act: 'strike', target: k + 3 }));
   if (!me.morphed && s.meter >= TUNING.morphCost) out.push({ hero: c, act: 'morph' });
-  out.push({ hero: c, act: 'play' }, { hero: c, act: 'distract' }, { hero: c, act: 'guard' });
+  out.push({ hero: c, act: 'play' }, { hero: c, act: 'distract' });
+  if (!me.guard) out.push({ hero: c, act: 'guard' });
+  out.push({ hero: c, act: 'watch' }, ...shotsFor(fight, s, me));
   for (const h of s.heroes) {
     if (h.down || h.hp >= h.maxHp) continue;
     const at = h.colour === me.colour ? me.tile! : h.tile!;
@@ -81,7 +98,13 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
   return out;
 }
 
-/** The best plan for the board: a move, or the action of a hero who is where they want to be. */
+/**
+ * The best plan for the board (R40.1: two actions a hero). A hero who has not
+ * started weighs every plan for both actions: act twice where they stand, act
+ * then walk, or walk then act; a mix or the finale takes the whole turn. A hero
+ * halfway through weighs acting again where they stand against walking off.
+ * The bot sends the first input of the best plan; the next call sees the rest.
+ */
 export function chooseOnGrid(s: BattleState, fight: FightDef, taste: Taste, rng: RngState): [BattleInput, RngState] {
   const moving = s.moving ?? -1;
   let top: BattleInput | undefined;
@@ -94,20 +117,54 @@ export function chooseOnGrid(s: BattleState, fight: FightDef, taste: Taste, rng:
   };
   const heroes = moving >= 0 ? s.heroes.filter((h) => colourIndex(h) === moving) : readyHeroes(s);
   for (const hero of heroes) {
-    const tiles = moving >= 0 ? [hero.tile!] : [hero.tile!, ...movesFor(fight, s, hero)];
-    for (const tile of tiles) {
-      const me = tile === hero.tile ? hero : { ...hero, tile };
-      // R18.3: every bot steps onto a trapped bystander it can reach: it is the point of a rescue.
-      const rescue = tile !== hero.tile && s.trapped?.some((t) => t.fate === 'waiting' && t.tile === tile) ? GRID_RATINGS.rescue * 3 : 0;
-      const place = taste.place(s, fight, me, tile) + rescue;
-      for (const input of actionsAt(s, fight, me, moving >= 0 || tile !== hero.tile)) {
-        const v = taste.action(s, fight, me, input) + place;
-        consider(tile === hero.tile ? input : { hero: colourIndex(hero), act: 'move', to: tile }, v);
+    const c = colourIndex(hero);
+    const left = actionsLeft(hero);
+    const { walk: walks, dash } = walksFor(fight, s, hero);
+    // R18.3: every bot steps onto a trapped bystander it can reach: it is the point of a rescue.
+    const rescue = (tile: number) => (tile !== hero.tile && s.trapped?.some((t) => t.fate === 'waiting' && t.tile === tile) ? GRID_RATINGS.rescue * 3 : 0);
+    const placeAt = (tile: number) => taste.place(s, fight, tile === hero.tile ? hero : { ...hero, tile }, tile) + rescue(tile);
+    const here = actionsAt(s, fight, hero, moving >= 0);
+    const stay = placeAt(hero.tile!);
+    // The best walk to end the turn on, after acting here.
+    const bestWalk = walks.reduce((m, t) => Math.max(m, placeAt(t)), -Infinity);
+    for (const input of here) {
+      const v = taste.action(s, fight, hero, input);
+      const whole = input.act === 'mix' || input.act === 'finale' || input.act === 'watch' || left <= 1;
+      if (whole) {
+        consider(input, v + stay);
+        continue;
       }
+      // A second action where they stand (not the same one-off twice), or a walk off.
+      let then = stay;
+      for (const second of here) {
+        if (second.act === 'mix' || second.act === 'finale' || second.act === 'throw' || second.act === 'watch') continue;
+        if (second.act === 'morph' || (second.act === input.act && (input.act === 'heal' || input.act === 'guard' || input.act === 'distract'))) continue;
+        const me = input.act === 'morph' ? { ...hero, morphed: true } : hero;
+        then = Math.max(then, taste.action(s, fight, me, second) * SECOND + stay);
+      }
+      consider(input, v + Math.max(then, bestWalk));
     }
+    for (const tile of walks) {
+      const me = { ...hero, tile };
+      const place = placeAt(tile);
+      if (left <= 1) {
+        consider({ hero: c, act: 'move', to: tile }, place);
+        continue;
+      }
+      let best = place;
+      for (const input of actionsAt(s, fight, me, true)) best = Math.max(best, taste.action(s, fight, me, input) + place);
+      consider({ hero: c, act: 'move', to: tile }, best);
+    }
+    // R40.3: a dash spends both actions on one long walk.
+    for (const tile of dash) consider({ hero: c, act: 'move', to: tile }, placeAt(tile) - DASH_COST);
   }
   return [top!, rng];
 }
+
+/** A second action is weighed a little below the first: the first may change what the second is worth. */
+const SECOND = 0.9;
+/** R40.3: a dash gives up the turn's blow, so it has to buy a lot of safety or ground. */
+const DASH_COST = 4;
 
 const avg = (r: readonly [number, number]) => (r[0] + r[1]) / 2;
 const strikeAvg = (morphed: boolean) => avg(morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed);
@@ -149,13 +206,59 @@ export function mixExpect(s: BattleState, fight: FightDef, me: HeroState, id: Mi
 
 /** How much the monster's shown aims and the squads next to a tile would hurt a hero standing there at the end of the round. */
 export function danger(s: BattleState, fight: FightDef, me: HeroState, tile: number): number {
-  const aimed = s.monster.aims?.filter((a) => a.includes(tile)).length ?? 0;
-  let d = aimed * avg(fight.monster.hit);
+  let d = 0;
+  (s.monster.aims ?? []).forEach((_, k) => {
+    // R40.5: a shot stops at the first thing in its way, so standing behind someone (or a crate) is safe from it.
+    if (!aimReach(fight, s, k, me).includes(tile)) return;
+    // The bots leave cover to players: weighing it made the showboat stand in red behind crates and lose the clock.
+    d += avg(fight.monster.hit);
+  });
   for (const q of s.squads ?? []) {
-    if (!squadUp(q) || distance(q.tile, tile) !== 1) continue;
-    d += q.bodies.filter((b) => b.fate === 'standing').length * avg(SQUAD.hit);
+    if (!squadUp(q)) continue;
+    const bodies = q.bodies.filter((b) => b.fate === 'standing').length;
+    if (distance(q.tile, tile) === 1) d += bodies * avg(SQUAD.hit);
+    else if ((tileX(q.tile) === tileX(tile) || tileY(q.tile) === tileY(tile)) && distance(q.tile, tile) <= SQUAD_THROW.range) d += bodies * SQUAD_THROW.perBody * 0.5;
   }
   return me.morphed ? d / 2 : d;
+}
+
+/** R40.3: expected damage of a blaster shot along `dir` (0 when it would not hit the monster). */
+export function shootExpect(s: BattleState, fight: FightDef, me: HeroState, dir: number): number {
+  const b = boltPath(fight, s, me.tile!, dir as Facing, BLASTER.range);
+  if (b.what !== 'monster') return 0;
+  const angle = angleFrom(s, me);
+  return (maskDamage(fight, flankDamage(panelStrike(s, me, avg(me.morphed ? BLASTER.morphed : BLASTER.unmorphed)), angle), angle) * blasterChance(fight, s, me, b.dist)) / 100;
+}
+
+/**
+ * R40.4: what overwatch is likely worth: when the monster will walk toward this
+ * hero (it stalks the nearest one) and is not already in reach, about one strike
+ * at the overwatch penalty; else little.
+ */
+export function watchExpect(s: BattleState, fight: FightDef, me: HeroState): number {
+  if (canStrike(fight, s, me)) return 0;
+  // The monster walks toward the nearest standing hero: only that hero is sure to see it come.
+  const d = distance(me.tile!, s.monster.tile!);
+  const others = s.heroes.filter((h) => !h.down && h.colour !== me.colour).map((h) => distance(h.tile!, s.monster.tile!));
+  if (others.some((o) => o < d)) return 0;
+  if (d - strikeReach(fight, me.tile!, s.monster.tile!) > GRID.monsterMove) return 0;
+  const [lo, hi] = me.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+  return ((lo + hi) / 2) * ((hitChance(fight, s, me, 'strike') - OVERWATCH.penalty) / 100);
+}
+
+/** R40.2: what bracing next to a camera in a shown aim saves the show (the meter and the ratings), when the hero stands out of that aim. */
+export function coverValue(s: BattleState, me: HeroState): number {
+  const aims = s.monster.aims ?? [];
+  let best = 0;
+  (s.cameras ?? []).forEach((c, n) => {
+    const hp = s.cameraHp?.[n] ?? 0;
+    if (hp <= 0 || distance(c, me.tile!) !== 1 || !aims.some((a) => a.includes(c))) return;
+    // The last hit on the last camera loses the fight; the last hit on one camera brings that closer.
+    const dark = (s.cameraHp ?? []).filter((h) => h > 0).length;
+    const worth = hp === 1 ? (dark === 1 ? 500 : 40) : hp === 2 ? 8 : 3;
+    best = Math.max(best, worth + CAMERA.meter / 2 + CAMERA.ratings);
+  });
+  return best;
 }
 
 /** The suit a hero's mix partner would make with them. */
@@ -242,6 +345,10 @@ export const greedyTaste: Taste = {
         return me.morphed ? 0 : 5;
       case 'guard':
         return danger(s, fight, me, me.tile!) > 0 ? 3 : -1;
+      case 'shoot':
+        return shootExpect(s, fight, me, i.dir) > 0 ? (me.morphed ? 12 : 0) + shootExpect(s, fight, me, i.dir) : -1;
+      case 'watch':
+        return watchExpect(s, fight, me) > 0 ? (me.morphed ? 20 : 0) + watchExpect(s, fight, me) : -1;
       case 'distract':
         return 0;
       case 'move':
@@ -250,9 +357,26 @@ export const greedyTaste: Taste = {
     }
   },
   place(s, fight, me, tile) {
-    return -1.5 * danger(s, fight, me, tile);
+    // R40: the safe player is the one the jam comment described: never stands in red.
+    return -6 * danger(s, fight, me, tile);
   },
 };
+
+/**
+ * How much the showboat weighs damage now: 2.2 when the monster's HP left needs
+ * a good share of a suited strike per hero per round to fall before the cap,
+ * else 0.5. A wave is a short lesson with a tight cap: no time to show off.
+ * R40: with two actions a hero, damage is needed sooner; a pair (the Pilot) has
+ * slack to show off. R8.11: in a short duel (seven rounds or fewer since R40) it keeps a round spare.
+ */
+function urgency(s: BattleState, fight: FightDef): number {
+  const standing = s.heroes.filter((h) => !h.down);
+  const roundsLeft = Math.max(1, fight.maxRounds - s.round + 1);
+  const spare = fight.maxRounds <= 7 ? 1 : 0;
+  const needPerTurn = s.monster.hp / Math.max(1, roundsLeft - spare) / Math.max(1, standing.length);
+  const urgent = fight.heroes.length <= 2 ? 0.5 : 0.35;
+  return needPerTurn > strikeAvg(true) * urgent || fight.monster.id === 'extras' ? 2.2 : 0.5;
+}
 
 /**
  * The showboat on the board: as off the board (fresh mixes, poses, saving a mix
@@ -264,11 +388,7 @@ export const styleTaste: Taste = {
   action(s, fight, me, i) {
     const standing = s.heroes.filter((h) => !h.down);
     const roundsLeft = Math.max(1, fight.maxRounds - s.round + 1);
-    // R8.11: in a short duel (six rounds or fewer) a stylish player keeps a round spare.
-    const spare = fight.maxRounds <= 6 ? 1 : 0;
-    const needPerTurn = s.monster.hp / Math.max(1, roundsLeft - spare) / Math.max(1, standing.length);
-    // A wave is a short lesson with a tight cap: no time to show off.
-    const w = needPerTurn > strikeAvg(true) * 0.5 || fight.monster.id === 'extras' ? 2.2 : 0.5;
+    const w = urgency(s, fight);
     switch (i.act) {
       case 'finale':
         return 1000;
@@ -298,7 +418,8 @@ export const styleTaste: Taste = {
         return recapDue(s, fight) ? -1 : 60 + 5 * opens;
       }
       case 'play':
-        return me.morphed ? (s.monster.hp <= strikeAvg(true) * 2 ? -1 : RATINGS.pose) : RATINGS.play + 3;
+        // R40: behind the clock a pose is worth half: the second action is better spent closing in.
+        return me.morphed ? (s.monster.hp <= strikeAvg(true) * 2 ? -1 : RATINGS.pose / (w > 1 ? 2 : 1)) : RATINGS.play + 3;
       case 'strike': {
         if (i.target && i.target >= 3) return RATINGS.strike + shardValue(s, me, i.target - 3, true);
         if (i.target) return squadUp(s.squads![i.target - 1]!) ? 12 + 8 * squadValue(s, me, i.target - 1) : -5;
@@ -307,10 +428,24 @@ export const styleTaste: Taste = {
         const allies = standing.filter((h) => h.colour !== me.colour && distance(h.tile!, me.tile!) === 1).length;
         const team = (allies * GRID.teamChance * (GRID_RATINGS.team + w * strikeAvg(me.morphed) * 0.5)) / 100;
         const lit = panelFor(s, me) === 'own' ? PANELS.ownRatings : 0;
-        return RATINGS.strike + flair + lit + w * strikeExpect(s, fight, me) + team;
+        const shove = angle === 'back' || heightOver(fight, s, me) > 0 ? PUSH.ratings + PUSH.slam * 0.3 : 0;
+        return RATINGS.strike + flair + lit + w * strikeExpect(s, fight, me) + team + shove;
       }
-      case 'guard':
-        return danger(s, fight, me, me.tile!) > 4 ? 2 : -1;
+      case 'guard': {
+        const cover = coverValue(s, me);
+        return cover > 0 ? cover : danger(s, fight, me, me.tile!) > 4 ? 2 : -1;
+      }
+      case 'shoot': {
+        const e = shootExpect(s, fight, me, i.dir);
+        if (e <= 0) return -1;
+        const angle = angleFrom(s, me);
+        const flair = angle === 'back' ? GRID_RATINGS.back : angle === 'side' ? GRID_RATINGS.side : 0;
+        return BLASTER.ratings + flair + w * e + PUSH.ratings * 0.7;
+      }
+      case 'watch': {
+        const e = watchExpect(s, fight, me);
+        return e > 0 ? OVERWATCH.ratings + w * e : -1;
+      }
       case 'distract':
         return RATINGS.distract;
       case 'throw':
@@ -325,6 +460,9 @@ export const styleTaste: Taste = {
     const near = me.morphed && distance(tile, s.monster.tile!) <= 2 ? 1 : 0;
     const aimed = s.monster.aims?.some((a) => a.includes(tile)) ?? false;
     const hold = aimed && me.hp > 14 ? RATINGS.pose / 2 : 0;
-    return dodge + near + hold - danger(s, fight, me, tile) * (me.hp <= 12 ? 1.5 : 0.8);
+    // R40: a walk costs an action, so behind the clock a step toward the monster is worth taking.
+    const w = urgency(s, fight);
+    const closer = me.morphed && w > 1 ? Math.min(3, distance(here.tile!, s.monster.tile!) - distance(tile, s.monster.tile!)) * 2 : 0;
+    return dodge + near + hold + closer - danger(s, fight, me, tile) * (me.hp <= 12 ? 1.5 : 0.8);
   },
 };
