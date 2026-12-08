@@ -10,20 +10,22 @@ import { BadShareCode, type InputCodec } from './shareCode';
  * guard, 18 and 19 strike violet shard 1 or 2 (R9.2). A move on the board is two bytes: 224 plus the hero, then the tile
  * (0 to 35). A throw (R9.3) is two bytes too: 229 plus the hero, then who
  * times 36 plus the tile, where who is an ally's colour (0 to 4) or a squad
- * (5 or 6). Only those bytes decode, so a code can only ever give
+ * (5 or 6). R40: 20 is overwatch, and a blaster shot is two bytes, 234 plus
+ * the hero, then the direction (0 to 3). Only those bytes decode, so a code can only ever give
  * well-formed inputs; whether an input is legal is the battle's call when the
  * replay runs.
  */
 const PER_HERO = 24;
 const STRIKE = 0;
-const SIMPLE = { morph: 3, play: 4, distract: 5, guard: 17 } as const;
+const SIMPLE = { morph: 3, play: 4, distract: 5, guard: 17, watch: 20 } as const;
 const HEAL = 6;
 const MIX = 11;
 const FINALE = 16;
 const SHARD = 18;
-const LAST = 19;
+const LAST = 20;
 export const MOVE_BASE = 0xe0;
 export const THROW_BASE = 0xe5;
+export const SHOOT_BASE = 0xea;
 
 const colourOk = (c: unknown): c is number => Number.isInteger(c) && (c as number) >= 0 && (c as number) <= 4;
 
@@ -38,6 +40,9 @@ export const battleCodec: InputCodec<BattleInput> = {
       case 'throw':
         if (!isTile(input.to) || !Number.isInteger(input.who) || input.who < 0 || input.who > 6) throw new Error(`throw out of range in ${JSON.stringify(input)}`);
         return [THROW_BASE + input.hero, input.who * 36 + input.to];
+      case 'shoot':
+        if (!Number.isInteger(input.dir) || input.dir < 0 || input.dir > 3) throw new Error(`direction out of range in ${JSON.stringify(input)}`);
+        return [SHOOT_BASE + input.hero, input.dir];
       case 'strike': {
         const t = input.target ?? 0;
         if (!Number.isInteger(t) || t < 0 || t > 4) throw new Error(`target out of range in ${JSON.stringify(input)}`);
@@ -59,6 +64,7 @@ export const battleCodec: InputCodec<BattleInput> = {
       case 'play':
       case 'distract':
       case 'guard':
+      case 'watch':
         code = SIMPLE[input.act];
         break;
       default:
@@ -79,6 +85,11 @@ export const battleCodec: InputCodec<BattleInput> = {
       if (!Number.isInteger(n) || n < 0 || who > 6) throw new BadShareCode(`throw byte ${n} is not a unit and a tile`);
       return { hero: byte - THROW_BASE, act: 'throw', who, to };
     }
+    if (byte >= SHOOT_BASE && byte < SHOOT_BASE + 5) {
+      const dir = take ? take() : -1;
+      if (!Number.isInteger(dir) || dir < 0 || dir > 3) throw new BadShareCode(`shot direction ${dir} is not one of the four`);
+      return { hero: byte - SHOOT_BASE, act: 'shoot', dir };
+    }
     const hero = Math.floor(byte / PER_HERO);
     const code = byte % PER_HERO;
     if (hero > 4 || code > LAST) throw new BadShareCode(`byte ${byte} is not a battle input`);
@@ -87,6 +98,7 @@ export const battleCodec: InputCodec<BattleInput> = {
     if (code === SIMPLE.play) return { hero, act: 'play' };
     if (code === SIMPLE.distract) return { hero, act: 'distract' };
     if (code === SIMPLE.guard) return { hero, act: 'guard' };
+    if (code === SIMPLE.watch) return { hero, act: 'watch' };
     if (code >= SHARD) return { hero, act: 'strike', target: code - SHARD + 3 };
     if (code < MIX) return { hero, act: 'heal', target: code - HEAL };
     if (code < FINALE) return { hero, act: 'mix', partner: code - MIX };

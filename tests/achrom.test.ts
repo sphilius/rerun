@@ -33,7 +33,7 @@ describe('Lord Achrom (R8.11)', () => {
     let s = rules.init(5);
     s.heroes.forEach((h) => (h.morphed = true));
     while (s.round < ACHROM.every && s.outcome === 'ongoing') s = rules.step(s, legalInputs(s).find((i) => i.act === 'play')!);
-    for (let left = s.heroes.filter((h) => !h.acted && !h.down).length; left > 0 && s.round === ACHROM.every; left--) {
+    while (s.round === ACHROM.every && s.outcome === 'ongoing') {
       const legal = legalInputs(s);
       s = rules.step(s, (guard && legal.find((i) => i.act === 'guard')) || legal.find((i) => i.act === 'play')!);
     }
@@ -60,7 +60,9 @@ describe('Lord Achrom (R8.11)', () => {
     const greedy = playtest(achrom, greedyBot, 200);
     const random = playtest(achrom, randomBot, 100);
     expect(style.winRate).toBeGreaterThanOrEqual(0.85);
-    expect(greedy.winRate).toBeGreaterThanOrEqual(0.8);
+    // R40 (owner, 8 Dec): safe "step out of red and hit" play wins 50 to 70 % of the season's fights.
+    expect(greedy.winRate).toBeGreaterThanOrEqual(0.5);
+    expect(greedy.winRate).toBeLessThanOrEqual(0.7);
     expect(random.winRate).toBeLessThanOrEqual(0.1);
     expect(style.score.median).toBeGreaterThanOrEqual(1.5 * greedy.score.median);
     expect(style.rounds.median).toBeGreaterThanOrEqual(4);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FIGHTS, battleRules, legalInputs, inputKey, type BattleState } from '../src/sim/battle';
 import { GIANTS, giantInputs, giantRules } from '../src/sim/giant';
-import { battleCues, defaultHero, giantActions, giantCues, heroActions, heroCards, heroMoves, laughLine, nextCursor } from '../src/app/view/model';
-import { tileAt } from '../src/sim/battle';
+import { battleCues, defaultHero, giantActions, giantCues, heroActions, heroCards, heroMoves, heroThrows, laughLine, nextCursor } from '../src/app/view/model';
+import { tileAt, walksFor } from '../src/sim/battle';
 
 const full = FIGHTS.full!;
 const rules = battleRules(full);
@@ -34,7 +34,8 @@ describe('battle screen model', () => {
         const menu = heroActions(s, card.colour, full);
         expect(menu.length).toBeLessThanOrEqual(6);
         const moves = heroMoves(full, s, card.colour).map((to) => ({ hero: card.colour, act: 'move' as const, to }));
-        const offered = [...menu.flatMap((o) => (o.targets ? o.targets.map((t) => t.input) : [o.input!])), ...moves];
+        const throws = heroThrows(full, s, card.colour).flatMap((p) => p.tiles.map((to) => ({ hero: card.colour, act: 'throw' as const, who: p.who, to })));
+        const offered = [...menu.flatMap((o) => (o.targets ? o.targets.map((t) => t.input) : [o.input!])), ...moves, ...throws];
         const legal = legalInputs(s).filter((i) => i.hero === card.colour);
         expect(offered.map((i) => inputKey(i as never)).sort()).toEqual(legal.map(inputKey).sort());
       }
@@ -91,18 +92,24 @@ describe('the board on the HUD (R8.9)', () => {
     const strike = menu.find((o) => o.label.startsWith('Strike'))!;
     expect(strike.targets?.map((t) => t.key)).toEqual(['1', '2']);
     expect(strike.targets![0]!.detail).toMatch(/^\d+ % to hit, /);
-    expect(menu.some((o) => o.label === 'Guard')).toBe(true);
+    // R40.4: Guard sits under Hold with Overwatch and Distract.
+    expect(menu.find((o) => o.label === 'Hold...')?.targets?.map((t) => t.label)).toEqual(['Distract', 'Guard', 'Overwatch']);
     expect(menu.length).toBeLessThanOrEqual(6);
   });
 
-  it('lets only the hero who moved act until they do', () => {
+  it('lets only the hero who started their turn act until they finish it (R40.1: two actions, so they may walk again)', () => {
     const r = battleRules(full);
     let s = r.init(4);
-    const move = legalInputs(s).find((i) => i.act === 'move' && i.hero === 2)!;
+    // A one-action walk (a dash would end the turn).
+    const walk = walksFor(full, s, s.heroes.find((h) => h.colour === 'yellow')!).walk[0]!;
+    const move = { hero: 2, act: 'move' as const, to: walk };
     s = r.step(s, move);
     expect(defaultHero(s)).toBe(2);
     expect(heroCards(full, s).filter((c) => c.ready).map((c) => c.colour)).toEqual([2]);
+    expect(heroMoves(full, s, 2).length).toBeGreaterThan(0);
+    s = r.step(s, { hero: 2, act: 'play' });
     expect(heroMoves(full, s, 2)).toEqual([]);
+    expect(heroCards(full, s).filter((c) => c.ready).length).toBe(4);
   });
 });
 

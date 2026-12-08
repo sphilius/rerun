@@ -88,18 +88,18 @@ function sighting(district: DistrictId, n: number, after: string, units: readonl
 
 /** Two sightings after each of the first three episodes and one after each part of the finale, in roster order. Units 0 to 5 belong to the episodes. */
 export const SIGHTINGS: readonly SightingDef[] = [
-  sighting('arcade', 1, 'pilot', [6, 7], 20),
-  sighting('depot', 1, 'pilot', [8, 9], 60),
-  sighting('funland', 1, 'previously-on', [10, 11], 20),
-  sighting('tower', 1, 'previously-on', [12, 13], 28),
-  sighting('arcade', 2, 'cliffhanger', [14, 15], 34),
-  sighting('depot', 2, 'cliffhanger', [16, 17], 32),
-  sighting('backlot', 1, 'series-finale', [18, 19], 64),
-  sighting('stage4', 1, 'finale-part-one', [20, 21], 42),
+  sighting('arcade', 1, 'pilot', [6, 7], 57),
+  sighting('depot', 1, 'pilot', [8, 9], 61),
+  sighting('funland', 1, 'previously-on', [10, 11], 33),
+  sighting('tower', 1, 'previously-on', [12, 13], 25),
+  sighting('arcade', 2, 'cliffhanger', [14, 15], 36),
+  sighting('depot', 2, 'cliffhanger', [16, 17], 30),
+  sighting('backlot', 1, 'series-finale', [18, 19], 25),
+  sighting('stage4', 1, 'finale-part-one', [20, 21], 40),
   // R18.4: an investigation and two rescues.
-  sighting('arcade', 3, 'previously-on', [22, 23], 28, { kind: 'investigation' }),
-  sighting('funland', 2, 'cliffhanger', [24, 25], 69, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
-  sighting('depot', 3, 'finale-part-one', [26, 27], 69, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
+  sighting('arcade', 3, 'previously-on', [22, 23], 25, { kind: 'investigation' }),
+  sighting('funland', 2, 'cliffhanger', [24, 25], 56, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
+  sighting('depot', 3, 'finale-part-one', [26, 27], 45, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
 ];
 
 /**
