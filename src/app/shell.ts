@@ -34,6 +34,11 @@ export async function startApp(root: HTMLElement): Promise<never> {
       opened = undefined;
       continue;
     }
+    if (choice.kind === 'crew') {
+      const { openCrew } = await import('./crewRoom');
+      await openCrew(root);
+      continue;
+    }
     if (choice.kind === 'map') {
       const { showCityMap } = await import('./cityMap');
       const pick = await showCityMap(root);

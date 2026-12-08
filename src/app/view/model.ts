@@ -35,6 +35,13 @@ import {
   type BattleInput,
   type BattleState,
   type FightDef,
+  knownFight,
+  strikeBonus,
+  shotBonus,
+  blasterRange,
+  jobOf,
+  JOB_TUNING,
+  healReach,
 } from '../../sim/battle';
 import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
@@ -146,7 +153,10 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   const out: ActionOption[] = [];
   const add = (label: string, detail: string, rest: Pick<ActionOption, 'input' | 'targets'>) =>
     out.push({ key: String(out.length + 1), label, detail, ...rest });
-  const [lo, hi] = h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+  // R42: the crew's job and skills add to what the menu promises.
+  const ff = fight ?? knownFight(state);
+  const sb = strikeBonus(ff, state, h);
+  const [lo, hi] = (h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed).map((n) => n + sb);
   const strikes = legal.filter((i) => i.act === 'strike');
   const panel = grid ? panelFor(state, h) : 'plain';
   const lit = panel === 'own' ? ', from your own panel: a quarter more' : panel === 'grey' ? ', from a grey tile: a quarter less' : '';
@@ -171,12 +181,12 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   };
   const weak = h.morphed ? 'Strike' : 'Strike (weak)';
   // R40.3: blaster shots sit with the strikes: one "Attack" entry, so the menu keeps to six.
-  const [blo, bhi] = h.morphed ? BLASTER.morphed : BLASTER.unmorphed;
+  const [blo, bhi] = (h.morphed ? BLASTER.morphed : BLASTER.unmorphed).map((n) => n + shotBonus(ff, h));
   const shots = legal.filter((i) => i.act === 'shoot');
   const shotTarget = (input: BattleInput, k: number): TargetOption => {
     const dir = (input.act === 'shoot' ? input.dir : 0) as Facing;
     const f = fight ?? gridFight(state);
-    const b = boltPath(f, state, h.tile!, dir, BLASTER.range);
+    const b = boltPath(f, state, h.tile!, dir, blasterRange(f, h));
     const what = b.what === 'monster' ? (state.monster.id === 'extras' ? 'the Greylings' : 'the monster') : b.what === 'squad' ? `Greyling squad ${b.k + 1}` : `violet shard ${b.k + 1}`;
     const detail =
       b.what === 'monster'
@@ -212,12 +222,17 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   }
   if (stances.length === 1) add(stances[0]!.label, stances[0]!.detail, { input: stances[0]!.input as BattleInput });
   else if (stances.length > 1) add('Hold...', 'Guard, Overwatch or Distract: pick one', { targets: stances });
+  const healAmount = TUNING.heal + (jobOf(ff, h) === 'medic' ? JOB_TUNING.medicHeal : 0);
   const heals = legal.flatMap((input): TargetOption[] =>
     input.act === 'heal'
-      ? [{ colour: input.target, label: input.target === hero ? 'Patch yourself up' : `Patch up ${heroName(input.target)}`, detail: `+${TUNING.heal} HP`, input }]
+      ? [
+          state.heroes.find((x) => COLOURS.indexOf(x.colour) === input.target)?.down
+            ? { colour: input.target, label: `Get ${heroName(input.target)} back up`, detail: `Revive with ${healAmount} HP`, input }
+            : { colour: input.target, label: input.target === hero ? 'Patch yourself up' : `Patch up ${heroName(input.target)}`, detail: `+${healAmount} HP`, input },
+        ]
       : [],
   );
-  if (heals.length) add('Patch up...', `+${TUNING.heal} HP to a hurt hero${grid ? ` within ${GRID.healReach} steps` : ''}: pick who`, { targets: heals });
+  if (heals.length) add('Patch up...', `+${healAmount} HP to a hurt hero${grid ? ` within ${healReach(ff, h)} steps` : ''}: pick who`, { targets: heals });
   const mixes = legal.flatMap((input): TargetOption[] => {
     if (input.act !== 'mix') return [];
     const mix = mixOf(state, input)!;
@@ -502,6 +517,13 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'overwatch', hero: e.hero, at: e.at, dmg: e.dmg }];
       case 'in-cover':
         return [{ kind: 'in-cover', hero: e.hero }];
+      // R42: the crew's skills reuse the cues they look like.
+      case 'riposte':
+        return [{ kind: 'hero-strike', hero: e.hero, dmg: e.dmg }];
+      case 'lift':
+        return [{ kind: 'hero-heal', hero: e.hero, target: e.target }];
+      case 'second-wind':
+        return [{ kind: 'hero-pose', hero: e.hero }];
       case 'bolt':
         return [{ kind: 'bolt', at: e.at }];
       case 'squad-throw':

@@ -2,6 +2,7 @@ import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteEnding, noteLost, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
 import { awardJp, episodeJp, sightingJp } from '../save/crew';
+import type { RankNews } from './crewRoom';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, sightingById, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type FitInput, type GiantDef } from '../sim/giant';
 import type { Colour } from '../sim/battle';
@@ -72,6 +73,8 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   };
   // The won run is banked once: before the end-of-episode Garage (so tonight's ratings are in its budget), or at the end card.
   let banked = false;
+  /** R42: the ranks tonight's job points reached, for the crew room. */
+  let ranked: RankNews[] = [];
   const bank = (code: string, score: number, slot: SlotResult) => {
     if (watching || banked || state.outcome !== 'won') return;
     banked = true;
@@ -80,7 +83,9 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
       const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
       const noted = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
       // R42: everyone who fought earns job points.
-      const kept = awardJp(noted, crewOf(ep), side ? sightingJp(state.report.ratings) : episodeJp(state.report.ratings)).save;
+      const paid = awardJp(noted, crewOf(ep), side ? sightingJp(state.report.ratings) : episodeJp(state.report.ratings));
+      ranked = paid.ranked;
+      const kept = paid.save;
       // R6: the finale keeps the ending its best run took, and every ending seen.
       return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
     });
@@ -162,6 +167,11 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     const { code, score, slot } = result();
     if (state.outcome === 'won') bank(code, score, slot);
     if (!watching && !side) saveQuietly((s) => setInProgress(s, null));
+    // R42: a new rank or banked points with no job: the crew room, before the end card.
+    if (state.outcome === 'won' && !watching && !autoActive()) {
+      const room = await import('./crewRoom');
+      if (room.crewHasNews(loadSave())) await room.openCrew(root, session, ranked);
+    }
     return { state, after: await endCard(root, ep, script, state, score, code, slot, watching) };
   } finally {
     screen?.dispose();
