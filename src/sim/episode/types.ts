@@ -1,4 +1,4 @@
-import type { BattleInput, BattleState, Colour, FightDef, MixId } from '../battle';
+import type { BattleInput, BattleState, Colour, Crew, FightDef, MixId } from '../battle';
 import type { GiantDef, GiantInput, GiantState } from '../giant';
 import type { RngState } from '../rng';
 
@@ -27,6 +27,8 @@ export interface EpisodeDef {
   choice?: { recordPct: number };
   /** R6: Loopwyrm's reel this episode was built with (`withReel`); part of the rules id. Absent on an episode as written. */
   reel?: readonly MixId[];
+  /** R42: the crew's jobs and rank skills it was built with (`withCrew`); part of the rules id. Absent plays as written. */
+  crew?: Crew;
 }
 
 /** After a lost phase: play it again from its start, with a fresh roll of the dice. */

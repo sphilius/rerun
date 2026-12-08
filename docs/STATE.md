@@ -642,3 +642,11 @@ The owner could not open the trailer files in the project chat because they were
 | R41.2 | `scripts/publish-pages.sh` publishes Pages as dist/ plus site/ in one orphan commit, so the trailers survive every later publish. Use it in place of the hand-made gh-pages commit. | Done |
 
 R41 result (2026-12-08): `npm run verify` green: 850 tests, build 197 files, 43.89 MB (release build 191 files, 43.79 MB, no dev tools); the trailers are outside the build. Merged and published to GitHub Pages and itch.io on the owner's typed request (8 Dec, 2:14 PM ET). OpenGame stays held.
+
+## Batch R42: combat redesign, phase 2: jobs, job points and rank picks (branch `r41-jobs`, cut from `main` at c9b4301, started 2026-12-08)
+
+Owner's pick (8 Dec card "C: both, phased") and direction (8 Dec, typed): lean away from Chroma Squad and toward FF Tactics and XCOM. So no fixed role per colour: any hero takes any job in the Garage, job points are kept per hero per job (FFT), and each rank offers a pick of two skills (XCOM promotions).
+
+| Item | What | Status |
+|---|---|---|
+| R42.1 | Jobs in the sim (src/sim/battle/jobs.ts): Brawler, Sharpshooter, Bodyguard, Stage Medic, a trait each and 3 ranks of 2 skills (24). A fight's crew is `FightDef.crew`; an episode's is built in by `withCrew` and named in its rules id (`-c`, two characters a hero), so share codes replay it. No crew plays exactly as before. Haymaker (first a shove) and Tumble (first +1 walk) let safe play coast (greedy 99 %), so Haymaker is +3 to the face and Tumble +1 dash. New budget: with a crew at full rank, safe play wins at most 85 % and style at least 80 % in the season's fights. | Done |

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { greedyBot, playtest, randomBot, runBot, styleBot, targetMinutes, type BotReport } from '../src/bots/bots';
 import { runReplay } from '../src/sim/core';
-import { FIGHTS, WAVES, battleRules } from '../src/sim/battle';
+import { FIGHTS, WAVES, battleRules, type Crew } from '../src/sim/battle';
 import { EPISODES, takesReel, withAudience, withReel } from '../src/sim/episode';
 import { EPISODE_BOTS, episodePlaytest } from '../src/bots/episodeBots';
 import { battleCodec } from '../src/save/battleCodec';
@@ -172,5 +172,26 @@ describe.each(Object.keys(EPISODES).filter((id) => id !== 'pilot'))('the whole e
       expect(r.style!.phaseMinutes).toHaveLength(ep.phases.length);
       for (const m of r.style!.phaseMinutes) expect(m).toBeGreaterThan(0);
     });
+  });
+});
+
+/**
+ * R42 (jobs and rank skills): a crew levelled up should make the season easier,
+ * but safe play must still lose now and then, and stylish play must still win.
+ * Two crews at full rank, one hero a job (two Sharpshooters), with the other
+ * pick at every rank.
+ */
+const ranked = (p: 1 | 2): Crew => ({
+  red: { job: 'brawler', picks: [p, p, p] },
+  blue: { job: 'gunner', picks: [p, p, p] },
+  yellow: { job: 'gunner', picks: [3 - p, 3 - p, 3 - p] },
+  green: { job: 'guardian', picks: [p, p, p] },
+  pink: { job: 'medic', picks: [p, p, p] },
+});
+describe.each(SEASON_FIGHTS.flatMap((f) => [[f, 1], [f, 2]] as const))('balance with a ranked crew: %s, picks %i', (fight, p) => {
+  it('safe play wins at most 85 %, stylish play at least 80 %', () => {
+    const def = { ...FIGHTS[fight]!, crew: ranked(p) };
+    expect(playtest(def, greedyBot, 150).winRate).toBeLessThanOrEqual(0.85);
+    expect(playtest(def, styleBot, 150).winRate).toBeGreaterThanOrEqual(0.8);
   });
 });

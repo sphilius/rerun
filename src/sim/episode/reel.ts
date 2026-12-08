@@ -26,7 +26,7 @@ export const reelCode = (reel: readonly MixId[]): string => reel.map((id) => REE
 
 /** The reel a rules id names, or null when it names none. */
 export function reelOfRulesId(rulesId: string): MixId[] | null {
-  const m = /-r([a-j]*)$/.exec(rulesId);
+  const m = /-r([a-j]*)(?:-c[0-9a-q]{10})?$/.exec(rulesId);
   if (!m) return null;
   return cleanReel([...m[1]!].map((ch) => MIXES[REEL_LETTERS.indexOf(ch)]!.id));
 }

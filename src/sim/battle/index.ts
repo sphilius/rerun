@@ -45,6 +45,15 @@ export {
   blasterChance,
   inCover,
   aimReach,
+  blasterRange,
+  dashRange,
+  blasterMin,
+  healReach,
+  canRevive,
+  strikeBonus,
+  shotBonus,
+  knownFight,
   type BoltHit,
 } from './rules';
 export * from './grid';
+export { JOBS, JOB_DEFS, JOB_TUNING, RANK_JP, crewCode, crewOfCode, hasSkill, jobOf, rankOf, skillsOf, type Build, type Crew, type JobDef, type JobId, type SkillDef, type SkillId } from './jobs';

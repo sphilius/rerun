@@ -1,6 +1,9 @@
 import type { RngState } from '../sim/rng';
 import {
   GRID,
+  blasterRange,
+  canRevive,
+  healReach,
   actionsLeft,
   aimReach,
   blasterChance,
@@ -83,9 +86,9 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
   if (!me.guard) out.push({ hero: c, act: 'guard' });
   out.push({ hero: c, act: 'watch' }, ...shotsFor(fight, s, me));
   for (const h of s.heroes) {
-    if (h.down || h.hp >= h.maxHp) continue;
+    if (h.down ? !canRevive(fight, s, me, h) : h.hp >= h.maxHp) continue;
     const at = h.colour === me.colour ? me.tile! : h.tile!;
-    if (distance(me.tile!, at) <= GRID.healReach) out.push({ hero: c, act: 'heal', target: colourIndex(h) });
+    if (distance(me.tile!, at) <= healReach(fight, me)) out.push({ hero: c, act: 'heal', target: colourIndex(h) });
   }
   if (me.morphed) {
     for (const h of s.heroes) {
@@ -224,7 +227,7 @@ export function danger(s: BattleState, fight: FightDef, me: HeroState, tile: num
 
 /** R40.3: expected damage of a blaster shot along `dir` (0 when it would not hit the monster). */
 export function shootExpect(s: BattleState, fight: FightDef, me: HeroState, dir: number): number {
-  const b = boltPath(fight, s, me.tile!, dir as Facing, BLASTER.range);
+  const b = boltPath(fight, s, me.tile!, dir as Facing, blasterRange(fight, me));
   if (b.what !== 'monster') return 0;
   const angle = angleFrom(s, me);
   return (maskDamage(fight, flankDamage(panelStrike(s, me, avg(me.morphed ? BLASTER.morphed : BLASTER.unmorphed)), angle), angle) * blasterChance(fight, s, me, b.dist)) / 100;
