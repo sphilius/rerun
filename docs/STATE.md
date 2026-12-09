@@ -655,3 +655,11 @@ Owner's pick (8 Dec card "C: both, phased") and direction (8 Dec, typed): lean a
 | R42.4 | The end card says the job points each hero who fought earned and where to spend them; a hero badge's hover line names their job and skills in this fight. | Done |
 
 R42 result (2026-12-08): `npm run verify` green (all tests, build 199 files, 43.91 MB; release 194 files, 43.80 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R42 now", 2026-12-09 00:12 UTC).
+
+## Batch R43: the Retake (branch `claude/project-thread-snqqnb`, cut from `main` at 6cd13ec, started 2026-12-09)
+
+Owner OK (9 Dec, typed: "OK the Retake and Renewal proposals", from the UI comps write-up). Into the Breach's Reset Turn in TV words. Renewal is the UI research thread's batch.
+
+| Item | What | Status |
+|---|---|---|
+| R43.1 | Once an episode, "Retake the round" (Z) in the hero menu puts the fight back as the round began: positions, HP, cameras, aims, dice. It shows once something has happened this round and is gone after use. In the sim it is its own episode input (`{retake: true}`, share-code byte 0xf4), so replays and share codes carry it; EPISODE_VERSION 9 (older share codes and resume saves stop loading). Tests: `tests/retake.test.ts`. | Done |

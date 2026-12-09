@@ -1,5 +1,5 @@
 import { COLOURS, GRID, dashRange, knownFight, moveRange, onGrid, type BattleState, type FightDef } from '../sim/battle';
-import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
+import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, canRetake, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
 import { CAST, SHOW, speakerName, voiceUse, type EpisodeScript, type Line } from '../story';
 import { audio } from './audio';
@@ -468,6 +468,12 @@ export class PhaseScreen {
       for (const o of heroActions(b, hero, fight)) {
         this.menu.appendChild(button(o.key.toUpperCase(), o.label, o.detail, () => act(o)));
       }
+      // R43: the episode's one Retake, once something has happened this round.
+      if (canRetake(state)) {
+        const z = button('Z', 'Retake the round', 'Once an episode: cut, and reshoot this round from its start. The dice fall the same way.', () => finish({ retake: true }));
+        z.classList.add('rr-act-small', 'rr-retake');
+        this.menu.appendChild(z);
+      }
       guide();
     };
     const guide = () => {
@@ -557,6 +563,7 @@ export class PhaseScreen {
       }
       if (k === 'm' && grid) return startCursor();
       if (k === 't' && grid) return startThrow();
+      if (k === 'z' && canRetake(state)) return finish({ retake: true });
       const o = heroActions(b, hero, fight).find((x) => x.key === k);
       if (o) act(o);
     });

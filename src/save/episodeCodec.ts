@@ -1,5 +1,5 @@
 import type { EpisodeInput } from '../sim/episode';
-import { isChoice, isGiantInput, isNext, isRetry } from '../sim/episode';
+import { isChoice, isGiantInput, isNext, isRetake, isRetry } from '../sim/episode';
 import { GIANT_ACTIONS } from '../sim/giant';
 import { FORMS, LOADOUTS, isForm, isLoadout } from '../sim/garage';
 import { MOVE_BASE, SHOOT_BASE, THROW_BASE, battleCodec } from './battleCodec';
@@ -17,6 +17,8 @@ export const RETRY_BYTE = 0xf0;
 export const NEXT_BYTE = 0xf1;
 export const END_BYTE = 0xf2;
 export const RECORD_BYTE = 0xf3;
+/** R43: the episode's one Retake (reshoot the round). */
+export const RETAKE_BYTE = 0xf4;
 export const GIANT_BASE = 0x80;
 /** R5: fitting the Garage's parts is 144 plus the loadout (0 to 26). */
 export const FIT_BASE = 0x90;
@@ -27,6 +29,7 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
   encode(input) {
     if (isRetry(input)) return RETRY_BYTE;
     if (isNext(input)) return NEXT_BYTE;
+    if (isRetake(input)) return RETAKE_BYTE;
     if (isChoice(input)) return input.ending === 'end' ? END_BYTE : RECORD_BYTE;
     if (isGiantInput(input) && input.titan === 'fit') {
       if (!isLoadout(input.loadout)) throw new Error(`cannot encode ${JSON.stringify(input)}`);
@@ -44,6 +47,7 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
   decode(byte, take) {
     if (byte === RETRY_BYTE) return { retry: true };
     if (byte === NEXT_BYTE) return { next: true };
+    if (byte === RETAKE_BYTE) return { retake: true };
     if (byte === END_BYTE) return { ending: 'end' };
     if (byte === RECORD_BYTE) return { ending: 'record' };
     if (byte >= GIANT_BASE && byte < GIANT_BASE + GIANT_ACTIONS.length) return { titan: GIANT_ACTIONS[byte - GIANT_BASE]! };

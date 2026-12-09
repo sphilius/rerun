@@ -3,17 +3,26 @@ import { COLOURS, battleRules, crewCode, initBattle, legalInputs as battleInputs
 import { giantInputs, giantRules, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
 import { reelCode } from './reel';
-import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetryInput } from './types';
+import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetakeInput, RetryInput } from './types';
 
 /**
  * Bumped whenever a change to the episode, the battle or a phase would alter
  * an existing episode replay, once codes are out in the world (from the first
  * OpenGame upload in R3). The golden episode test fails first as a reminder.
  */
-export const EPISODE_VERSION = 8;
+export const EPISODE_VERSION = 9;
 
 const RETRY: RetryInput = { retry: true };
 const NEXT: NextInput = { next: true };
+const RETAKE: RetakeInput = { retake: true };
+
+export const isRetake = (input: EpisodeInput): input is RetakeInput =>
+  typeof input === 'object' && input !== null && (input as RetakeInput).retake === true;
+
+/** R43: whether the episode's one Retake can be used now: mid-fight, after at least one input this round. */
+export function canRetake(state: EpisodeState): boolean {
+  return state.outcome === 'ongoing' && !state.retaken && !!state.battle && state.battle.outcome === 'ongoing' && (state.roundStart?.inputs ?? 0) > 0;
+}
 
 export const isNext = (input: EpisodeInput): input is NextInput =>
   typeof input === 'object' && input !== null && (input as NextInput).next === true;
@@ -89,6 +98,8 @@ function startPhase(ep: EpisodeDef, s: EpisodeState): void {
   const seed = attemptSeed(s.seeds[s.phase]!, s.attempt);
   s.battle = phase.kind === 'battle' ? initBattle(phase.fight, seed, s.suited) : null;
   s.giant = phase.kind === 'giant' ? giantRules(phase.giant).init(seed) : null;
+  if (s.battle) s.roundStart = { battle: s.battle, inputs: 0 };
+  else delete s.roundStart;
 }
 
 /** The outcome of the phase being played. */
@@ -122,7 +133,7 @@ export function episodeInputs(ep: EpisodeDef, state: EpisodeState): EpisodeInput
   if (awaitingChoice(state)) return [...ENDINGS];
   const phase = phaseOf(ep, state);
   if (phase.kind === 'giant') return state.giant ? giantInputs(phase.giant, state.giant) : [];
-  return state.battle ? battleInputs(state.battle) : [];
+  return state.battle ? [...battleInputs(state.battle), ...(canRetake(state) ? [RETAKE] : [])] : [];
 }
 
 function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): EpisodeState {
@@ -157,6 +168,15 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     startPhase(ep, s);
     return s;
   }
+  if (isRetake(input)) {
+    if (!canRetake(s)) throw new IllegalInput('no Retake now');
+    // The battle never changes a state it is given, so the saved one is safe to go back to.
+    // The round's opening is played back with nothing to animate: the screen cuts to it.
+    s.battle = { ...s.roundStart!.battle, events: [] };
+    s.roundStart = { battle: s.battle, inputs: 0 };
+    s.retaken = true;
+    return s;
+  }
   if (isChoice(input)) {
     if (!awaitingChoice(s)) throw new IllegalInput('nothing to choose');
     const bonus = input.ending === 'record' ? recordBonus(ep, s.report.ratings) : 0;
@@ -182,6 +202,9 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     const rules = battleRules(phase.fight);
     s.battle = rules.step(s.battle, input as BattleInput);
     score = rules.score(s.battle);
+    // R43: a new round (or the fight's end) is where a Retake would go back to.
+    const at = s.roundStart;
+    s.roundStart = at && at.battle.round === s.battle.round && s.battle.outcome === 'ongoing' ? { battle: at.battle, inputs: at.inputs + 1 } : { battle: s.battle, inputs: 0 };
   }
   noteStep(s);
   const outcome = phaseOutcome(s);

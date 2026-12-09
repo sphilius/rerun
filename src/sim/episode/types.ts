@@ -47,7 +47,16 @@ export interface ChoiceInput {
   ending: Ending;
 }
 
-export type EpisodeInput = BattleInput | GiantInput | RetryInput | NextInput | ChoiceInput;
+/**
+ * R43, the Retake (owner OK, 9 Dec; Into the Breach's Reset Turn in TV words):
+ * once an episode, mid-fight, reshoot the round from its start. The dice come
+ * out the same, so the same moves land the same way: what changes is the plan.
+ */
+export interface RetakeInput {
+  retake: true;
+}
+
+export type EpisodeInput = BattleInput | GiantInput | RetryInput | NextInput | ChoiceInput | RetakeInput;
 
 /**
  * The episode's report card: how the mission went, kept apart from ratings
@@ -107,4 +116,8 @@ export interface EpisodeState {
   report: ReportCard;
   outcome: 'ongoing' | 'won' | 'lost';
   rng: RngState;
+  /** R43: the fight as it stood when this round began, and the inputs made since; absent outside a fight. */
+  roundStart?: { battle: BattleState; inputs: number };
+  /** R43: the episode's one Retake is spent. */
+  retaken?: boolean;
 }
