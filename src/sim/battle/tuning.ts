@@ -254,7 +254,7 @@ export const THROW = {
  * `caughtRatings` for each.
  */
 export const CAMERA = {
-  hp: 20,
+  hp: 16,
   meter: 10,
   ratings: 4,
   lostRatings: 20,

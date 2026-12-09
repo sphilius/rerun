@@ -147,12 +147,12 @@ export const SETS: Record<string, StageSet> = {
 /**
  * R49.3: where `n` single Greylings start on a set: the set's squad marks
  * first, then the rest of the far three rows, nearest the middle columns first
- * (rows nearer the heroes last), never on the monster's, a camera's or a
- * blocked tile, nor a tile too high to walk on (height 2).
+ * (rows nearer the heroes last), never on the monster's or a blocked tile,
+ * nor next to a camera spot (the crews get a round's warning), nor a tile too high to walk on (height 2).
  */
 export function greylingStarts(set: StageSet, n: number, taken: ReadonlySet<number>): number[] {
   const out: number[] = [];
-  const ok = (t: number) => !taken.has(t) && !out.includes(t) && set.heights[t]! < 2 && !set.cameras.includes(t) && t !== set.monsterStart;
+  const ok = (t: number) => !taken.has(t) && !out.includes(t) && set.heights[t]! < 2 && set.cameras.every((c) => distance(c, t) >= 2) && t !== set.monsterStart;
   for (const t of set.squadStart) if (out.length < n && ok(t)) out.push(t);
   const rest: number[] = [];
   for (const y of [1, 2, 0, 3]) {

@@ -105,16 +105,17 @@ export const EXTRAS_HP = 12;
 
 /** The R1 test fights: the Pilot (Red alone, Blue runs in), the pair, the pair plus Yellow, and the whole team. */
 export const FIGHTS: Record<string, FightDef> = {
-  pilot: fight('pilot', ['red', 'blue'], laughTrack(80, 1), MAX_ROUNDS, { blue: 4 }, { set: 'backlot', squads: greylings(4, 3), cameras: 1 }),
+  pilot: { ...fight('pilot', ['red', 'blue'], laughTrack(66, 1), MAX_ROUNDS, { blue: 4 }, { set: 'backlot', squads: greylings(3, 3), cameras: 2 }), cameraHp: 12 },
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS, undefined, { set: 'stage4' }),
-  trio: fight('trio', ['red', 'blue', 'yellow'], laughTrack(116, 2), MAX_ROUNDS, undefined, { set: 'stage4' }),
-  recap: fight('recap', ['red', 'blue', 'yellow'], theRecap(98, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: greylings(13, 4), cameras: 2 }),
+  trio: { ...fight('trio', ['red', 'blue', 'yellow'], laughTrack(116, 2), MAX_ROUNDS, undefined, { set: 'stage4' }), cameraHp: 22 },
+  recap: { ...fight('recap', ['red', 'blue', 'yellow'], theRecap(82, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: greylings(10, 4), cameras: 2 }), cameraHp: 13 },
   /** Episode 3: Marco, Ingrid and Dolly; Leon runs in at round 3, for his cut. */
-  static: fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(124, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: greylings(25, 5), shards: [tileAt(1, 3)], cameras: 3 }),
-  full: fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(200, 3), MAX_ROUNDS, undefined, { set: 'stage4' }),
+  static: { ...fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(124, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: greylings(21, 5), shards: [tileAt(1, 3)], cameras: 3 }), cameraHp: 12 },
+  full: { ...fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(200, 3), MAX_ROUNDS, undefined, { set: 'stage4' }), cameraHp: 22 },
   /** Episode 4 (R6): all five for the first time; Keisha runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
   rerun: {
-    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(176, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: greylings(30, 6), shards: [tileAt(4, 3)], cameras: 3 }),
+    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(176, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: greylings(26, 6), shards: [tileAt(4, 3)], cameras: 3 }),
+    cameraHp: 12,
     reel: ['violet', 'sunburst', 'seafoam'],
   },
 };
@@ -124,13 +125,13 @@ export const FIGHTS: Record<string, FightDef> = {
  * own budget: a short lesson the bots win in 2 to 3 rounds (owner, 29 Nov).
  */
 export const WAVES: Record<string, FightDef> = {
-  'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS, undefined, { set: 'backlot', squads: greylings(0, 4), cameras: 1 }),
+  'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS, undefined, { set: 'backlot', squads: greylings(0, 3), cameras: 1 }),
   /** Episode 2: Dolly alone at a birthday party when the Greylings crash it. */
-  'party-wave': fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS, undefined, { set: 'garden', squads: greylings(7, 6), cameras: 2 }),
+  'party-wave': { ...fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS + 2, undefined, { set: 'garden', squads: greylings(6, 4), cameras: 2 }), cameraHp: 20 },
   /** Episode 3: the three in Evermore's lobby, a bigger crowd of Greylings. */
-  'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(18), WAVE_ROUNDS + 1, undefined, { set: 'lobby', squads: greylings(17, 8), cameras: 2 }),
+  'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(18), WAVE_ROUNDS + 1, undefined, { set: 'lobby', squads: greylings(14, 7), cameras: 2 }),
   /** Episode 5 (R12): all five on Stage 4, the Greylings between the crew and Lord Achrom. Five heroes take a round more, as in a sighting. */
-  'mast-wave': fight('mast-wave', ['red', 'blue', 'yellow', 'green', 'pink'], extras(20), WAVE_ROUNDS + 2, undefined, { set: 'stage4', squads: greylings(36, 10), cameras: 4 }),
+  'mast-wave': fight('mast-wave', ['red', 'blue', 'yellow', 'green', 'pink'], extras(20), WAVE_ROUNDS + 2, undefined, { set: 'stage4', squads: greylings(32, 10), cameras: 4 }),
 };
 
 /**
@@ -141,8 +142,8 @@ export const WAVES: Record<string, FightDef> = {
 export const BOSS_ROUNDS = 7;
 export const BOSSES: Record<string, FightDef> = {
   // R40.2: a short duel, so his cameras take two hits each, not three.
-  // R49: a short duel, so his crews have 12 HP, not 20.
-  achrom: { ...fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(70, 3), BOSS_ROUNDS, undefined, { set: 'stage4', shards: [tileAt(1, 3), tileAt(4, 2)], squads: greylings(46, 6), cameras: 4 }), cameraHp: 12 },
+  // R49: a short duel, so his crews are the tougher Stage 4 crew, 18 HP (16 elsewhere).
+  achrom: { ...fight('achrom', ['red', 'blue', 'yellow', 'green', 'pink'], lordAchrom(70, 3), BOSS_ROUNDS, undefined, { set: 'stage4', shards: [tileAt(1, 3), tileAt(4, 2)], squads: greylings(42, 3), cameras: 4 }), cameraHp: 18 },
 };
 
 /** A fight as it played before the board (R1 to R7): no set, no squads. The off-board rules stay for tests of the battle's own maths. */

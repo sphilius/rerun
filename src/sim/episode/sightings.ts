@@ -50,8 +50,8 @@ export interface SightingDef {
 /** R18.2: the id of an investigation's ambush fight. */
 export const ambushId = (id: string): string => `${id}-ambush`;
 
-/** R11: a sighting's round cap: a short scene, like a wave, with a round more for the squads. */
-export const SIGHTING_ROUNDS = 6;
+/** R11: a sighting's round cap: a short scene, like a wave, with a round more for the squads. R49: 8, as the waves grew (owner, 9 Dec: lengthen every fight for the new mechanics). */
+export const SIGHTING_ROUNDS = 8;
 export const SIGHTING_HP = 12;
 
 const CREW: Record<string, Colour[]> = {
@@ -90,26 +90,26 @@ function sighting(district: DistrictId, n: number, after: string, units: readonl
 /**
  * Two sightings after each of the first three episodes and one after each part
  * of the finale, in roster order. R49.3: each Greyling is its own unit; ids 0
- * to 51 fight in the episodes, 52 to 111 here, and the other 101 of the 213 are
+ * to 47 fight in the episodes, 48 to 110 here, and the other 102 of the 213 are
  * freed when Achrom's mask breaks (owner's card, 9 Dec).
  */
 export const SIGHTINGS: readonly SightingDef[] = [
-  sighting('arcade', 1, 'pilot', greylings(52, 5), 57),
-  sighting('depot', 1, 'pilot', greylings(57, 5), 61),
-  sighting('funland', 1, 'previously-on', greylings(62, 5), 33),
-  sighting('tower', 1, 'previously-on', greylings(67, 6), 25),
-  sighting('arcade', 2, 'cliffhanger', greylings(73, 6), 36),
-  sighting('depot', 2, 'cliffhanger', greylings(79, 6), 30),
-  sighting('backlot', 1, 'series-finale', greylings(85, 6), 25),
-  sighting('stage4', 1, 'finale-part-one', greylings(91, 6), 40),
+  sighting('arcade', 1, 'pilot', greylings(48, 6), 28),
+  sighting('depot', 1, 'pilot', greylings(54, 6), 14),
+  sighting('funland', 1, 'previously-on', greylings(60, 6), 78),
+  sighting('tower', 1, 'previously-on', greylings(66, 6), 49),
+  sighting('arcade', 2, 'cliffhanger', greylings(72, 6), 41),
+  sighting('depot', 2, 'cliffhanger', greylings(78, 6), 47),
+  sighting('backlot', 1, 'series-finale', greylings(84, 6), 62),
+  sighting('stage4', 1, 'finale-part-one', greylings(90, 6), 90),
   // R18.4: an investigation and two rescues.
-  sighting('arcade', 3, 'previously-on', greylings(97, 5), 25, { kind: 'investigation' }),
-  sighting('funland', 2, 'cliffhanger', greylings(102, 5), 56, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
-  sighting('depot', 3, 'finale-part-one', greylings(107, 5), 45, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
+  sighting('arcade', 3, 'previously-on', greylings(96, 5), 44, { kind: 'investigation' }),
+  sighting('funland', 2, 'cliffhanger', greylings(101, 5), 100, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
+  sighting('depot', 3, 'finale-part-one', greylings(106, 5), 108, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
 ];
 
 /** R49.3: how many of the 213 the season puts on a board (the rest walk free in the finale). */
-export const GREYLINGS_FOUGHT = 112;
+export const GREYLINGS_FOUGHT = 111;
 
 /**
  * A sighting by the id of an episode it plays. An investigation's ambush id

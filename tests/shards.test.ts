@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOSSES, FIGHTS, SHARDS, battleRules, drainedColours, legalInputs, movesFor, occupied, panelAt, panelOf, tileAt } from '../src/sim/battle';
+import { BOSSES, FIGHTS, SHARDS, SHARD_TARGET, battleRules, drainedColours, legalInputs, movesFor, occupied, panelAt, panelOf, tileAt } from '../src/sim/battle';
 import { battleCodec } from '../src/save/battleCodec';
 
 /** R9.2: violet shards on the board. */
@@ -25,9 +25,9 @@ describe('violet shards (R9.2)', () => {
     const cal = s.heroes[0]!;
     expect(movesFor(fight, s, cal)).not.toContain(tileAt(1, 3));
     cal.tile = tileAt(1, 4);
-    expect(legalInputs(s, fight)).toContainEqual({ hero: 0, act: 'strike', target: 3 });
+    expect(legalInputs(s, fight)).toContainEqual({ hero: 0, act: 'strike', target: SHARD_TARGET });
     cal.tile = tileAt(3, 5);
-    expect(legalInputs(s, fight)).not.toContainEqual({ hero: 0, act: 'strike', target: 3 });
+    expect(legalInputs(s, fight)).not.toContainEqual({ hero: 0, act: 'strike', target: SHARD_TARGET });
   });
 
   it('break in a chain: the colour comes back, Greylings and the monster on it take the hit, and it pays', () => {
@@ -37,14 +37,16 @@ describe('violet shards (R9.2)', () => {
     cal.tile = tileAt(1, 4);
     s.shards![0]!.hp = 1;
     const onColour = [...Array(36).keys()].filter((t) => panelOf(t) === colour && !occupied(s).has(t));
-    s.squads![0]!.tile = onColour[0]!;
-    s.grey = [onColour[1]!, tileAt(5, 5)];
-    s.monster.tile = onColour[2]!;
+    const free = onColour.filter((t) => !s.squads!.some((q) => q.tile === t));
+    for (const q of s.squads!) if (panelOf(q.tile) === colour) q.tile = tileAt(5, 0);
+    s.squads![0]!.tile = free[0]!;
+    s.grey = [free[1]!, tileAt(5, 5)];
+    s.monster.tile = free[2]!;
     const hp = s.monster.hp;
-    const after = rules.step(s, { hero: 0, act: 'strike', target: 3 });
+    const after = rules.step(s, { hero: 0, act: 'strike', target: SHARD_TARGET });
     const ev = after.events.find((e) => e.e === 'shatter') as { colour: number; bodies: number[]; monster: number };
     expect(ev.colour).toBe(colour);
-    expect(ev.bodies).toHaveLength(3);
+    expect(ev.bodies).toHaveLength(1); // R49: each Greyling is its own unit
     expect(ev.monster).toBe(SHARDS.chainMonster);
     expect(after.monster.hp).toBe(hp - SHARDS.chainMonster);
     expect(after.squads![0]!.bodies.every((b) => b.hp === 6 - SHARDS.chainBody)).toBe(true);
@@ -55,7 +57,7 @@ describe('violet shards (R9.2)', () => {
   });
 
   it('go through a share code both ways', () => {
-    for (const target of [3, 4]) {
+    for (const target of [SHARD_TARGET, SHARD_TARGET + 1]) {
       const input = { hero: 2, act: 'strike' as const, target };
       const b = battleCodec.encode(input);
       expect(battleCodec.decode(b as number, () => 0)).toEqual(input);

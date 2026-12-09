@@ -5,7 +5,7 @@ import { SETS, angleOf, distance, facingToward, greylingStarts, neighbours, onBo
 import { mixFor, type MixDef } from './mixes';
 import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -764,7 +764,8 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
         const n = crewBeside(s, hero.tile!, healReach(fight, hero));
         const base = TUNING.heal + (jobOf(fight, hero) === 'medic' ? JOB_TUNING.medicHeal : 0);
         const hp = s.cameraHp![n]!;
-        const amount = Math.min(base, (s.cameraMax ?? CAMERA.hp) - hp);
+        // R49.1: a field dressing, not a hero's heal: half of it.
+        const amount = Math.min(base >> 1, (s.cameraMax ?? CAMERA.hp) - hp);
         s.cameraHp![n] = hp + amount;
         s.events.push({ e: 'crew-heal', hero: me, camera: n, amount });
         if (hasSkill(fight, hero, 'pep-talk')) s.meter = Math.min(TUNING.meterMax, s.meter + JOB_TUNING.pepTalk);
@@ -1129,7 +1130,8 @@ function landShot(fight: FightDef, s: BattleState, aim: readonly number[], k: nu
 function hitCamera(fight: FightDef, s: BattleState, n: number, k: number): void {
   const dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
   if (coverFor(fight, s, n, dmg, k)) return;
-  hurtCrew(s, n, dmg, k);
+  // R49: the audience dial makes the monster harder on the heroes; the operators take the blow as written.
+  hurtCrew(s, n, Math.max(1, dmg - AUDIENCE_HIT * (fight.audience ?? 0)), k);
 }
 
 /** R49.2: a hero covering operator `n` takes the whole blow for them (no suit, no brace). Returns whether one did. */
@@ -1373,10 +1375,12 @@ function takeAim(fight: FightDef, s: BattleState, was = s.monster.tile!): void {
   const from = s.monster.tile!;
   const standing = s.heroes.filter((h) => !h.down);
   const aims: number[][] = [];
-  const camera = cameraTarget(fight, s);
+  const cams = cameraTargets(fight, s);
+  const firstCam = fight.monster.attacks - cams.length;
   const shots: number[] = [];
   for (let k = 0; k < fight.monster.attacks && standing.length > 0; k++) {
-    const t = camera >= 0 && k === fight.monster.attacks - 1 ? camera : standing[roll(s, 0, standing.length - 1)]!.tile!;
+    const camera = k >= firstCam ? cams[k - firstCam]! : -1;
+    const t = camera >= 0 ? camera : standing[roll(s, 0, standing.length - 1)]!.tile!;
     const d = facingToward(from, t);
     if (k >= fight.monster.attacks - (fight.monster.shots ?? 0)) {
       // R40.5: a shot runs out from the monster down a row or a column with a hero (or, on a camera round, the camera) first in line, in flight order.
@@ -1422,15 +1426,21 @@ function takeAim(fight: FightDef, s: BattleState, was = s.monster.tile!): void {
 }
 
 /**
- * R40.2: the camera the monster aims its last attack at this round, or -1: the
- * one nearer to it (the first on a tie), every round when it attacks two or more
- * times, every other round when it attacks once.
+ * R40.2: the cameras the monster aims its last attacks at this round, nearest
+ * first (the first on a tie): one every round when it attacks two or more
+ * times, every other round when it attacks once. R49.1: a monster with three
+ * or more attacks aims two at the crews while three or more cameras roll, so
+ * more crews on the board are more to protect, not more to spare.
  */
-function cameraTarget(fight: FightDef, s: BattleState): number {
+function cameraTargets(fight: FightDef, s: BattleState): number[] {
   const cams = (s.cameras ?? []).filter((_, k) => (s.cameraHp?.[k] ?? 0) > 0);
-  if (cams.length === 0) return -1;
-  if (fight.monster.attacks < 2 && s.round % 2 === 1) return -1;
-  return cams.reduce((a, c) => (distance(c, s.monster.tile!) < distance(a, s.monster.tile!) ? c : a));
+  if (cams.length === 0) return [];
+  // R49.3: the Greylings' ringleader goes for the crew of five; the Greylings themselves go for the cameras.
+  if (fight.monster.id === 'extras') return [];
+  if (fight.monster.attacks < 2 && s.round % 2 === 1) return [];
+  const n = fight.monster.attacks >= 3 && cams.length >= 3 ? 2 : 1;
+  const m = s.monster.tile!;
+  return [...cams].sort((a, b) => distance(a, m) - distance(b, m) || a - b).slice(0, n);
 }
 
 /** R40.2: takes points off the show (never below 0). Returns what it took. */

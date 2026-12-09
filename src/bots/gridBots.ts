@@ -16,6 +16,7 @@ import {
   walksFor,
   CAMERA,
   CREW_TARGET,
+  monsterUp,
   SHARD_TARGET,
   GREYLING_WHO,
   crewBeside,
@@ -358,12 +359,13 @@ export const greedyTaste: Taste = {
       case 'finale':
         return 1000;
       case 'heal': {
-        if (i.target === CREW_TARGET) return crewHealValue(s, fight, me);
+        // R49: the safe player (the jam comment's "stand outside of red and attack") looks after the five, not the crews.
+        if (i.target === CREW_TARGET) return -1;
         const t = heroAt(s, i.target);
         return t.hp <= 10 ? 100 - t.hp : -1;
       }
       case 'cover':
-        return coverValue(s, fight, me);
+        return -1;
       case 'morph':
         return recapDue(s, fight) ? -1 : 60;
       case 'mix': {
@@ -392,9 +394,28 @@ export const greedyTaste: Taste = {
   },
   place(s, fight, me, tile) {
     // R40: the safe player is the one the jam comment described: never stands in red.
-    return -6 * danger(s, fight, me, tile);
+    return -6 * danger(s, fight, me, tile) + approach(s, me, tile);
   },
 };
+
+/**
+ * R49.3: where a hero is heading: the monster while it stands; in a Greyling
+ * fight with the ringleader down, the nearest Greyling still standing.
+ */
+function goalOf(s: BattleState, me: HeroState): number {
+  if (monsterUp(s) && s.monster.id !== 'extras') return s.monster.tile!;
+  const targets = [...(monsterUp(s) ? [s.monster.tile!] : []), ...(s.squads ?? []).filter(squadUp).map((q) => q.tile)];
+  if (targets.length === 0) return s.monster.tile!;
+  return targets.reduce((a, t) => (distance(t, me.tile!) < distance(a, me.tile!) ? t : a));
+}
+
+/** R49.3: a step toward the goal, worth a little; in a Greyling fight (every one has to go down), worth more. */
+function approach(s: BattleState, me: HeroState, tile: number): number {
+  const here = s.heroes.find((h) => h.colour === me.colour)!;
+  const goal = goalOf(s, here);
+  const gain = distance(here.tile!, goal) - distance(tile, goal);
+  return gain * (s.monster.id === 'extras' ? 3 : 0.5);
+}
 
 /**
  * How much the showboat weighs damage now: 2.2 when the monster's HP left needs
@@ -498,6 +519,6 @@ export const styleTaste: Taste = {
     // R40: a walk costs an action, so behind the clock a step toward the monster is worth taking.
     const w = urgency(s, fight);
     const closer = me.morphed && w > 1 ? Math.min(3, distance(here.tile!, s.monster.tile!) - distance(tile, s.monster.tile!)) * 2 : 0;
-    return dodge + near + hold + closer - danger(s, fight, me, tile) * (me.hp <= 12 ? 1.5 : 0.8);
+    return dodge + near + hold + closer + approach(s, me, tile) - danger(s, fight, me, tile) * (me.hp <= 12 ? 1.5 : 0.8);
   },
 };
