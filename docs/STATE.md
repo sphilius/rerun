@@ -678,10 +678,10 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 
 R44 result (2026-12-09): `npm run verify` green (882 tests, release 194 files, 43.81 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R44 now", 2026-12-09 00:38 UTC).
 
-## Batch: Episode info (item 8; branch `claude/project-thread-fiynvo`, cut from `main` at 9b8e21d, started 2026-12-09; batch number set at merge)
+## Batch R54: Episode info (item 8; branch `claude/project-thread-fiynvo`, cut from `main` at 9b8e21d, started 2026-12-09)
 
 | Item | What | Status |
 | --- | --- | --- |
 | 1 | "Episode info" for an aired episode shows three in-world documents instead of the chapter list (the beats are the owner's sheet): Evermore's listing, the production's call sheet (real tips written as staging notes, each a rule the build has: cameras and Guard, two actions and dash, aim tape, downed vs finished, each monster's gimmick, the giant fight's building), and one archive clipping (lore). Text in `src/story/episodeInfo.ts`, drawn by `infoSheets` in `src/app/home.ts`. Matches the scripts as built; the Season v2 changes are drafted in the shot-list doc. Test `tests/episodeInfo.test.ts` | Done |
 
-**Result (2026-12-09):** verify green, 890 tests, release 43.81 MB. Not pushed.
+**R54 result (2026-12-09):** verify green, 890 tests, release 43.81 MB. Merged and published on the owner's card (16:07 UTC); OpenGame still held.
