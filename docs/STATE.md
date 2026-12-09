@@ -666,4 +666,4 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 | R44.2 | Evermore shows it under the season line: "Season 2 renewal", the tier in its colour, a bar with marks at the tier lines, and the two biggest reasons; hovering lists them all. | Done |
 | R44.3 | The City map rings a sighting left behind in red with "renewal −4", and its side panel says why and how to win the points back. | Done |
 
-R44 result (2026-12-09): `npm run verify` green (all tests, release 194 files, 43.81 MB, no dev tools). Not pushed; waiting for the owner.
+R44 result (2026-12-09): `npm run verify` green (882 tests, release 194 files, 43.81 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R44 now", 2026-12-09 00:38 UTC).
