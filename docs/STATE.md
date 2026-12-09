@@ -677,3 +677,17 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 | R44.3 | The City map rings a sighting left behind in red with "renewal −4", and its side panel says why and how to win the points back. | Done |
 
 R44 result (2026-12-09): `npm run verify` green (882 tests, release 194 files, 43.81 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R44 now", 2026-12-09 00:38 UTC).
+
+## Batch R48: battle HUD layout and readability (branch `r48-hud`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+The owner's 9 Dec notes 9, 13, 14, 16, 17, 18 and 26. Layout and readability only: no rule, score or replay changes. Colours of the buttons, the logo and the ratings card belong to R47 (menus and palette); new HUD pieces read `var(--ui-*)` tokens with a fallback until R47 lands. Built as one commit because the items share `hud.ts` and `phaseScreen.ts` line for line.
+
+| Item | What | Status |
+|---|---|---|
+| R48.1 | Note 9: a move's detail and the pick hint float above the tray (`.rr-above`), so pointing at Guard or any move no longer widens the tray. Note 18: the move tray sits bottom centre and is smaller (buttons about 20 % smaller, tighter padding). Note 17: the Q/E view turn buttons sit bottom right, side by side. The coach banner moved up to clear the hint. | Done |
+| R48.2 | Note 13: a hero still on the way shows as a grey "?" badge, with no face, colour, name or key, until they arrive. | Done |
+| R48.3 | Note 14: XCOM's move colours on the board: blue tiles one walk reaches, yellow tiles only a dash reaches (both actions); tiles the monster aims at stay red. Pointing at a tile (or the keyboard cursor) draws the hero's way there as a raised line in the move's colour, stepping up at climbs (`pathTo` in `grid.ts`, `walkPath` in `rules.ts`, preview only). Enemies get no path. | Done |
+| R48.4 | Note 16: the combat log is a high-contrast see-through box above the badges with All, Last 5 and Hide (L cycles; kept in the save as `settings.logView`, default Last 5). It keeps the whole episode with a heading per phase and per round. Last 5 scrolls under the pointer; All reaches up to an inch (96 CSS px) under the show's bug and is a third of the screen wide; Hide leaves only the bar. Royce's rehearsal tip steps right while All is open. | Done |
+| R48.5 | Note 26: in giant fights the monster's next target is marked on the stage: a turning red reticle on the ground, a faint red beam up the target, an arc from the monster to it, and a "Next hit: ..." tag on the street in front. Hidden in the film build and still with reduced motion. | Done |
+
+Tests: `tests/hudR48.test.ts` (paths, the walk/dash split against the rules, tile marks, the log setting and headings).

@@ -160,4 +160,57 @@ export const HUD_CSS = `
 .rr-said { font-size: clamp(15px, 1.5vw, 20px); }
 .rr-cap { font-size: clamp(14px, 1.4vw, 18px); font-style: italic; opacity: 0.9; }
 .rr-more { align-self: flex-end; font-size: 11px; opacity: 0.6; }
+
+/*
+ * R48: the layout the owner asked for on 9 Dec. The cast's badges bottom left with the combat log above them, the
+ * move tray bottom centre and smaller, the view turn buttons bottom right. A move's detail and the pick hint float
+ * above the tray, so pointing at a button never widens it. Colours stay with the palette (var(--ui-*) once it lands).
+ */
+.rr-tray { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 19px 6px 6px; border-radius: 16px; gap: 0; max-width: min(48vw, 600px); }
+.rr-menu { gap: 5px; }
+.rr-menu-title { top: 5px; left: 10px; right: 26px; font-size: clamp(8px, 0.68vw, 10px); }
+.rr-act { min-width: clamp(46px, 4.2vw, 62px); max-width: 96px; min-height: clamp(40px, 3.9vw, 52px); padding: 4px 6px 6px; border-radius: 12px; }
+.rr-act-key { font-size: clamp(15px, 1.45vw, 20px); }
+.rr-act-key.wide { font-size: 11px; }
+.rr-act-label { font-size: clamp(8px, 0.68vw, 10px); }
+.rr-act-small { padding: 3px 9px 4px 4px; }
+.rr-act-small .rr-act-key { width: 18px; height: 18px; font-size: 10px; }
+.rr-help { top: -8px; right: -8px; width: 18px; height: 18px; font-size: 11px; }
+.rr-above { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(60vw, 620px); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.rr-above .rr-hint, .rr-above .rr-say { padding: 4px 12px; border-radius: 12px; text-align: center; line-height: 1.3; background: var(--ui-log-bg, #0a0612d9); border: 1px solid var(--ui-edge, #ffffff33); box-shadow: 0 3px 10px #0008; }
+.rr-above .rr-say { color: #fff; }
+.rr-coach { bottom: clamp(150px, 25vh, 240px); }
+.rr-screen:has(.rr-logbox[data-mode="full"]) .rr-tip { left: calc(33.3vw + clamp(20px, 2.8vw, 40px)); }
+.rr-turn { left: auto; top: auto; right: clamp(10px, 1.4vw, 20px); bottom: clamp(8px, 1.6vh, 16px); flex-direction: row; }
+
+/* R48: the combat log, a high-contrast see-through box: all of it (up to an inch under the show's bug, a third of the screen wide at most), the last five lines (scrolls under the pointer), or hidden. L cycles. */
+.rr-logbox { position: absolute; left: clamp(10px, 1.4vw, 20px); width: min(33.3vw, 440px); display: flex; flex-direction: column; pointer-events: auto; z-index: 2; border-radius: 12px; overflow: hidden;
+  background: var(--ui-log-bg, #0a0612cc); border: 1px solid var(--ui-edge, #ffffff3d); box-shadow: 0 4px 16px #0009; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.rr-logbox[data-mode="full"] { width: 33.3vw; max-width: 33.3vw; }
+.rr-logbar { flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-bottom: 1px solid var(--ui-edge, #ffffff26); }
+.rr-logbox[data-mode="hidden"] { width: auto; }
+.rr-logbox[data-mode="hidden"] .rr-logbar { border-bottom: 0; }
+.rr-logtitle { flex: 1; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; margin-right: 6px; }
+.rr-logbtn { font: inherit; font-size: 10px; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 999px; cursor: pointer; color: #fff; background: transparent; border: 1px solid #ffffff33; }
+.rr-logbtn[aria-pressed="true"] { background: var(--ui-accent, #f4effa); color: var(--ui-accent-ink, #170c26); border-color: transparent; }
+.rr-logbox .rr-log { gap: 2px; padding: 6px 10px 7px; font-size: clamp(12px, 0.95vw, 15px); line-height: 1.3; color: #fff; text-shadow: none; overflow-y: hidden; overscroll-behavior: contain; }
+.rr-logbox[data-mode="compact"] .rr-log { max-height: calc(5 * 1.3em + 5 * 2px + 13px); }
+.rr-logbox[data-mode="compact"]:hover .rr-log, .rr-logbox[data-mode="full"] .rr-log { overflow-y: auto; }
+.rr-logbox[data-mode="full"] .rr-log { flex: 1; min-height: 0; }
+.rr-logbox[data-mode="hidden"] .rr-log { display: none; }
+.rr-logbox .rr-line { opacity: 0.82; }
+.rr-logbox .rr-line:last-child { opacity: 1; font-weight: 600; }
+.rr-logbox .rr-line.rr-mark { opacity: 0.6; font-size: 0.78em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 4px; }
+.rr-log::-webkit-scrollbar { width: 6px; }
+.rr-log::-webkit-scrollbar-thumb { background: #ffffff55; border-radius: 3px; }
+
+/* R48: the giant monster's next hit, tagged over the target on the stage. */
+.rr-aimtag { position: absolute; transform: translate(-50%, -50%); display: none; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: clamp(12px, 1.1vw, 16px); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; color: #fff; background: #c0101ee6; border: 2px solid #ffd0d4; box-shadow: 0 0 18px #ff2a3c99, 0 4px 10px #0009; animation: rr-aim 1s ease-in-out infinite alternate; }
+.rr-aimtag.on { display: block; }
+.rr-screen.rr-still .rr-aimtag { animation: none; }
+@keyframes rr-aim { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+
+/* R48: a badge for a hero still on the way shows no face, colour, name or key until they arrive. */
+.rr-card.unknown .rr-face { background-image: none !important; display: flex; align-items: center; justify-content: center; font-size: calc(var(--size) * 0.42); font-weight: 700; color: #ffffff88; }
+.rr-card.unknown .rr-name { display: none !important; }
 `;

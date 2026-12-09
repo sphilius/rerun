@@ -163,6 +163,32 @@ export function reachable(heights: readonly number[], from: number, steps: numbe
   return [...seen.keys()].filter((t) => t !== from && !blocked.has(t)).sort((a, b) => a - b);
 }
 
+/** R48: a shortest walk from `from` to `to` under the same rules as `reachable` (tiles after `from`, ending on `to`), or [] when `to` is out of `steps`. For the move preview only. */
+export function pathTo(heights: readonly number[], from: number, to: number, steps: number, blocked: ReadonlySet<number>, passable: ReadonlySet<number> = new Set(), sticky: ReadonlySet<number> = new Set()): number[] {
+  const prev = new Map<number, number>([[from, -1]]);
+  const dist = new Map<number, number>([[from, 0]]);
+  const queue = [from];
+  while (queue.length > 0) {
+    const t = queue.shift()!;
+    if (t === to) break;
+    const d = dist.get(t)!;
+    if (d === steps) continue;
+    if (t !== from && sticky.has(t)) continue;
+    for (const n of neighbours(t)) {
+      if (prev.has(n)) continue;
+      if (blocked.has(n) && !passable.has(n)) continue;
+      if (Math.abs(heights[n]! - heights[t]!) > 1) continue;
+      prev.set(n, t);
+      dist.set(n, d + 1);
+      queue.push(n);
+    }
+  }
+  if (to === from || !prev.has(to) || (blocked.has(to))) return [];
+  const out: number[] = [];
+  for (let s = to; s !== from; s = prev.get(s)!) out.unshift(s);
+  return out;
+}
+
 /** The first step on a shortest path from `from` toward any tile next to `goal`, or -1 when there is none or it is already next to it. */
 export function stepToward(heights: readonly number[], from: number, goal: number, blocked: ReadonlySet<number>): number {
   if (distance(from, goal) <= 1) return -1;

@@ -39,6 +39,7 @@ export {
   drainedColours,
   throwsFor,
   walksFor,
+  walkPath,
   gridFight,
   shotsFor,
   boltPath,
