@@ -12,9 +12,11 @@ import { BadShareCode, type InputCodec } from './shareCode';
  * times 36 plus the tile, where who is an ally's colour (0 to 4) or a squad
  * (5 or 6). R40: 20 is overwatch, and a blaster shot is two bytes, 234 plus
  * the hero, then the direction (0 to 3). R49.3: Greylings are single units,
- * up to 16 a fight: striking one is two bytes, 208 plus the hero, then the
- * Greyling (0 to 15); throwing one is three, 213 plus the hero, the Greyling,
- * then the tile; codes 1 and 2 no longer decode, and a throw's who is only an
+ * up to 14 a fight: striking one is two bytes, 208 plus the hero, then the
+ * Greyling (0 to 13); throwing one is 213 plus the hero, then the Greyling
+ * times 36 plus the tile for Greylings 0 to 6, or 252 and a third byte, the
+ * Greyling less 7 times 36 plus the tile, for Greylings 7 to 13 (so a share
+ * code of a long fight still fits a QR code); codes 1 and 2 no longer decode, and a throw's who is only an
  * ally (0 to 4). R46.1: 21 patches up the camera
  * operator next to the hero (heal target 5); 22 covers them (R49.2). Only those bytes decode, so a code can only ever give
  * well-formed inputs; whether an input is legal is the battle's call when the
@@ -35,7 +37,10 @@ export const THROW_BASE = 0xe5;
 export const SHOOT_BASE = 0xea;
 export const GREY_STRIKE_BASE = 0xd0;
 export const GREY_THROW_BASE = 0xd5;
-const GREYLINGS = 16;
+const GREYLINGS = 14;
+/** R49.3: Greyling throws whose Greyling and tile fit in one byte (7 times 36 is 252); the rest take an escape byte. */
+const GREY_PACKED = 7;
+const GREY_ESCAPE = GREY_PACKED * 36;
 const SHARD_TARGET = 20;
 const GREYLING_WHO = 5;
 
@@ -51,7 +56,10 @@ export const battleCodec: InputCodec<BattleInput> = {
         return [MOVE_BASE + input.hero, input.to];
       case 'throw':
         if (!isTile(input.to) || !Number.isInteger(input.who) || input.who < 0 || input.who >= GREYLING_WHO + GREYLINGS) throw new Error(`throw out of range in ${JSON.stringify(input)}`);
-        if (input.who >= GREYLING_WHO) return [GREY_THROW_BASE + input.hero, input.who - GREYLING_WHO, input.to];
+        if (input.who >= GREYLING_WHO) {
+          const k = input.who - GREYLING_WHO;
+          return k < GREY_PACKED ? [GREY_THROW_BASE + input.hero, k * 36 + input.to] : [GREY_THROW_BASE + input.hero, GREY_ESCAPE, (k - GREY_PACKED) * 36 + input.to];
+        }
         return [THROW_BASE + input.hero, input.who * 36 + input.to];
       case 'shoot':
         if (!Number.isInteger(input.dir) || input.dir < 0 || input.dir > 3) throw new Error(`direction out of range in ${JSON.stringify(input)}`);
@@ -112,9 +120,15 @@ export const battleCodec: InputCodec<BattleInput> = {
       return { hero: byte - GREY_STRIKE_BASE, act: 'strike', target: k + 1 };
     }
     if (byte >= GREY_THROW_BASE && byte < GREY_THROW_BASE + 5) {
-      const k = take ? take() : -1;
-      const to = take ? take() : -1;
-      if (!Number.isInteger(k) || k < 0 || k >= GREYLINGS || !isTile(to)) throw new BadShareCode(`throw of Greyling ${k} to ${to} is not a unit and a tile`);
+      let n = take ? take() : -1;
+      let base = 0;
+      if (n === GREY_ESCAPE) {
+        n = take ? take() : -1;
+        base = GREY_PACKED;
+      } else if (n > GREY_ESCAPE) n = -1;
+      const k = base + Math.floor(n / 36);
+      const to = n % 36;
+      if (!Number.isInteger(n) || n < 0 || n >= GREY_ESCAPE || k >= GREYLINGS) throw new BadShareCode(`Greyling throw byte ${n} is not a Greyling and a tile`);
       return { hero: byte - GREY_THROW_BASE, act: 'throw', who: GREYLING_WHO + k, to };
     }
     if (byte >= SHOOT_BASE && byte < SHOOT_BASE + 5) {
