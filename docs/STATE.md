@@ -692,3 +692,11 @@ Owner's list of 9 Dec, items 10, 11, 15, 20, 23 and 24, and the follow-ups that 
 | R49.6 | Share codes of the longer fights fit the QR budget: a Greyling throw is two bytes for Greylings 0 to 6 (an escape byte for 7 to 13, at most 14 a fight), and the QR code carries the base32 code in alphanumeric mode after the page address in byte mode. Every season run's link stays at QR version 20 or under and reads back the same | Done |
 | R49.7 | On the board (items 10 and 20): an operator stands behind every camera with a health bar over their head (green, amber, red) and lies down when their camera goes dark; hits, patch-ups and losses float the operator's name. Solvent's wax is a translucent amber puddle on its tile, and anyone standing in it has wax wrapped round their legs | Done |
 | R49.8 | Royce on the earpiece (item 23): 16 barks, 8 for a camera lost and 8 angrier, bleeped ones for the last camera, played in an intercom panel before the reset; a player hears all of a set before any repeats. Text only until the voice files are made (Royce's approved voice; ElevenLabs needs the owner's OK and a ledger entry) | Done (voice pending) |
+
+## Batch R54: Episode info (item 8; branch `claude/project-thread-fiynvo`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+| Item | What | Status |
+| --- | --- | --- |
+| 1 | "Episode info" for an aired episode shows three in-world documents instead of the chapter list (the beats are the owner's sheet): Evermore's listing, the production's call sheet (real tips written as staging notes, each a rule the build has: cameras and Guard, two actions and dash, aim tape, downed vs finished, each monster's gimmick, the giant fight's building), and one archive clipping (lore). Text in `src/story/episodeInfo.ts`, drawn by `infoSheets` in `src/app/home.ts`. Matches the scripts as built; the Season v2 changes are drafted in the shot-list doc. Test `tests/episodeInfo.test.ts` | Done |
+
+**R54 result (2026-12-09):** verify green, 890 tests, release 43.81 MB. Merged and published on the owner's card (16:07 UTC); OpenGame still held.

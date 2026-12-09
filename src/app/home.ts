@@ -3,12 +3,13 @@ import { OFFLINE_NOTE, TRAILERS, trailerUrl, type Trailer } from './trailers';
 import { OPENING_ASSETS, PREFETCH_AFTER_MS } from './view/prefetch';
 import { audio } from './audio';
 import { loadSave, type SaveData } from '../save/save';
-import { SHOW, cardOf } from '../story';
+import { SHOW, cardOf, infoFor } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
 import { ENDING_NAMES, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
 import { reelLine } from './view/reel';
 import { renewalFor, renewalLine, type Renewal } from './view/renewal';
+import type { EpisodeInfo } from '../story/episodeInfo';
 
 /**
  * Evermore, the streaming service in the story: the network that cancelled the
@@ -243,11 +244,11 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
   const art = div('hc-art big');
   art.style.background = artFor(t.ep.id);
   art.append(text('hc-art-num', String(t.ep.number)), text('hc-art-mon', t.ep.monster));
-  card.append(art, text('hc-show small', `Episode ${t.ep.number}: "${t.ep.title}"`), text('hc-blurb', t.state === 'unaired' ? t.ep.teaser : t.ep.synopsis));
+  const info = t.state === 'unaired' ? undefined : infoFor(t.ep.id);
+  card.append(art, text('hc-show small', `Episode ${t.ep.number}: "${t.ep.title}"`), text('hc-blurb', t.state === 'unaired' ? t.ep.teaser : (info?.listing ?? t.ep.synopsis)));
   if (t.state !== 'unaired') {
-    const list = div('hc-ch-list');
-    t.chapters.forEach((c, i) => list.appendChild(text('hc-ch-item', `${i + 1}. ${c.label}`)));
-    card.append(text('hc-row-title', 'Chapters'), list);
+    // Item 8 (owner, 9 Dec): Episode info is the production's own paperwork, not the beat list.
+    if (info) card.appendChild(infoSheets(info));
     if (t.best !== null) card.appendChild(text('hc-tile-meta', `Your best: ${t.best} ratings${t.slot ? ` · ${t.slot}` : ''}${t.ending ? ` · ${ENDING_NAMES[t.ending]}` : ''}`));
     if (t.endings.length === 1) card.appendChild(text('hc-tile-meta', 'There is another ending.'));
     if (t.reel) card.appendChild(text('hc-tile-dial', reelLine(t.reel)));
@@ -268,6 +269,25 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
     if (e.target === shade) close();
   };
   return shade;
+}
+
+/** The call sheet (real tips, as staging notes) and the archive clipping (lore) of an aired episode. */
+export function infoSheets(info: EpisodeInfo): HTMLElement {
+  const box = div('hc-info');
+  const sheet = div('hc-info-sheet');
+  sheet.appendChild(text('hc-info-head', info.callSheet.heading));
+  const notes = document.createElement('ul');
+  notes.className = 'hc-info-notes';
+  for (const n of info.callSheet.notes) {
+    const li = document.createElement('li');
+    li.textContent = n;
+    notes.appendChild(li);
+  }
+  sheet.appendChild(notes);
+  const clip = div('hc-info-clip');
+  clip.append(text('hc-info-source', `From the archive: ${info.archive.source}`), text('hc-info-quote', info.archive.text));
+  box.append(sheet, clip);
+  return box;
 }
 
 /** R41: the trailers, newest first; picking one plays it full width in the same card, with the browser's own controls. */
@@ -398,6 +418,13 @@ function ensureStyles(): void {
 .hc-show.small { font-size: clamp(22px, 2.4vw, 34px); }
 .hc-meta { font-size: 13px; opacity: 0.7; }
 .hc-blurb { font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45; opacity: 0.9; }
+.hc-info { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.hc-info-sheet { background: #f1ede6; color: #1b1a20; border-radius: 6px; padding: 10px 14px; font-family: 'Courier New', ui-monospace, monospace; font-size: 13px; line-height: 1.45; box-shadow: 0 2px 10px #0008; }
+.hc-info-head { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #1b1a2055; padding-bottom: 4px; margin-bottom: 6px; }
+.hc-info-notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.hc-info-clip { border-left: 3px solid #ffd27a; padding: 4px 0 4px 12px; }
+.hc-info-source { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #ffd27a; margin-bottom: 4px; }
+.hc-info-quote { font-style: italic; font-size: 14px; line-height: 1.45; opacity: 0.9; }
 .hc-banner-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .hc-season { font-size: 13px; color: #ffd27a; letter-spacing: 0.02em; }
 .hc-garage { font-size: 12px; opacity: 0.8; }
@@ -449,7 +476,6 @@ function ensureStyles(): void {
 .hc-trailer-list { display: flex; gap: 10px; flex-wrap: wrap; }
 .hc-trailer-pick { flex: 1 1 240px; text-align: left; border: 1px solid #ffffff33; background: #ffffff10; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 .hc-trailer-status { color: #ffd27a; opacity: 1; }
-.hc-ch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; font-size: 13px; opacity: 0.85; }
 `;
   document.head.appendChild(s);
 }
