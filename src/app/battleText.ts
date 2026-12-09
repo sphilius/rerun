@@ -75,6 +75,14 @@ function describe(e: BattleEvent): string {
       return `Lime Spark: +${e.amount} meter.`;
     case 'revive':
       return `${name(e.hero)} is back up with ${e.hp} HP.`;
+    case 'riposte':
+      return `${name(e.hero)} ripostes for ${e.dmg}!`;
+    case 'second-wind':
+      return `${name(e.hero)} gets a second wind and stays up on 1 HP!`;
+    case 'lift':
+      return `${name(e.hero)} gets ${name(e.target)} back on their feet with ${e.amount} HP.`;
+    case 'pinned':
+      return `${name(e.hero)} pins ${FOE === 'The monster' ? 'the monster' : FOE} down: it can't walk next round.`;
     case 'arrive':
       return `${name(e.hero)} runs in to join the fight!`;
     case 'won':

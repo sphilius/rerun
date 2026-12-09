@@ -1,10 +1,13 @@
 import { episodeCodec } from '../save/episodeCodec';
 import { loadSave, noteEnding, noteLost, noteRatings, recordRun, setInProgress, writeSave, type SaveData } from '../save/save';
 import { encodeShareCode } from '../save/shareCode';
+import { awardJp, episodeJp, sightingJp } from '../save/crew';
+import type { RankNews } from './crewRoom';
 import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episodeRules, isNext, isRetry, phaseOf, recordBonus, sightingById, type EpisodeDef, type EpisodeInput, type EpisodeState, type Ending } from '../sim/episode';
 import { needsFit, type FitInput, type GiantDef } from '../sim/giant';
+import { COLOURS, type Colour } from '../sim/battle';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
-import { SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
+import { CAST, SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
 import { audio } from './audio';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT, AUTO_ENDING, autoActive, autoInput, autoLineMs, isWatching } from './autodrive';
@@ -70,13 +73,19 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
   };
   // The won run is banked once: before the end-of-episode Garage (so tonight's ratings are in its budget), or at the end card.
   let banked = false;
+  /** R42: the ranks tonight's job points reached, for the crew room. */
+  let ranked: RankNews[] = [];
   const bank = (code: string, score: number, slot: SlotResult) => {
     if (watching || banked || state.outcome !== 'won') return;
     banked = true;
     saveQuietly((s) => {
       const done = side ? s : setInProgress(s, null);
       const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
-      const kept = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
+      const noted = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
+      // R42: everyone who fought earns job points.
+      const paid = awardJp(noted, crewOf(ep), side ? sightingJp(state.report.ratings) : episodeJp(state.report.ratings));
+      ranked = paid.ranked;
+      const kept = paid.save;
       // R6: the finale keeps the ending its best run took, and every ending seen.
       return state.report.ending ? noteEnding(kept, ep.id, state.report.ending, best) : kept;
     });
@@ -158,6 +167,11 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     const { code, score, slot } = result();
     if (state.outcome === 'won') bank(code, score, slot);
     if (!watching && !side) saveQuietly((s) => setInProgress(s, null));
+    // R42: a new rank or banked points with no job: the crew room, before the end card.
+    if (state.outcome === 'won' && !watching && !autoActive()) {
+      const room = await import('./crewRoom');
+      if (room.crewHasNews(loadSave())) await room.openCrew(root, session, ranked);
+    }
     return { state, after: await endCard(root, ep, script, state, score, code, slot, watching) };
   } finally {
     screen?.dispose();
@@ -377,6 +391,12 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
     text('rr-e-note', slot.note),
   );
   card.appendChild(slotBox);
+  // R42: the job points everyone who fought earned tonight.
+  if (won && !watching) {
+    const jp = sightingById(ep.id) ? sightingJp(state.report.ratings) : episodeJp(state.report.ratings);
+    const who = crewOf(ep).map((c) => CAST[COLOURS.indexOf(c)]!.short);
+    card.appendChild(text('rr-e-note', `Job points: +${jp} each for ${who.join(', ')}. Jobs and skills: Crew on the home screen, or J in the Garage.`));
+  }
   const table = document.createElement('table');
   table.className = 'rr-e-table';
   for (const [k, v] of reportRows(state.report)) {
@@ -583,4 +603,11 @@ function ensureStyles(): void {
 .rr-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.75; }
 `;
   document.head.appendChild(s);
+}
+
+/** R42: the heroes who fight in an episode's battles, who earn its job points. */
+function crewOf(ep: EpisodeDef): Colour[] {
+  const out = new Set<Colour>();
+  for (const p of ep.phases) if (p.kind === 'battle') for (const c of p.fight.heroes) out.add(c);
+  return [...out];
 }

@@ -157,3 +157,15 @@ describe('the gimmick chip under the nameplate (R26)', async () => {
     }
   });
 });
+
+describe('the crew in the move menu (R42)', () => {
+  it('shows a Brawler\'s strike and a Stage Medic\'s heal with their bonuses', () => {
+    const fight = { ...FIGHTS.duo!, id: 'menu-crew', set: undefined, crew: { red: { job: 'brawler' as const, picks: [0, 0, 0] as const }, blue: { job: 'medic' as const, picks: [0, 0, 0] as const } } };
+    const s = battleRules(fight).init(1);
+    const hurt: BattleState = { ...s, heroes: s.heroes.map((h) => ({ ...h, hp: 10 })) };
+    const red = heroActions(hurt, 0, fight).find((a) => a.label.startsWith('Strike'))!;
+    expect(red.detail).toContain('3 to 5');
+    const heal = heroActions(hurt, 1, fight).find((a) => a.label.startsWith('Patch'))!;
+    expect(heal.detail).toContain('+15 HP');
+  });
+});

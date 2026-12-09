@@ -14,7 +14,7 @@ import { reelLine } from './view/reel';
  * show now streams it. The home screen is plain DOM, so its first frame draws
  * at once with no network; the episode code loads behind it.
  */
-export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' } | { kind: 'map' } | { kind: 'sighting'; id: string };
+export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' } | { kind: 'map' } | { kind: 'sighting'; id: string } | { kind: 'crew' };
 
 const ART: Record<string, string> = {
   pilot: 'radial-gradient(circle at 70% 35%, #b45be0 0, #4a1f66 38%, #0d0a14 75%)',
@@ -95,6 +95,10 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
         e.preventDefault();
         choose({ kind: 'map' });
       }
+      if ((e.key === 'j' || e.key === 'J') && !detail) {
+        e.preventDefault();
+        choose({ kind: 'crew' });
+      }
     };
     window.addEventListener('keydown', onKey);
     focusFirst(el);
@@ -116,8 +120,11 @@ function topBar(choose: (c: HomeChoice) => void, openTrailers: () => void): HTML
   // R41: the trailers, streamed from the web.
   const trailers = btn('hc-gear', '▶ Trailers', openTrailers);
   trailers.dataset.row = '0';
+  // R42: the crew's jobs and skills (the Garage's crew room).
+  const crew = btn('hc-gear', 'Crew (J)', () => choose({ kind: 'crew' }));
+  crew.dataset.row = '0';
   const right = div('hc-top-right');
-  right.append(trailers, map, room, gear);
+  right.append(trailers, crew, map, room, gear);
   bar.append(brand, nav, right);
   return bar;
 }

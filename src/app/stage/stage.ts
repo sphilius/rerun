@@ -714,7 +714,9 @@ export class Stage {
       rig.visor.visible = h.morphed;
       rig.sash.visible = !h.morphed;
       // R35: a body with a fall lies on the floor in it; only a stand-in without one is tipped over.
-      const tipped = h.down && !setDowned(rig.group, h.down);
+      // R42 Revive: a hero lifted back up stands again, so the fall is undone too.
+      const fell = setDowned(rig.group, h.down);
+      const tipped = h.down && !fell;
       rig.group.rotation.z = tipped ? Math.PI / 2 : 0;
       rig.group.position.y = rig.home.y + (tipped ? 0.35 : 0);
       rig.group.scale.setScalar(h.acted && !h.down ? 0.94 : 1);

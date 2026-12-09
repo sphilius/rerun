@@ -642,3 +642,16 @@ The owner could not open the trailer files in the project chat because they were
 | R41.2 | `scripts/publish-pages.sh` publishes Pages as dist/ plus site/ in one orphan commit, so the trailers survive every later publish. Use it in place of the hand-made gh-pages commit. | Done |
 
 R41 result (2026-12-08): `npm run verify` green: 850 tests, build 197 files, 43.89 MB (release build 191 files, 43.79 MB, no dev tools); the trailers are outside the build. Merged and published to GitHub Pages and itch.io on the owner's typed request (8 Dec, 2:14 PM ET). OpenGame stays held.
+
+## Batch R42: combat redesign, phase 2: jobs, job points and rank picks (branch `claude/project-thread-snqqnb`, cut from `main` at 9a6be82, started 2026-12-08)
+
+Owner's pick (8 Dec card "C: both, phased") and direction (8 Dec, typed): lean away from Chroma Squad and toward FF Tactics and XCOM. So no fixed role per colour: any hero takes any job in the Garage, job points are kept per hero per job (FFT), and each rank offers a pick of two skills (XCOM promotions).
+
+| Item | What | Status |
+|---|---|---|
+| R42.1 | Jobs in the sim (src/sim/battle/jobs.ts): Brawler, Sharpshooter, Bodyguard, Stage Medic, a trait each and 3 ranks of 2 skills (24). A fight's crew is `FightDef.crew`; an episode's is built in by `withCrew` and named in its rules id (`-c`, two characters a hero), so share codes replay it. No crew plays exactly as before. Haymaker (first a shove) and Tumble (first +1 walk) let safe play coast (greedy 99 %), so Haymaker is +3 to the face and Tumble +1 dash. New budget: with a crew at full rank, safe play wins at most 85 % and style at least 80 % in the season's fights. | Done |
+| R42.2 | The crew in the save (src/save/crew.ts): job points per hero per job, a bank for points earned with no job (paid to the first job taken), the pick kept at each rank. A won episode pays everyone who fought 40 + ratings/10 points, a sighting 15 + ratings/10 (ranks at 60, 160, 320). Fresh episodes and sightings are built with the saved crew; resume and share codes read it back from the rules id. | Done |
+| R42.3 | The crew room (src/app/crewRoom.ts, "The Garage, the crew"): a card per hero with the four jobs (rank or points in each), the trait, points to the next rank and the three rank rows of two skills. Opens after a won episode or sighting when a rank waits for a pick or a hero has banked points and no job; also from the Garage (J) and the home screen (Crew, J). The move menu counts the crew's bonuses (strike and blaster damage, heal amount and reach, dash range, "Get X back up" for Revive), and a revived hero stands up on the stage. Picture: project files second-game/r40/r42-crew-room.png. | Done |
+| R42.4 | The end card says the job points each hero who fought earned and where to spend them; a hero badge's hover line names their job and skills in this fight. | Done |
+
+R42 result (2026-12-08): `npm run verify` green (all tests, build 199 files, 43.91 MB; release 194 files, 43.80 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R42 now", 2026-12-09 00:12 UTC).

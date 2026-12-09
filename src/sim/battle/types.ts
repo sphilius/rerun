@@ -1,3 +1,4 @@
+import type { Crew } from './jobs';
 import type { RngState } from '../rng';
 
 /** The five colours, in turn order. A colour's index is how inputs and share codes name a hero. */
@@ -38,6 +39,8 @@ export interface FightDef {
   cameraHp?: number;
   /** R18.2, an investigation that found the hide: the squads and the Greylings' leader start facing away from the crew. */
   ambush?: boolean;
+  /** R42: each hero's job and rank skills (src/sim/battle/jobs.ts), built in from the Garage. Absent plays as before. */
+  crew?: Crew;
 }
 
 /** R18.3: a trapped person on the board, until a hero reaches them or a squad does. */
@@ -136,6 +139,10 @@ export interface HeroState {
   guard?: boolean;
   /** R40.4: on overwatch this round: the first step the monster takes into this hero's reach draws a shot. */
   watch?: boolean;
+  /** R42 Flurry: strikes on the monster landed this turn. */
+  struck?: number;
+  /** R42: once-a-fight skills already spent (Second Wind). */
+  used?: string[];
 }
 
 export interface MonsterState {
@@ -160,6 +167,8 @@ export interface MonsterState {
   aims?: number[][];
   /** R40.5: which of the aims are shots (their tiles run out from the monster in flight order). */
   shots?: number[];
+  /** R42 Pin Down: it does not walk at the end of this round. */
+  pinned?: boolean;
 }
 
 export type MixId = 'violet' | 'sunburst' | 'amber' | 'ruby' | 'seafoam' | 'teal' | 'lilac' | 'lime' | 'coral' | 'mint';
@@ -231,6 +240,11 @@ export type BattleEvent =
   | { e: 'camera-hit'; camera: number; aim: number; meter: number; ratings: number; left: number }
   /** R40.2: braced hero `hero` stepped in front of camera `camera` and took aim `aim` for it. */
   | { e: 'cover'; hero: number; camera: number; aim: number; dmg: number }
+  /** R42: the crew's skills at work. */
+  | { e: 'riposte'; hero: number; dmg: number }
+  | { e: 'second-wind'; hero: number }
+  | { e: 'lift'; hero: number; target: number; amount: number }
+  | { e: 'pinned'; hero: number }
   /** R40.2: squad `squad` stood in aim `aim`; `bodies` are the roster ids hit, `destroyed` those it destroyed. */
   | { e: 'caught'; squad: number; aim: number; dmg: number; bodies: number[]; destroyed: number[]; ratings: number }
   /** R40.3: a strike shoved the monster from one tile to another (`to` equals `from` when it slammed into something and took `slam`). */

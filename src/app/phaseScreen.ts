@@ -1,4 +1,4 @@
-import { COLOURS, GRID, moveRange, onGrid, type BattleState, type FightDef } from '../sim/battle';
+import { COLOURS, GRID, dashRange, knownFight, moveRange, onGrid, type BattleState, type FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
 import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
 import { CAST, SHOW, speakerName, voiceUse, type EpisodeScript, type Line } from '../story';
@@ -455,7 +455,7 @@ export class PhaseScreen {
       const steps = moves();
       if (steps.length) {
         const h = b.heroes.find((x) => COLOURS.indexOf(x.colour) === hero)!;
-        const m = button('M', 'Move', `Walk up to ${moveRange(h)} tiles for one action, or dash up to ${2 * moveRange(h)} for both`, () => startCursor());
+        const m = button('M', 'Move', `Walk up to ${moveRange(h)} tiles for one action, or dash up to ${dashRange(knownFight(b), h)} for both`, () => startCursor());
         m.classList.add('rr-act-small');
         this.menu.appendChild(m);
       }
@@ -670,7 +670,7 @@ export class PhaseScreen {
       c.style.setProperty('--hero', card.suitHex);
       c.style.setProperty('--hp', String(card.maxHp > 0 ? Math.max(0, Math.min(1, card.hp / card.maxHp)) : 0));
       const status = !card.present ? 'Not here yet' : card.down ? 'Down' : card.acted ? 'Done this round' : card.morphed ? 'Suited' : 'Street clothes';
-      c.title = `${card.name} (${card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`}): ${card.hp}/${card.maxHp}, ${status.toLowerCase()}. Press ${card.key.toUpperCase()}.`;
+      c.title = `${card.name} (${card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`}): ${card.hp}/${card.maxHp}, ${status.toLowerCase()}.${card.job ? ` ${card.job}.` : ''} Press ${card.key.toUpperCase()}.`;
       const face = div('rr-face');
       this.paintFace(face, card.colour, card.morphed);
       c.append(face, span('rr-key', card.key.toUpperCase()), span('rr-name', card.name), span('rr-status', card.present && !card.down ? `${card.hp}/${card.maxHp}` : status));
