@@ -87,14 +87,15 @@ export interface StageSet {
   monsterStart: number;
   squadStart: readonly number[];
   /**
-   * R40.2: the two studio cameras filming the fight live for Evermore. They
-   * stand on these tiles and block them; a shown aim can be on them.
+   * R40.2: the studio cameras filming the fight live for Evermore. They stand
+   * on these tiles and block them; a shown aim can be on them. R46.2: a fight
+   * sets up the first `FightDef.cameras` of these (1 to 4).
    */
   cameras: readonly number[];
 }
 
-/** R40.2: where the camera crew sets up on every set: halfway down each side. */
-const CAMERAS = [tileAt(0, 3), tileAt(5, 3)] as const;
+/** R40.2: where the camera crews set up on every set: halfway down each side, then (R46.2) a row nearer the heroes on each side. */
+const CAMERAS = [tileAt(0, 3), tileAt(5, 3), tileAt(5, 4), tileAt(0, 4)] as const;
 
 /** Heights from six strings of six digits, far row first. */
 const rows = (...r: string[]): number[] => r.join('').split('').map(Number);

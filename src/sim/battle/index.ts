@@ -54,6 +54,9 @@ export {
   shotBonus,
   knownFight,
   type BoltHit,
+  CREW_TARGET,
+  crewBeside,
+  crewCount,
 } from './rules';
 export * from './grid';
 export { JOBS, JOB_DEFS, JOB_TUNING, RANK_JP, crewCode, crewOfCode, hasSkill, jobOf, rankOf, skillsOf, type Build, type Crew, type JobDef, type JobId, type SkillDef, type SkillId } from './jobs';

@@ -45,7 +45,10 @@ import {
   JOB_DEFS,
   skillsOf,
   type Colour,
+  CREW_TARGET,
+  crewBeside,
 } from '../../sim/battle';
+import { crewName } from './crew';
 import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
 import { CAST, SHOW } from '../../story';
@@ -231,7 +234,9 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   const healAmount = TUNING.heal + (jobOf(ff, h) === 'medic' ? JOB_TUNING.medicHeal : 0);
   const heals = legal.flatMap((input): TargetOption[] =>
     input.act === 'heal'
-      ? [
+      ? input.target === CREW_TARGET
+        ? [{ colour: -1, label: `Patch up ${crewName(crewBeside(state, h.tile!, healReach(ff, h)))}`, detail: `Camera operator: +${healAmount} HP`, input }]
+        : [
           state.heroes.find((x) => COLOURS.indexOf(x.colour) === input.target)?.down
             ? { colour: input.target, label: `Get ${heroName(input.target)} back up`, detail: `Revive with ${healAmount} HP`, input }
             : { colour: input.target, label: input.target === hero ? 'Patch yourself up' : `Patch up ${heroName(input.target)}`, detail: `+${healAmount} HP`, input },
@@ -426,7 +431,9 @@ export type Cue =
   | { kind: 'lost' }
   | { kind: 'move'; hero: number; to: number; dash?: boolean }
   /** R40: the stakes and the XCOM / Into the Breach moves on the board. */
-  | { kind: 'camera-hit'; camera: number; left: number; ratings: number }
+  | { kind: 'camera-hit'; camera: number; left: number; ratings: number; dmg: number; squad?: number }
+  | { kind: 'camera-lost'; camera: number; last: boolean; ratings: number }
+  | { kind: 'crew-heal'; hero: number; camera: number; amount: number }
   | { kind: 'cover-camera'; hero: number; camera: number; dmg: number }
   | { kind: 'caught'; squad: number; destroyed: number[] }
   | { kind: 'push'; hero: number; from: number; to: number; slam: number }
@@ -508,7 +515,11 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'move':
         return [e.dash ? { kind: 'move', hero: e.hero, to: e.to, dash: true } : { kind: 'move', hero: e.hero, to: e.to }];
       case 'camera-hit':
-        return [{ kind: 'camera-hit', camera: e.camera, left: e.left, ratings: e.ratings }];
+        return [{ kind: 'camera-hit', camera: e.camera, left: e.left, ratings: e.ratings, dmg: e.dmg, ...(e.squad !== undefined ? { squad: e.squad } : {}) }];
+      case 'camera-lost':
+        return [{ kind: 'camera-lost', camera: e.camera, last: e.last, ratings: e.ratings }];
+      case 'crew-heal':
+        return [{ kind: 'crew-heal', hero: e.hero, camera: e.camera, amount: e.amount }];
       case 'cover':
         return [{ kind: 'cover-camera', hero: e.hero, camera: e.camera, dmg: e.dmg }];
       case 'caught':

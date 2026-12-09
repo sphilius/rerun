@@ -1,6 +1,7 @@
 import { COLOURS, MIXES, mixOf, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
 import { TUNING, MIX } from '../sim/battle';
 import { SHOW } from '../story';
+import { crewLabel, crewName } from './view/crew';
 
 /** Words for the debug screen. Every name is a placeholder until the owner approves the cast and the mixes. */
 export const HERO_NAMES = ['Red', 'Blue', 'Yellow', 'Green', 'Pink'] as const;
@@ -118,9 +119,13 @@ function describe(e: BattleEvent): string {
     case 'greyed':
       return 'The Greylings reach a trapped bystander first. The grey takes them.';
     case 'camera-hit':
-      return e.left > 0
-        ? `${FOE} smashes into a camera! The feed shakes: -${e.meter} meter${e.ratings ? `, -${e.ratings} ratings` : ''}.`
-        : `${FOE} smashes a camera, and it goes dark! Lose both and the network cuts the feed.`;
+      return e.squad !== undefined
+        ? `The Greylings pile onto ${crewLabel(e.camera)}: -${e.dmg} HP${e.left > 0 ? ` (${e.left} left)` : ''}.`
+        : `${FOE} smashes into ${crewLabel(e.camera)}: -${e.dmg} HP${e.left > 0 ? ` (${e.left} left)` : ''}. The feed shakes: -${e.meter} meter${e.ratings ? `, -${e.ratings} ratings` : ''}.`;
+    case 'camera-lost':
+      return e.last ? `${crewName(e.camera)} is down and the last camera goes dark. The network cuts the feed.` : `${crewName(e.camera)} is down and Camera ${e.camera + 1} goes dark: -${e.ratings} ratings. Royce is on the intercom.`;
+    case 'crew-heal':
+      return `${name(e.hero)} patches up ${crewLabel(e.camera)} (+${e.amount} HP).`;
     case 'cover':
       return `${name(e.hero)} throws themselves in front of the camera and takes ${e.dmg}.`;
     case 'caught':
@@ -159,7 +164,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     case 'distract':
       return 'Distract';
     case 'heal':
-      return `Heal ${name(input.target)}`;
+      return input.target === 5 ? 'Patch up the camera operator' : `Heal ${name(input.target)}`;
     case 'mix': {
       const mix = mixOf(state, input)!;
       return `Mix with ${name(input.partner)}: ${mix.name} (${mix.does})`;

@@ -35,8 +35,10 @@ export interface FightDef {
   shards?: readonly number[];
   /** R18.3, a rescue: tiles where people are trapped. A hero who steps onto one brings them out; a Greyling squad next to one greys them first. */
   trapped?: readonly number[];
-  /** R40.2: hits each camera takes before it goes dark (CAMERA.hp when absent). */
+  /** R46.1: each camera operator's HP (CAMERA.hp when absent). */
   cameraHp?: number;
+  /** R46.2: how many camera crews film this fight, 1 to 4, on the set's first camera spots (CAMERA.count when absent). */
+  cameras?: number;
   /** R18.2, an investigation that found the hide: the squads and the Greylings' leader start facing away from the crew. */
   ambush?: boolean;
   /** R42: each hero's job and rank skills (src/sim/battle/jobs.ts), built in from the Garage. Absent plays as before. */
@@ -236,8 +238,12 @@ export type BattleEvent =
   | { e: 'rescue'; hero: number; k: number }
   /** R18.3: a squad reached a trapped person first. */
   | { e: 'greyed'; k: number }
-  /** R40.2: an aim (`aim`) landed on camera `camera`: the meter and the show lost this much. */
-  | { e: 'camera-hit'; camera: number; aim: number; meter: number; ratings: number; left: number }
+  /** R40.2: an aim (`aim`) landed on camera `camera`: the meter and the show lost this much. R46.1: its operator took `dmg` and has `left` HP; a squad's blows (`squad`) come with aim -1. */
+  | { e: 'camera-hit'; camera: number; aim: number; meter: number; ratings: number; left: number; dmg: number; squad?: number }
+  /** R46.1: camera `camera`'s operator went down and the camera went dark: the show lost `ratings`; `last` when no camera is left rolling. */
+  | { e: 'camera-lost'; camera: number; ratings: number; last: boolean }
+  /** R46.1: a hero patched up camera `camera`'s operator. */
+  | { e: 'crew-heal'; hero: number; camera: number; amount: number }
   /** R40.2: braced hero `hero` stepped in front of camera `camera` and took aim `aim` for it. */
   | { e: 'cover'; hero: number; camera: number; aim: number; dmg: number }
   /** R42: the crew's skills at work. */
@@ -309,8 +315,10 @@ export interface BattleState {
   trapped?: TrappedState[];
   /** R40.2: the tiles of the two studio cameras (they never move, and a dark one still stands there). */
   cameras?: number[];
-  /** R40.2: each camera's hits left; at 0 it is dark. */
+  /** R40.2: each camera's hits left; R46.1: its operator's HP; at 0 it is dark. */
   cameraHp?: number[];
+  /** R46.1: an operator's full HP, for the bar over their head and the heal cap. */
+  cameraMax?: number;
   outcome: Outcome;
   events: BattleEvent[];
   rng: RngState;
@@ -331,6 +339,7 @@ export type BattleAction =
   | { act: 'morph' }
   | { act: 'play' }
   | { act: 'distract' }
+  /** `target` a colour index, or (R46.1, grid fights) 5: the camera operator next to you with the least HP. */
   | { act: 'heal'; target: number }
   /** Both heroes spend their turn on the mix of their two colours. Both must be morphed. */
   | { act: 'mix'; partner: number }

@@ -40,7 +40,7 @@ export function battleRules(fight: FightDef): Rules<BattleState, BattleInput> {
  * `suited` (R33): the heroes who start this fight in their suits, because they were suited when the episode's last
  * fight was won. A suit comes off only when the fight does it (a suit break, a monster's move, a hazard), never between fights.
  */
-export function initBattle(fight: FightDef, seed: number, suited: readonly Colour[] = []): BattleState {
+export function initBattle(fight: FightDef, seed: number, suited: readonly Colour[] = [], carried: Partial<Record<Colour, number>> = {}): BattleState {
   registerFight(fight);
   const late = fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) > 1 && suited.includes(c));
   const state: BattleState = {
@@ -55,7 +55,7 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
     lastMixRound: 0,
     ...(fight.monster.gimmick === 'recap' ? { recapReel: [], recapPoses: 0 } : {}),
     ...(fight.monster.gimmick === 'rerun' ? { reel: [...(fight.reel ?? [])], freshMixes: [], clips: 0 } : {}),
-    heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map((c) => ({ ...newHero(c, fight), morphed: suited.includes(c) })),
+    heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map((c) => carry({ ...newHero(c, fight), morphed: suited.includes(c) }, carried)),
     ...(late.length ? { arriveSuited: late } : {}),
     ...(fight.set ? { moving: -1 } : {}),
     monster: {
@@ -77,8 +77,9 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
   if (set) {
     state.monster.tile = set.monsterStart;
     state.monster.facing = 2;
-    state.cameras = [...set.cameras];
-    state.cameraHp = set.cameras.map(() => fight.cameraHp ?? CAMERA.hp);
+    state.cameras = set.cameras.slice(0, crewCount(fight));
+    state.cameraHp = state.cameras.map(() => fight.cameraHp ?? CAMERA.hp);
+    state.cameraMax = fight.cameraHp ?? CAMERA.hp;
     for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
     if (fight.squads?.length) {
       state.squads = fight.squads.map((unit, k) => ({
@@ -101,6 +102,19 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
   }
   return state;
 }
+
+/** R46.2: how many camera crews film this fight (1 to 4). */
+export const crewCount = (fight: FightDef): number => Math.max(1, Math.min(4, fight.cameras ?? CAMERA.count));
+
+/** R46.3: a hero comes into the fight with the HP they ended the episode's last fight on (never above full, never below `TUNING.suitBreakHp`). */
+function carry(h: HeroState, carried: Partial<Record<Colour, number>>): HeroState {
+  const hp = carried[h.colour];
+  if (hp !== undefined) h.hp = Math.max(TUNING.suitBreakHp, Math.min(h.maxHp, hp));
+  return h;
+}
+
+/** R46.1: a heal's target that means the camera operator next to the healer. */
+export const CREW_TARGET = 5;
 
 /** The fight's stage set, or undefined for a fight with no board. */
 export const setOf = (fight: FightDef): StageSet | undefined => (fight.set ? SETS[fight.set] : undefined);
@@ -363,6 +377,15 @@ function squadsAct(fight: FightDef, s: BattleState): void {
       hurt(fight, s, next, dmg);
       return;
     }
+    // R46.1: with no hero beside it, a squad beats on a camera operator next to it.
+    const crew = crewBeside(s, q.tile);
+    if (crew >= 0) {
+      let dmg = 0;
+      for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
+      q.facing = facingToward(q.tile, s.cameras![crew]!);
+      hurtCrew(s, crew, dmg, -1, k);
+      return;
+    }
     // R40.5: a hero in a clear row or column a few tiles off gets debris thrown at them instead.
     for (const dir of [0, 1, 2, 3] as const) {
       const b = boltPath(fight, s, q.tile, dir, SQUAD_THROW.range);
@@ -376,18 +399,22 @@ function squadsAct(fight: FightDef, s: BattleState): void {
       hurt(fight, s, target, dmg);
       return;
     }
-    const goal = standing.reduce((a, h) => (distance(h.tile!, q.tile) < distance(a.tile!, q.tile) ? h : a));
+    // R46.1: the nearest hero, or a camera operator who is nearer still (a hero wins a tie).
+    let goal = standing.reduce((a, h) => (distance(h.tile!, q.tile) < distance(a.tile!, q.tile) ? h : a)).tile!;
+    (s.cameras ?? []).forEach((c, n) => {
+      if ((s.cameraHp?.[n] ?? 0) > 0 && distance(c, q.tile) < distance(goal, q.tile)) goal = c;
+    });
     const blocked = occupied(s);
     const from = q.tile;
     let at = from;
     for (let n = 0; n < SQUAD.move; n++) {
-      const step = stepToward(heights, at, goal.tile!, blocked);
+      const step = stepToward(heights, at, goal, blocked);
       if (step < 0) break;
       at = step;
     }
     if (at === from) return;
     q.tile = at;
-    q.facing = facingToward(at, goal.tile!);
+    q.facing = facingToward(at, goal);
     if (!s.grey!.includes(from)) s.grey!.push(from);
     s.events.push({ e: 'squad-move', squad: k, from, to: at });
   });
@@ -535,6 +562,11 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
     if (h.down ? !canRevive(ff, state, hero, h) : h.hp >= h.maxHp) continue;
     if (f && distance(hero.tile!, h.tile!) > reach) continue;
     out.push({ hero: me, act: 'heal', target: colourIndex(h) });
+  }
+  // R46.1: patch up a camera operator in reach who is hurt (never one who is down).
+  if (f) {
+    const n = crewBeside(state, hero.tile!, reach);
+    if (n >= 0 && state.cameraHp![n]! < (state.cameraMax ?? CAMERA.hp)) out.push({ hero: me, act: 'heal', target: CREW_TARGET });
   }
   if (hero.morphed) {
     for (const h of state.heroes) {
@@ -701,6 +733,17 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       }
       break;
     case 'heal': {
+      if (input.target === CREW_TARGET) {
+        const n = crewBeside(s, hero.tile!, healReach(fight, hero));
+        const base = TUNING.heal + (jobOf(fight, hero) === 'medic' ? JOB_TUNING.medicHeal : 0);
+        const hp = s.cameraHp![n]!;
+        const amount = Math.min(base, (s.cameraMax ?? CAMERA.hp) - hp);
+        s.cameraHp![n] = hp + amount;
+        s.events.push({ e: 'crew-heal', hero: me, camera: n, amount });
+        if (hasSkill(fight, hero, 'pep-talk')) s.meter = Math.min(TUNING.meterMax, s.meter + JOB_TUNING.pepTalk);
+        rateAction(s, hero, RATINGS.heal);
+        break;
+      }
       const target = s.heroes.find((h) => colourIndex(h) === input.target)!;
       let base = TUNING.heal + (jobOf(fight, hero) === 'medic' ? JOB_TUNING.medicHeal : 0);
       if (hasSkill(fight, hero, 'triage') && target.hp * 4 <= target.maxHp) base *= 2;
@@ -886,6 +929,11 @@ function endRound(fight: FightDef, s: BattleState): void {
     return;
   }
   if (s.squads && s.heroes.some((h) => !h.down)) squadsAct(fight, s);
+  if (s.cameraHp?.length && s.cameraHp.every((hp) => hp <= 0)) {
+    s.outcome = 'lost';
+    s.events.push({ e: 'lost', why: 'feed-cut' });
+    return;
+  }
   greyTrapped(s);
   fieldDressing(fight, s);
   watchComeback(s);
@@ -1058,11 +1106,32 @@ function hitCamera(fight: FightDef, s: BattleState, n: number, k: number): void 
     hurt(fight, s, guard, dmg, k);
     return;
   }
+  hurtCrew(s, n, roll(s, fight.monster.hit[0], fight.monster.hit[1]), k);
+}
+
+/** R46.1: camera `n`'s operator takes `dmg` (from aim `k`, or squad `squad`): the meter and the show pay, and at 0 the camera goes dark. */
+function hurtCrew(s: BattleState, n: number, dmg: number, k: number, squad?: number): void {
   const meter = Math.min(s.meter, CAMERA.meter);
   s.meter -= meter;
   const ratings = loseRatings(s, CAMERA.ratings);
-  s.cameraHp![n]! -= 1;
-  s.events.push({ e: 'camera-hit', camera: n, aim: k, meter, ratings, left: s.cameraHp![n]! });
+  const hp = s.cameraHp![n]!;
+  const took = Math.min(hp, dmg);
+  s.cameraHp![n] = hp - took;
+  s.events.push({ e: 'camera-hit', camera: n, aim: k, meter, ratings, left: hp - took, dmg: took, ...(squad !== undefined ? { squad } : {}) });
+  if (hp - took > 0) return;
+  const lost = loseRatings(s, CAMERA.lostRatings);
+  s.events.push({ e: 'camera-lost', camera: n, ratings: lost, last: s.cameraHp!.every((h) => h <= 0) });
+}
+
+/** R46.1: the live camera operator next to a tile with the least HP (the first on a tie), or -1. */
+export function crewBeside(s: BattleState, tile: number, reach = 1): number {
+  let best = -1;
+  (s.cameras ?? []).forEach((c, n) => {
+    const hp = s.cameraHp?.[n] ?? 0;
+    if (hp <= 0 || distance(c, tile) > reach) return;
+    if (best < 0 || hp < s.cameraHp![best]!) best = n;
+  });
+  return best;
 }
 
 /**

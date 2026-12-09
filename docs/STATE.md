@@ -677,3 +677,11 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 | R44.3 | The City map rings a sighting left behind in red with "renewal −4", and its side panel says why and how to win the points back. | Done |
 
 R44 result (2026-12-09): `npm run verify` green (882 tests, release 194 files, 43.81 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R44 now", 2026-12-09 00:38 UTC).
+
+## Batch R49: camera crews, single Greylings and longer fights (branch `claude/project-thread-jcpzvc`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+Owner's list of 9 Dec, items 10, 11, 15, 20, 23 and 24, and the follow-ups that day: every Greyling its own unit with one of five masks; about 110 fought across the season, the rest freed when Achrom's mask breaks (card, 12:39 UTC); covering the crew is its own action and costs the ranger full damage (12:43 UTC).
+
+| Item | What | Status |
+|---|---|---|
+| R49.1 | The camera crews are people. Each camera has an operator with 20 HP (a civilian ranger has 30): an aim, a shot or a Greyling next to them hurts them, the meter and the show pay each time, and at 0 they are down, the camera goes dark and the show loses 20 ratings (`camera-lost`, `last` when none is left). Greylings beat on an operator beside them and walk toward one who is nearer than any hero. A hero in heal reach can patch an operator up (heal target 5, share-code action 21). A fight names how many crews film it, 1 to 4 (`FightDef.cameras`, spots (0,3), (5,3), (5,4), (0,4)). BATTLE_VERSION 7 | Done |
