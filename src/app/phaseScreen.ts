@@ -11,6 +11,7 @@ import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
 import { portrait } from './stage/portraits';
 import { HUD_CSS } from './hud';
+import { INTERCOM_CSS, bark } from './intercom';
 import { dialEffect } from './view/dial';
 import { battleTip, giantTip, type Tip, type TipId } from './view/rehearsal';
 import { reducedMotion } from './stage/juice';
@@ -291,6 +292,9 @@ export class PhaseScreen {
         this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name));
       }
       await this.stage.play(battleCues(next.battle.events));
+      // R49.5: Royce barks on the earpiece when a camera goes dark; on the last one, before the reset.
+      const lost = next.battle.events.filter((e) => e.e === 'camera-lost');
+      if (lost.length) await bark(this.el, lost.some((e) => e.e === 'camera-lost' && e.last), this.baseSpeed);
       const arrived = next.battle.events.flatMap((e) => (e.e === 'arrive' ? [e.hero] : []));
       this.stage.syncBattle(next.battle);
       this.render(next, -1);
@@ -886,6 +890,6 @@ function button(key: string, label: string, detail: string, onClick: () => void)
 
 function styles(): HTMLStyleElement {
   const s = document.createElement('style');
-  s.textContent = HUD_CSS;
+  s.textContent = HUD_CSS + INTERCOM_CSS;
   return s;
 }
