@@ -3,6 +3,7 @@ import { OFFLINE_NOTE, TRAILERS, trailerUrl, type Trailer } from './trailers';
 import { OPENING_ASSETS, PREFETCH_AFTER_MS } from './view/prefetch';
 import { audio } from './audio';
 import { loadSave, type SaveData } from '../save/save';
+import { crewUnlocked } from '../save/crew';
 import { SHOW, cardOf } from '../story';
 import { homeModel, type HomeModel, type Tile } from './view/home';
 import { ENDING_NAMES, seasonSummary } from './view/season';
@@ -124,6 +125,12 @@ function topBar(choose: (c: HomeChoice) => void, openTrailers: () => void): HTML
   // R42: the crew's jobs and skills (the Garage's crew room).
   const crew = btn('hc-gear', 'Crew (J)', () => choose({ kind: 'crew' }));
   crew.dataset.row = '0';
+  // R46: the crew board opens after the Pilot; before that the button says so (it still opens, to a card that explains).
+  if (!crewUnlocked(loadSave())) {
+    crew.classList.add('hc-locked');
+    crew.textContent = 'Crew (after the Pilot)';
+    crew.title = 'Win the Pilot to open the crew board: jobs, ranks and skills.';
+  }
   const right = div('hc-top-right');
   right.append(trailers, crew, map, room, gear);
   bar.append(brand, nav, right);
@@ -391,6 +398,7 @@ function ensureStyles(): void {
 .hc-nav-dim { opacity: 0.45; }
 .hc-top-right { display: flex; gap: 8px; }
 .hc-gear { border: 1px solid #ffffff44; background: #ffffff10; border-radius: 8px; padding: 6px 12px; }
+.hc-gear.hc-locked { opacity: 0.55; border-style: dashed; }
 .hc-banner { position: relative; min-height: clamp(300px, 52vh, 620px); display: flex; align-items: flex-end; padding: 0 clamp(16px, 4vw, 56px) 36px; background: linear-gradient(90deg, #0b0a10 0, #0b0a10cc 35%, transparent 70%), linear-gradient(0deg, #0b0a10 0, transparent 40%), var(--art); }
 .hc-banner-info { max-width: min(640px, 92vw); display: flex; flex-direction: column; gap: 10px; }
 .hc-tag { font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: #ffd27a; }
