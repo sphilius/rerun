@@ -173,7 +173,7 @@ export const HUD_CSS = `
 .rr-act-key { font-size: clamp(15px, 1.45vw, 20px); }
 .rr-act-key.wide { font-size: 11px; }
 .rr-act-label { font-size: clamp(8px, 0.68vw, 10px); }
-.rr-act-small { padding: 3px 9px 4px 4px; }
+.rr-act-small { padding: 3px 9px 4px 4px; max-width: none; }
 .rr-act-small .rr-act-key { width: 18px; height: 18px; font-size: 10px; }
 .rr-help { top: -8px; right: -8px; width: 18px; height: 18px; font-size: 11px; }
 .rr-above { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: min(60vw, 620px); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
