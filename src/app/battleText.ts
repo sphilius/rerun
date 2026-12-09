@@ -124,10 +124,12 @@ function describe(e: BattleEvent): string {
         : `${FOE} smashes into ${crewLabel(e.camera)}: -${e.dmg} HP${e.left > 0 ? ` (${e.left} left)` : ''}. The feed shakes: -${e.meter} meter${e.ratings ? `, -${e.ratings} ratings` : ''}.`;
     case 'camera-lost':
       return e.last ? `${crewName(e.camera)} is down and the last camera goes dark. The network cuts the feed.` : `${crewName(e.camera)} is down and Camera ${e.camera + 1} goes dark: -${e.ratings} ratings. Royce is on the intercom.`;
+    case 'shield-crew':
+      return `${name(e.hero)} plants themselves in front of ${crewLabel(e.camera)}. Anything aimed at them hits ${name(e.hero)} instead, full force.`;
     case 'crew-heal':
       return `${name(e.hero)} patches up ${crewLabel(e.camera)} (+${e.amount} HP).`;
     case 'cover':
-      return `${name(e.hero)} throws themselves in front of the camera and takes ${e.dmg}.`;
+      return `${name(e.hero)} takes the hit for ${crewName(e.camera)}: -${e.dmg} HP, full force.`;
     case 'caught':
       return e.destroyed.length
         ? `${FOE} tramples its own Greylings. ${e.destroyed.length} of them ${e.destroyed.length === 1 ? 'is' : 'are'} not coming home.`
@@ -163,6 +165,8 @@ export function describeInput(state: BattleState, input: BattleInput): string {
       return morphed ? 'Pose' : 'Play to the cameras';
     case 'distract':
       return 'Distract';
+    case 'cover':
+      return 'Cover the crew';
     case 'heal':
       return input.target === 5 ? 'Patch up the camera operator' : `Heal ${name(input.target)}`;
     case 'mix': {

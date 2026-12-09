@@ -304,5 +304,13 @@ export const OVERWATCH = { penalty: 15, ratings: 3 } as const;
  */
 export const COVER = { ratings: 1 } as const;
 
+/**
+ * R49.2, covering a camera operator (owner, 9 Dec: guarding is its own action
+ * and costs the ranger full damage or more): the hero takes each blow meant for
+ * the operator whole, never halved by a suit or a brace, and the show pays
+ * `ratings` for the sacrifice each time.
+ */
+export const COVER_CREW = { ratings: 3 } as const;
+
 /** R40.5: Greyling squads throw debris at a hero in a clear row or column up to `range` tiles off: `perBody` a body standing. */
 export const SQUAD_THROW = { range: 3, perBody: 1 } as const;

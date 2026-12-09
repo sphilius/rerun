@@ -141,6 +141,8 @@ export interface HeroState {
   guard?: boolean;
   /** R40.4: on overwatch this round: the first step the monster takes into this hero's reach draws a shot. */
   watch?: boolean;
+  /** R49.2: covering this camera's operator this round: every blow meant for them lands on this hero, at full damage. */
+  cover?: number;
   /** R42 Flurry: strikes on the monster landed this turn. */
   struck?: number;
   /** R42: once-a-fight skills already spent (Second Wind). */
@@ -240,6 +242,8 @@ export type BattleEvent =
   | { e: 'greyed'; k: number }
   /** R40.2: an aim (`aim`) landed on camera `camera`: the meter and the show lost this much. R46.1: its operator took `dmg` and has `left` HP; a squad's blows (`squad`) come with aim -1. */
   | { e: 'camera-hit'; camera: number; aim: number; meter: number; ratings: number; left: number; dmg: number; squad?: number }
+  /** R49.2: hero `hero` is covering camera `camera`'s operator this round. */
+  | { e: 'shield-crew'; hero: number; camera: number }
   /** R46.1: camera `camera`'s operator went down and the camera went dark: the show lost `ratings`; `last` when no camera is left rolling. */
   | { e: 'camera-lost'; camera: number; ratings: number; last: boolean }
   /** R46.1: a hero patched up camera `camera`'s operator. */
@@ -349,6 +353,12 @@ export type BattleAction =
   | { act: 'guard' }
   /** R40.4, grid fights only: overwatch, for the rest of the turn: shoot the monster when it steps into reach. */
   | { act: 'watch' }
+  /**
+   * R49.2, grid fights only: cover the camera operator next to you (the one with
+   * the least HP), for the rest of the turn. Not a brace: every blow meant for
+   * them this round lands on you at full damage, suit and brace or not.
+   */
+  | { act: 'cover' }
   /** R40.3, grid fights only: fire the blaster along a row or a column (`dir` a Facing, 0 to 3); it hits the first thing in its way. */
   | { act: 'shoot'; dir: number }
   /** R8, grid fights only: walk to a tile, then act. Not an action of its own: the same hero acts next. */

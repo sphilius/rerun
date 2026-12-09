@@ -5,7 +5,7 @@ import { SETS, angleOf, distance, facingToward, neighbours, onBoard, panelOf, re
 import { mixFor, type MixDef } from './mixes';
 import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, CAMERA, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -383,7 +383,7 @@ function squadsAct(fight: FightDef, s: BattleState): void {
       let dmg = 0;
       for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
       q.facing = facingToward(q.tile, s.cameras![crew]!);
-      hurtCrew(s, crew, dmg, -1, k);
+      if (!coverFor(fight, s, crew, dmg, -1)) hurtCrew(s, crew, dmg, -1, k);
       return;
     }
     // R40.5: a hero in a clear row or column a few tiles off gets debris thrown at them instead.
@@ -555,6 +555,7 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   // R40.1: one brace a round is all there is (a second would do nothing).
   if (f && !hero.guard) out.push({ hero: me, act: 'guard' });
   if (f) out.push({ hero: me, act: 'watch' }, ...shotsFor(f, state, hero));
+  if (f && crewBeside(state, hero.tile!) >= 0) out.push({ hero: me, act: 'cover' });
   if (f) out.push(...throwsFor(f, state, hero));
   const ff = fight ?? knownFight(state);
   const reach = healReach(ff, hero);
@@ -720,6 +721,12 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       hero.watch = true;
       s.events.push({ e: 'watch', hero: me });
       break;
+    case 'cover': {
+      const n = crewBeside(s, hero.tile!);
+      hero.cover = n;
+      s.events.push({ e: 'shield-crew', hero: me, camera: n });
+      break;
+    }
     case 'shoot':
       shoot(fight, s, hero, input.dir as Facing);
       break;
@@ -780,7 +787,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
     }
   }
   if (onGrid(s) && input.act === 'guard' && hasSkill(fight, hero, 'stand-firm')) s.moving = me;
-  else if (onGrid(s)) spend(s, hero, input.act === 'mix' || input.act === 'finale' || input.act === 'watch');
+  else if (onGrid(s)) spend(s, hero, input.act === 'mix' || input.act === 'finale' || input.act === 'watch' || input.act === 'cover');
   else hero.acted = true;
   if (input.act === 'finale' && s.moving !== undefined) s.moving = -1;
 
@@ -963,6 +970,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     if (h.spent !== undefined) delete h.spent;
     if (h.struck !== undefined) delete h.struck;
     if (h.guard) h.guard = false;
+    if (h.cover !== undefined) delete h.cover;
   }
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
   for (const colour of fight.heroes) {
@@ -1096,17 +1104,19 @@ function landShot(fight: FightDef, s: BattleState, aim: readonly number[], k: nu
 
 /** R40.2: an aim reaches a live camera: a braced hero next to it takes the blow, or the camera loses meter, ratings and a life. */
 function hitCamera(fight: FightDef, s: BattleState, n: number, k: number): void {
-  const cam = s.cameras![n]!;
-  const guard = s.heroes.find((h) => !h.down && h.guard && distance(h.tile!, cam) === 1);
-  if (guard) {
-    let dmg = halve(roll(s, fight.monster.hit[0], fight.monster.hit[1]));
-    if (guard.morphed) dmg = halve(dmg);
-    if (hasSkill(fight, guard, 'overguard')) dmg = halve(dmg);
-    s.events.push({ e: 'cover', hero: colourIndex(guard), camera: n, aim: k, dmg });
-    hurt(fight, s, guard, dmg, k);
-    return;
-  }
-  hurtCrew(s, n, roll(s, fight.monster.hit[0], fight.monster.hit[1]), k);
+  const dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
+  if (coverFor(fight, s, n, dmg, k)) return;
+  hurtCrew(s, n, dmg, k);
+}
+
+/** R49.2: a hero covering operator `n` takes the whole blow for them (no suit, no brace). Returns whether one did. */
+function coverFor(fight: FightDef, s: BattleState, n: number, dmg: number, k: number): boolean {
+  const guard = s.heroes.find((h) => !h.down && h.cover === n);
+  if (!guard) return false;
+  s.events.push({ e: 'cover', hero: colourIndex(guard), camera: n, aim: k, dmg });
+  addRatings(s, COVER_CREW.ratings, 'cover');
+  hurt(fight, s, guard, dmg, k);
+  return true;
 }
 
 /** R46.1: camera `n`'s operator takes `dmg` (from aim `k`, or squad `squad`): the meter and the show pay, and at 0 the camera goes dark. */

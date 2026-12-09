@@ -15,6 +15,8 @@ import {
   strikeReach,
   walksFor,
   CAMERA,
+  CREW_TARGET,
+  crewBeside,
   PUSH,
   heightOver,
   GRID_RATINGS,
@@ -85,6 +87,10 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
   out.push({ hero: c, act: 'play' }, { hero: c, act: 'distract' });
   if (!me.guard) out.push({ hero: c, act: 'guard' });
   out.push({ hero: c, act: 'watch' }, ...shotsFor(fight, s, me));
+  // R49: the camera crew: cover the one beside you, or patch them up.
+  if (crewBeside(s, me.tile!) >= 0) out.push({ hero: c, act: 'cover' });
+  const hurt = crewBeside(s, me.tile!, healReach(fight, me));
+  if (hurt >= 0 && s.cameraHp![hurt]! < (s.cameraMax ?? CAMERA.hp)) out.push({ hero: c, act: 'heal', target: CREW_TARGET });
   for (const h of s.heroes) {
     if (h.down ? !canRevive(fight, s, me, h) : h.hp >= h.maxHp) continue;
     const at = h.colour === me.colour ? me.tile! : h.tile!;
@@ -132,7 +138,7 @@ export function chooseOnGrid(s: BattleState, fight: FightDef, taste: Taste, rng:
     const bestWalk = walks.reduce((m, t) => Math.max(m, placeAt(t)), -Infinity);
     for (const input of here) {
       const v = taste.action(s, fight, hero, input);
-      const whole = input.act === 'mix' || input.act === 'finale' || input.act === 'watch' || left <= 1;
+      const whole = input.act === 'mix' || input.act === 'finale' || input.act === 'watch' || input.act === 'cover' || left <= 1;
       if (whole) {
         consider(input, v + stay);
         continue;
@@ -140,7 +146,7 @@ export function chooseOnGrid(s: BattleState, fight: FightDef, taste: Taste, rng:
       // A second action where they stand (not the same one-off twice), or a walk off.
       let then = stay;
       for (const second of here) {
-        if (second.act === 'mix' || second.act === 'finale' || second.act === 'throw' || second.act === 'watch') continue;
+        if (second.act === 'mix' || second.act === 'finale' || second.act === 'throw' || second.act === 'watch' || second.act === 'cover') continue;
         if (second.act === 'morph' || (second.act === input.act && (input.act === 'heal' || input.act === 'guard' || input.act === 'distract'))) continue;
         const me = input.act === 'morph' ? { ...hero, morphed: true } : hero;
         then = Math.max(then, taste.action(s, fight, me, second) * SECOND + stay);
@@ -249,19 +255,39 @@ export function watchExpect(s: BattleState, fight: FightDef, me: HeroState): num
   return ((lo + hi) / 2) * ((hitChance(fight, s, me, 'strike') - OVERWATCH.penalty) / 100);
 }
 
-/** R40.2: what bracing next to a camera in a shown aim saves the show (the meter and the ratings), when the hero stands out of that aim. */
-export function coverValue(s: BattleState, me: HeroState): number {
-  const aims = s.monster.aims ?? [];
-  let best = 0;
-  (s.cameras ?? []).forEach((c, n) => {
-    const hp = s.cameraHp?.[n] ?? 0;
-    if (hp <= 0 || distance(c, me.tile!) !== 1 || !aims.some((a) => a.includes(c))) return;
-    // The last hit on the last camera loses the fight; the last hit on one camera brings that closer.
-    const dark = (s.cameraHp ?? []).filter((h) => h > 0).length;
-    const worth = hp === 1 ? (dark === 1 ? 500 : 40) : hp === 2 ? 8 : 3;
-    best = Math.max(best, worth + CAMERA.meter / 2 + CAMERA.ratings);
-  });
-  return best;
+/** R49: the blows a camera operator can expect this round: the shown aims on their tile, and the Greylings beside them. */
+export function crewThreat(s: BattleState, fight: FightDef, n: number): number {
+  const cam = s.cameras![n]!;
+  const hit = (fight.monster.hit[0] + fight.monster.hit[1]) / 2;
+  const aimed = (s.monster.aims ?? []).filter((a) => a.includes(cam)).length * hit;
+  const mob = (s.squads ?? []).filter((q) => squadUp(q) && distance(q.tile, cam) === 1).reduce((t, q) => t + q.bodies.filter((b) => b.fate === 'standing').length * 1.5, 0);
+  return aimed + mob;
+}
+
+/** R49: what a camera going dark costs: the lost ratings, and the whole fight when it is the last one. */
+function crewWorth(s: BattleState): number {
+  const live = (s.cameraHp ?? []).filter((h) => h > 0).length;
+  return live <= 1 ? 500 : CAMERA.lostRatings * 2;
+}
+
+/** R49.2: what covering the operator beside a hero saves, less what the hero pays for it. */
+export function coverValue(s: BattleState, fight: FightDef, me: HeroState): number {
+  const n = crewBeside(s, me.tile!);
+  if (n < 0) return -1;
+  const threat = crewThreat(s, fight, n);
+  if (threat <= 0) return -1;
+  const hp = s.cameraHp![n]!;
+  const saves = threat >= hp ? crewWorth(s) : CAMERA.ratings + CAMERA.meter / 2;
+  return me.hp > threat + 4 ? saves - threat : -1;
+}
+
+/** R49.1: what patching up an operator in reach is worth: a lot when the blows coming would put them down. */
+export function crewHealValue(s: BattleState, fight: FightDef, me: HeroState): number {
+  const n = crewBeside(s, me.tile!, healReach(fight, me));
+  if (n < 0) return -1;
+  const hp = s.cameraHp![n]!;
+  const threat = Math.max(crewThreat(s, fight, n), fight.monster.hit[1]);
+  return hp <= threat ? crewWorth(s) / 4 : -1;
 }
 
 /** The suit a hero's mix partner would make with them. */
@@ -330,9 +356,12 @@ export const greedyTaste: Taste = {
       case 'finale':
         return 1000;
       case 'heal': {
+        if (i.target === CREW_TARGET) return crewHealValue(s, fight, me);
         const t = heroAt(s, i.target);
         return t.hp <= 10 ? 100 - t.hp : -1;
       }
+      case 'cover':
+        return coverValue(s, fight, me);
       case 'morph':
         return recapDue(s, fight) ? -1 : 60;
       case 'mix': {
@@ -413,9 +442,12 @@ export const styleTaste: Taste = {
         return (show + w * dmg) / 2;
       }
       case 'heal': {
+        if (i.target === CREW_TARGET) return crewHealValue(s, fight, me);
         const t = heroAt(s, i.target);
         return t.hp <= 6 ? 100 - t.hp : -1;
       }
+      case 'cover':
+        return coverValue(s, fight, me);
       case 'morph': {
         const opens = s.heroes.filter((h) => h.morphed && !h.down && !s.mixesUsed.includes(mixFor(suitOf(me), suitOf(h)).id)).length;
         return recapDue(s, fight) ? -1 : 60 + 5 * opens;
@@ -434,10 +466,8 @@ export const styleTaste: Taste = {
         const shove = angle === 'back' || heightOver(fight, s, me) > 0 ? PUSH.ratings + PUSH.slam * 0.3 : 0;
         return RATINGS.strike + flair + lit + w * strikeExpect(s, fight, me) + team + shove;
       }
-      case 'guard': {
-        const cover = coverValue(s, me);
-        return cover > 0 ? cover : danger(s, fight, me, me.tile!) > 4 ? 2 : -1;
-      }
+      case 'guard':
+        return danger(s, fight, me, me.tile!) > 4 ? 2 : -1;
       case 'shoot': {
         const e = shootExpect(s, fight, me, i.dir);
         if (e <= 0) return -1;

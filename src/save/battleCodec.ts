@@ -12,7 +12,7 @@ import { BadShareCode, type InputCodec } from './shareCode';
  * times 36 plus the tile, where who is an ally's colour (0 to 4) or a squad
  * (5 or 6). R40: 20 is overwatch, and a blaster shot is two bytes, 234 plus
  * the hero, then the direction (0 to 3). R46.1: 21 patches up the camera
- * operator next to the hero (heal target 5). Only those bytes decode, so a code can only ever give
+ * operator next to the hero (heal target 5); 22 covers them (R49.2). Only those bytes decode, so a code can only ever give
  * well-formed inputs; whether an input is legal is the battle's call when the
  * replay runs.
  */
@@ -24,7 +24,8 @@ const MIX = 11;
 const FINALE = 16;
 const SHARD = 18;
 const CREW = 21;
-const LAST = 21;
+const COVER = 22;
+const LAST = 22;
 export const MOVE_BASE = 0xe0;
 export const THROW_BASE = 0xe5;
 export const SHOOT_BASE = 0xea;
@@ -73,6 +74,9 @@ export const battleCodec: InputCodec<BattleInput> = {
       case 'watch':
         code = SIMPLE[input.act];
         break;
+      case 'cover':
+        code = COVER;
+        break;
       default:
         throw new Error(`cannot encode ${JSON.stringify(input)}`);
     }
@@ -106,6 +110,7 @@ export const battleCodec: InputCodec<BattleInput> = {
     if (code === SIMPLE.guard) return { hero, act: 'guard' };
     if (code === SIMPLE.watch) return { hero, act: 'watch' };
     if (code === CREW) return { hero, act: 'heal', target: 5 };
+    if (code === COVER) return { hero, act: 'cover' };
     if (code >= SHARD) return { hero, act: 'strike', target: code - SHARD + 3 };
     if (code < MIX) return { hero, act: 'heal', target: code - HEAL };
     if (code < FINALE) return { hero, act: 'mix', partner: code - MIX };

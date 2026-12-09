@@ -214,7 +214,7 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   } else if (attacks > 1) {
     add(strikes.length ? `${weak}...` : 'Blaster...', 'More than one target: pick which', { targets: [...strikes.map(strikeTarget), ...shots.map(shotTarget)] });
   }
-  // R40.4: the stances (brace, overwatch, draw its eye) share one entry.
+  // R40.4: the stances (brace, overwatch, draw its eye; R49.2 cover the crew) share one entry.
   const stances: TargetOption[] = [];
   for (const input of legal) {
     if (input.act === 'morph') {
@@ -224,13 +224,15 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     } else if (input.act === 'distract') {
       stances.push({ colour: -1, key: String(stances.length + 1), label: 'Distract', detail: 'Draw the next attack, for half damage', input });
     } else if (input.act === 'guard') {
-      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Guard', detail: 'Take half from every hit until your next turn; covers a camera next to you', input });
+      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Guard', detail: 'Brace yourself: take half from every hit until your next turn', input });
+    } else if (input.act === 'cover') {
+      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Cover the crew', detail: `Ends your turn: every blow meant for ${crewName(crewBeside(state, h.tile!))} hits you instead, at full force`, input });
     } else if (input.act === 'watch') {
       stances.push({ colour: -1, key: String(stances.length + 1), label: 'Overwatch', detail: `Ends your turn: the first step it takes into your reach draws a shot (${OVERWATCH.penalty} % less to hit)`, input });
     }
   }
   if (stances.length === 1) add(stances[0]!.label, stances[0]!.detail, { input: stances[0]!.input as BattleInput });
-  else if (stances.length > 1) add('Hold...', 'Guard, Overwatch or Distract: pick one', { targets: stances });
+  else if (stances.length > 1) add('Hold...', 'Guard, Cover the crew, Overwatch or Distract: pick one', { targets: stances });
   const healAmount = TUNING.heal + (jobOf(ff, h) === 'medic' ? JOB_TUNING.medicHeal : 0);
   const heals = legal.flatMap((input): TargetOption[] =>
     input.act === 'heal'
