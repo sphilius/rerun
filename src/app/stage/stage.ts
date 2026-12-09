@@ -13,6 +13,8 @@ import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
+import { hasAsset } from '../assets/assets';
+import { maskModel, maskOf } from '../view/masks';
 import { FLIES, dockingMechs, formFor, propFor } from '../view/mechs';
 import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
@@ -596,19 +598,21 @@ export class Stage {
     return g;
   }
 
-  /** Three Greylings on one tile, the front one toward the heroes. */
+  /** R49.3: one Greyling on its tile, in its mask's model when the rebuild has made it (the plain Greyling until then). */
   private buildSquad(ids: readonly number[]): { group: THREE.Group; bodies: Map<number, THREE.Mesh> } {
     const group = new THREE.Group();
     const bodies = new Map<number, THREE.Mesh>();
-    const spots = [new THREE.Vector3(0, 0, 0.32), new THREE.Vector3(-0.34, 0, -0.22), new THREE.Vector3(0.34, 0, -0.22)];
-    ids.forEach((id, i) => {
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
-      m.position.copy(spots[i] ?? new THREE.Vector3()).setY(0.42);
+    ids.forEach((id) => {
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
+      m.position.set(0, 0.45, 0);
       group.add(m);
       bodies.set(id, m);
-      void this.track('model:extra', modelCopy('model:extra', 1.05)).then((model) => {
+      const mask = maskOf(id);
+      group.userData.mask = mask;
+      const use = hasAsset(maskModel(mask)) ? maskModel(mask) : 'model:extra';
+      void this.track(use, modelCopy(use, 1.15)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
-        model.position.set(0, -0.42, 0);
+        model.position.set(0, -0.45, 0);
         (m.material as THREE.Material).visible = false;
         m.add(model);
       });
@@ -757,7 +761,7 @@ export class Stage {
         if (!m) continue;
         m.visible = b.fate !== 'destroyed';
         m.rotation.z = b.fate === 'downed' && !setDowned(m, true) ? Math.PI / 2 : 0;
-        m.position.y = b.fate === 'downed' ? 0.2 : 0.42;
+        m.position.y = b.fate === 'downed' ? 0.2 : 0.45;
         if (b.fate === 'destroyed') ashFor(rig.group, m).scale.setScalar(1);
       }
     });

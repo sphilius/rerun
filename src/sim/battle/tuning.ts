@@ -173,8 +173,8 @@ export const GRID = {
 /** R8.5: Greyling squads. Placeholders until the bots tune them. */
 export const SQUAD = {
   bodyHp: 6,
-  /** Each standing body's blow when the squad attacks a hero next to it. */
-  hit: [1, 2] as const,
+  /** Each standing body's blow when the squad attacks a hero next to it. R49.3: one body a unit now, so a harder blow. */
+  hit: [2, 3] as const,
   move: 2,
 } as const;
 
@@ -313,4 +313,4 @@ export const COVER = { ratings: 1 } as const;
 export const COVER_CREW = { ratings: 3 } as const;
 
 /** R40.5: Greyling squads throw debris at a hero in a clear row or column up to `range` tiles off: `perBody` a body standing. */
-export const SQUAD_THROW = { range: 3, perBody: 1 } as const;
+export const SQUAD_THROW = { range: 3, perBody: 2 } as const;

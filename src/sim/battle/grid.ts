@@ -144,6 +144,25 @@ export const SETS: Record<string, StageSet> = {
   },
 };
 
+/**
+ * R49.3: where `n` single Greylings start on a set: the set's squad marks
+ * first, then the rest of the far three rows, nearest the middle columns first
+ * (rows nearer the heroes last), never on the monster's, a camera's or a
+ * blocked tile, nor a tile too high to walk on (height 2).
+ */
+export function greylingStarts(set: StageSet, n: number, taken: ReadonlySet<number>): number[] {
+  const out: number[] = [];
+  const ok = (t: number) => !taken.has(t) && !out.includes(t) && set.heights[t]! < 2 && !set.cameras.includes(t) && t !== set.monsterStart;
+  for (const t of set.squadStart) if (out.length < n && ok(t)) out.push(t);
+  const rest: number[] = [];
+  for (const y of [1, 2, 0, 3]) {
+    const row = [2, 3, 1, 4, 0, 5].map((x) => tileAt(x, y));
+    rest.push(...row);
+  }
+  for (const t of rest) if (out.length < n && ok(t)) out.push(t);
+  return out;
+}
+
 /** The tiles a unit at `from` can reach in up to `steps` steps, climbing or dropping at most one level a step, never through `blocked`, and stopping on any `sticky` tile (R8.12: wax). Excludes `from`. */
 export function reachable(heights: readonly number[], from: number, steps: number, blocked: ReadonlySet<number>, passable: ReadonlySet<number> = new Set(), sticky: ReadonlySet<number> = new Set()): number[] {
   const seen = new Map<number, number>([[from, 0]]);

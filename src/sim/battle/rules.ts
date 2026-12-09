@@ -1,7 +1,7 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
-import { SETS, angleOf, distance, facingToward, neighbours, onBoard, panelOf, reachable, stepFrom, stepToward, tileAt, tileX, tileY, type Facing, type StageSet } from './grid';
+import { SETS, angleOf, distance, facingToward, greylingStarts, neighbours, onBoard, panelOf, reachable, stepFrom, stepToward, tileAt, tileX, tileY, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
@@ -82,11 +82,14 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
     state.cameraMax = fight.cameraHp ?? CAMERA.hp;
     for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
     if (fight.squads?.length) {
-      state.squads = fight.squads.map((unit, k) => ({
-        unit,
-        tile: set.squadStart[k]!,
+      // R49.3: every Greyling is its own unit: `squads` names their roster ids (0 to 212), one body each.
+      const taken = new Set([...state.heroes.map((h) => h.tile!), ...(fight.shards ?? []), ...(fight.trapped ?? [])]);
+      const starts = greylingStarts(set, fight.squads.length, taken);
+      state.squads = fight.squads.map((id, k) => ({
+        unit: id,
+        tile: starts[k]!,
         facing: 2,
-        bodies: [0, 1, 2].map((b) => ({ id: unit * 3 + b, hp: SQUAD.bodyHp, fate: 'standing' as const })),
+        bodies: [{ id, hp: SQUAD.bodyHp, fate: 'standing' as const }],
       }));
       state.grey = [];
     }
@@ -113,6 +116,22 @@ function carry(h: HeroState, carried: Partial<Record<Colour, number>>): HeroStat
   return h;
 }
 
+/** R49.3: a strike's target from here up is a violet shard (`SHARD_TARGET + k`); 1 up to it is Greyling `target - 1`. */
+export const SHARD_TARGET = 20;
+
+/** R49.3: a throw's `who` from here up is Greyling `who - GREYLING_WHO`; under it an ally's colour. */
+export const GREYLING_WHO = 5;
+
+/**
+ * R49.3: whether the fight is won when the monster is down. In a Greyling
+ * fight (no monster, only their ringleader) the floor has to be clear too:
+ * every Greyling down, or gone.
+ */
+export const beaten = (s: BattleState): boolean => s.monster.hp <= 0 && (s.monster.id !== 'extras' || !(s.squads ?? []).some(squadUp));
+
+/** R49.3: whether the monster is still on its feet (a downed ringleader waits for the floor to clear). */
+export const monsterUp = (s: BattleState): boolean => s.monster.hp > 0;
+
 /** R46.1: a heal's target that means the camera operator next to the healer. */
 export const CREW_TARGET = 5;
 
@@ -126,7 +145,7 @@ export const onGrid = (s: BattleState): boolean => s.monster.tile !== undefined;
 export function occupied(s: BattleState): Set<number> {
   const out = new Set<number>();
   for (const h of s.heroes) if (h.tile !== undefined) out.add(h.tile);
-  if (s.monster.tile !== undefined) out.add(s.monster.tile);
+  if (s.monster.tile !== undefined && monsterUp(s)) out.add(s.monster.tile);
   for (const q of s.squads ?? []) if (squadUp(q)) out.add(q.tile);
   for (const sh of s.shards ?? []) if (sh.hp > 0) out.add(sh.tile);
   for (const c of s.cameras ?? []) out.add(c);
@@ -265,7 +284,7 @@ function strikeShard(fight: FightDef, s: BattleState, hero: HeroState, k: number
   const monster = panelOf(s.monster.tile!) === colour ? hitMonster(s, SHARDS.chainMonster) : 0;
   s.events.push({ e: 'shatter', shard: k, colour, tiles, bodies, monster });
   addRatings(s, SHARDS.chainRatings, 'chain');
-  return s.monster.hp <= 0;
+  return beaten(s);
 }
 
 /** R9.1: how a hero's panel changes their strike: 'own' on their suit's colour, 'grey' on a grey tile, else 'plain'. */
@@ -455,6 +474,7 @@ function teamUp(s: BattleState, striker: HeroState, dmg: number): void {
 /** Whether a hero can strike the monster from where they stand. Always true off the grid. */
 export function canStrike(fight: FightDef, s: BattleState, hero: HeroState): boolean {
   if (!onGrid(s)) return true;
+  if (!monsterUp(s)) return false;
   return distance(hero.tile!, s.monster.tile!) <= strikeReach(fight, hero.tile!, s.monster.tile!);
 }
 
@@ -549,7 +569,7 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   const out: BattleInput[] = [];
   if (!f || canStrike(f, state, hero)) out.push({ hero: me, act: 'strike' });
   if (f) state.squads?.forEach((q, k) => canStrikeSquad(f, hero, q) && out.push({ hero: me, act: 'strike', target: k + 1 }));
-  if (f) state.shards?.forEach((sh, k) => canStrikeShard(f, hero, sh) && out.push({ hero: me, act: 'strike', target: k + 3 }));
+  if (f) state.shards?.forEach((sh, k) => canStrikeShard(f, hero, sh) && out.push({ hero: me, act: 'strike', target: SHARD_TARGET + k }));
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
   // R40.1: one brace a round is all there is (a second would do nothing).
@@ -598,7 +618,7 @@ export function throwsFor(fight: FightDef, s: BattleState, hero: HeroState): Bat
   }
   s.squads?.forEach((q, k) => {
     if (!squadUp(q) || distance(q.tile, hero.tile!) !== 1) return;
-    for (const to of spots) out.push({ hero: me, act: 'throw', who: 5 + k, to });
+    for (const to of spots) out.push({ hero: me, act: 'throw', who: GREYLING_WHO + k, to });
   });
   return out;
 }
@@ -613,7 +633,7 @@ function throwUnit(s: BattleState, hero: HeroState, who: number, to: number): vo
     addRatings(s, THROW.allyRatings, 'throw');
     return;
   }
-  const q = s.squads![who - 5]!;
+  const q = s.squads![who - GREYLING_WHO]!;
   s.events.push({ e: 'throw', hero: me, who, from: q.tile, to, dmg: THROW.squadDmg });
   q.tile = to;
   for (const b of q.bodies) {
@@ -673,8 +693,8 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
       const bonus = strikeBonus(fight, s, hero);
-      if (input.target && input.target >= 3) {
-        strikeShard(fight, s, hero, input.target - 3, roll(s, lo, hi) + bonus);
+      if (input.target && input.target >= SHARD_TARGET) {
+        strikeShard(fight, s, hero, input.target - SHARD_TARGET, roll(s, lo, hi) + bonus);
         break;
       }
       if (input.target) {
@@ -791,7 +811,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   else hero.acted = true;
   if (input.act === 'finale' && s.moving !== undefined) s.moving = -1;
 
-  if (s.monster.hp <= 0) {
+  if (beaten(s)) {
     win(fight, s, blow);
     return s;
   }
@@ -910,7 +930,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     const dmg = Math.min(s.monster.hp, s.monster.burnDmg);
     s.monster.hp -= dmg;
     s.events.push({ e: 'burn', dmg });
-    if (s.monster.hp <= 0) {
+    if (beaten(s)) {
       win(fight, s, 'burn');
       return;
     }
@@ -921,9 +941,9 @@ function endRound(fight: FightDef, s: BattleState): void {
     s.events.push({ e: 'stunned' });
     if (s.monster.aims) s.monster.aims = [];
   } else if (onGrid(s)) {
-    strikeAims(fight, s);
+    if (monsterUp(s)) strikeAims(fight, s);
     // R42 Riposte can end the fight from the monster's own turn.
-    if (s.monster.hp <= 0) {
+    if (beaten(s)) {
       win(fight, s, 'strike');
       return;
     }
@@ -985,14 +1005,17 @@ function endRound(fight: FightDef, s: BattleState): void {
     s.heroes.sort((a, b) => colourIndex(a) - colourIndex(b));
     s.events.push({ e: 'arrive', hero: COLOURS.indexOf(colour) });
   }
-  if (onGrid(s)) {
+  if (onGrid(s) && monsterUp(s)) {
     const was = s.monster.tile!;
     stalk(fight, s);
-    if (s.monster.hp <= 0) {
+    if (beaten(s)) {
       win(fight, s, 'strike');
       return;
     }
-    takeAim(fight, s, was);
+    if (monsterUp(s)) takeAim(fight, s, was);
+  } else if (onGrid(s) && !monsterUp(s)) {
+    s.monster.aims = [];
+    delete s.monster.shots;
   }
   // R40.4: overwatch lasts through the monster's walk, then ends.
   for (const h of s.heroes) if (h.watch) delete h.watch;
@@ -1262,7 +1285,7 @@ export function boltPath(fight: FightDef, s: BattleState, from: number, dir: Fac
     const t = path ? tiles[n]! : stepFrom(prev, dir);
     if (t < 0) break;
     const dist = n + 1;
-    if (t === s.monster.tile) return { at: t, what: 'monster', k: -1, dist };
+    if (t === s.monster.tile && monsterUp(s)) return { at: t, what: 'monster', k: -1, dist };
     const hero = s.heroes.find((x) => !x.down && x.tile === t && x.colour !== skip?.colour);
     if (hero) return { at: t, what: 'hero', k: colourIndex(hero), dist };
     const q = s.squads?.findIndex((x) => squadUp(x) && x.tile === t) ?? -1;

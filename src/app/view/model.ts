@@ -47,8 +47,11 @@ import {
   type Colour,
   CREW_TARGET,
   crewBeside,
+  SHARD_TARGET,
+  GREYLING_WHO,
 } from '../../sim/battle';
 import { crewName } from './crew';
+import { maskOf } from './masks';
 import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
 import { CAST, SHOW } from '../../story';
@@ -183,10 +186,10 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     return `${hitChance(fight!, state, h, 'strike')} % to hit, ${lo} to ${hi} damage${from}${lit}`;
   };
   const targetName = (t: number): string =>
-    t === 0 ? `Strike ${state.monster.id === 'extras' ? 'the Greylings' : 'the monster'}` : t >= 3 ? `Strike violet shard ${t - 2}` : `Strike Greyling squad ${t}`;
+    t === 0 ? `Strike ${state.monster.id === 'extras' ? 'the ringleader' : 'the monster'}` : t >= SHARD_TARGET ? `Strike violet shard ${t - SHARD_TARGET + 1}` : `Strike ${greylingName(state, t - 1)}`;
   const strikeTarget = (input: BattleInput, k: number): TargetOption => {
     const t = input.act === 'strike' ? (input.target ?? 0) : 0;
-    return { colour: -1, key: String(k + 1), label: targetName(t), detail: strikeDetail(input), input };
+    return { colour: -1, ...(k < 9 ? { key: String(k + 1) } : {}), label: targetName(t), detail: strikeDetail(input), input };
   };
   const weak = h.morphed ? 'Strike' : 'Strike (weak)';
   // R40.3: blaster shots sit with the strikes: one "Attack" entry, so the menu keeps to six.
@@ -196,18 +199,19 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     const dir = (input.act === 'shoot' ? input.dir : 0) as Facing;
     const f = fight ?? gridFight(state);
     const b = boltPath(f, state, h.tile!, dir, blasterRange(f, h));
-    const what = b.what === 'monster' ? (state.monster.id === 'extras' ? 'the Greylings' : 'the monster') : b.what === 'squad' ? `Greyling squad ${b.k + 1}` : `violet shard ${b.k + 1}`;
+    const what = b.what === 'monster' ? (state.monster.id === 'extras' ? 'the ringleader' : 'the monster') : b.what === 'squad' ? greylingName(state, b.k) : `violet shard ${b.k + 1}`;
     const detail =
       b.what === 'monster'
         ? `${blasterChance(f, state, h, b.dist)} % to hit, ${blo} to ${bhi} damage, shoves it a tile; ${b.dist} tiles off`
         : `Always lands, ${blo} to ${bhi} damage; ${b.dist} tiles off`;
-    return { colour: -1, key: String(strikes.length + k + 1), label: `Blaster at ${what}`, detail, input };
+    const n = strikes.length + k;
+    return { colour: -1, ...(n < 9 ? { key: String(n + 1) } : {}), label: `Blaster at ${what}`, detail, input };
   };
   const attacks = strikes.length + shots.length;
   if (attacks === 1 && strikes.length === 1) {
     const only = strikes[0]!;
     const t = only.act === 'strike' ? (only.target ?? 0) : 0;
-    add(t >= 3 ? `${weak}: violet shard ${t - 2}` : t ? `${weak}: squad ${t}` : weak, strikeDetail(only), { input: only });
+    add(t >= SHARD_TARGET ? `${weak}: violet shard ${t - SHARD_TARGET + 1}` : t ? `${weak}: ${greylingName(state, t - 1)}` : weak, strikeDetail(only), { input: only });
   } else if (attacks === 1) {
     const one = shotTarget(shots[0]!, 0);
     add(one.label, one.detail, { input: shots[0]! });
@@ -259,9 +263,15 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   return out;
 }
 
+/** R49.3: a Greyling on the board by its place in the fight: "Greyling 3, angry mask". */
+export function greylingName(state: BattleState, k: number): string {
+  const q = state.squads?.[k];
+  return q ? `Greyling ${k + 1}, ${maskOf(q.unit)} mask` : `Greyling ${k + 1}`;
+}
+
 /** R9.3: one thing a hero can throw, and the tiles it can land on. */
 export interface ThrowPick {
-  /** The `who` of the throw: an ally's colour, or 5 and 6 for squads 1 and 2. */
+  /** The `who` of the throw: an ally's colour, or GREYLING_WHO + k for Greyling k (R49.3). */
   who: number;
   /** The ally's colour (picked by card or letter), or -1 for a squad (picked by its number key). */
   colour: number;
@@ -279,9 +289,9 @@ export function heroThrows(fight: FightDef, state: BattleState, hero: number): T
   const by = new Map<number, number[]>();
   for (const i of throwsFor(fight, state, h)) if (i.act === 'throw') by.set(i.who, [...(by.get(i.who) ?? []), i.to]);
   return [...by].map(([who, tiles]): ThrowPick => {
-    if (who >= 5) {
-      const k = who - 4;
-      return { who, colour: -1, key: String(k), label: `Throw Greyling squad ${k}`, detail: `${THROW.squadDmg} to every Greyling standing when it lands, up to ${THROW.reach} tiles away`, tiles };
+    if (who >= GREYLING_WHO) {
+      const k = who - GREYLING_WHO;
+      return { who, colour: -1, ...(k < 9 ? { key: String(k + 1) } : {}), label: `Throw ${greylingName(state, k)}`, detail: `${THROW.squadDmg} to it when it lands, up to ${THROW.reach} tiles away`, tiles };
     }
     const ally = state.heroes.find((x) => COLOURS.indexOf(x.colour) === who)!;
     const turn = ally.acted ? 'they have already acted' : 'they still get their turn';

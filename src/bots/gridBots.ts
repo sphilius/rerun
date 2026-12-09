@@ -16,6 +16,8 @@ import {
   walksFor,
   CAMERA,
   CREW_TARGET,
+  SHARD_TARGET,
+  GREYLING_WHO,
   crewBeside,
   PUSH,
   heightOver,
@@ -82,7 +84,7 @@ function actionsAt(s: BattleState, fight: FightDef, me: HeroState, moved: boolea
   const out: BattleInput[] = [];
   if (canStrike(fight, s, me)) out.push({ hero: c, act: 'strike' });
   s.squads?.forEach((q, k) => canStrikeSquad(fight, me, q) && out.push({ hero: c, act: 'strike', target: k + 1 }));
-  s.shards?.forEach((sh, k) => canStrikeShard(fight, me, sh) && out.push({ hero: c, act: 'strike', target: k + 3 }));
+  s.shards?.forEach((sh, k) => canStrikeShard(fight, me, sh) && out.push({ hero: c, act: 'strike', target: SHARD_TARGET + k }));
   if (!me.morphed && s.meter >= TUNING.morphCost) out.push({ hero: c, act: 'morph' });
   out.push({ hero: c, act: 'play' }, { hero: c, act: 'distract' });
   if (!me.guard) out.push({ hero: c, act: 'guard' });
@@ -331,7 +333,7 @@ export function shardValue(s: BattleState, me: HeroState, k: number, style: bool
  * for landing far from the team. Both pay the throw's ratings.
  */
 export function throwValue(s: BattleState, fight: FightDef, who: number, to: number, w: number): number {
-  if (who < 5) {
+  if (who < GREYLING_WHO) {
     const ally = heroAt(s, who);
     if (ally.acted || ally.down) return -1;
     const there = { ...ally, tile: to };
@@ -339,7 +341,7 @@ export function throwValue(s: BattleState, fight: FightDef, who: number, to: num
     if (gain <= 0) return -1;
     return THROW.allyRatings + w * gain - 0.8 * danger(s, fight, there, to);
   }
-  const q = s.squads![who - 5]!;
+  const q = s.squads![who - GREYLING_WHO]!;
   const standing = q.bodies.filter((b) => b.fate === 'standing').length;
   const away = Math.min(...s.heroes.filter((h) => !h.down).map((h) => distance(h.tile!, to)));
   return THROW.squadRatings + w * THROW.squadDmg * standing * 0.5 + 0.5 * Math.min(away, 3);
@@ -370,7 +372,7 @@ export const greedyTaste: Taste = {
         return perTurn > strikeExpect(s, fight, me) ? 20 + perTurn : -1;
       }
       case 'strike':
-        if (i.target && i.target >= 3) return 4 + shardValue(s, me, i.target - 3, false);
+        if (i.target && i.target >= SHARD_TARGET) return 4 + shardValue(s, me, i.target - SHARD_TARGET, false);
         if (i.target) return squadUp(s.squads![i.target - 1]!) ? 22 + 10 * squadValue(s, me, i.target - 1) : -5;
         return (me.morphed ? 20 : 0) + strikeExpect(s, fight, me);
       case 'play':
@@ -456,7 +458,7 @@ export const styleTaste: Taste = {
         // R40: behind the clock a pose is worth half: the second action is better spent closing in.
         return me.morphed ? (s.monster.hp <= strikeAvg(true) * 2 ? -1 : RATINGS.pose / (w > 1 ? 2 : 1)) : RATINGS.play + 3;
       case 'strike': {
-        if (i.target && i.target >= 3) return RATINGS.strike + shardValue(s, me, i.target - 3, true);
+        if (i.target && i.target >= SHARD_TARGET) return RATINGS.strike + shardValue(s, me, i.target - SHARD_TARGET, true);
         if (i.target) return squadUp(s.squads![i.target - 1]!) ? 12 + 8 * squadValue(s, me, i.target - 1) : -5;
         const angle = angleFrom(s, me);
         const flair = angle === 'back' ? GRID_RATINGS.back : angle === 'side' ? GRID_RATINGS.side : 0;

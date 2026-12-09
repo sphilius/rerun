@@ -103,15 +103,15 @@ function describe(e: BattleEvent): string {
         ? `${name(e.hero)} finishes a downed Greyling for the cameras. That one is not coming home.`
         : `${name(e.hero)} hits a Greyling for ${e.dmg}${e.fate === 'downed' ? '. It goes down.' : '.'}`;
     case 'squad-attack':
-      return `The Greylings hit ${name(e.target)} for ${e.dmg}.`;
+      return `A Greyling hits ${name(e.target)} for ${e.dmg}.`;
     case 'squad-move':
-      return 'The Greylings shuffle closer, draining the floor to grey.';
+      return 'A Greyling shuffles closer, draining the floor to grey.';
     case 'team':
       return `${name(e.hero)} jumps in for ${e.dmg}!`;
     case 'stalk':
       return `${FOE} takes aim.`;
     case 'throw':
-      return e.who < 5 ? `${name(e.hero)} throws ${name(e.who)} across the set!` : `${name(e.hero)} hurls a squad of Greylings! They take ${e.dmg} each.`;
+      return e.who < 5 ? `${name(e.hero)} throws ${name(e.who)} across the set!` : `${name(e.hero)} hurls a Greyling across the set! It takes ${e.dmg}.`;
     case 'shard-hit':
       return e.left > 0 ? `${name(e.hero)} cracks a violet shard (${e.left} left).` : `${name(e.hero)} breaks the violet shard!`;
     case 'rescue':
@@ -184,7 +184,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     case 'shoot':
       return `Blaster ${['north', 'east', 'south', 'west'][input.dir]}`;
     case 'throw':
-      return input.who < 5 ? `Throw ${name(input.who)}` : `Throw Greyling squad ${input.who - 4}`;
+      return input.who < 5 ? `Throw ${name(input.who)}` : `Throw Greyling ${input.who - 4}`;
   }
 }
 
