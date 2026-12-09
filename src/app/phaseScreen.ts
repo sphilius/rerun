@@ -27,6 +27,8 @@ import {
   heroActions,
   heroCards,
   heroMoves,
+  heroPath,
+  heroReach,
   heroThrows,
   nextCursor,
   heroName,
@@ -38,6 +40,16 @@ import {
 } from './view/model';
 
 const NAMES = CAST.map((c) => c.short);
+/** R48: the log's three views, with their button labels and hover text. */
+type LogView = 'compact' | 'full' | 'hidden';
+const LOG_VIEWS: readonly [LogView, string, string][] = [
+  ['full', 'All', 'The whole log, from the start of the episode'],
+  ['compact', 'Last 5', 'The last five lines (point at them to scroll back)'],
+  ['hidden', 'Hide', 'Hide the log'],
+];
+/** R48: lines the log keeps, and an inch in CSS pixels. */
+const LOG_KEEP = 600;
+const INCH = 96;
 /** R25: how far a drag runs, in pixels, to turn the view one step. */
 const DRAG_STEP = 90;
 
@@ -57,6 +69,10 @@ export class PhaseScreen {
   private readonly menu: HTMLElement;
   private readonly cards: HTMLElement;
   private readonly log: HTMLElement;
+  /** R48: the log's box, its three view buttons, and how much of it shows (kept in the save). */
+  private readonly logBox: HTMLElement;
+  private logView: LogView = loadSave().settings.logView;
+  private lastRound = 0;
   private readonly speech: HTMLElement;
   private readonly hint: HTMLElement;
   private readonly coachBox: HTMLElement;
@@ -166,15 +182,21 @@ export class PhaseScreen {
     const bottom = div('rr-bottom');
     const tray = div('rr-tray');
     const say = div('rr-say');
-    tray.append(this.hint, say, this.menu, this.help);
+    // R48: the hint and a move's detail float above the tray, so pointing at a move never widens it.
+    const above = div('rr-above');
+    above.append(this.hint, say);
+    tray.append(above, this.menu, this.help);
     // R26: a move's one-line detail shows above the tray while the pointer is on it, in place of a second line on every button.
     this.menu.addEventListener('pointerover', (e) => {
       const act = (e.target as HTMLElement | null)?.closest?.('.rr-act');
       say.textContent = act?.querySelector('.rr-act-detail')?.textContent ?? '';
     });
     this.menu.addEventListener('pointerleave', () => (say.textContent = ''));
-    bottom.append(this.log, this.cards, tray);
-    this.el.append(this.overlay, this.top, this.foe, this.side, this.speech, this.coachBox, this.tipBox, this.pop, bottom);
+    bottom.append(this.cards, tray);
+    this.logBox = this.buildLogBox();
+    this.el.append(this.overlay, this.top, this.foe, this.side, this.logBox, this.speech, this.coachBox, this.tipBox, this.pop, bottom);
+    window.addEventListener('resize', this.placeLog);
+    window.addEventListener('keydown', this.logKey);
     window.addEventListener('keydown', this.fast);
     window.addEventListener('keyup', this.fast);
     window.addEventListener('keydown', this.turnKeys);
@@ -207,6 +229,8 @@ export class PhaseScreen {
     window.removeEventListener('keydown', this.fast);
     window.removeEventListener('keyup', this.fast);
     window.removeEventListener('keydown', this.turnKeys);
+    window.removeEventListener('resize', this.placeLog);
+    window.removeEventListener('keydown', this.logKey);
     window.removeEventListener('pointermove', this.dragMove);
     window.removeEventListener('pointerup', this.dragUp);
     this.stage.dispose();
@@ -218,10 +242,13 @@ export class PhaseScreen {
     if (state.phase === this.shown && state.attempt === this.shownAttempt) return;
     this.shown = state.phase;
     this.shownAttempt = state.attempt;
-    this.log.innerHTML = '';
     this.ratingsShown = -1;
     this.bandShown = -1;
     const phase = phaseOf(this.ep, state);
+    // R48: the log keeps the whole episode; each phase (and each retry) starts under its own heading.
+    this.lastRound = 0;
+    this.addLog(logHeading(phase.kind, phase.kind === 'giant' ? giantDefFor(phase.giant, state.giant!).monster.name : (phase as { fight: FightDef }).fight.monster.name, state.attempt), true);
+    this.markRound(phase.kind === 'giant' ? state.giant!.round : state.battle!.round);
     if (phase.kind === 'giant') this.stage.setGiant(giantDefFor(phase.giant, state.giant!), state.giant!);
     else this.stage.setBattle(phase.fight, state.battle!);
     this.turnBox.classList.toggle('on', phase.kind !== 'giant' && onGrid(state.battle!));
@@ -283,6 +310,7 @@ export class PhaseScreen {
     const phase = phaseOf(this.ep, next);
     if (phase.kind === 'giant' && next.giant) {
       for (const e of next.giant.events) {
+        if (e.e === 'round') this.markRound(e.round);
         const line = describeGiantEvent(giantDefFor(phase.giant, next.giant), e);
         if (line) this.addLog(line);
       }
@@ -290,6 +318,7 @@ export class PhaseScreen {
       this.stage.syncGiant(next.giant);
     } else if (next.battle) {
       for (const e of next.battle.events) {
+        if (e.e === 'round') this.markRound(e.round);
         if (e.e === 'ratings' || e.e === 'round') continue;
         this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name));
       }
@@ -371,12 +400,18 @@ export class PhaseScreen {
     const tileOf = (c: number) => b.heroes.find((h) => COLOURS.indexOf(h.colour) === c)?.tile;
     const moves = () => (hero >= 0 ? heroMoves(fight, b, hero) : []);
     const throws = () => (hero >= 0 ? heroThrows(fight, b, hero) : []);
-    /** The cyan tiles now: a throw's landings, or the picked hero's moves. */
+    /** The lit tiles now: a throw's landings, or the picked hero's moves. */
     const reachNow = () => (landing ? landing.tiles : picking ? [] : moves());
     const paint = () => {
       this.cursorOn = cursor >= 0;
       if (!grid) return;
-      this.stage.showReach(reachNow(), cursor >= 0 ? cursor : hover);
+      const at = cursor >= 0 ? cursor : hover;
+      // R48: XCOM's colours: blue tiles a walk (one action), yellow only a dash reaches (both); the way there drawn as a line.
+      const split = !landing && !picking && hero >= 0 ? heroReach(fight, b, hero) : null;
+      if (split) this.stage.showReach(split.walk, at, split.dash);
+      else this.stage.showReach(reachNow(), at);
+      const way = split && at >= 0 ? heroPath(fight, b, hero, at) : null;
+      this.stage.showPath(way ? tileOf(hero) : undefined, way?.tiles ?? [], way?.dash);
       this.stage.markHero(picking && !landing ? -1 : hero, hero >= 0 ? tileOf(hero) : undefined);
     };
     const finish = done;
@@ -437,12 +472,12 @@ export class PhaseScreen {
       paint();
       if (landing) {
         this.menu.appendChild(span('rr-menu-title', `${landing.label}: where to?`));
-        this.menu.appendChild(button('Enter', 'Throw here', 'Arrows pick a cyan tile, or click one; Esc goes back', () => moveTo(cursor)));
+        this.menu.appendChild(button('Enter', 'Throw here', 'Arrows pick a blue tile, or click one; Esc goes back', () => moveTo(cursor)));
         return;
       }
       if (picking) {
         const onKeys = picking.targets?.some((t) => t.key);
-        this.menu.appendChild(span('rr-menu-title', `${picking.label.replace('...', '')}: pick ${onKeys ? 'a target' : 'a hero'} (or Esc)`));
+        this.menu.appendChild(span('rr-menu-title', `${picking.label.replace('...', '')}: pick ${onKeys ? 'a target' : 'a hero'}`));
         for (const t of picking.targets ?? []) {
           this.menu.appendChild(button((t.key ?? HERO_KEYS[t.colour]!).toUpperCase(), t.label, t.detail, () => chooseTarget(t.input)));
         }
@@ -451,7 +486,7 @@ export class PhaseScreen {
       if (hero < 0) return;
       if (cursor >= 0) {
         this.menu.appendChild(span('rr-menu-title', `${heroName(hero)}: where to?`));
-        this.menu.appendChild(button('Enter', 'Move here', 'Arrows pick a cyan tile; Esc goes back', () => moveTo(cursor)));
+        this.menu.appendChild(button('Enter', 'Move here', 'Arrows pick a tile (blue walks, yellow dashes); Esc goes back', () => moveTo(cursor)));
         return;
       }
       this.menu.appendChild(span('rr-menu-title', `${heroName(hero)}'s move`));
@@ -520,7 +555,7 @@ export class PhaseScreen {
       if (card) pickHero(Number((card as HTMLElement).dataset.colour));
     };
     const canvas = this.stage.renderer.domElement;
-    // R8.9: on the board, a click on a cyan tile moves the picked hero there (or lands a throw, R9.3); a click on a ready hero picks them.
+    // R8.9: on the board, a click on a lit tile moves the picked hero there (or lands a throw, R9.3); a click on a ready hero picks them.
     canvas.onpointermove = grid
       ? (e) => {
           const t = this.stage.pickTile(e.clientX, e.clientY);
@@ -577,6 +612,7 @@ export class PhaseScreen {
   private clearBoardInput(): void {
     this.cursorOn = false;
     this.stage.showReach([]);
+    this.stage.showPath(undefined, []);
     this.stage.markHero(-1, undefined);
     const canvas = this.stage.renderer.domElement;
     canvas.onpointermove = null;
@@ -643,6 +679,7 @@ export class PhaseScreen {
       this.cards.innerHTML = '';
       this.hint.textContent = '';
       this.hint.title = '';
+      this.placeLog();
       return;
     }
     const b = state.battle!;
@@ -677,11 +714,21 @@ export class PhaseScreen {
     for (const card of heroCards(fight, b)) {
       const c = div(`rr-card${card.colour === selected ? ' sel' : ''}${card.ready ? ' ready' : ''}${!card.present ? ' away' : ''}${card.down ? ' down' : ''}${card.acted ? ' acted' : ''}${card.morphed ? ' suited' : ''}`);
       c.dataset.colour = String(card.colour);
-      c.style.setProperty('--hero', card.suitHex);
+      // R48: someone still on the way stays a mystery: no face, colour, name or key until they arrive.
+      const unknown = !card.present;
+      c.style.setProperty('--hero', unknown ? '#6d6480' : card.suitHex);
       c.style.setProperty('--hp', String(card.maxHp > 0 ? Math.max(0, Math.min(1, card.hp / card.maxHp)) : 0));
       const status = !card.present ? 'Not here yet' : card.down ? 'Down' : card.acted ? 'Done this round' : card.morphed ? 'Suited' : 'Street clothes';
       c.title = `${card.name} (${card.suit === card.colour ? card.colourName : `${card.colourName}, in ${card.suitName}`}): ${card.hp}/${card.maxHp}, ${status.toLowerCase()}.${card.job ? ` ${card.job}.` : ''} Press ${card.key.toUpperCase()}.`;
       const face = div('rr-face');
+      if (unknown) {
+        c.classList.add('unknown');
+        c.title = 'Someone is on the way.';
+        face.textContent = '?';
+        c.append(face, span('rr-status', 'On the way'));
+        this.cards.appendChild(c);
+        continue;
+      }
       this.paintFace(face, card.colour, card.morphed);
       c.append(face, span('rr-key', card.key.toUpperCase()), span('rr-name', card.name), span('rr-status', card.present && !card.down ? `${card.hp}/${card.maxHp}` : status));
       // R40.1: two pips on the board: the actions this hero has left this round.
@@ -698,15 +745,17 @@ export class PhaseScreen {
     this.hint.textContent = throwing
       ? 'Arrows or a click pick the landing · Enter throws · Esc back'
       : walking
-        ? 'Arrows or a click pick a cyan tile · Enter moves · Esc back'
+        ? 'Arrows or a click pick a tile: blue walks, yellow dashes · Enter moves · Esc back'
         : picking
           ? picking.targets?.some((t) => t.key)
             ? 'Pick a target with its number · Esc back'
             : 'Pick a hero: a badge or their letter · Esc back'
           : '';
     this.help.title = board
-      ? "Pick who acts: a badge, a hero on the board, or R, B, Y, G, P. Each hero has two actions a round (the pips): a walk is one, an attack is one; a far tile is a dash and takes both. Click a cyan tile (or M, arrows, Enter) to move, T to throw someone next to you, then act with 1 to 6 (F for the finale). Strike hits next to you; the blaster shoots down a clear row or column and shoves the monster. Hold... has Guard, Overwatch and Distract. A crate between you and the monster halves its blast; its bolts stop at the first thing in line. Protect the two studio cameras: lose both and the feed is cut. Your own colour's panel hits harder; grey tiles hit softer. Q and E (or a drag) turn the view. Hold Space to speed up."
+      ? "Pick who acts: a badge, a hero on the board, or R, B, Y, G, P. Each hero has two actions a round (the pips): a walk is one, an attack is one; a far tile is a dash and takes both. Click a blue tile to walk or a yellow one to dash (or M, arrows, Enter); the line shows the way they'll go, T to throw someone next to you, then act with 1 to 6 (F for the finale). Strike hits next to you; the blaster shoots down a clear row or column and shoves the monster. Hold... has Guard, Overwatch and Distract. A crate between you and the monster halves its blast; its bolts stop at the first thing in line. Protect the two studio cameras: lose both and the feed is cut. Your own colour's panel hits harder; grey tiles hit softer. Q and E (or a drag) turn the view. Hold Space to speed up."
       : 'Pick who acts: a badge or R, B, Y, G, P. Then a move with 1 to 6 (F for the finale). Hold Space to speed up.';
+    this.help.title += ' L shows all of the log, its last five lines, or none.';
+    this.placeLog();
   }
 
   /** R26: a badge's portrait: the hero's suit once morphed, their street clothes before; their letter until the picture is drawn. */
@@ -789,11 +838,78 @@ export class PhaseScreen {
     this.coachBox.classList.toggle('on', !!text);
   }
 
-  private addLog(text: string): void {
-    const line = span('rr-line', text);
-    this.log.appendChild(line);
-    while (this.log.children.length > 4) this.log.firstElementChild?.remove();
+  /** R48: one line in the log, kept for the whole episode (a heading is a phase's or a round's title); the log follows the newest line unless the player has scrolled back. */
+  private addLog(text: string, heading = false): void {
+    const log = this.log;
+    const following = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
+    log.appendChild(span(heading ? 'rr-line rr-mark' : 'rr-line', text));
+    while (log.children.length > LOG_KEEP) log.firstElementChild?.remove();
+    if (following || !this.logBox.matches(':hover')) log.scrollTop = log.scrollHeight;
   }
+
+  /** R48: a "Round N" heading in the log when a new round starts. */
+  private markRound(round: number): void {
+    if (round <= this.lastRound) return;
+    this.lastRound = round;
+    this.addLog(`Round ${round}`, true);
+  }
+
+  /** R48: the log's box: a bar with All, Last 5 and Hide, and the lines under it. */
+  private buildLogBox(): HTMLElement {
+    const box = div('rr-logbox');
+    const bar = div('rr-logbar');
+    bar.appendChild(span('rr-logtitle', 'Log'));
+    for (const [view, label, help] of LOG_VIEWS) {
+      const b = document.createElement('button');
+      b.className = 'rr-logbtn';
+      b.dataset.view = view;
+      b.textContent = label;
+      b.title = `${help} (L cycles)`;
+      b.onclick = (e) => {
+        e.stopPropagation();
+        this.setLogView(view);
+      };
+      bar.appendChild(b);
+    }
+    box.append(bar, this.log);
+    // A click in the log never moves a story line on.
+    box.addEventListener('click', (e) => e.stopPropagation());
+    this.applyLogView(box);
+    return box;
+  }
+
+  private setLogView(view: LogView): void {
+    this.logView = view;
+    writeSave(setSetting(loadSave(), 'logView', view));
+    this.applyLogView(this.logBox);
+  }
+
+  private applyLogView(box: HTMLElement): void {
+    box.dataset.mode = this.logView;
+    for (const b of box.querySelectorAll<HTMLElement>('.rr-logbtn')) b.setAttribute('aria-pressed', String(b.dataset.view === this.logView));
+    this.placeLog();
+    this.log.scrollTop = this.log.scrollHeight;
+  }
+
+  /** R48: L cycles the log's view: Last 5, All, Hide. */
+  private readonly logKey = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'l') return;
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
+    const order: LogView[] = ['compact', 'full', 'hidden'];
+    this.setLogView(order[(order.indexOf(this.logView) + 1) % order.length]!);
+  };
+
+  /** R48: the box sits just above the badges; opened in full it reaches up to an inch (96 CSS pixels) under the show's bug. */
+  private readonly placeLog = () => {
+    const box = this.logBox;
+    if (!box?.isConnected) return;
+    const screen = this.el.getBoundingClientRect();
+    const cards = this.cards.getBoundingClientRect();
+    const floor = cards.height > 0 ? cards.top : screen.bottom - Math.max(16, screen.height * 0.02);
+    // The picked badge's name sits above it, so the box leaves room for it.
+    box.style.bottom = `${Math.round(screen.bottom - floor + (cards.height > 0 ? 26 : 10))}px`;
+    box.style.top = this.logView === 'full' ? `${Math.round(this.top.getBoundingClientRect().bottom - screen.top + INCH)}px` : '';
+  };
 
   private setKeys(handler: ((e: KeyboardEvent) => void) | null): void {
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
@@ -833,6 +949,12 @@ function div(cls: string): HTMLElement {
   const d = document.createElement('div');
   d.className = cls;
   return d;
+}
+
+/** R48: the log's heading for a phase: what is being fought, and the retry number after a retake. */
+export function logHeading(kind: string, monster: string, attempt: number): string {
+  const what = kind === 'giant' ? `Giant fight: ${monster}` : `vs ${monster}`;
+  return attempt > 0 ? `${what} (take ${attempt + 1})` : what;
 }
 
 /** A Colossus form's name without its list of parts: "Guardian (wrecking arm, steel frame)" reads "Guardian". */

@@ -691,3 +691,17 @@ The owner's notes of 9 Dec: the menus look like an amateur HTML game and should 
 R47 so far (2026-12-09): `npm run verify` green before the R47.2 weighting fix (892 tests, 199 files, 43.93 MB; release 194 files, 43.82 MB, no dev tools). `check:first-clicks` fails on "colour mix not within 10 clicks" here and on `main` 9b8e21d alike (the R40 two-action rules), not from this batch. Palette pick pending with the owner (build default A).
 
 R47.2 calibration (bots, 12 seeds per episode, won runs): the style bot's ratings track par linearly with progress (0.52 of par at half way, 0.99 at 80 %, 1.27 at the end with the win bonus), so it reads Steady to Trending through a fight and Must-see TV at the end; the greedy bot sits near 0.5 of par and reads Losing viewers. The prior holds Steady early and fades to nothing by the end. In the cold open the two coached plain strikes dip the needle to Losing viewers and the coached mix lifts it back to Steady.
+
+## Batch R48: battle HUD layout and readability (branch `r48-hud`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+The owner's 9 Dec notes 9, 13, 14, 16, 17, 18 and 26. Layout and readability only: no rule, score or replay changes. Colours of the buttons, the logo and the ratings card belong to R47 (menus and palette); new HUD pieces read `var(--ui-*)` tokens with a fallback until R47 lands. Built as one commit because the items share `hud.ts` and `phaseScreen.ts` line for line.
+
+| Item | What | Status |
+|---|---|---|
+| R48.1 | Note 9: a move's detail and the pick hint float above the tray (`.rr-above`), so pointing at Guard or any move no longer widens the tray. Note 18: the move tray sits bottom centre and is smaller (buttons about 20 % smaller, tighter padding). Note 17: the Q/E view turn buttons sit bottom right, side by side. The coach banner moved up to clear the hint. | Done |
+| R48.2 | Note 13: a hero still on the way shows as a grey "?" badge, with no face, colour, name or key, until they arrive. | Done |
+| R48.3 | Note 14: XCOM's move colours on the board: blue tiles one walk reaches, yellow tiles only a dash reaches (both actions); tiles the monster aims at stay red. Pointing at a tile (or the keyboard cursor) draws the hero's way there as a raised line in the move's colour, stepping up at climbs (`pathTo` in `grid.ts`, `walkPath` in `rules.ts`, preview only). Enemies get no path. | Done |
+| R48.4 | Note 16: the combat log is a high-contrast see-through box above the badges with All, Last 5 and Hide (L cycles; kept in the save as `settings.logView`, default Last 5). It keeps the whole episode with a heading per phase and per round. Last 5 scrolls under the pointer; All reaches up to an inch (96 CSS px) under the show's bug and is a third of the screen wide; Hide leaves only the bar. Royce's rehearsal tip steps right while All is open. | Done |
+| R48.5 | Note 26: in giant fights the monster's next target is marked on the stage: a turning red reticle on the ground, a faint red beam up the target, an arc from the monster to it, and a "Next hit: ..." tag on the street in front. Hidden in the film build and still with reduced motion. | Done |
+
+Tests: `tests/hudR48.test.ts` (paths, the walk/dash split against the rules, tile marks, the log setting and headings).
