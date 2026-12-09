@@ -4,6 +4,7 @@ import { SHOW, SIGHTING_SCRIPTS } from '../story';
 import { cityModel, fogged, pinByKey, routeBetween, weekOf, ROADS, TRAM, type CityModel, type DistrictView, type SightingPin } from './view/cityMap';
 import { DISTRICTS, type DistrictId } from '../sim/episode';
 import { AUTO_BOT } from './autodrive';
+import { RENEWAL_SLIP } from './view/renewal';
 
 /** R20.1: where the crew's van was last parked, for this page. */
 let vanAt: DistrictId = 'backlot';
@@ -167,7 +168,8 @@ function districtEl(d: DistrictView, pick: (p: SightingPin) => void, choose: (c:
   for (const p of d.sightings) {
     if (p.state === 'unseen') continue;
     const what = p.def.kind === 'investigation' ? 'Lead: a man missing' : p.def.kind === 'rescue' ? 'Rescue: people trapped' : 'Greylings sighted';
-    const b = btn(`cm-pin ${p.state} ${p.def.kind}`, `${p.key}  ${p.state === 'cleared' ? `Answered · best ${p.best}` : what}`, () => pick(p));
+    const slip = p.slipping;
+    const b = btn(`cm-pin ${p.state} ${p.def.kind}${slip ? ' slipping' : ''}`, `${p.key}  ${p.state === 'cleared' ? `Answered · best ${p.best}` : what}${slip ? ` · renewal −${RENEWAL_SLIP}` : ''}`, () => pick(p));
     b.dataset.sighting = p.def.id;
     box.appendChild(b);
   }
@@ -196,6 +198,7 @@ function sidePanel(model: CityModel, p: SightingPin | null, choose: (c: MapChoic
     ),
   );
   out.push(text('cm-s-meta', 'Its ratings go to the Garage, not the season score.'));
+  if (p.slipping) out.push(text('cm-s-meta cm-s-slip', `Left behind since a later episode aired: Evermore's renewal meter is down ${RENEWAL_SLIP} until you answer it.`));
   if (p.state === 'cleared') {
     out.push(text('cm-s-meta', `Your best: ${p.best} ratings. ${p.lost ? `${p.lost} of them were destroyed and won't come home.` : 'Everyone in it is coming home.'}`));
   }
@@ -257,6 +260,8 @@ function ensureStyles(): void {
 .cm-pin { border: 1px solid #9aa0b088; background: #9aa0b022; border-radius: 6px; padding: 4px 8px; font-size: 12px; text-align: left; }
 .cm-pin.open { border-color: #b45be0; background: #b45be033; animation: cm-pulse 1.6s ease-in-out infinite; }
 .cm-pin.open.rescue { border-color: #ffd23a; background: #ffd23a22; }
+.cm-pin.slipping { border-color: #ff5b6b; box-shadow: 0 0 0 1px #ff5b6b66; }
+.cm-s-slip { color: #ff8b96; }
 .cm-pin.open.investigation { border-color: #5bc0e0; background: #5bc0e022; }
 .cm-pin.cleared { opacity: 0.75; }
 .cm-pin.on { outline: 2px solid #f1ede6; }
