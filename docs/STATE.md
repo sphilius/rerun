@@ -693,6 +693,8 @@ Owner's list of 9 Dec, items 10, 11, 15, 20, 23 and 24, and the follow-ups that 
 | R49.7 | On the board (items 10 and 20): an operator stands behind every camera with a health bar over their head (green, amber, red) and lies down when their camera goes dark; hits, patch-ups and losses float the operator's name. Solvent's wax is a translucent amber puddle on its tile, and anyone standing in it has wax wrapped round their legs | Done |
 | R49.8 | Royce on the earpiece (item 23): 16 barks, 8 for a camera lost and 8 angrier, bleeped ones for the last camera, played in an intercom panel before the reset; a player hears all of a set before any repeats. Text only until the voice files are made (Royce's approved voice; ElevenLabs needs the owner's OK and a ledger entry) | Done (voice pending) |
 
+Result: merged and published on the owner's card (9 Dec 16:07 UTC), after merging main's R54; verify green, 899 tests, 43.94 MB.
+
 ## Batch R54: Episode info (item 8; branch `claude/project-thread-fiynvo`, cut from `main` at 9b8e21d, started 2026-12-09)
 
 | Item | What | Status |
