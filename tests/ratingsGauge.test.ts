@@ -24,9 +24,11 @@ describe('the ratings gauge (R47)', () => {
   });
 
   it('counts the episode played: phases won plus the monster health gone', () => {
-    expect(episodeProgress(0, 4, 100, 100)).toBe(0);
-    expect(episodeProgress(1, 4, 50, 100)).toBeCloseTo(0.375);
-    expect(episodeProgress(4, 4, 0, 100)).toBe(1);
+    expect(episodeProgress(0, [1, 1, 1, 1], 100, 100)).toBe(0);
+    expect(episodeProgress(1, [1, 1, 1, 1], 50, 100)).toBeCloseTo(0.375);
+    expect(episodeProgress(4, [1, 1, 1, 1], 0, 100)).toBe(1);
+    expect(episodeProgress(0, [12, 88], 0, 12)).toBeCloseTo(0.12);
+    expect(episodeProgress(1, [12, 88], 44, 88)).toBeCloseTo(0.56);
   });
 
   it('finds every episode par, with a fallback', () => {

@@ -47,8 +47,15 @@ export function gaugeReading(earned: number, par: number, progress: number): Gau
   return { pace, at: Math.max(0, Math.min(1, pace / GAUGE_MAX)), band, name: GAUGE_BANDS[band] };
 }
 
-/** The share of an episode played: phases won, plus the part of the current fight's monster gone. */
-export function episodeProgress(phase: number, phases: number, monsterHp: number, monsterMaxHp: number): number {
+/**
+ * The share of an episode played: the phases won, plus the part of the current fight's monster gone, each phase
+ * weighted by its monster's health (a twelve-point wave of Greylings is a small part of an episode, the monster of
+ * the week a big one). `weights` holds one weight per phase; equal weights when it is empty.
+ */
+export function episodeProgress(phase: number, weights: readonly number[], monsterHp: number, monsterMaxHp: number): number {
+  const w = weights.length ? weights.map((x) => Math.max(1, x)) : [1];
+  const total = w.reduce((a, b) => a + b, 0);
+  const done = w.slice(0, phase).reduce((a, b) => a + b, 0);
   const inFight = monsterMaxHp > 0 ? 1 - Math.max(0, Math.min(1, monsterHp / monsterMaxHp)) : 0;
-  return Math.max(0, Math.min(1, (phase + inFight) / Math.max(1, phases)));
+  return Math.max(0, Math.min(1, (done + inFight * (w[phase] ?? 0)) / total));
 }

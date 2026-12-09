@@ -736,7 +736,7 @@ export class PhaseScreen {
 
   /** R47: the ratings gauge: a needle against par so far, in four bands; the number waits for the end card. */
   private gauge(earned: number, phase: number, hp: number, maxHp: number): HTMLElement {
-    const r = gaugeReading(earned, parFor(this.ep.id), episodeProgress(phase, this.ep.phases.length, hp, maxHp));
+    const r = gaugeReading(earned, parFor(this.ep.id), episodeProgress(phase, this.ep.phases.map((ph) => (ph.kind === 'battle' ? ph.fight.monster.hp : ph.giant.monster.hp)), hp, maxHp));
     const box = div(`rr-gauge band-${r.band}`);
     box.dataset.ratings = String(earned);
     box.dataset.band = String(r.band);
