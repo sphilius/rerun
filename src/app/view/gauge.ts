@@ -7,8 +7,9 @@ import { SEASON } from '../../story';
  * bands that match the audience levels next week (under 60 % of par, under
  * 90 %, under 120 %, above). The number itself waits for the end card. "So far"
  * is the share of the episode played: phases won, plus the part of the current
- * monster's health gone. A small prior holds the needle in "Steady" at the
- * start, so the first quiet turn does not read as a disaster. Pure, so it is
+ * monster's health gone. A prior holds the needle in "Steady" at the start and fades
+ * out as the episode is played, so the first plain hit does not read as a
+ * disaster and the last reading is the true one. Pure, so it is
  * tested without a browser.
  */
 export const GAUGE_BANDS = ['Losing viewers', 'Steady', 'Trending', 'Must-see TV'] as const;
@@ -17,7 +18,7 @@ export const GAUGE_EDGES = [0.6, 0.9, 1.2] as const;
 /** The pace at the right end of the dial. */
 export const GAUGE_MAX = 1.6;
 /** The prior: weight, as a share of the episode, and the pace it holds. */
-const PRIOR_SHARE = 0.12;
+const PRIOR_SHARE = 0.3;
 const PRIOR_PACE = 0.8;
 
 export interface GaugeReading {
@@ -30,8 +31,12 @@ export interface GaugeReading {
   name: (typeof GAUGE_BANDS)[number];
 }
 
+/** The Pilot's cold open is the Pilot's Solvent fight alone: its par is Solvent's share of the Pilot's. */
+const COLD_OPEN_SHARE = 0.6;
+
 /** The par of an episode or a sighting; a fallback for a fight played on its own. */
 export function parFor(id: string): number {
+  if (id === 'cold-open') return Math.round(parFor('pilot') * COLD_OPEN_SHARE);
   return SEASON.find((e) => e.id === id)?.par ?? sightingById(id)?.par ?? 200;
 }
 
@@ -42,7 +47,8 @@ export function parFor(id: string): number {
  */
 export function gaugeReading(earned: number, par: number, progress: number): GaugeReading {
   const p = Math.max(0, Math.min(1, progress));
-  const pace = (Math.max(0, earned) + par * PRIOR_SHARE * PRIOR_PACE) / (par * (p + PRIOR_SHARE));
+  const prior = PRIOR_SHARE * (1 - p);
+  const pace = (Math.max(0, earned) + par * prior * PRIOR_PACE) / (par * (p + prior));
   const band = pace < GAUGE_EDGES[0] ? 0 : pace < GAUGE_EDGES[1] ? 1 : pace < GAUGE_EDGES[2] ? 2 : 3;
   return { pace, at: Math.max(0, Math.min(1, pace / GAUGE_MAX)), band, name: GAUGE_BANDS[band] };
 }

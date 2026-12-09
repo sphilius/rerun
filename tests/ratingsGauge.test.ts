@@ -14,6 +14,8 @@ describe('the ratings gauge (R47)', () => {
     expect(gaugeReading(180 * 0.5 * 1.1, 180, 0.5).band).toBe(2);
     expect(gaugeReading(180 * 0.5 * 1.5, 180, 0.5).band).toBe(3);
     expect(gaugeReading(180, 180, 1).name).toBe('Trending');
+    expect(gaugeReading(180 * 1.25, 180, 1).name).toBe('Must-see TV');
+    expect(gaugeReading(180 * 0.5, 180, 1).name).toBe('Losing viewers');
   });
 
   it('moves the needle right as ratings rise, and stays on the dial', () => {
