@@ -61,9 +61,29 @@ export function setJob(save: SaveData, c: Colour, j: JobId | null): SaveData {
   return { ...save, crew: cs };
 }
 
-/** Keeps one of the two skills at a rank of a job (1 or 2). Refused (save unchanged) for a rank not reached. */
+/**
+ * R46 (owner, 9 Dec: "skill selection per level should be final"): a skill
+ * kept at a rank stays kept, as in XCOM's promotions; the job itself can still
+ * change between episodes, and each job keeps its own picks. One switch, so the
+ * owner's final call is a one-line change.
+ */
+export const PICKS_FINAL = true;
+
+/** The Pilot is the first episode; the crew board opens once it is won (R46, owner 9 Dec). */
+export const CREW_UNLOCK_EPISODE = 'pilot';
+
+/** Whether the crew board is open: after the Pilot is won. Before that every hero fights with the standard kit. */
+export const crewUnlocked = (save: SaveData): boolean => !!save.episodes[CREW_UNLOCK_EPISODE];
+
+/** Notes the crew board's walkthrough as seen. */
+export function setToured(save: SaveData): SaveData {
+  return { ...save, crew: { ...structuredClone(save.crew ?? emptyCrew()), toured: true } };
+}
+
+/** Keeps one of the two skills at a rank of a job (1 or 2). Refused (save unchanged) for a rank not reached, or one already picked while picks are final. */
 export function setPick(save: SaveData, c: Colour, j: JobId, rank: number, pick: 1 | 2): SaveData {
   if (rank < 1 || rank > 3 || rankIn(save.crew, c, j) < rank) return save;
+  if (PICKS_FINAL && save.crew?.picks[c]?.[j]?.[rank - 1]) return save;
   const cs = structuredClone(save.crew ?? emptyCrew());
   const p = [...(cs.picks[c]?.[j] ?? [0, 0, 0])] as [number, number, number];
   p[rank - 1] = pick;

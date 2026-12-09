@@ -98,6 +98,8 @@ export interface CrewSave {
   jp: Partial<Record<Colour, Partial<Record<JobId, number>>>>;
   picks: Partial<Record<Colour, Partial<Record<JobId, [number, number, number]>>>>;
   bank: Partial<Record<Colour, number>>;
+  /** R46: the crew board's walkthrough has been seen (or skipped). */
+  toured?: boolean;
 }
 
 export function emptySave(): SaveData {
@@ -286,5 +288,6 @@ function parseCrew(raw: unknown): CrewSave | undefined {
       if (Array.isArray(p) && p.length === 3 && p.every((x) => x === 0 || x === 1 || x === 2)) (out.picks[c] ??= {})[j] = [p[0], p[1], p[2]] as [number, number, number];
     }
   }
+  if (raw.toured === true) out.toured = true;
   return out;
 }
