@@ -665,3 +665,5 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 | R44.1 | The meter's model (`src/app/view/renewal.ts`): starts at 40 (On the bubble). A won episode adds 10 at or over par, 6 at three quarters, 2 under; an answered sighting adds 3; an open sighting left behind once a later episode is won takes 4; every 3 Greylings destroyed take 1. Clamped 0 to 100; tiers at 25, 50 and 75 (Cancellation watch, On the bubble, Trending, Renewal likely). The City map model marks the slipping sightings. Tests: `tests/renewal.test.ts`. | Done |
 | R44.2 | Evermore shows it under the season line: "Season 2 renewal", the tier in its colour, a bar with marks at the tier lines, and the two biggest reasons; hovering lists them all. | Done |
 | R44.3 | The City map rings a sighting left behind in red with "renewal −4", and its side panel says why and how to win the points back. | Done |
+
+R44 result (2026-12-09): `npm run verify` green (all tests, release 194 files, 43.81 MB, no dev tools). Not pushed; waiting for the owner.
