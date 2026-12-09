@@ -34,6 +34,11 @@ export async function startApp(root: HTMLElement): Promise<never> {
       opened = undefined;
       continue;
     }
+    if (choice.kind === 'crew') {
+      const { openCrew } = await import('./crewRoom');
+      await openCrew(root);
+      continue;
+    }
     if (choice.kind === 'map') {
       const { showCityMap } = await import('./cityMap');
       const pick = await showCityMap(root);
@@ -57,7 +62,7 @@ export async function startApp(root: HTMLElement): Promise<never> {
       queued = next === 'again' ? { kind: 'sighting', id } : next === 'map' ? { kind: 'map' } : null;
       continue;
     }
-    const [f, e, s, r, d, rl] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('./view/dial'), import('./view/reel')]);
+    const [f, e, s, r, d, rl, cr] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('./view/dial'), import('./view/reel'), import('../save/crew')]);
     const base: EpisodeDef | undefined = e.EPISODES[choice.id];
     const script = s.SCRIPTS[choice.id];
     if (!base || !script) continue;
@@ -66,7 +71,7 @@ export async function startApp(root: HTMLElement): Promise<never> {
     // A fresh run is built for the audience last week's ratings drew (the R4.4 dial), and Loopwyrm from your replays (R6).
     const ep: EpisodeDef = resumed
       ? r.episodeForSaved(base, saved!)
-      : e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []);
+      : e.withCrew(e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []), cr.crewFor(loadSave()));
     const start = resumed ?? r.freshStart(ep, f.freshSeed());
     setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);
     const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });
@@ -89,8 +94,10 @@ export async function startApp(root: HTMLElement): Promise<never> {
  * when the pause screen's "Back to Evermore" ended it.
  */
 async function playSighting(root: HTMLElement, id: string): Promise<'again' | 'map' | 'home'> {
-  const [f, e, s, r] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume')]);
-  const ep = e.sightingById(id)?.ep;
+  const [f, e, s, r, cr] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('../save/crew')]);
+  // R42: a sighting is fought with the crew's jobs too.
+  const found = e.sightingById(id)?.ep;
+  const ep = found && e.withCrew(found, cr.crewFor(loadSave()));
   const script = s.playableScript(id);
   if (!ep || !script) return 'map';
   setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);

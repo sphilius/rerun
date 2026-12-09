@@ -1,4 +1,4 @@
-import type { BattleInput, BattleState, Colour, FightDef, MixId } from '../battle';
+import type { BattleInput, BattleState, Colour, Crew, FightDef, MixId } from '../battle';
 import type { GiantDef, GiantInput, GiantState } from '../giant';
 import type { RngState } from '../rng';
 
@@ -27,6 +27,8 @@ export interface EpisodeDef {
   choice?: { recordPct: number };
   /** R6: Loopwyrm's reel this episode was built with (`withReel`); part of the rules id. Absent on an episode as written. */
   reel?: readonly MixId[];
+  /** R42: the crew's jobs and rank skills it was built with (`withCrew`); part of the rules id. Absent plays as written. */
+  crew?: Crew;
 }
 
 /** After a lost phase: play it again from its start, with a fresh roll of the dice. */
@@ -45,7 +47,16 @@ export interface ChoiceInput {
   ending: Ending;
 }
 
-export type EpisodeInput = BattleInput | GiantInput | RetryInput | NextInput | ChoiceInput;
+/**
+ * R43, the Retake (owner OK, 9 Dec; Into the Breach's Reset Turn in TV words):
+ * once an episode, mid-fight, reshoot the round from its start. The dice come
+ * out the same, so the same moves land the same way: what changes is the plan.
+ */
+export interface RetakeInput {
+  retake: true;
+}
+
+export type EpisodeInput = BattleInput | GiantInput | RetryInput | NextInput | ChoiceInput | RetakeInput;
 
 /**
  * The episode's report card: how the mission went, kept apart from ratings
@@ -105,4 +116,8 @@ export interface EpisodeState {
   report: ReportCard;
   outcome: 'ongoing' | 'won' | 'lost';
   rng: RngState;
+  /** R43: the fight as it stood when this round began, and the inputs made since; absent outside a fight. */
+  roundStart?: { battle: BattleState; inputs: number };
+  /** R43: the episode's one Retake is spent. */
+  retaken?: boolean;
 }

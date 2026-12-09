@@ -1,4 +1,5 @@
 import { assetUrl, fetchAsset } from './assets/assets';
+import { OFFLINE_NOTE, TRAILERS, trailerUrl, type Trailer } from './trailers';
 import { OPENING_ASSETS, PREFETCH_AFTER_MS } from './view/prefetch';
 import { audio } from './audio';
 import { loadSave, type SaveData } from '../save/save';
@@ -7,13 +8,14 @@ import { homeModel, type HomeModel, type Tile } from './view/home';
 import { ENDING_NAMES, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
 import { reelLine } from './view/reel';
+import { renewalFor, renewalLine, type Renewal } from './view/renewal';
 
 /**
  * Evermore, the streaming service in the story: the network that cancelled the
  * show now streams it. The home screen is plain DOM, so its first frame draws
  * at once with no network; the episode code loads behind it.
  */
-export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' } | { kind: 'map' } | { kind: 'sighting'; id: string };
+export type HomeChoice = { kind: 'play'; id: string; resume: boolean } | { kind: 'settings' } | { kind: 'room' } | { kind: 'map' } | { kind: 'sighting'; id: string } | { kind: 'crew' };
 
 const ART: Record<string, string> = {
   pilot: 'radial-gradient(circle at 70% 35%, #b45be0 0, #4a1f66 38%, #0d0a14 75%)',
@@ -57,7 +59,18 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
       el.appendChild(detail);
       focusFirst(detail);
     };
-    el.append(topBar(choose), banner(model, choose, openDetail));
+    const openTrailers = () => {
+      detail?.remove();
+      detail = trailersPanel(() => {
+        detail?.remove();
+        detail = null;
+        void audio.playPlace({ kind: 'home' });
+        focusFirst(el);
+      });
+      el.appendChild(detail);
+      focusFirst(detail);
+    };
+    el.append(topBar(choose, openTrailers), banner(model, choose, openDetail));
     if (model.continuing) el.appendChild(row('Continue watching', [tileEl(model.continuing, openDetail, true)]));
     el.appendChild(row(`${SHOW.name} · Season 1`, model.tiles.map((t) => tileEl(t, openDetail))));
     el.appendChild(castRow(model));
@@ -66,11 +79,14 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
       const scope = detail ?? el;
       if (e.key === 'Escape' && detail) {
         e.preventDefault();
+        const wasTrailers = detail.classList.contains('hc-trailers');
         detail.remove();
         detail = null;
+        if (wasTrailers) void audio.playPlace({ kind: 'home' });
         focusFirst(el);
         return;
       }
+      if (e.target instanceof HTMLVideoElement) return;
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
         e.preventDefault();
         moveFocus(scope, e.key);
@@ -80,13 +96,17 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
         e.preventDefault();
         choose({ kind: 'map' });
       }
+      if ((e.key === 'j' || e.key === 'J') && !detail) {
+        e.preventDefault();
+        choose({ kind: 'crew' });
+      }
     };
     window.addEventListener('keydown', onKey);
     focusFirst(el);
   });
 }
 
-function topBar(choose: (c: HomeChoice) => void): HTMLElement {
+function topBar(choose: (c: HomeChoice) => void, openTrailers: () => void): HTMLElement {
   const bar = div('hc-top');
   const brand = text('hc-brand', SHOW.service.toUpperCase());
   const nav = div('hc-nav');
@@ -98,8 +118,14 @@ function topBar(choose: (c: HomeChoice) => void): HTMLElement {
   // R11.3: the City map, with the Greyling sightings between episodes.
   const map = btn('hc-gear', 'City map (C)', () => choose({ kind: 'map' }));
   map.dataset.row = '0';
+  // R41: the trailers, streamed from the web.
+  const trailers = btn('hc-gear', '▶ Trailers', openTrailers);
+  trailers.dataset.row = '0';
+  // R42: the crew's jobs and skills (the Garage's crew room).
+  const crew = btn('hc-gear', 'Crew (J)', () => choose({ kind: 'crew' }));
+  crew.dataset.row = '0';
   const right = div('hc-top-right');
-  right.append(map, room, gear);
+  right.append(trailers, crew, map, room, gear);
   bar.append(brand, nav, right);
   return bar;
 }
@@ -133,9 +159,25 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
           : `Season 1 so far · ${season.watched} of ${season.aired} episodes watched · season score ${season.score} · ${season.comingHome} of 213 coming home`,
     ),
     ...(season.watched > 0 ? [text('hc-garage', budgetLine(loadSave()))] : []),
+    renewalMeter(renewalFor(loadSave())),
   );
   b.appendChild(info);
   return b;
+}
+
+/** R44: Evermore's Renewal meter: whether the show earns a second season, and the two biggest reasons it moved. Hover lists them all. */
+function renewalMeter(r: Renewal): HTMLElement {
+  const box = div(`hc-renew ${r.tier}`);
+  box.dataset.renewal = String(r.value);
+  box.title = r.reasons.length ? r.reasons.map((x) => `${x.delta > 0 ? '+' : '−'}${Math.abs(x.delta)}  ${x.label}`).join('\n') : 'Nothing has moved it yet.';
+  const head = div('hc-renew-head');
+  head.append(text('hc-renew-label', 'Season 2 renewal'), text('hc-renew-tier', r.name));
+  const track = div('hc-renew-track');
+  const fill = div('hc-renew-fill');
+  fill.style.width = `${r.value}%`;
+  track.appendChild(fill);
+  box.append(head, track, text('hc-renew-why', renewalLine(r)));
+  return box;
 }
 
 function row(title: string, items: HTMLElement[]): HTMLElement {
@@ -228,6 +270,55 @@ function detailPanel(t: Tile, _model: HomeModel, choose: (c: HomeChoice) => void
   return shade;
 }
 
+/** R41: the trailers, newest first; picking one plays it full width in the same card, with the browser's own controls. */
+export function trailersPanel(close: () => void, list: readonly Trailer[] = TRAILERS): HTMLElement {
+  audio.stopMusic();
+  const shade = div('hc-detail hc-trailers');
+  const card = div('hc-detail-card hc-trailer-card');
+  const player = document.createElement('video');
+  player.className = 'hc-trailer-video';
+  player.controls = true;
+  player.playsInline = true;
+  player.preload = 'none';
+  const status = text('hc-tile-meta hc-trailer-status', '');
+  const nowTitle = text('hc-show small', list[0]?.title ?? 'Trailers');
+  const play = (t: Trailer) => {
+    nowTitle.textContent = t.title;
+    status.textContent = '';
+    player.poster = trailerUrl(t.poster);
+    player.src = trailerUrl(t.file);
+    void player.play().catch(() => undefined);
+  };
+  player.onerror = () => {
+    status.textContent = OFFLINE_NOTE;
+  };
+  if (list[0]) player.poster = trailerUrl(list[0].poster);
+  const pick = div('hc-trailer-list');
+  for (const t of list) {
+    const b = btn('hc-trailer-pick', '', () => play(t));
+    b.append(text('hc-tile-title', `▶  ${t.title}`), text('hc-tile-meta', t.note));
+    b.dataset.row = '8';
+    b.dataset.trailer = t.id;
+    pick.appendChild(b);
+  }
+  const buttons = div('hc-banner-buttons');
+  const shut = btn('hc-more', 'Close (Esc)', () => {
+    player.pause();
+    close();
+  });
+  shut.dataset.row = '9';
+  buttons.appendChild(shut);
+  card.append(nowTitle, player, status, pick, buttons);
+  shade.appendChild(card);
+  shade.onclick = (e) => {
+    if (e.target === shade) {
+      player.pause();
+      close();
+    }
+  };
+  return shade;
+}
+
 /** Arrow keys move between focusable buttons: left and right within a row, up and down to the nearest one in the next row. */
 function moveFocus(scope: HTMLElement, key: string): void {
   const items = Array.from(scope.querySelectorAll<HTMLElement>('button[data-row]'));
@@ -260,7 +351,7 @@ function moveFocus(scope: HTMLElement, key: string): void {
 }
 
 function focusFirst(scope: HTMLElement): void {
-  const first = scope.querySelector<HTMLElement>('.hc-play') ?? scope.querySelector<HTMLElement>('button[data-row]');
+  const first = scope.querySelector<HTMLElement>('.hc-play') ?? scope.querySelector<HTMLElement>('.hc-trailer-pick') ?? scope.querySelector<HTMLElement>('button[data-row]');
   first?.focus();
 }
 
@@ -310,6 +401,18 @@ function ensureStyles(): void {
 .hc-banner-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .hc-season { font-size: 13px; color: #ffd27a; letter-spacing: 0.02em; }
 .hc-garage { font-size: 12px; opacity: 0.8; }
+.hc-renew { width: min(420px, 100%); margin-top: 4px; display: flex; flex-direction: column; gap: 4px; cursor: help; }
+.hc-renew-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+.hc-renew-label { opacity: 0.75; }
+.hc-renew-tier { font-weight: 700; color: var(--renew); }
+.hc-renew-track { position: relative; height: 8px; border-radius: 999px; background: #ffffff1f; overflow: hidden; box-shadow: inset 0 1px 2px #0008;
+  background-image: linear-gradient(90deg, transparent calc(25% - 1px), #ffffff40 25%, transparent calc(25% + 1px), transparent calc(50% - 1px), #ffffff40 50%, transparent calc(50% + 1px), transparent calc(75% - 1px), #ffffff40 75%, transparent calc(75% + 1px)); }
+.hc-renew-fill { height: 100%; border-radius: 999px; background: var(--renew); box-shadow: 0 0 10px var(--renew); transition: width 0.6s ease-out; }
+.hc-renew-why { font-size: 12px; opacity: 0.8; }
+.hc-renew.watch { --renew: #ff5b6b; }
+.hc-renew.bubble { --renew: #ffb13d; }
+.hc-renew.trending { --renew: #7ad7ff; }
+.hc-renew.likely { --renew: #5fe08a; }
 .hc-play { border: 0; background: #f1ede6; color: #0b0a10 !important; font-weight: 800; padding: 10px 20px; border-radius: 8px; font-size: clamp(14px, 1.1vw, 17px); }
 .hc-more { border: 1px solid #ffffff55; background: #ffffff18; padding: 10px 18px; border-radius: 8px; }
 .hc-row { padding: 18px clamp(16px, 4vw, 56px) 0; }
@@ -341,6 +444,11 @@ function ensureStyles(): void {
 .hc-foot { padding: 28px clamp(16px, 4vw, 56px) 0; font-size: 11px; opacity: 0.45; }
 .hc-detail { position: fixed; inset: 0; z-index: 10; background: #000000b0; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .hc-detail-card { width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; background: #16141d; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px #000; }
+.hc-trailer-card { width: min(1100px, 96vw); }
+.hc-trailer-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
+.hc-trailer-list { display: flex; gap: 10px; flex-wrap: wrap; }
+.hc-trailer-pick { flex: 1 1 240px; text-align: left; border: 1px solid #ffffff33; background: #ffffff10; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.hc-trailer-status { color: #ffd27a; opacity: 1; }
 .hc-ch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; font-size: 13px; opacity: 0.85; }
 `;
   document.head.appendChild(s);

@@ -1,3 +1,4 @@
+import { COLOURS, JOBS, type Colour, type JobId } from '../sim/battle';
 /**
  * The local save: settings plus each episode's best result. Kept in
  * localStorage, which can be missing or throw (private windows, blocked
@@ -82,6 +83,21 @@ export interface SaveData {
   garage: GarageSave;
   /** R6.8: share codes opened in the Director's Room, newest first (src/director/room.ts). */
   room: string[];
+  /** R42: the crew's jobs, job points and rank picks (src/save/crew.ts). Absent: nobody has a job yet. */
+  crew?: CrewSave;
+}
+
+/**
+ * R42: what each hero has learned. Job points are kept per hero per job (FF
+ * Tactics), so changing job loses nothing; `bank` holds what a hero earned with
+ * no job, and goes to the first job they take. `picks` is the skill kept at each
+ * rank of each job (0 none, 1 the first, 2 the second; XCOM's promotions).
+ */
+export interface CrewSave {
+  job: Partial<Record<Colour, JobId>>;
+  jp: Partial<Record<Colour, Partial<Record<JobId, number>>>>;
+  picks: Partial<Record<Colour, Partial<Record<JobId, [number, number, number]>>>>;
+  bank: Partial<Record<Colour, number>>;
 }
 
 export function emptySave(): SaveData {
@@ -144,6 +160,8 @@ export function parseSave(text: string | null): SaveData {
     if (typeof g.form === 'string' && g.form.length < 40) save.garage.form = g.form;
   }
   // R6.8 added the Director's Room to version 2: a save without it has opened no codes.
+  const crew = parseCrew(raw.crew);
+  if (crew) save.crew = crew;
   if (Array.isArray(raw.room)) save.room = raw.room.filter((c): c is string => typeof c === 'string' && c.length > 0 && c.length < 2000).slice(0, 40);
   const ip = raw.inProgress;
   if (isRecord(ip) && typeof ip.episode === 'string' && typeof ip.code === 'string' && Number.isInteger(ip.step) && (ip.step as number) >= 0) {
@@ -249,4 +267,24 @@ function safeStorage(): Storage | undefined {
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** R42: a stored crew, keeping only known heroes, jobs and in-range numbers. */
+function parseCrew(raw: unknown): CrewSave | undefined {
+  if (!isRecord(raw)) return undefined;
+  const out: CrewSave = { job: {}, jp: {}, picks: {}, bank: {} };
+  const isJob = (j: unknown): j is JobId => typeof j === 'string' && (JOBS as readonly string[]).includes(j);
+  const count = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 1e7;
+  for (const c of COLOURS) {
+    if (isRecord(raw.job) && isJob(raw.job[c])) out.job[c] = raw.job[c] as JobId;
+    if (isRecord(raw.bank) && count(raw.bank[c])) out.bank[c] = raw.bank[c] as number;
+    const jp = isRecord(raw.jp) ? raw.jp[c] : undefined;
+    const picks = isRecord(raw.picks) ? raw.picks[c] : undefined;
+    for (const j of JOBS) {
+      if (isRecord(jp) && count(jp[j])) (out.jp[c] ??= {})[j] = jp[j] as number;
+      const p = isRecord(picks) ? picks[j] : undefined;
+      if (Array.isArray(p) && p.length === 3 && p.every((x) => x === 0 || x === 1 || x === 2)) (out.picks[c] ??= {})[j] = [p[0], p[1], p[2]] as [number, number, number];
+    }
+  }
+  return out;
 }

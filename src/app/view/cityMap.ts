@@ -3,6 +3,7 @@ import { DISTRICTS, SIGHTINGS, type DistrictDef, type DistrictId, type SightingD
 import { SEASON, hasAired, type SeasonEpisode } from '../../story';
 import { sightingRatings } from './garage';
 import { sightingRecord } from './sightingRecord';
+import { isSlipping } from './renewal';
 
 /**
  * What the City map (R11.3) shows, from the season and the save: each district
@@ -19,6 +20,8 @@ export interface SightingPin {
   best: number | null;
   /** How many of its Greylings were destroyed in its last won run. */
   lost: number;
+  /** R44: open while a later episode is already won, so it costs Renewal. */
+  slipping: boolean;
 }
 
 export interface DistrictView {
@@ -44,7 +47,7 @@ export function cityModel(save: SaveData): CityModel {
   const pins = SIGHTINGS.map((def): SightingPin => {
     const rec = sightingRecord(save, def);
     const state: SightingState = !won(def.after) ? 'unseen' : rec ? 'cleared' : 'open';
-    return { def, key: state === 'unseen' ? null : ++key, state, best: rec?.bestScore ?? null, lost: rec?.lost?.length ?? 0 };
+    return { def, key: state === 'unseen' ? null : ++key, state, best: rec?.bestScore ?? null, lost: rec?.lost?.length ?? 0, slipping: state === 'open' && isSlipping(save, def) };
   });
   const districts = DISTRICTS.map((def): DistrictView => {
     return {

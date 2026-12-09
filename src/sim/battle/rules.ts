@@ -1,10 +1,11 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
-import { SETS, angleOf, distance, facingToward, neighbours, panelOf, reachable, stepFrom, stepToward, type Facing, type StageSet } from './grid';
+import { SETS, angleOf, distance, facingToward, neighbours, onBoard, panelOf, reachable, stepFrom, stepToward, tileAt, tileX, tileY, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
+import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, GRID, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
+import { ACHROM, AUDIENCE_FLAIR_BONUS, BATTLE_VERSION, CAMERA, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -54,7 +55,7 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
     lastMixRound: 0,
     ...(fight.monster.gimmick === 'recap' ? { recapReel: [], recapPoses: 0 } : {}),
     ...(fight.monster.gimmick === 'rerun' ? { reel: [...(fight.reel ?? [])], freshMixes: [], clips: 0 } : {}),
-    heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map((c) => ({ ...newHero(c), morphed: suited.includes(c) })),
+    heroes: fight.heroes.filter((c) => (fight.arrivals?.[c] ?? 1) <= 1).map((c) => ({ ...newHero(c, fight), morphed: suited.includes(c) })),
     ...(late.length ? { arriveSuited: late } : {}),
     ...(fight.set ? { moving: -1 } : {}),
     monster: {
@@ -76,6 +77,8 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
   if (set) {
     state.monster.tile = set.monsterStart;
     state.monster.facing = 2;
+    state.cameras = [...set.cameras];
+    state.cameraHp = set.cameras.map(() => fight.cameraHp ?? CAMERA.hp);
     for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
     if (fight.squads?.length) {
       state.squads = fight.squads.map((unit, k) => ({
@@ -112,6 +115,7 @@ export function occupied(s: BattleState): Set<number> {
   if (s.monster.tile !== undefined) out.add(s.monster.tile);
   for (const q of s.squads ?? []) if (squadUp(q)) out.add(q.tile);
   for (const sh of s.shards ?? []) if (sh.hp > 0) out.add(sh.tile);
+  for (const c of s.cameras ?? []) out.add(c);
   return out;
 }
 
@@ -143,13 +147,30 @@ function startTile(set: StageSet, s: BattleState, colour: Colour): number {
 /** How far a hero walks in one move: further in a suit. */
 export const moveRange = (hero: HeroState): number => (hero.morphed ? GRID.moveMorphed : GRID.moveUnmorphed);
 
-/** The tiles a ready hero may walk to now: through allies, never onto them, never through the monster; wax stops a walk (R8.12). */
+/**
+ * The tiles a ready hero may walk to now: through allies, never onto them, never
+ * through the monster; wax stops a walk (R8.12). R40.3: a hero with both actions
+ * left may also dash, up to twice as far, for both (see walksFor).
+ */
 export function movesFor(fight: FightDef, s: BattleState, hero: HeroState): number[] {
+  const { walk, dash } = walksFor(fight, s, hero);
+  return [...walk, ...dash].sort((a, b) => a - b);
+}
+
+/** R42 Tumble: how far a dash goes (twice a walk, a tile more with Tumble). */
+export const dashRange = (fight: FightDef | undefined, hero: HeroState): number => 2 * moveRange(hero) + (hasSkill(fight, hero, 'tumble') ? JOB_TUNING.tumble : 0);
+
+/** R40.3: the tiles in one walk (one action), and those only a dash reaches (both actions, XCOM's yellow move). */
+export function walksFor(fight: FightDef, s: BattleState, hero: HeroState): { walk: number[]; dash: number[] } {
   const set = setOf(fight);
-  if (!set || hero.tile === undefined || hero.moved || hero.acted || hero.down) return [];
+  if (!set || hero.tile === undefined || hero.acted || hero.down) return { walk: [], dash: [] };
   const wax = new Set(s.wax ?? []);
   const allies = new Set(s.heroes.filter((h) => h !== hero && h.tile !== undefined).map((h) => h.tile!));
-  return reachable(set.heights, hero.tile, moveRange(hero), occupied(s), allies, wax);
+  const walk = reachable(set.heights, hero.tile, moveRange(hero), occupied(s), allies, wax);
+  if (actionsLeft(hero) < GRID.actions) return { walk, dash: [] };
+  const near = new Set(walk);
+  const dash = reachable(set.heights, hero.tile, dashRange(fight, hero), occupied(s), allies, wax).filter((t) => !near.has(t));
+  return { walk, dash };
 }
 
 /** How far a strike reaches from one tile to another: one step, plus a step for each level the striker stands above the target. */
@@ -222,6 +243,7 @@ function strikeShard(fight: FightDef, s: BattleState, hero: HeroState, k: number
     for (const b of q.bodies) {
       if (b.fate !== 'standing') continue;
       b.hp = Math.max(0, b.hp - SHARDS.chainBody);
+      b.touched = true;
       if (b.hp === 0) b.fate = 'downed';
       bodies.push(b.id);
     }
@@ -298,6 +320,7 @@ function strikeSquad(fight: FightDef, s: BattleState, hero: HeroState, k: number
   if (!squadUp(q)) {
     const body = q.bodies.find((b) => b.fate === 'downed')!;
     body.fate = 'destroyed';
+    body.cause = 'finish';
     body.hp = 0;
     s.events.push({ e: 'squad-hit', hero: me, squad: k, body: body.id, dmg: 0, fate: 'destroyed' });
     addRatings(s, GRID_RATINGS.finish, 'finish');
@@ -310,6 +333,7 @@ function strikeSquad(fight: FightDef, s: BattleState, hero: HeroState, k: number
   const body = reachesBack && standing.length > 1 ? standing[standing.length - 1]! : standing[0]!;
   const dmg = Math.min(body.hp, flankDamage(raw, angle));
   body.hp -= dmg;
+  body.touched = true;
   if (body.hp <= 0) body.fate = 'downed';
   q.facing = facingToward(q.tile, hero.tile!);
   s.events.push({ e: 'squad-hit', hero: me, squad: k, body: body.id, dmg, fate: body.fate });
@@ -333,10 +357,23 @@ function squadsAct(fight: FightDef, s: BattleState): void {
       let dmg = 0;
       for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
       if (next.morphed) dmg = halve(dmg);
-      if (next.guard) dmg = halve(dmg);
+      dmg = braced(fight, s, next, dmg);
       q.facing = facingToward(q.tile, next.tile!);
       s.events.push({ e: 'squad-attack', squad: k, target: colourIndex(next), dmg });
-      hurt(s, next, dmg);
+      hurt(fight, s, next, dmg);
+      return;
+    }
+    // R40.5: a hero in a clear row or column a few tiles off gets debris thrown at them instead.
+    for (const dir of [0, 1, 2, 3] as const) {
+      const b = boltPath(fight, s, q.tile, dir, SQUAD_THROW.range);
+      if (b.what !== 'hero' || b.dist < 2) continue;
+      const target = s.heroes.find((h) => colourIndex(h) === b.k)!;
+      let dmg = q.bodies.filter((x) => x.fate === 'standing').length * SQUAD_THROW.perBody;
+      if (target.morphed) dmg = halve(dmg);
+      dmg = braced(fight, s, target, dmg);
+      q.facing = dir;
+      s.events.push({ e: 'squad-throw', squad: k, target: b.k, dmg });
+      hurt(fight, s, target, dmg);
       return;
     }
     const goal = standing.reduce((a, h) => (distance(h.tile!, q.tile) < distance(a.tile!, q.tile) ? h : a));
@@ -394,8 +431,10 @@ export function canStrike(fight: FightDef, s: BattleState, hero: HeroState): boo
   return distance(hero.tile!, s.monster.tile!) <= strikeReach(fight, hero.tile!, s.monster.tile!);
 }
 
-function newHero(colour: Colour): HeroState {
-  return { colour, hp: TUNING.heroHp, maxHp: TUNING.heroHp, morphed: false, down: false, acted: false };
+function newHero(colour: Colour, fight?: FightDef): HeroState {
+  // R42: a Bodyguard comes on with more HP.
+  const hp = TUNING.heroHp + (fight?.crew?.[colour]?.job === 'guardian' ? JOB_TUNING.guardianHp : 0);
+  return { colour, hp, maxHp: hp, morphed: false, down: false, acted: false };
 }
 
 /** The heroes who may still act this round, in colour order. Empty when the fight is over. */
@@ -433,21 +472,24 @@ export function finaleReady(state: BattleState): boolean {
 /** Every input the player may make now, hero by hero in colour order. Bots, the screen and replays share this list. */
 export function legalInputs(state: BattleState, fight?: FightDef): BattleInput[] {
   if (onGrid(state)) return gridInputs(state, fight ?? gridFight(state));
-  const out = readyHeroes(state).flatMap((hero) => actionsFor(state, hero));
+  const out = readyHeroes(state).flatMap((hero) => actionsFor(state, hero, fight));
   const lead = readyHeroes(state)[0];
   if (lead && finaleReady(state)) out.push({ hero: colourIndex(lead), act: 'finale' });
   return out;
 }
 
 /**
- * A grid fight's inputs: a hero who has moved must act next; otherwise any
- * ready hero may walk (once a round) or act. The fight is found from the state
+ * A grid fight's inputs: a hero who has started their turn (R40.1: spent one of
+ * their actions) must finish it; otherwise any ready hero may walk or act. The fight is found from the state
  * when the caller does not pass it.
  */
 function gridInputs(state: BattleState, fight: FightDef): BattleInput[] {
   if (state.outcome !== 'ongoing') return [];
   const moving = state.moving ?? -1;
-  if (moving >= 0) return actionsFor(state, state.heroes.find((h) => colourIndex(h) === moving)!, fight);
+  if (moving >= 0) {
+    const hero = state.heroes.find((h) => colourIndex(h) === moving)!;
+    return [...actionsFor(state, hero, fight), ...movesFor(fight, state, hero).map((to): BattleInput => ({ hero: moving, act: 'move', to }))];
+  }
   const out: BattleInput[] = [];
   for (const hero of readyHeroes(state)) {
     out.push(...actionsFor(state, hero, fight));
@@ -461,9 +503,12 @@ function gridInputs(state: BattleState, fight: FightDef): BattleInput[] {
 const gridFights = new Map<string, FightDef>();
 /** Registers a grid fight so its state alone can find it (battleRules does this). */
 export function registerFight(fight: FightDef): void {
-  if (fight.set) gridFights.set(fight.id, fight);
+  gridFights.set(fight.id, fight);
 }
-function gridFight(state: BattleState): FightDef {
+/** R42: the registered fight a state belongs to, board or not, if any (for the crew's skills when no fight is passed). */
+export const knownFight = (state: BattleState): FightDef | undefined => gridFights.get(state.fight);
+/** The registered grid fight a board state belongs to (battleRules registers it). */
+export function gridFight(state: BattleState): FightDef {
   const f = gridFights.get(state.fight);
   if (!f) throw new Error(`grid fight ${state.fight} is not registered`);
   return f;
@@ -480,11 +525,15 @@ export function actionsFor(state: BattleState, hero: HeroState, fight?: FightDef
   if (f) state.shards?.forEach((sh, k) => canStrikeShard(f, hero, sh) && out.push({ hero: me, act: 'strike', target: k + 3 }));
   if (!hero.morphed && state.meter >= TUNING.morphCost) out.push({ hero: me, act: 'morph' });
   out.push({ hero: me, act: 'play' }, { hero: me, act: 'distract' });
-  if (f) out.push({ hero: me, act: 'guard' });
+  // R40.1: one brace a round is all there is (a second would do nothing).
+  if (f && !hero.guard) out.push({ hero: me, act: 'guard' });
+  if (f) out.push({ hero: me, act: 'watch' }, ...shotsFor(f, state, hero));
   if (f) out.push(...throwsFor(f, state, hero));
+  const ff = fight ?? knownFight(state);
+  const reach = healReach(ff, hero);
   for (const h of state.heroes) {
-    if (h.down || h.hp >= h.maxHp) continue;
-    if (f && distance(hero.tile!, h.tile!) > GRID.healReach) continue;
+    if (h.down ? !canRevive(ff, state, hero, h) : h.hp >= h.maxHp) continue;
+    if (f && distance(hero.tile!, h.tile!) > reach) continue;
     out.push({ hero: me, act: 'heal', target: colourIndex(h) });
   }
   if (hero.morphed) {
@@ -537,6 +586,7 @@ function throwUnit(s: BattleState, hero: HeroState, who: number, to: number): vo
   for (const b of q.bodies) {
     if (b.fate !== 'standing') continue;
     b.hp = Math.max(0, b.hp - THROW.squadDmg);
+    b.touched = true;
     if (b.hp === 0) b.fate = 'downed';
   }
   addRatings(s, THROW.squadRatings, 'throw');
@@ -558,7 +608,7 @@ export function mixInReach(s: BattleState, a: HeroState, b: HeroState): boolean 
 export function inputKey(input: BattleInput): string {
   const raw = input as { hero?: unknown; act?: unknown; target?: unknown; partner?: unknown; to?: unknown; who?: unknown };
   if (raw.act === 'throw') return `${String(raw.hero)}:throw:${String(raw.who)}:${String(raw.to)}`;
-  return `${String(raw.hero)}:${String(raw.act)}:${String(raw.target ?? raw.partner ?? raw.to ?? '')}`;
+  return `${String(raw.hero)}:${String(raw.act)}:${String(raw.target ?? raw.partner ?? raw.to ?? (raw as { dir?: unknown }).dir ?? '')}`;
 }
 
 function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): BattleState {
@@ -575,33 +625,41 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   let blow: Blow = 'strike';
 
   if (input.act === 'move') {
-    s.events.push({ e: 'move', hero: me, from: hero.tile!, to: input.to });
+    const dash = !walksFor(fight, s, hero).walk.includes(input.to);
+    s.events.push(dash ? { e: 'move', hero: me, from: hero.tile!, to: input.to, dash } : { e: 'move', hero: me, from: hero.tile!, to: input.to });
     if (aimedAt(s, hero.tile!) && !aimedAt(s, input.to)) addRatings(s, GRID_RATINGS.dodge, 'dodge');
     hero.tile = input.to;
     hero.moved = true;
-    s.moving = me;
     rescueAt(s, hero, input.to);
+    spend(s, hero, dash);
+    if (readyHeroes(s).length === 0) endRound(fight, s);
     return s;
   }
-  if (s.moving !== undefined) s.moving = -1;
 
   switch (input.act) {
     case 'strike': {
       const [lo, hi] = hero.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed;
+      const bonus = strikeBonus(fight, s, hero);
       if (input.target && input.target >= 3) {
-        strikeShard(fight, s, hero, input.target - 3, roll(s, lo, hi));
+        strikeShard(fight, s, hero, input.target - 3, roll(s, lo, hi) + bonus);
         break;
       }
       if (input.target) {
-        strikeSquad(fight, s, hero, input.target - 1, panelDamage(s, hero, roll(s, lo, hi)));
+        strikeSquad(fight, s, hero, input.target - 1, panelDamage(s, hero, roll(s, lo, hi) + bonus));
         break;
       }
       const angle = onGrid(s) ? gridAttack(fight, s, hero, 'strike') : 'front';
       if (angle === null) break;
-      const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, hero, roll(s, lo, hi)), angle), angle));
+      const flurry = (hero.struck ?? 0) > 0 && hasSkill(fight, hero, 'flurry') ? JOB_TUNING.flurry : 0;
+      const haymaker = angle === 'front' && onGrid(s) && hasSkill(fight, hero, 'haymaker') ? JOB_TUNING.haymaker : 0;
+      const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, hero, roll(s, lo, hi) + bonus + flurry + haymaker), angle), angle));
+      hero.struck = (hero.struck ?? 0) + 1;
       s.events.push({ e: 'strike', hero: me, dmg });
       rateAction(s, hero, RATINGS.strike);
       if (onGrid(s)) teamUp(s, hero, dmg);
+      if (onGrid(s) && s.monster.hp > 0 && (angle === 'back' || heightOver(fight, s, hero) > 0)) push(fight, s, hero);
+      // R42 Showstopper: a finishing strike gets the flair of a mix.
+      if (s.monster.hp <= 0 && hasSkill(fight, hero, 'showstopper')) blow = 'mix';
       break;
     }
     case 'morph':
@@ -615,7 +673,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       s.meter = Math.min(TUNING.meterMax, s.meter + gain);
       s.events.push({ e: 'play', hero: me, meter: gain, pose: hero.morphed });
       if (hero.morphed && s.recapPoses !== undefined) s.recapPoses += 1;
-      rateAction(s, hero, hero.morphed ? RATINGS.pose : RATINGS.play);
+      rateAction(s, hero, (hero.morphed ? RATINGS.pose : RATINGS.play) + (hasSkill(fight, hero, 'hype') ? JOB_TUNING.hype : 0));
       break;
     }
     case 'throw':
@@ -626,15 +684,38 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       s.events.push({ e: 'guard', hero: me });
       rateAction(s, hero, GRID_RATINGS.guard);
       break;
+    case 'watch':
+      hero.watch = true;
+      s.events.push({ e: 'watch', hero: me });
+      break;
+    case 'shoot':
+      shoot(fight, s, hero, input.dir as Facing);
+      break;
     case 'distract':
       s.monster.distractedBy = me;
       s.events.push({ e: 'distract', hero: me });
       rateAction(s, hero, RATINGS.distract);
+      if (onGrid(s) && !hero.guard && hasSkill(fight, hero, 'taunt')) {
+        hero.guard = true;
+        s.events.push({ e: 'guard', hero: me });
+      }
       break;
     case 'heal': {
       const target = s.heroes.find((h) => colourIndex(h) === input.target)!;
-      const amount = heal(target, TUNING.heal);
-      s.events.push({ e: 'heal', hero: me, target: input.target, amount });
+      let base = TUNING.heal + (jobOf(fight, hero) === 'medic' ? JOB_TUNING.medicHeal : 0);
+      if (hasSkill(fight, hero, 'triage') && target.hp * 4 <= target.maxHp) base *= 2;
+      if (target.down) {
+        // R42 Revive: back on their feet, out of the suit, with the heal's HP.
+        target.down = false;
+        target.morphed = false;
+        target.hp = Math.min(base, target.maxHp);
+        target.acted = true;
+        s.events.push({ e: 'lift', hero: me, target: input.target, amount: target.hp });
+      } else {
+        const amount = heal(target, base);
+        s.events.push({ e: 'heal', hero: me, target: input.target, amount });
+      }
+      if (hasSkill(fight, hero, 'pep-talk')) s.meter = Math.min(TUNING.meterMax, s.meter + JOB_TUNING.pepTalk);
       rateAction(s, hero, RATINGS.heal);
       break;
     }
@@ -655,7 +736,10 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       break;
     }
   }
-  hero.acted = true;
+  if (onGrid(s) && input.act === 'guard' && hasSkill(fight, hero, 'stand-firm')) s.moving = me;
+  else if (onGrid(s)) spend(s, hero, input.act === 'mix' || input.act === 'finale' || input.act === 'watch');
+  else hero.acted = true;
+  if (input.act === 'finale' && s.moving !== undefined) s.moving = -1;
 
   if (s.monster.hp <= 0) {
     win(fight, s, blow);
@@ -664,6 +748,25 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
   if (readyHeroes(s).length === 0) endRound(fight, s);
   return s;
 }
+
+/**
+ * R40.1: a hero on the board spends one action (or the rest of the turn, for a
+ * mix or the finale). A hero with an action left must finish their turn next;
+ * one with none has acted.
+ */
+function spend(s: BattleState, hero: HeroState, all: boolean): void {
+  const spent = all ? GRID.actions : (hero.spent ?? 0) + 1;
+  hero.spent = spent;
+  if (spent >= GRID.actions) {
+    hero.acted = true;
+    s.moving = -1;
+  } else {
+    s.moving = colourIndex(hero);
+  }
+}
+
+/** R40.1: actions a hero has left this round (1 off the board until they act). */
+export const actionsLeft = (hero: HeroState): number => (hero.acted || hero.down ? 0 : GRID.actions - (hero.spent ?? 0));
 
 /** Applies the mix of two heroes' colours. Returns whether it was a rerun. */
 function applyMix(fight: FightDef, s: BattleState, a: HeroState, b: HeroState): boolean {
@@ -769,11 +872,22 @@ function endRound(fight: FightDef, s: BattleState): void {
     if (s.monster.aims) s.monster.aims = [];
   } else if (onGrid(s)) {
     strikeAims(fight, s);
+    // R42 Riposte can end the fight from the monster's own turn.
+    if (s.monster.hp <= 0) {
+      win(fight, s, 'strike');
+      return;
+    }
   } else {
     for (let k = 0; k < fight.monster.attacks && s.heroes.some((h) => !h.down); k++) monsterAttack(fight, s);
   }
+  if (s.cameraHp?.length && s.cameraHp.every((hp) => hp <= 0)) {
+    s.outcome = 'lost';
+    s.events.push({ e: 'lost', why: 'feed-cut' });
+    return;
+  }
   if (s.squads && s.heroes.some((h) => !h.down)) squadsAct(fight, s);
   greyTrapped(s);
+  fieldDressing(fight, s);
   watchComeback(s);
   if (s.heroes.every((h) => h.down)) {
     s.outcome = 'lost';
@@ -798,12 +912,14 @@ function endRound(fight: FightDef, s: BattleState): void {
   for (const h of s.heroes) {
     h.acted = false;
     if (h.moved) h.moved = false;
+    if (h.spent !== undefined) delete h.spent;
+    if (h.struck !== undefined) delete h.struck;
     if (h.guard) h.guard = false;
   }
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
   for (const colour of fight.heroes) {
     if (fight.arrivals?.[colour] !== s.round || s.heroes.some((h) => h.colour === colour)) continue;
-    const arriving = newHero(colour);
+    const arriving = newHero(colour, fight);
     if (s.arriveSuited?.includes(colour)) arriving.morphed = true;
     const worn = s.heroes.map(suitOf);
     if (worn.includes(colourIndex(arriving))) arriving.suit = COLOURS.findIndex((_, c) => !worn.includes(c));
@@ -816,8 +932,14 @@ function endRound(fight: FightDef, s: BattleState): void {
   if (onGrid(s)) {
     const was = s.monster.tile!;
     stalk(fight, s);
+    if (s.monster.hp <= 0) {
+      win(fight, s, 'strike');
+      return;
+    }
     takeAim(fight, s, was);
   }
+  // R40.4: overwatch lasts through the monster's walk, then ends.
+  for (const h of s.heroes) if (h.watch) delete h.watch;
 }
 
 /** Whether any of the monster's shown attacks will hit this tile. */
@@ -831,24 +953,146 @@ export const aimedAt = (s: BattleState, tile: number): boolean => s.monster.aims
 function strikeAims(fight: FightDef, s: BattleState): void {
   const m = s.monster;
   const aims = m.aims ?? [];
+  const shots = m.shots ?? [];
   m.aims = [];
+  delete m.shots;
   const distractor = s.heroes.find((h) => !h.down && colourIndex(h) === m.distractedBy);
   m.distractedBy = -1;
   aims.forEach((aim, k) => {
+    if (shots.includes(k) && !(k === 0 && distractor)) {
+      landShot(fight, s, aim, k);
+      return;
+    }
+    (s.cameras ?? []).forEach((cam, n) => {
+      if (aim.includes(cam) && (s.cameraHp?.[n] ?? 0) > 0) hitCamera(fight, s, n, k);
+    });
+    s.squads?.forEach((q, n) => {
+      if (!squadUp(q) || !aim.includes(q.tile)) return;
+      const dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
+      const bodies: number[] = [];
+      const destroyed: number[] = [];
+      for (const b of q.bodies) {
+        if (b.fate !== 'standing') continue;
+        bodies.push(b.id);
+        b.hp = Math.max(0, b.hp - dmg);
+        if (b.hp === 0) {
+          b.fate = 'destroyed';
+          b.cause = 'monster';
+          destroyed.push(b.id);
+        }
+      }
+      const ratings = loseRatings(s, CAMERA.caughtRatings * destroyed.length);
+      s.events.push({ e: 'caught', squad: n, aim: k, dmg, bodies, destroyed, ratings });
+    });
     const targets = k === 0 && distractor ? [distractor] : s.heroes.filter((h) => !h.down && aim.includes(h.tile!));
     for (const target of targets) {
       let dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
       if (k === 0 && distractor) dmg = halve(dmg);
       if (target.morphed) dmg = halve(dmg);
-      if (target.guard) dmg = halve(dmg);
+      dmg = braced(fight, s, target, dmg);
+      if (inCover(fight, s, target)) {
+        dmg = halve(dmg);
+        s.events.push({ e: 'in-cover', hero: colourIndex(target), aim: k });
+        addRatings(s, COVER.ratings, 'cover');
+      }
       if (m.shield > 0) {
         m.shield -= 1;
         dmg = halve(dmg);
         s.events.push({ e: 'shielded', dmg });
       }
-      hurt(s, target, dmg, k);
+      hurt(fight, s, target, dmg, k);
+      riposte(fight, s, target);
     }
   });
+}
+
+/**
+ * R40.5: a monster's shot lands: it flies out along the aim's tiles and hits the
+ * first thing in its way. A hero takes the blow (halved in a suit, halved again
+ * braced); a squad's front body takes it and is destroyed at 0; a camera is hit
+ * as by an aim (a braced hero next to it still covers it); a shard or a crate
+ * stops it.
+ */
+function landShot(fight: FightDef, s: BattleState, aim: readonly number[], k: number): void {
+  const b = boltPath(fight, s, s.monster.tile!, 0, aim.length, aim);
+  s.events.push({ e: 'bolt', aim: k, at: b.at });
+  const m = s.monster;
+  if (b.what === 'hero') {
+    const target = s.heroes.find((h) => colourIndex(h) === b.k)!;
+    let dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
+    if (target.morphed) dmg = halve(dmg);
+    dmg = braced(fight, s, target, dmg);
+    if (m.shield > 0) {
+      m.shield -= 1;
+      dmg = halve(dmg);
+      s.events.push({ e: 'shielded', dmg });
+    }
+    hurt(fight, s, target, dmg, k);
+    riposte(fight, s, target);
+  } else if (b.what === 'squad') {
+    const q = s.squads![b.k]!;
+    const body = q.bodies.find((x) => x.fate === 'standing')!;
+    const dmg = roll(s, fight.monster.hit[0], fight.monster.hit[1]);
+    body.hp = Math.max(0, body.hp - dmg);
+    const destroyed = body.hp === 0 ? [body.id] : [];
+    if (body.hp === 0) {
+      body.fate = 'destroyed';
+      body.cause = 'monster';
+    }
+    const ratings = loseRatings(s, CAMERA.caughtRatings * destroyed.length);
+    s.events.push({ e: 'caught', squad: b.k, aim: k, dmg, bodies: [body.id], destroyed, ratings });
+  } else if (b.what === 'camera') {
+    hitCamera(fight, s, b.k, k);
+  }
+}
+
+/** R40.2: an aim reaches a live camera: a braced hero next to it takes the blow, or the camera loses meter, ratings and a life. */
+function hitCamera(fight: FightDef, s: BattleState, n: number, k: number): void {
+  const cam = s.cameras![n]!;
+  const guard = s.heroes.find((h) => !h.down && h.guard && distance(h.tile!, cam) === 1);
+  if (guard) {
+    let dmg = halve(roll(s, fight.monster.hit[0], fight.monster.hit[1]));
+    if (guard.morphed) dmg = halve(dmg);
+    if (hasSkill(fight, guard, 'overguard')) dmg = halve(dmg);
+    s.events.push({ e: 'cover', hero: colourIndex(guard), camera: n, aim: k, dmg });
+    hurt(fight, s, guard, dmg, k);
+    return;
+  }
+  const meter = Math.min(s.meter, CAMERA.meter);
+  s.meter -= meter;
+  const ratings = loseRatings(s, CAMERA.ratings);
+  s.cameraHp![n]! -= 1;
+  s.events.push({ e: 'camera-hit', camera: n, aim: k, meter, ratings, left: s.cameraHp![n]! });
+}
+
+/**
+ * R40.2: whether a hero is in cover from the monster: a crate (a higher tile) or
+ * a standing shard on the tile next to them toward the monster, along either
+ * axis the monster lies on. Never the monster's own tile.
+ */
+export function inCover(fight: FightDef, s: BattleState, hero: HeroState, tile = hero.tile!): boolean {
+  if (!onGrid(s)) return false;
+  const h = setOf(fight)!.heights;
+  const m = s.monster.tile!;
+  const dx = Math.sign(tileX(m) - tileX(tile));
+  const dy = Math.sign(tileY(m) - tileY(tile));
+  const sides: number[] = [];
+  if (dx !== 0) sides.push(tileAt(tileX(tile) + dx, tileY(tile)));
+  if (dy !== 0) sides.push(tileAt(tileX(tile), tileY(tile) + dy));
+  return sides.some((c) => c !== m && (h[c]! > h[tile]! || (s.shards ?? []).some((sh) => sh.hp > 0 && sh.tile === c)));
+}
+
+/**
+ * R40.5: the tiles an aim would hurt if it landed now: all of them for a blast;
+ * for a shot, those up to and including the first thing in its way (ignoring
+ * `skip`, the hero weighing a step onto it).
+ */
+export function aimReach(fight: FightDef, s: BattleState, k: number, skip?: HeroState): readonly number[] {
+  const aim = s.monster.aims?.[k] ?? [];
+  if (!s.monster.shots?.includes(k)) return aim;
+  const b = boltPath(fight, s, s.monster.tile!, 0, aim.length, aim, skip);
+  const end = aim.indexOf(b.at);
+  return end < 0 ? aim : aim.slice(0, end + 1);
 }
 
 /** The standing hero nearest the monster (ties to the earlier colour). */
@@ -864,20 +1108,162 @@ function nearestHero(s: BattleState): HeroState | undefined {
 /** The monster walks up to its steps toward the nearest hero and turns to face them. */
 function stalk(fight: FightDef, s: BattleState): void {
   const target = nearestHero(s);
+  if (s.monster.pinned) {
+    // R42 Pin Down: it holds its ground this round, but still turns to its prey.
+    delete s.monster.pinned;
+    if (target) s.monster.facing = facingToward(s.monster.tile!, target.tile!);
+    return;
+  }
   if (!target) return;
   const heights = setOf(fight)!.heights;
   const blocked = new Set(s.heroes.filter((h) => !h.down).map((h) => h.tile!));
   for (const q of s.squads ?? []) if (squadUp(q)) blocked.add(q.tile);
   for (const sh of s.shards ?? []) if (sh.hp > 0) blocked.add(sh.tile);
   for (const t of s.trapped ?? []) if (t.fate === 'waiting') blocked.add(t.tile);
+  for (const c of s.cameras ?? []) blocked.add(c);
   let at = s.monster.tile!;
   for (let k = 0; k < GRID.monsterMove; k++) {
     const next = stepToward(heights, at, target.tile!, blocked);
     if (next < 0) break;
+    s.monster.facing = facingToward(at, next);
     at = next;
+    s.monster.tile = at;
+    overwatch(fight, s);
+    if (s.monster.hp <= 0) return;
   }
   s.monster.tile = at;
   s.monster.facing = facingToward(at, target.tile!);
+}
+
+/**
+ * R40.4: every hero on overwatch who could now strike the monster, or shoot it
+ * down a clear row or column, takes the shot (chance less OVERWATCH.penalty), once a round.
+ */
+function overwatch(fight: FightDef, s: BattleState): void {
+  for (const h of s.heroes) {
+    if (!h.watch || h.down || s.monster.hp <= 0) continue;
+    const at = s.monster.tile!;
+    const close = canStrike(fight, s, h);
+    const dir = facingToward(h.tile!, at);
+    const lined = (tileX(h.tile!) === tileX(at) || tileY(h.tile!) === tileY(at)) && boltPath(fight, s, h.tile!, dir, blasterRange(fight, h)).what === 'monster';
+    if (!close && !lined) continue;
+    h.watch = false;
+    const penalty = hasSkill(fight, h, 'hair-trigger') ? 0 : OVERWATCH.penalty;
+    const chance = (close ? hitChance(fight, s, h, 'strike') : blasterChance(fight, s, h, distance(h.tile!, at))) - penalty;
+    const [r, rng] = nextInt(s.rng, 100);
+    s.rng = rng;
+    if (r >= chance) {
+      s.events.push({ e: 'overwatch', hero: colourIndex(h), at, dmg: 0 });
+      continue;
+    }
+    const [lo, hi] = close ? (h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed) : h.morphed ? BLASTER.morphed : BLASTER.unmorphed;
+    const angle = angleTo(s, h);
+    const extra = close ? strikeBonus(fight, s, h) : shotBonus(fight, h);
+    const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, h, roll(s, lo, hi) + extra), angle), angle));
+    s.events.push({ e: 'overwatch', hero: colourIndex(h), at, dmg });
+    addRatings(s, OVERWATCH.ratings, 'overwatch');
+  }
+}
+
+/** R40.3: what a bolt fired from `from` along `dir` meets first, within `range` tiles: a unit, a crate (a tile higher than the one before), or nothing. */
+export interface BoltHit {
+  /** The tile it stopped on (the last tile in range on 'none'; -1 when it could not leave the tile). */
+  at: number;
+  what: 'monster' | 'hero' | 'squad' | 'shard' | 'camera' | 'crate' | 'none';
+  /** The squad, shard, camera or hero's colour index, where there is one. */
+  k: number;
+  dist: number;
+}
+export function boltPath(fight: FightDef, s: BattleState, from: number, dir: Facing, range: number, path?: readonly number[], skip?: HeroState): BoltHit {
+  const h = setOf(fight)!.heights;
+  let prev = from;
+  let last = -1;
+  const tiles = path ?? Array.from({ length: range }, () => -2);
+  for (let n = 0; n < tiles.length; n++) {
+    const t = path ? tiles[n]! : stepFrom(prev, dir);
+    if (t < 0) break;
+    const dist = n + 1;
+    if (t === s.monster.tile) return { at: t, what: 'monster', k: -1, dist };
+    const hero = s.heroes.find((x) => !x.down && x.tile === t && x.colour !== skip?.colour);
+    if (hero) return { at: t, what: 'hero', k: colourIndex(hero), dist };
+    const q = s.squads?.findIndex((x) => squadUp(x) && x.tile === t) ?? -1;
+    if (q >= 0) return { at: t, what: 'squad', k: q, dist };
+    const sh = s.shards?.findIndex((x) => x.hp > 0 && x.tile === t) ?? -1;
+    if (sh >= 0) return { at: t, what: 'shard', k: sh, dist };
+    const cam = s.cameras?.findIndex((c, i) => c === t && (s.cameraHp?.[i] ?? 0) > 0) ?? -1;
+    if (cam >= 0) return { at: t, what: 'camera', k: cam, dist };
+    if (h[t]! > h[prev]!) return { at: t, what: 'crate', k: -1, dist };
+    prev = t;
+    last = t;
+  }
+  return { at: last, what: 'none', k: -1, dist: 0 };
+}
+
+/** R40.3: a blaster's chance to hit the monster `dist` tiles off: a strike's chance, less BLASTER.fallOff a tile past the second. */
+export function blasterChance(fight: FightDef, s: BattleState, hero: HeroState, dist: number): number {
+  const fall = hasSkill(fight, hero, 'deadeye') ? 0 : Math.max(0, dist - 2) * BLASTER.fallOff;
+  const aim = hasSkill(fight, hero, 'steady-aim') ? JOB_TUNING.steadyAim : 0;
+  return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, hitChance(fight, s, hero, 'strike') - fall + aim));
+}
+
+/** R42: how far a hero's blaster reaches (a Sharpshooter's a tile further). */
+export const blasterRange = (fight: FightDef | undefined, hero: HeroState): number => BLASTER.range + (jobOf(fight, hero) === 'gunner' ? JOB_TUNING.gunnerRange : 0);
+
+/** R42: the nearest a blaster shot may be fired, in tiles (Point Blank: next to you). */
+export const blasterMin = (fight: FightDef | undefined, hero: HeroState): number => (hasSkill(fight, hero, 'point-blank') ? 1 : 2);
+
+/** R40.3: the blaster shots a hero could take: each row or column whose first thing, 2 to BLASTER.range tiles off, is the monster, a squad or a shard. */
+export function shotsFor(fight: FightDef, s: BattleState, hero: HeroState): BattleInput[] {
+  const out: BattleInput[] = [];
+  for (const dir of [0, 1, 2, 3] as const) {
+    const b = boltPath(fight, s, hero.tile!, dir, blasterRange(fight, hero));
+    if (b.dist < blasterMin(fight, hero)) continue;
+    if (b.what === 'monster' || b.what === 'squad' || b.what === 'shard') out.push({ hero: colourIndex(hero), act: 'shoot', dir });
+  }
+  return out;
+}
+
+/** R40.3: fires a hero's blaster. On the monster it rolls to hit and shoves it a tile along the bolt; a squad's front body and a shard always take it. */
+function shoot(fight: FightDef, s: BattleState, hero: HeroState, dir: Facing): void {
+  const me = colourIndex(hero);
+  const b = boltPath(fight, s, hero.tile!, dir, blasterRange(fight, hero));
+  const [lo, hi] = hero.morphed ? BLASTER.morphed : BLASTER.unmorphed;
+  const raw = roll(s, lo, hi) + shotBonus(fight, hero);
+  if (b.what === 'squad') {
+    const q = s.squads![b.k]!;
+    const body = q.bodies.find((x) => x.fate === 'standing')!;
+    const dmg = Math.min(body.hp, panelDamage(s, hero, raw));
+    body.hp -= dmg;
+    body.touched = true;
+    if (body.hp <= 0) body.fate = 'downed';
+    s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'squad', dmg });
+    s.events.push({ e: 'squad-hit', hero: me, squad: b.k, body: body.id, dmg, fate: body.fate });
+    rateAction(s, hero, BLASTER.ratings);
+    if (body.fate === 'downed') addRatings(s, GRID_RATINGS.down, 'action');
+    return;
+  }
+  if (b.what === 'shard') {
+    s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'shard', dmg: Math.min(raw, s.shards![b.k]!.hp) });
+    strikeShard(fight, s, hero, b.k, raw);
+    return;
+  }
+  const chance = blasterChance(fight, s, hero, b.dist);
+  const [r, rng] = nextInt(s.rng, 100);
+  s.rng = rng;
+  if (r >= chance) {
+    s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'monster', dmg: 0 });
+    s.events.push({ e: 'miss', hero: me });
+    return;
+  }
+  const angle = angleTo(s, hero);
+  const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, hero, raw), angle), angle));
+  s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'monster', dmg });
+  rateAction(s, hero, BLASTER.ratings);
+  if (s.monster.hp > 0) push(fight, s, hero, dir);
+  if (s.monster.hp > 0 && hasSkill(fight, hero, 'pin')) {
+    s.monster.pinned = true;
+    s.events.push({ e: 'pinned', hero: me });
+  }
 }
 
 /** The monster marks the tiles its next attacks will hit, one aim per attack, each at a hero picked from the battle's generator. */
@@ -885,9 +1271,26 @@ function takeAim(fight: FightDef, s: BattleState, was = s.monster.tile!): void {
   const from = s.monster.tile!;
   const standing = s.heroes.filter((h) => !h.down);
   const aims: number[][] = [];
+  const camera = cameraTarget(fight, s);
+  const shots: number[] = [];
   for (let k = 0; k < fight.monster.attacks && standing.length > 0; k++) {
-    const t = standing[roll(s, 0, standing.length - 1)]!.tile!;
+    const t = camera >= 0 && k === fight.monster.attacks - 1 ? camera : standing[roll(s, 0, standing.length - 1)]!.tile!;
     const d = facingToward(from, t);
+    if (k >= fight.monster.attacks - (fight.monster.shots ?? 0)) {
+      // R40.5: a shot runs out from the monster down a row or a column with a hero (or, on a camera round, the camera) first in line, in flight order.
+      const lines = ([0, 1, 2, 3] as const).filter((dir) => {
+        const b = boltPath(fight, s, from, dir, 5);
+        return camera >= 0 && t === camera ? b.what === 'camera' : b.what === 'hero';
+      });
+      if (lines.length > 0) {
+        const dir = lines[roll(s, 0, lines.length - 1)]!;
+        const line: number[] = [];
+        for (let at = stepFrom(from, dir); at >= 0; at = stepFrom(at, dir)) line.push(at);
+        shots.push(aims.length);
+        aims.push(line);
+        continue;
+      }
+    }
     let tiles: number[];
     switch (fight.monster.pattern ?? 'single') {
       case 'single':
@@ -911,7 +1314,90 @@ function takeAim(fight: FightDef, s: BattleState, was = s.monster.tile!): void {
     aims.push([...new Set(tiles.filter((x) => x >= 0 && x !== from))].sort((a, b) => a - b));
   }
   s.monster.aims = aims;
+  if (shots.length) s.monster.shots = shots;
+  else delete s.monster.shots;
   s.events.push({ e: 'stalk', from: was, to: from, aims: aims.map((a) => [...a]) });
+}
+
+/**
+ * R40.2: the camera the monster aims its last attack at this round, or -1: the
+ * one nearer to it (the first on a tie), every round when it attacks two or more
+ * times, every other round when it attacks once.
+ */
+function cameraTarget(fight: FightDef, s: BattleState): number {
+  const cams = (s.cameras ?? []).filter((_, k) => (s.cameraHp?.[k] ?? 0) > 0);
+  if (cams.length === 0) return -1;
+  if (fight.monster.attacks < 2 && s.round % 2 === 1) return -1;
+  return cams.reduce((a, c) => (distance(c, s.monster.tile!) < distance(a, s.monster.tile!) ? c : a));
+}
+
+/** R40.2: takes points off the show (never below 0). Returns what it took. */
+function loseRatings(s: BattleState, points: number): number {
+  const lost = Math.min(s.ratings, points);
+  s.ratings -= lost;
+  return lost;
+}
+
+/**
+ * R40.3: a strike that landed from behind or from higher ground shoves the
+ * monster one step away from the striker, and its shown aims slide with it. A
+ * crate too high to climb, the board's edge, a hero, a camera, a squad or a
+ * shard stops it: it stays put and takes the slam (and so does a squad's front
+ * body or a shard it hit).
+ */
+function push(fight: FightDef, s: BattleState, hero: HeroState, dir?: Facing): void {
+  const m = s.monster;
+  const from = m.tile!;
+  const dx = Math.sign(tileX(from) - tileX(hero.tile!));
+  const dy = Math.sign(tileY(from) - tileY(hero.tile!));
+  // Straight away from the striker: along the longer side, rows on a tie (R40.3: a bolt shoves along its own line).
+  const [sx, sy] =
+    dir !== undefined
+      ? ([[0, -1], [1, 0], [0, 1], [-1, 0]] as const)[dir]!
+      : Math.abs(tileY(from) - tileY(hero.tile!)) >= Math.abs(tileX(from) - tileX(hero.tile!))
+        ? [0, dy]
+        : [dx, 0];
+  const x = tileX(from) + sx;
+  const y = tileY(from) + sy;
+  const heights = setOf(fight)!.heights;
+  const me = colourIndex(hero);
+  let slam = 0;
+  if (!onBoard(x, y)) {
+    slam = PUSH.slam;
+  } else {
+    const to = tileAt(x, y);
+    const q = s.squads?.find((sq) => squadUp(sq) && sq.tile === to);
+    const sh = s.shards?.find((h) => h.hp > 0 && h.tile === to);
+    if (q) {
+      const body = q.bodies.find((b) => b.fate === 'standing')!;
+      body.hp = Math.max(0, body.hp - PUSH.slam);
+      body.touched = true;
+      if (body.hp === 0) body.fate = 'downed';
+      slam = PUSH.slam;
+    } else if (sh) {
+      sh.hp = Math.max(0, sh.hp - PUSH.slam);
+      slam = PUSH.slam;
+    } else if (occupied(s).has(to) || heights[to]! - heights[from]! > 1) {
+      slam = PUSH.slam;
+    } else {
+      m.tile = to;
+      if (m.aims) {
+        m.aims = m.aims.map((aim) =>
+          aim
+            .map((t) => [tileX(t) + sx, tileY(t) + sy] as const)
+            .filter(([ax, ay]) => onBoard(ax, ay))
+            .map(([ax, ay]) => tileAt(ax, ay))
+            .filter((t) => t !== to),
+        );
+      }
+      s.events.push({ e: 'push', hero: me, from, to, slam: 0 });
+      addRatings(s, PUSH.ratings, 'push');
+      return;
+    }
+  }
+  if (slam) hitMonster(s, slam);
+  s.events.push({ e: 'push', hero: me, from, to: from, slam });
+  addRatings(s, PUSH.ratings, 'push');
 }
 
 function win(fight: FightDef, s: BattleState, blow: Blow): void {
@@ -939,7 +1425,7 @@ function monsterAttack(fight: FightDef, s: BattleState): void {
     dmg = halve(dmg);
     s.events.push({ e: 'shielded', dmg });
   }
-  hurt(s, target, dmg);
+  hurt(fight, s, target, dmg);
 }
 
 /** Damage from a hero, doubled once by Lilac Lock. Returns what was dealt. */
@@ -959,15 +1445,20 @@ function heal(hero: HeroState, amount: number): number {
   return gained;
 }
 
-function hurt(s: BattleState, hero: HeroState, dmg: number, aim?: number): void {
+function hurt(fight: FightDef, s: BattleState, hero: HeroState, dmg: number, aim?: number): void {
   const c = colourIndex(hero);
   hero.hp -= dmg;
   s.events.push(aim === undefined ? { e: 'monster-hit', target: c, dmg } : { e: 'monster-hit', target: c, dmg, aim });
   if (hero.hp > 0) return;
   if (hero.morphed) {
     hero.morphed = false;
-    hero.hp = TUNING.suitBreakHp;
+    hero.hp = hasSkill(fight, hero, 'iron-suit') ? JOB_TUNING.ironSuitHp : TUNING.suitBreakHp;
     s.events.push({ e: 'suit-break', hero: c });
+  } else if (hasSkill(fight, hero, 'second-wind') && !hero.used?.includes('second-wind')) {
+    // R42 Second Wind: once a fight, still standing on 1 HP.
+    hero.hp = 1;
+    hero.used = [...(hero.used ?? []), 'second-wind'];
+    s.events.push({ e: 'second-wind', hero: c });
   } else {
     hero.hp = 0;
     hero.down = true;
@@ -976,6 +1467,63 @@ function hurt(s: BattleState, hero: HeroState, dmg: number, aim?: number): void 
 }
 
 const halve = (n: number): number => Math.max(1, n >> 1);
+
+/** R42: what a strike adds from the crew's skills: a Brawler's 2, Last Stand, and a standing medic's Rally. */
+export function strikeBonus(fight: FightDef | undefined, s: BattleState, hero: HeroState): number {
+  let n = jobOf(fight, hero) === 'brawler' ? JOB_TUNING.brawlerStrike : 0;
+  if (hasSkill(fight, hero, 'last-stand') && hero.hp * 4 <= hero.maxHp) n += JOB_TUNING.lastStand;
+  if (s.heroes.some((h) => !h.down && hasSkill(fight, h, 'rally'))) n += JOB_TUNING.rally;
+  return n;
+}
+
+/** R42: what a blaster shot adds: Heavy Rounds and Last Stand. */
+export function shotBonus(fight: FightDef | undefined, hero: HeroState): number {
+  let n = hasSkill(fight, hero, 'heavy-rounds') ? JOB_TUNING.heavyRounds : 0;
+  if (hasSkill(fight, hero, 'last-stand') && hero.hp * 4 <= hero.maxHp) n += JOB_TUNING.lastStand;
+  return n;
+}
+
+/** R42: how far a hero's heal reaches on the board (a Stage Medic's a tile further). */
+export const healReach = (fight: FightDef | undefined, hero: HeroState): number => GRID.healReach + (jobOf(fight, hero) === 'medic' ? JOB_TUNING.medicReach : 0);
+
+/** R42 Revive: whether this hero could lift that downed one (nothing standing on them). */
+export function canRevive(fight: FightDef | undefined, s: BattleState, hero: HeroState, target: HeroState): boolean {
+  if (!target.down || !hasSkill(fight, hero, 'revive')) return false;
+  return target.tile === undefined || target.tile !== s.monster.tile;
+}
+
+/**
+ * A blow on a hero, after their brace: half when braced (a quarter with
+ * Overguard), and half when a braced Bodyguard with Shield Wall stands next to them.
+ */
+function braced(fight: FightDef, s: BattleState, hero: HeroState, dmg: number): number {
+  let d = dmg;
+  if (hero.guard) d = halve(d);
+  if (hero.guard && hasSkill(fight, hero, 'overguard')) d = halve(d);
+  const wall = onGrid(s) && s.heroes.some((h) => h !== hero && !h.down && h.guard && hasSkill(fight, h, 'shield-wall') && distance(h.tile!, hero.tile!) === 1);
+  if (wall) d = halve(d);
+  return d;
+}
+
+/** R42 Riposte: a braced hero still standing after the monster's blow hits back. */
+function riposte(fight: FightDef, s: BattleState, hero: HeroState): void {
+  if (hero.down || !hero.guard || s.monster.hp <= 0 || !hasSkill(fight, hero, 'riposte')) return;
+  const dmg = hitMonster(s, JOB_TUNING.riposte);
+  s.events.push({ e: 'riposte', hero: colourIndex(hero), dmg });
+}
+
+/** R42 Field Dressing: at the end of the round each standing medic with it patches up the heroes next to them. */
+function fieldDressing(fight: FightDef, s: BattleState): void {
+  if (!onGrid(s)) return;
+  for (const m of s.heroes) {
+    if (m.down || !hasSkill(fight, m, 'field-dressing')) continue;
+    for (const h of s.heroes) {
+      if (h === m || h.down || distance(h.tile!, m.tile!) !== 1) continue;
+      const amount = heal(h, JOB_TUNING.fieldDressing);
+      if (amount > 0) s.events.push({ e: 'heal', hero: colourIndex(m), target: colourIndex(h), amount });
+    }
+  }
+}
 
 /** An inclusive integer roll from the state's own generator. */
 function roll(s: BattleState, lo: number, hi: number): number {
@@ -992,12 +1540,14 @@ function clone(s: BattleState): BattleState {
     ...(s.reel ? { reel: [...s.reel] } : {}),
     ...(s.freshMixes ? { freshMixes: [...s.freshMixes] } : {}),
     heroes: s.heroes.map((h) => ({ ...h })),
-    monster: { ...s.monster, ...(s.monster.aims ? { aims: s.monster.aims.map((a) => [...a]) } : {}) },
+    monster: { ...s.monster, ...(s.monster.aims ? { aims: s.monster.aims.map((a) => [...a]) } : {}), ...(s.monster.shots ? { shots: [...s.monster.shots] } : {}) },
     ...(s.squads ? { squads: s.squads.map((q) => ({ ...q, bodies: q.bodies.map((b) => ({ ...b })) })) } : {}),
     ...(s.grey ? { grey: [...s.grey] } : {}),
     ...(s.wax ? { wax: [...s.wax] } : {}),
     ...(s.shards ? { shards: s.shards.map((sh) => ({ ...sh })) } : {}),
     ...(s.trapped ? { trapped: s.trapped.map((t) => ({ ...t })) } : {}),
+    ...(s.cameras ? { cameras: [...s.cameras] } : {}),
+    ...(s.cameraHp ? { cameraHp: [...s.cameraHp] } : {}),
     events: s.events.map((e) => ({ ...e })) as BattleEvent[],
   };
 }

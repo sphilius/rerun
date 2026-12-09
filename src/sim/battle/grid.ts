@@ -86,7 +86,15 @@ export interface StageSet {
   heroStart: readonly number[];
   monsterStart: number;
   squadStart: readonly number[];
+  /**
+   * R40.2: the two studio cameras filming the fight live for Evermore. They
+   * stand on these tiles and block them; a shown aim can be on them.
+   */
+  cameras: readonly number[];
 }
+
+/** R40.2: where the camera crew sets up on every set: halfway down each side. */
+const CAMERAS = [tileAt(0, 3), tileAt(5, 3)] as const;
 
 /** Heights from six strings of six digits, far row first. */
 const rows = (...r: string[]): number[] => r.join('').split('').map(Number);
@@ -101,6 +109,7 @@ export const SETS: Record<string, StageSet> = {
     heroStart: [tileAt(2, 5), tileAt(1, 5), tileAt(3, 5), tileAt(0, 5), tileAt(4, 5)],
     monsterStart: tileAt(2, 1),
     squadStart: [tileAt(0, 1), tileAt(5, 1)],
+    cameras: CAMERAS,
   },
   /** A street on the backlot: parked crates down the middle, a fire-escape scaffold on the east side. */
   backlot: {
@@ -110,6 +119,7 @@ export const SETS: Record<string, StageSet> = {
     heroStart: [tileAt(2, 5), tileAt(1, 5), tileAt(3, 5), tileAt(0, 5), tileAt(4, 5)],
     monsterStart: tileAt(2, 0),
     squadStart: [tileAt(0, 1), tileAt(4, 1)],
+    cameras: CAMERAS,
   },
   /** Evermore's lobby: a reception desk in the middle and a mezzanine along the far wall. */
   lobby: {
@@ -119,6 +129,7 @@ export const SETS: Record<string, StageSet> = {
     heroStart: [tileAt(2, 5), tileAt(1, 5), tileAt(3, 5), tileAt(0, 5), tileAt(4, 5)],
     monsterStart: tileAt(3, 1),
     squadStart: [tileAt(0, 2), tileAt(5, 2)],
+    cameras: CAMERAS,
   },
   /** A child's birthday party in a back garden: a bouncy castle (height 1) and a garden wall. */
   garden: {
@@ -128,6 +139,7 @@ export const SETS: Record<string, StageSet> = {
     heroStart: [tileAt(2, 5), tileAt(1, 5), tileAt(3, 5), tileAt(0, 5), tileAt(4, 5)],
     monsterStart: tileAt(3, 1),
     squadStart: [tileAt(4, 2), tileAt(1, 3)],
+    cameras: CAMERAS,
   },
 };
 

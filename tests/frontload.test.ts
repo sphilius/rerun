@@ -33,16 +33,21 @@ describe('R15.2 cold open', () => {
       seen.push(s.battle!.events.map((e) => e.e));
       ratings.push(s.battle!.ratings);
     }
+    // R40: two strikes, a pose, a guard that covers the camera, then the mix.
     expect(seen[0]).toContain('strike');
     expect(seen[0]).not.toContain('miss');
-    expect(seen[1]).toContain('play');
-    expect(seen[2]).toContain('mix');
-    expect(seen[2]).not.toContain('miss');
+    expect(seen[1]).toContain('strike');
+    expect(seen[1]).not.toContain('miss');
+    expect(seen[2]).toContain('play');
+    expect(seen[3]).toContain('cover');
+    expect(seen[3]).not.toContain('camera-hit');
+    expect(seen[4]).toContain('mix');
+    expect(seen[4]).not.toContain('miss');
     expect(s.battle!.mixesUsed).toEqual(['violet']);
     expect(ratings[1]!).toBeGreaterThan(ratings[0]!);
-    expect(ratings[2]!).toBeGreaterThan(ratings[1]!);
     expect(ratings[3]!).toBeGreaterThan(ratings[2]!);
-    expect(coldOpenOver(s, 3)).toBe(true);
+    expect(ratings[5]!).toBeGreaterThan(ratings[4]!);
+    expect(coldOpenOver(s, 5)).toBe(true);
   });
 
   it('coaches a button that is on the menu at every guided step', () => {
@@ -55,18 +60,23 @@ describe('R15.2 cold open', () => {
       expect(pool.some((l) => c.match.test(l))).toBe(true);
       return c.text;
     };
-    expect(lit(0, null)).toMatch(/Strike/);
+    expect(lit(0, null)).toMatch(/two actions/);
     s = rules.step(s, COLD_OPEN_PATH[0]!);
-    expect(lit(1, null)).toMatch(/Pose/);
+    expect(lit(0, null)).toMatch(/Strike again/);
     s = rules.step(s, COLD_OPEN_PATH[1]!);
+    expect(lit(1, null)).toMatch(/Pose/);
+    s = rules.step(s, COLD_OPEN_PATH[2]!);
+    expect(lit(1, null)).toMatch(/Hold\.\.\., then Guard/);
+    expect(lit(1, 'Hold...')).toMatch(/Guard/);
+    s = rules.step(s, COLD_OPEN_PATH[3]!);
     expect(lit(0, null)).toMatch(/Mix/);
     expect(lit(0, 'Mix...')).toMatch(/Violet Lance/);
-    s = rules.step(s, COLD_OPEN_PATH[2]!);
+    s = rules.step(s, COLD_OPEN_PATH[4]!);
     expect(coachFor(s.battle!, null)).toBeNull();
   });
 
   it('ends after a few turns even off the guided path', () => {
-    expect(coldOpenOver(coldOpenStart(), 4)).toBe(true);
+    expect(coldOpenOver(coldOpenStart(), 6)).toBe(true);
     expect(coldOpenOver(coldOpenStart(), 0)).toBe(false);
   });
 });

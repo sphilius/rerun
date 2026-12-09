@@ -2,6 +2,7 @@ import { withAudience, audienceOfRulesId } from './audience';
 import { EPISODES } from './episodes';
 import { sightingById } from './sightings';
 import { reelOfRulesId, takesReel, withReel } from './reel';
+import { crewOfRulesId, withCrew } from './crew';
 import { episodeRulesId } from './rules';
 import type { EpisodeDef } from './types';
 
@@ -13,7 +14,7 @@ import type { EpisodeDef } from './types';
  * reel it does not take), so a code never replays against the wrong monster.
  */
 export function episodeFromRulesId(rulesId: string): EpisodeDef | null {
-  const m = /^ep-([a-z0-9-]+?)(?:-a[0-9])?(?:-r[a-j]*)?$/.exec(rulesId);
+  const m = /^ep-([a-z0-9-]+?)(?:-a[0-9])?(?:-r[a-j]*)?(?:-c[0-9a-q]{10})?$/.exec(rulesId);
   if (!m) return null;
   const base = EPISODES[m[1]!] ?? sightingById(m[1]!)?.ep;
   if (!base) return null;
@@ -23,5 +24,8 @@ export function episodeFromRulesId(rulesId: string): EpisodeDef | null {
     if (!takesReel(base)) return null;
     ep = withReel(ep, reel);
   }
+  const crew = crewOfRulesId(rulesId);
+  if (crew === null) return null;
+  if (crew) ep = withCrew(ep, crew);
   return episodeRulesId(ep) === rulesId ? ep : null;
 }

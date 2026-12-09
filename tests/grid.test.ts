@@ -17,6 +17,7 @@ import {
   facingToward,
   legalInputs,
   movesFor,
+  walksFor,
   neighbours,
   reachable,
   stepToward,
@@ -119,23 +120,28 @@ describe('grid fights', () => {
     const s: BattleState = { ...start, heroes: start.heroes.map((h, i) => (i === 0 ? { ...h, tile: tileAt(2, 3) } : h)) };
     const red = s.heroes[0]!;
     expect(legalInputs(s, gridDuo).some((i) => i.hero === 0 && i.act === 'strike')).toBe(false);
-    const goal = movesFor(gridDuo, s, red).find((t) => distance(t, s.monster.tile!) === 1);
+    const goal = walksFor(gridDuo, s, red).walk.find((t) => distance(t, s.monster.tile!) === 1);
     expect(goal).toBeDefined();
     const moved = rules.step(s, { hero: 0, act: 'move', to: goal! });
     expect(moved.heroes[0]!.tile).toBe(goal);
     expect(legalInputs(moved, gridDuo).some((i) => i.hero === 0 && i.act === 'strike')).toBe(true);
   });
 
-  it('makes the hero who moved act next, and only once a round', () => {
+  it('gives each hero two actions a round (R40.1): a hero who started finishes their turn, and may walk twice', () => {
     const s = rules.init(1);
-    const to = movesFor(gridDuo, s, s.heroes[0]!)[0]!;
+    const to = walksFor(gridDuo, s, s.heroes[0]!).walk[0]!;
     const moved = rules.step(s, { hero: 0, act: 'move', to });
     const legal = legalInputs(moved, gridDuo);
-    expect(legal.every((i) => i.hero === 0 && i.act !== 'move')).toBe(true);
+    expect(legal.every((i) => i.hero === 0)).toBe(true);
+    expect(legal.some((i) => i.act === 'move')).toBe(true);
     expect(() => rules.step(moved, { hero: 1, act: 'play' })).toThrow(IllegalInput);
     const acted = rules.step(moved, { hero: 0, act: 'play' });
+    expect(acted.heroes[0]!.acted).toBe(true);
     expect(legalInputs(acted, gridDuo).some((i) => i.hero === 0)).toBe(false);
     expect(legalInputs(acted, gridDuo).some((i) => i.hero === 1 && i.act === 'move')).toBe(true);
+    const twice = rules.step(rules.step(s, { hero: 0, act: 'play' }), { hero: 0, act: 'play' });
+    expect(twice.heroes[0]!.acted).toBe(true);
+    expect(twice.round).toBe(s.round);
   });
 
   it('never moves a hero onto another unit, and walks further in a suit', () => {
@@ -143,8 +149,8 @@ describe('grid fights', () => {
     const taken = new Set([...s.heroes.map((h) => h.tile!), s.monster.tile!]);
     for (const i of legalInputs(s, gridDuo)) if (i.act === 'move') expect(taken.has(i.to)).toBe(false);
     const unsuited = movesFor(gridDuo, s, s.heroes[0]!).length;
-    const suited = rules.step(s, { hero: 0, act: 'morph' });
-    const again = rules.step(suited, { hero: 1, act: 'play' });
+    const suited = rules.step(rules.step(s, { hero: 0, act: 'morph' }), { hero: 0, act: 'play' });
+    const again = rules.step(rules.step(suited, { hero: 1, act: 'play' }), { hero: 1, act: 'play' });
     expect(again.round).toBeGreaterThan(s.round);
     expect(movesFor(gridDuo, again, again.heroes[0]!).length).toBeGreaterThan(unsuited);
   });
@@ -152,7 +158,7 @@ describe('grid fights', () => {
   it('only patches up an ally within reach', () => {
     const s = rules.init(1);
     const hurt: BattleState = { ...s, heroes: s.heroes.map((h) => ({ ...h, hp: 10 })) };
-    const far = movesFor(gridDuo, hurt, hurt.heroes[1]!).reduce((a, t) => (distance(t, hurt.heroes[0]!.tile!) > distance(a, hurt.heroes[0]!.tile!) ? t : a));
+    const far = walksFor(gridDuo, hurt, hurt.heroes[1]!).walk.reduce((a, t) => (distance(t, hurt.heroes[0]!.tile!) > distance(a, hurt.heroes[0]!.tile!) ? t : a));
     const apart = rules.step(hurt, { hero: 1, act: 'move', to: far });
     const heals = legalInputs(apart, gridDuo).filter((i) => i.act === 'heal');
     expect(distance(apart.heroes[0]!.tile!, apart.heroes[1]!.tile!)).toBeGreaterThan(2);
@@ -266,7 +272,7 @@ describe('shown targets', () => {
     s.events.filter((e) => e.e === 'monster-hit' && e.target === hero).reduce((n, e) => n + (e as { dmg: number }).dmg, 0);
   /** Ends the round with both heroes doing `act` where they stand. */
   const endRound = (s: BattleState, act: 'play' | 'guard' = 'play'): BattleState =>
-    rules.step(rules.step(s, { hero: 0, act }), { hero: 1, act });
+    rules.step(rules.step(rules.step(rules.step(s, { hero: 0, act }), { hero: 0, act: 'play' }), { hero: 1, act }), { hero: 1, act: 'play' });
 
   it('marks one aim per attack before the round starts, each over a hero', () => {
     const s = rules.init(5);
@@ -301,11 +307,11 @@ describe('shown targets', () => {
       const s = rules.init(seed);
       const red = s.heroes[0]!;
       if (!s.monster.aims!.some((a) => a.includes(red.tile!))) continue;
-      const safe = movesFor(gridDuo, s, red).find((t) => !s.monster.aims!.some((a) => a.includes(t)));
+      const safe = walksFor(gridDuo, s, red).walk.find((t) => !s.monster.aims!.some((a) => a.includes(t)));
       if (safe === undefined) continue;
       const moved = rules.step(s, { hero: 0, act: 'move', to: safe });
       expect(moved.events.some((e) => e.e === 'ratings')).toBe(false);
-      const after = rules.step(rules.step(moved, { hero: 0, act: 'play' }), { hero: 1, act: 'play' });
+      const after = [{ hero: 0, act: 'play' }, { hero: 1, act: 'play' }, { hero: 1, act: 'play' }].reduce((st, i) => rules.step(st, i as BattleInput), moved);
       if (!s.monster.aims!.some((a) => a.includes(safe)) && after.monster.distractedBy === -1) expect(dmgTo(after, 0)).toBe(0);
       checked += 1;
     }
@@ -325,7 +331,7 @@ describe('shown targets', () => {
   it('sends the first aim at a hero who drew its eye, wherever they stand', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const s = rules.init(seed);
-      const after = rules.step(rules.step(s, { hero: 1, act: 'distract' }), { hero: 0, act: 'play' });
+      const after = [{ hero: 1, act: 'distract' }, { hero: 1, act: 'play' }, { hero: 0, act: 'play' }, { hero: 0, act: 'play' }].reduce((st, i) => rules.step(st, i as BattleInput), s);
       expect(dmgTo(after, 1)).toBeGreaterThan(0);
       if (!s.monster.aims!.slice(1).some((a) => a.includes(s.heroes[0]!.tile!))) expect(dmgTo(after, 0)).toBe(0);
     }
@@ -454,9 +460,11 @@ describe('Greyling squads', () => {
   it('downs a body at 0 HP, beats the squad when all three are down, and only then lets a strike finish one', () => {
     let s = besideSquad(1, (t) => t + 6);
     s = { ...s, squads: s.squads!.map((q, k) => (k === 0 ? { ...q, bodies: q.bodies.map((b) => ({ ...b, hp: 1 })) } : q)) };
-    const play = (st: BattleState) => (st.heroes[1]!.acted || st.heroes[1]!.down ? st : r.step(st, { hero: 1, act: 'play' }));
+    const play = (st: BattleState): BattleState => (st.heroes[1]!.acted || st.heroes[1]!.down ? st : play(r.step(st, { hero: 1, act: 'play' })));
     for (let k = 0; k < 3; k++) {
       s = r.step(s, { hero: 0, act: 'strike', target: 1 });
+      if (!s.heroes[0]!.acted && sq(s, 0).bodies.some((b) => b.fate === 'standing')) s = r.step(s, { hero: 0, act: 'play' });
+      else if (!s.heroes[0]!.acted) s = r.step(s, { hero: 0, act: 'guard' });
       s = play(s);
     }
     expect(sq(s, 0).bodies.every((b) => b.fate === 'downed')).toBe(true);
@@ -470,7 +478,7 @@ describe('Greyling squads', () => {
 
   it('hits a hero next to it once per body standing, and walks toward the far ones, draining the floor', () => {
     const s = besideSquad(3, (t) => t + 6, false);
-    const after = r.step(r.step(s, { hero: 0, act: 'play' }), { hero: 1, act: 'play' });
+    const after = [0, 0, 1, 1].reduce((st, hero) => r.step(st, { hero, act: 'play' }), s);
     const attack = after.events.find((e) => e.e === 'squad-attack' && e.squad === 0) as { dmg: number; target: number };
     expect(attack.target).toBe(0);
     expect(attack.dmg).toBeGreaterThanOrEqual(3);

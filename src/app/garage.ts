@@ -120,15 +120,39 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
       text('rr-g-titan', built.titan.name),
       text('rr-g-stats', `${t.hp} HP · punch ${t.punch[0]} to ${t.punch[1]} · finisher ${built.finisherDmg} from ${built.finisherBelowPct} % HP`),
     );
+    // R42: the crew's jobs and skills are picked in the Garage too.
+    const crew = document.createElement('button');
+    crew.className = 'rr-g-go rr-g-crew';
+    crew.textContent = 'Crew jobs and skills (J)';
+    crew.onclick = () => void crewRoom();
     const go = document.createElement('button');
     go.className = 'rr-e-main rr-g-go';
     go.textContent = after ? 'Done for the week (Enter)' : 'Launch the Colossus (Enter)';
     go.onclick = () => finish();
-    card.appendChild(go);
+    card.append(crew, go);
     go.focus();
   };
 
+  let inCrew = false;
+  const crewRoom = async () => {
+    if (inCrew) return;
+    inCrew = true;
+    window.removeEventListener('keydown', onKey);
+    card.style.display = 'none';
+    try {
+      const { openCrew } = await import('./crewRoom');
+      await openCrew(root, session);
+    } finally {
+      inCrew = false;
+      card.style.display = '';
+      save = loadSave();
+      window.addEventListener('keydown', onKey);
+      draw();
+    }
+  };
+
   let finish: () => void = () => undefined;
+  let onKey: (e: KeyboardEvent) => void = () => undefined;
   return new Promise((resolve, reject) => {
     const cleanup = () => {
       window.removeEventListener('keydown', onKey);
@@ -145,8 +169,9 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
       cleanup();
       resolve(form === undefined ? { titan: 'fit', loadout: fitted } : { titan: 'fit', loadout: fitted, form });
     };
-    const onKey = (e: KeyboardEvent) => {
+    onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return session?.pause();
+      if (e.key.toLowerCase() === 'j') return void crewRoom();
       if (e.key === 'Enter' && document.activeElement?.classList.contains('rr-g-part') !== true) {
         e.preventDefault();
         return finish();

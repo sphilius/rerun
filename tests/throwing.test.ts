@@ -34,10 +34,13 @@ describe('throwing (R9.3)', () => {
     const after = rules.step(s, { hero: 0, act: 'throw', who: 1, to });
     expect(after.heroes[1]!.tile).toBe(to);
     expect(after.heroes[1]!.acted).toBe(false);
-    expect(after.heroes[0]!.acted).toBe(true);
+    // R40.1: a throw is one of the thrower's two actions.
+    expect(after.heroes[0]!.spent).toBe(1);
     expect(after.events).toContainEqual({ e: 'throw', hero: 0, who: 1, from: tileAt(2, 5), to, dmg: 0 });
     expect(after.events).toContainEqual({ e: 'ratings', points: THROW.allyRatings, why: 'throw' });
-    expect(legalInputs(after, fight).some((i) => i.hero === 1)).toBe(true);
+    const done = rules.step(after, { hero: 0, act: 'play' });
+    expect(done.heroes[0]!.acted).toBe(true);
+    expect(legalInputs(done, fight).some((i) => i.hero === 1)).toBe(true);
   });
 
   it('hurls a squad, whose standing bodies take the fall', () => {
