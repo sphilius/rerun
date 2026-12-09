@@ -2,7 +2,7 @@ import { audio } from './audio';
 import { loadSave, type SaveData } from '../save/save';
 import { SHOW, SIGHTING_SCRIPTS } from '../story';
 import { cityModel, fogged, pinByKey, routeBetween, weekOf, ROADS, TRAM, type CityModel, type DistrictView, type SightingPin } from './view/cityMap';
-import { DISTRICTS, type DistrictId } from '../sim/episode';
+import { DISTRICTS, SIGHTING_ROUNDS, type DistrictId } from '../sim/episode';
 import { AUTO_BOT } from './autodrive';
 import { RENEWAL_SLIP } from './view/renewal';
 
@@ -187,14 +187,17 @@ function sidePanel(model: CityModel, p: SightingPin | null, choose: (c: MapChoic
   const out = [text('cm-s-head', script?.title ?? district.def.name), text('cm-s-blurb', district.def.blurb), text('cm-s-line', line)];
   const kind = p.def.kind;
   out.push(text('cm-s-kind', kind === 'investigation' ? 'Investigation' : kind === 'rescue' ? 'Rescue' : 'Sighting'));
+  // R49.3: each Greyling is its own unit now; the count and the rounds come from the fight.
+  const fight = p.def.ep.phases[0]?.kind === 'battle' ? p.def.ep.phases[0].fight : undefined;
+  const foes = `${fight?.squads?.length ?? 0} Greylings, ${fight?.maxRounds ?? SIGHTING_ROUNDS} rounds`;
   out.push(
     text(
       'cm-s-meta',
       kind === 'investigation'
-        ? 'Look round first: three clues and a witness. Work out where they hide and the crew catches them with their backs turned. Then two squads, five rounds.'
+        ? `Look round first: three clues and a witness. Work out where they hide and the crew catches them with their backs turned. Then ${foes}.`
         : kind === 'rescue'
-          ? 'Three people trapped on the floor. Step onto each one to bring them out (+8 ratings) before a squad gets next to them. Two squads, five rounds.'
-          : 'Two squads of Greylings, no monster, five rounds.',
+          ? `Three people trapped on the floor. Step onto each one to bring them out (+8 ratings) before a Greyling gets next to them. ${foes}.`
+          : `${foes}, no monster.`,
     ),
   );
   out.push(text('cm-s-meta', 'Its ratings go to the Garage, not the season score.'));
