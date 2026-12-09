@@ -327,6 +327,28 @@ const TITLE_AT: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.2), [0, 18.
 const TITLE_LOOK: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.1), [0, 18.0, -12]);
 const WARM: Light = { pos: [1.5, 3, 2.5], colour: 0xffd9a8, intensity: 30 };
 
+/** R53: an episode card: some heroes (by colour index) suited, turned by `turns` from the lens and caught mid-blow, the monster at rest turned `mf`, the set's pieces cleared, seen side on with the heroes at the left and the monster at the right, the pair framed in the right 60 % (the home banner writes over the left) and lit plain and dark so any menu palette sits on it. */
+const card = (fight: FightDef, keep: readonly number[], at: Record<number, number>, monster: number, turns: Record<number, number>, mf: number, o: { d?: number; k?: number; big?: number; fov?: number; h?: number } = {}): Shot => {
+  const crew = keep.map((c) => `hero:${c}`).join('+');
+  return {
+    ep: castEp({ ...fight, squads: undefined }, keep),
+    seed: 2,
+    setup: placeBare(at, true, monster),
+    face: turns,
+    faceLens: true,
+    monsterFace: mf,
+    monsterRest: true,
+    clear: ALL_TILES,
+    scale: [1.15, o.big ?? 1.1],
+    acts: [{ t: 0, move: 'attack', seconds: 1.6 }],
+    lights: [
+      { pos: [-2, 4, 4], colour: 0xf4f1ea, intensity: 30 },
+      { pos: [3, 3, -4], colour: 0xb8c6d8, intensity: 22 },
+    ],
+    cam: [{ t: 0, pos: side(crew, 'monster', o.d ?? 5.2, 0.85, 1, 0.5), look: aimHome(crew, o.h ?? 1.6, 'monster', o.k ?? 0.05), fov: o.fov ?? 42 }],
+  };
+};
+
 const SHOTS: Record<string, Shot> = {
   /** The itch cover and banner: all five suited, facing us over Solvent's shoulder. */
   cover: {
@@ -384,6 +406,10 @@ const SHOTS: Record<string, Shot> = {
     props: COVER_PROPS,
     cam: [{ t: 0, pos: COVER_EYE, look: [0.265, 1.3, 3.75], fov: 76 }],
   },
+  /** R53: the Pilot's episode card from the game's own models: Marco and Ingrid suited on the backlot, squaring up to Solvent. */
+  'card-pilot': card(FIGHTS.pilot!, [0, 1], { 0: 13, 1: 7 }, 9, { 0: 0.6, 1: 0.5 }, 0.7, { d: 6.2, k: 0.05, big: 1.15, fov: 50, h: 2.1 }),
+  /** R53: Previously On's card: Ingrid and Dolly square up to the Gargolem in the garden. */
+  'card-previously-on': card(FIGHTS.recap!, [1, 2], { 1: 13, 2: 7 }, 9, { 1: 0.6, 2: 0.5 }, 0.7, { big: 1.3, k: 0.12, fov: 46, h: 1.8 }),
   /** R22: all five side by side, each with their own idle, then two rounds of blows, a hit and a pose. */
   moves: {
     ep: battleEp(FIGHTS.full!),

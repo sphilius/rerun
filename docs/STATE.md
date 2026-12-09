@@ -814,3 +814,8 @@ Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped m
 | R50.23 | Ground Knight holds its sword again: the rebuild came from an A-pose picture with empty fists, so the blade is cut from the old model (406 triangles, its own colour map) and added with a plain guard, grip and pommel as two more primitives bound to RightHand alone (`scripts/ground-knight-sword/add-sword.py`); it moves with the hand in every clip. Its tip stands above the head, so the model is in `BODY_SHARE` too (tests/groundKnightSword.test.ts) | Done |
 
 **R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
+## Batch R53: episode card art (branch `r53-episode-art`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R53.1 | Episode cards from the game's own models: `?film=card-pilot` (Marco and Ingrid suited on the backlot, squaring up to Solvent) and `?film=card-previously-on` (Ingrid and Dolly against the Gargolem in the garden), side on, the pair in the right 60 % so the home banner's text sits on the left, lit plain and dark for any R47 palette. Stills in project files second-game/r53 (A-*.png, board-now-vs-A.jpg). Not yet swapped into public/assets/cards: the owner picks a direction first, and the models still change in R45 (monsters) and R50 (suits) | Done |
