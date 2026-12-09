@@ -37,7 +37,7 @@ export function voiceUse(episode: string, line: Line): string | null {
 export function spokenLines(script: EpisodeScript): { use: string; voice: string; line: Line }[] {
   const all: Line[] = [
     ...script.scenes.flatMap((s) => s.lines),
-    ...script.order.flatMap((s) => ('intro' in s ? s.intro : 'prompt' in s ? s.prompt : [])),
+    ...script.order.flatMap((s) => ('intro' in s ? [...s.intro, ...(s.firstDown ?? [])] : 'prompt' in s ? s.prompt : [])),
     ...Object.values(script.arrivals).flatMap((l) => l ?? []),
     ...script.retake,
   ];

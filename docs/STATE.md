@@ -677,3 +677,11 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 | R44.3 | The City map rings a sighting left behind in red with "renewal −4", and its side panel says why and how to win the points back. | Done |
 
 R44 result (2026-12-09): `npm run verify` green (882 tests, release 194 files, 43.81 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R44 now", 2026-12-09 00:38 UTC).
+
+## Batch R50: Greyling reveal and Season v2 (branch `claude/project-thread-wmnsv6`, from `main` at 9b8e21d, started 2026-12-08)
+
+Owner direction 8 Dec: players learn in the Pilot that the Greylings are the 2006 audience; attacking, downing or avoiding them carries later consequences; the crew argues about what the victims know; a bystander is badly hurt early; Season v2 lineup (Marco and Keisha morph first, Keisha already works for Royce, Ingrid, Dolly and Leon get their powers back during Solvent and walk away after; Dolly back in episode 3, Leon and Ingrid in episode 4). Draft: https://claude.ai/artifact/7vgbSeRyfqFqu69CHCYZJZ
+
+| Item | What | Status |
+| --- | --- | --- |
+| R50.1 | Pilot on Season v2: Walt the night guard hurt in beat 2 and every mask turns to Camera 2's tally light; Keisha and Marco morph for the Greylings; a phase's `firstDown` lines play once, the first time a Greyling goes down (Sal, the 2006 warm-up man, and Marco saying the down-versus-finish rule); Leon serves Royce papers; Ingrid, Dolly and Leon arrive during Solvent (their run-in lines are written; the fight still brings in only Ingrid until the fight lineups change); five mechs in the combine text; a five-way debate on what the Greylings know, and three walk away; Royce's "The audience loves a finish". R15 budget held (8 lines before the first fight). Pilot guest voice is now `walt` (new takes pending) | Done, verify green (890 tests), not pushed |

@@ -26,7 +26,8 @@ export interface Scene {
 /** One step of an episode's running order: a scene, or a playable phase by its index in the episode. */
 export type Step =
   | { scene: string }
-  | { phase: number; beat: number; chapter?: string; intro: readonly Line[] }
+  /** `firstDown` (R50): said once, the first time a Greyling goes down in this phase. */
+  | { phase: number; beat: number; chapter?: string; intro: readonly Line[]; firstDown?: readonly Line[] }
   /** R6: the finale's choice (beat 9), after the last phase: one input, end the broadcast or record ratings. */
   | { choice: true; beat: number; chapter?: string; prompt: readonly Line[] };
 
