@@ -677,3 +677,15 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 | R44.3 | The City map rings a sighting left behind in red with "renewal −4", and its side panel says why and how to win the points back. | Done |
 
 R44 result (2026-12-09): `npm run verify` green (882 tests, release 194 files, 43.81 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R44 now", 2026-12-09 00:38 UTC).
+
+## Batch R46: crew board (branch `claude/project-thread-9ngcod`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+Owner, 9 Dec (items 6 and 21): the Crew job and skill screen should work like XCOM's upgrade, loadout and ability-pick screens; it stays shut until after the first episode, every Ranger keeps the same standard kit until a job is picked for them, and jobs and upgrades are introduced with a mini tutorial like XCOM's.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R46.1 | Save rules: the crew board opens once the Pilot is won (`crewUnlocked`); a skill kept at a rank is final (`PICKS_FINAL`, one switch while the owner decides item 7); jobs still switch freely between episodes and each job keeps its own picks; `CrewSave.toured` notes the walkthrough as seen | Done |
+| R46.2 | The crew board (`src/app/crewRoom.ts`, model `src/app/view/crew.ts`), XCOM's armory: roster on the left with show-business rank chevrons (Rookie, Stand-in, Co-star, Headliner) and Promote/Job flags, Rangers not yet on the crew as nameless locked slots; the chosen Ranger in the middle with a suit portrait drawn from the game's models, points bar and trait; Promote (ability tree, choose then Confirm), Job (four job cards) and Kit (job, three skill slots and the standard kit) pages. Colours are the shared menu tokens (`var(--ui-*)`) with fallbacks. Home's Crew button reads "Crew (after the Pilot)" until then and opens a card that explains; the Garage hides its Crew button until then | Done |
+| R46.3 | First-time walkthrough: Royce, in the Rangers' earpieces, takes the first Ranger through the board, their banked points, picking a job (waits for it), the promotion those points give (waits for a confirmed skill) and the kit, then names who else is waiting. Skip at any step; leaving part way counts as seen | Done |
+
+**R46 result (2026-12-09):** verify green, 891 tests, 44.04 MB. Not pushed; waiting on the owner's go-ahead and the XCOM video study (Gemini) to refine the layout.
