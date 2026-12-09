@@ -3,7 +3,9 @@
 // OpenGame reviews entries offline and requires something on screen within 30 s.
 import { DEV_TOOLS } from './app/devtools';
 import { startApp } from './app/shell';
+import { applyPalette } from './app/palette';
 
+applyPalette();
 const root = document.getElementById('app');
 if (!root) throw new Error('RERUN: #app element missing');
 
