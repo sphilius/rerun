@@ -15,6 +15,7 @@ import { dialEffect } from './view/dial';
 import { battleTip, giantTip, type Tip, type TipId } from './view/rehearsal';
 import { reducedMotion } from './stage/juice';
 import { dangerOf } from './view/danger';
+import { episodeProgress, gaugeReading, parFor, GAUGE_BANDS } from './view/gauge';
 import {
   HERO_KEYS,
   battleCues,
@@ -91,6 +92,7 @@ export class PhaseScreen {
   coach: ((b: BattleState, picking: string | null) => { text: string; match: RegExp } | null) | null = null;
   /** R15.3: the ratings on screen, so a rise shows as a "+N" pop; -1 when a phase has just been entered. */
   private ratingsShown = -1;
+  private bandShown = -1;
   private readonly baseSpeed = loadSave().settings.speed;
   private shown = -1;
   private shownAttempt = -1;
@@ -218,6 +220,7 @@ export class PhaseScreen {
     this.shownAttempt = state.attempt;
     this.log.innerHTML = '';
     this.ratingsShown = -1;
+    this.bandShown = -1;
     const phase = phaseOf(this.ep, state);
     if (phase.kind === 'giant') this.stage.setGiant(giantDefFor(phase.giant, state.giant!), state.giant!);
     else this.stage.setBattle(phase.fight, state.battle!);
@@ -626,7 +629,7 @@ export class PhaseScreen {
     if (phase.kind === 'giant' && state.giant) {
       const g = state.giant;
       const def = giantDefFor(phase.giant, g);
-      rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + g.ratings)));
+      rate.append(this.gauge(banked + g.ratings, state.phase, g.monster.hp, g.monster.maxHp));
       this.popRatings(rate, g.ratings, banked);
       this.el.classList.toggle('rr-danger', g.outcome === 'ongoing' && dangerOf([{ hp: g.titan.hp, maxHp: g.titan.maxHp }]));
       this.foe.append(chyron(def.monster.name, g.monster.hp, g.monster.maxHp, g.round, def.maxRounds));
@@ -644,7 +647,7 @@ export class PhaseScreen {
     }
     const b = state.battle!;
     const fight = (phase as { fight: FightDef }).fight;
-    rate.append(span('rr-label', 'Ratings'), span('rr-big', String(banked + b.ratings)), meter('Morph', b.meter, 100, 'rr-m-morph'));
+    rate.append(this.gauge(banked + b.ratings, state.phase, b.monster.hp, b.monster.maxHp), meter('Morph', b.meter, 100, 'rr-m-morph'));
     this.popRatings(rate, b.ratings, banked);
     this.el.classList.toggle('rr-danger', b.outcome === 'ongoing' && dangerOf(b.heroes.filter((h) => h.tile !== undefined || !onGrid(b)).filter((h) => !h.down && h.maxHp > 0)));
     this.foe.append(chyron(fight.monster.name, b.monster.hp, b.monster.maxHp, b.round, fight.maxRounds));
@@ -731,27 +734,30 @@ export class PhaseScreen {
     });
   }
 
-  /** R15.3: a rise in the ratings since the last draw shows as a "+N" that pops and fades by the number. */
-  private popRatings(rate: HTMLElement, now: number, banked = 0): void {
+  /** R47: the ratings gauge: a needle against par so far, in four bands; the number waits for the end card. */
+  private gauge(earned: number, phase: number, hp: number, maxHp: number): HTMLElement {
+    const r = gaugeReading(earned, parFor(this.ep.id), episodeProgress(phase, this.ep.phases.length, hp, maxHp));
+    const box = div(`rr-gauge band-${r.band}`);
+    box.dataset.ratings = String(earned);
+    box.dataset.band = String(r.band);
+    box.title = `Tonight so far: ${r.name}. The needle reads your ratings against what a hit episode would have by now. Style, poses and colour mixes push it right; a slow round lets it sag. The number comes on the end card.`;
+    box.innerHTML = gaugeSvg(r.at);
+    box.append(span('rr-label', 'Ratings'), span('rr-band', r.name));
+    return box;
+  }
+
+  private popRatings(rate: HTMLElement, now: number, _banked = 0): void {
     const before = this.ratingsShown;
     this.ratingsShown = now;
+    const band = Number(rate.querySelector<HTMLElement>('.rr-gauge')?.dataset.band ?? -1);
+    const was = this.bandShown;
+    this.bandShown = band;
     if (before < 0 || now <= before) return;
     rate.classList.add('up');
-    // R21: the number counts up to its new total rather than jumping.
-    const big = rate.querySelector<HTMLElement>('.rr-big');
-    if (big && !this.stage.reduced) {
-      const t0 = performance.now();
-      const ms = Math.min(900, 250 + (now - before) * 12);
-      const step = (t: number) => {
-        const k = Math.min(1, (t - t0) / ms);
-        big.textContent = String(banked + Math.round(before + (now - before) * (1 - (1 - k) ** 3)));
-        if (k < 1 && big.isConnected) requestAnimationFrame(step);
-      };
-      big.textContent = String(banked + before);
-      requestAnimationFrame(step);
-    }
-    // The pop lives outside the top bar, which is drawn again on every pick.
-    this.pop.textContent = `+${now - before} ratings`;
+    // R47: no number; the needle swings, and a word pops only when it crosses into a new band.
+    if (was < 0 || band === was) return;
+    this.pop.textContent = band > was ? `${GAUGE_BANDS[band]} ▲` : `${GAUGE_BANDS[band]} ▼`;
+    this.pop.classList.toggle('down', band < was);
     this.pop.classList.remove('on');
     void this.pop.offsetWidth;
     this.pop.classList.add('on');
@@ -859,6 +865,17 @@ function chyron(name: string, hp: number, maxHp: number, round: number, maxRound
 }
 
 /** R26: a slim labelled meter inside the ratings card (the morph meter, the Colossus, the building). */
+/** R47: the gauge face: four band arcs on a half dial and a needle at `at` (0 to 1). */
+function gaugeSvg(at: number): string {
+  const arc = (a0: number, a1: number, cls: string) => {
+    const p = (a: number, r: number) => `${(50 - r * Math.cos(Math.PI * a)).toFixed(2)} ${(52 - r * Math.sin(Math.PI * a)).toFixed(2)}`;
+    return `<path class="${cls}" d="M ${p(a0, 40)} A 40 40 0 0 1 ${p(a1, 40)}" />`;
+  };
+  const e = [0, 0.6 / 1.6, 0.9 / 1.6, 1.2 / 1.6, 1];
+  const deg = (-90 + 180 * at).toFixed(1);
+  return `<svg class="rr-dialface" viewBox="0 0 100 58" aria-hidden="true">${[0, 1, 2, 3].map((i) => arc(e[i]! + 0.006, e[i + 1]! - 0.006, `rr-arc rr-arc-${i}`)).join('')}<g class="rr-needle" style="transform: rotate(${deg}deg)"><path d="M 48.6 52 L 50 16 L 51.4 52 Z" /></g><circle class="rr-hub" cx="50" cy="52" r="4.2" /></svg>`;
+}
+
 function meter(label: string, value: number, max: number, cls: string): HTMLElement {
   const wrap = div(`rr-meter ${cls}`);
   const track = div('rr-track');

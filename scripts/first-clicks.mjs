@@ -72,7 +72,7 @@ const look = () =>
     const log = [...document.querySelectorAll('.rr-log .rr-line')].map((e) => e.textContent ?? '').join(' / ');
     return {
       log,
-      ratings: document.querySelector('.rr-ratings .rr-big')?.textContent ?? null,
+      ratings: document.querySelector('.rr-ratings .rr-gauge')?.getAttribute('data-ratings') ?? null,
       sounds: window.__sounds,
       pop: document.querySelector('.rr-pop')?.textContent ?? '',
       coach: document.querySelector('.rr-coach.on')?.textContent ?? '',
