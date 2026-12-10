@@ -422,7 +422,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-pink-v2, hero-pink-v2-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then the waist widened toward the other suits' proportions (second-game/r50/widen.py, up to 22 % at the waist, arms untouched; owner 10 Dec), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "cards/pilot.webp",
