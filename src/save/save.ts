@@ -58,10 +58,12 @@ export interface Settings {
   tipsSeen: string[];
   /** R21: less motion in fights: no camera kicks, flashes, punch-ins or slow finisher, fewer sparks, a still vignette. The system's own preference counts too. */
   reducedMotion: boolean;
+  /** R48: how much of the battle log shows: all of it, the last five lines, or none. */
+  logView: 'full' | 'compact' | 'hidden';
 }
 
 export function defaultSettings(): Settings {
-  return { volume: 0.8, music: 0.5, voice: 1, sfx: 0.8, muted: false, musicMuted: false, voiceMuted: false, sfxMuted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false, tips: true, tipsSeen: [], reducedMotion: false };
+  return { volume: 0.8, music: 0.5, voice: 1, sfx: 0.8, muted: false, musicMuted: false, voiceMuted: false, sfxMuted: false, skipIntro: false, autoplay: true, speed: 1, textSize: 'normal', timings: true, stopMotion: false, tips: true, tipsSeen: [], reducedMotion: false, logView: 'compact' };
 }
 
 /** The Garage (R5): parts bought with ratings, which stay bought, and the loadout last fitted, offered first next time. */
@@ -137,6 +139,7 @@ export function parseSave(text: string | null): SaveData {
   if (typeof settings.stopMotion === 'boolean') save.settings.stopMotion = settings.stopMotion;
   if (typeof settings.tips === 'boolean') save.settings.tips = settings.tips;
   if (typeof settings.reducedMotion === 'boolean') save.settings.reducedMotion = settings.reducedMotion;
+  if (settings.logView === 'full' || settings.logView === 'compact' || settings.logView === 'hidden') save.settings.logView = settings.logView;
   if (Array.isArray(settings.tipsSeen)) save.settings.tipsSeen = [...new Set(settings.tipsSeen.filter((x): x is string => typeof x === 'string' && x.length < 20))].slice(0, 20);
   if (isRecord(raw.episodes)) {
     for (const [id, rec] of Object.entries(raw.episodes)) {

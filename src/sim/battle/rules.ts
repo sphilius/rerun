@@ -1,7 +1,7 @@
 import { IllegalInput, type Rules } from '../core';
 import { nextInt, seedRng } from '../rng';
 import { onReel, roundEndGimmick } from './gimmicks';
-import { SETS, angleOf, distance, facingToward, greylingStarts, neighbours, onBoard, panelOf, reachable, stepFrom, stepToward, tileAt, tileX, tileY, type Facing, type StageSet } from './grid';
+import { SETS, angleOf, distance, facingToward, greylingStarts, neighbours, onBoard, panelOf, pathTo, reachable, stepFrom, stepToward, tileAt, tileX, tileY, type Facing, type StageSet } from './grid';
 import { mixFor, type MixDef } from './mixes';
 import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
@@ -204,6 +204,17 @@ export function walksFor(fight: FightDef, s: BattleState, hero: HeroState): { wa
   const near = new Set(walk);
   const dash = reachable(set.heights, hero.tile, dashRange(fight, hero), occupied(s), allies, wax).filter((t) => !near.has(t));
   return { walk, dash };
+}
+
+/** R48: the way a hero would walk to `to` now, and whether it is a dash (both actions); null when `to` is not a move. For the board's path preview, never the rules. */
+export function walkPath(fight: FightDef, s: BattleState, hero: HeroState, to: number): { tiles: number[]; dash: boolean } | null {
+  const { walk, dash } = walksFor(fight, s, hero);
+  const isDash = !walk.includes(to);
+  if (isDash && !dash.includes(to)) return null;
+  const set = setOf(fight)!;
+  const allies = new Set(s.heroes.filter((h) => h !== hero && h.tile !== undefined).map((h) => h.tile!));
+  const tiles = pathTo(set.heights, hero.tile!, to, isDash ? dashRange(fight, hero) : moveRange(hero), occupied(s), allies, new Set(s.wax ?? []));
+  return tiles.length ? { tiles, dash: isDash } : null;
 }
 
 /** How far a strike reaches from one tile to another: one step, plus a step for each level the striker stands above the target. */

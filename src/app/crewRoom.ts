@@ -501,7 +501,8 @@ function ensureStyles(): void {
   position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; gap: 12px; padding: 20px 28px 16px; box-sizing: border-box; overflow: hidden;
   font-family: var(--ui-body, system-ui, sans-serif); color: var(--x-text);
   background: radial-gradient(120% 80% at 50% 0%, #ffffff0a, transparent 60%), var(--x-bg); }
-.rr-crew button { font: inherit; color: inherit; cursor: pointer; }
+.rr-crew button { font: inherit; color: inherit; cursor: pointer; text-transform: none; letter-spacing: normal; }
+.rr-crew .rr-x-sdoes, .rr-crew .rr-x-rjob, .rr-crew .rr-x-jblurb, .rr-crew .rr-x-jtrait, .rr-crew .rr-x-jfirst { font-family: var(--ui-body, system-ui, sans-serif); text-transform: none; letter-spacing: normal; }
 .rr-crew button:focus-visible { outline: 2px solid var(--x-acc); outline-offset: 2px; }
 .rr-x-top { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1px solid var(--x-edge); padding-bottom: 10px; }
 .rr-x-kicker { font: 600 12px var(--ui-font, system-ui, sans-serif); letter-spacing: 0.2em; text-transform: uppercase; color: var(--x-dim); }

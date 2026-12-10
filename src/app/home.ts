@@ -10,6 +10,7 @@ import { ENDING_NAMES, seasonSummary } from './view/season';
 import { budgetLine } from './view/garage';
 import { reelLine } from './view/reel';
 import { renewalFor, renewalLine, type Renewal } from './view/renewal';
+import { ensureMenuStyles, keyCap, promptBar } from './menu';
 import type { EpisodeInfo } from '../story/episodeInfo';
 
 /**
@@ -36,6 +37,7 @@ function artFor(id: string): string {
 
 export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promise<HomeChoice> {
   ensureStyles();
+  ensureMenuStyles();
   const model = homeModel(save);
   const el = div('hc-home');
   root.appendChild(el);
@@ -72,11 +74,26 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
       el.appendChild(detail);
       focusFirst(detail);
     };
-    el.append(topBar(choose, openTrailers), banner(model, choose, openDetail));
+    const toEpisodes = () => {
+      const first = el.querySelector<HTMLElement>('.hc-season-row .hc-tile');
+      first?.focus();
+      first?.scrollIntoView({ block: 'center', inline: 'nearest' });
+    };
+    el.append(topBar(choose, openTrailers, toEpisodes), banner(model, choose, openDetail));
     if (model.continuing) el.appendChild(row('Continue watching', [tileEl(model.continuing, openDetail, true)]));
-    el.appendChild(row(`${SHOW.name} · Season 1`, model.tiles.map((t) => tileEl(t, openDetail))));
+    const season = row(`${SHOW.name} · Season 1`, model.tiles.map((t) => tileEl(t, openDetail)));
+    season.classList.add('hc-season-row');
+    el.appendChild(season);
     el.appendChild(castRow(model));
     el.appendChild(text('hc-foot', `${SHOW.service} is a made-up service, and ${SHOW.name} an original show made for this game.`));
+    el.appendChild(promptBar([['← → ↑ ↓', 'Browse'], ['Enter', 'Select'], ['Q E', 'Tabs'], ['C', 'City map'], ['J', 'Crew']]));
+    // R47: the banner follows the focused episode, as Hardline's hero panel follows the focused tile.
+    const byId = new Map([...model.tiles, ...(model.continuing ? [model.continuing] : [])].map((t) => [t.ep.id, t] as const));
+    el.addEventListener('focusin', (e) => {
+      const id = (e.target as HTMLElement | null)?.closest<HTMLElement>('.hc-tile')?.dataset.episode;
+      const t = id ? byId.get(id) : undefined;
+      if (t) feature(el, t, choose);
+    });
     const onKey = (e: KeyboardEvent) => {
       const scope = detail ?? el;
       if (e.key === 'Escape' && detail) {
@@ -89,6 +106,11 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
         return;
       }
       if (e.target instanceof HTMLVideoElement) return;
+      if ((e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E') && !detail) {
+        e.preventDefault();
+        walkTabs(el, e.key.toLowerCase() === 'e' ? 1 : -1);
+        return;
+      }
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
         e.preventDefault();
         moveFocus(scope, e.key);
@@ -108,34 +130,62 @@ export function showHome(root: HTMLElement, save: SaveData = loadSave()): Promis
   });
 }
 
-function topBar(choose: (c: HomeChoice) => void, openTrailers: () => void): HTMLElement {
+/** R47: the tab strip, Hardline-style: Q and E walk it, Enter or a click opens the tab. Originals and Live now wait for content. */
+const TABS = ['home', 'episodes', 'crew', 'map', 'room', 'trailers', 'originals', 'live', 'settings'] as const;
+type TabId = (typeof TABS)[number];
+
+function topBar(choose: (c: HomeChoice) => void, openTrailers: () => void, toEpisodes: () => void): HTMLElement {
   const bar = div('hc-top');
   const brand = text('hc-brand', SHOW.service.toUpperCase());
-  const nav = div('hc-nav');
-  nav.append(text('hc-nav-on', 'Home'), text('hc-nav-dim', 'Originals'), text('hc-nav-dim', 'Live now'));
-  const gear = btn('hc-gear', 'Settings', () => choose({ kind: 'settings' }));
-  gear.dataset.row = '0';
-  const room = btn('hc-gear', "Director's Room", () => choose({ kind: 'room' }));
-  room.dataset.row = '0';
-  // R11.3: the City map, with the Greyling sightings between episodes.
-  const map = btn('hc-gear', 'City map (C)', () => choose({ kind: 'map' }));
-  map.dataset.row = '0';
-  // R41: the trailers, streamed from the web.
-  const trailers = btn('hc-gear', '▶ Trailers', openTrailers);
-  trailers.dataset.row = '0';
-  // R42: the crew's jobs and skills (the Garage's crew room).
-  const crew = btn('hc-gear', 'Crew (J)', () => choose({ kind: 'crew' }));
-  crew.dataset.row = '0';
-  // R46: the crew board opens after the Pilot; before that the button says so (it still opens, to a card that explains).
-  if (!crewUnlocked(loadSave())) {
-    crew.classList.add('hc-locked');
-    crew.textContent = 'Crew (after the Pilot)';
-    crew.title = 'Win the Pilot to open the crew board: jobs, ranks and skills.';
-  }
-  const right = div('hc-top-right');
-  right.append(trailers, crew, map, room, gear);
-  bar.append(brand, nav, right);
+  const nav = div('ui-tabs');
+  const tab = (id: TabId, label: string, go: (() => void) | null, key?: string) => {
+    const b = btn(`ui-tab${id === 'home' ? ' on' : ''}${go ? '' : ' soon'}`, label, go ?? (() => undefined));
+    b.dataset.tab = id;
+    if (go) b.dataset.row = '0';
+    else {
+      b.disabled = true;
+      b.appendChild(span('ui-soon', 'Soon'));
+    }
+    if (key) b.title = `${label} (${key})`;
+    return b;
+  };
+  // R46: the crew board opens after the Pilot; before that the tab says so (it still opens, to a card that explains).
+  const crewTab = () => {
+    const t = tab('crew', 'Crew', () => choose({ kind: 'crew' }), 'J');
+    if (!crewUnlocked(loadSave())) {
+      t.classList.add('hc-locked');
+      t.title = 'Opens after the Pilot: jobs, ranks and skills (J)';
+    }
+    return t;
+  };
+  nav.append(
+    keyCap('Q'),
+    tab('home', 'Home', () => focusFirst(bar.parentElement ?? bar)),
+    tab('episodes', 'Episodes', toEpisodes),
+    // R42: the crew's jobs and skills (the Garage's crew room).
+    crewTab(),
+    // R11.3: the City map, with the Greyling sightings between episodes.
+    tab('map', 'City map', () => choose({ kind: 'map' }), 'C'),
+    tab('room', "Director's Room", () => choose({ kind: 'room' })),
+    // R41: the trailers, streamed from the web.
+    tab('trailers', 'Trailers', openTrailers),
+    tab('originals', 'Originals', null),
+    tab('live', 'Live now', null),
+    keyCap('E'),
+  );
+  const gear = tab('settings', 'Settings', () => choose({ kind: 'settings' }));
+  gear.classList.add('hc-gear');
+  bar.append(brand, nav, gear);
   return bar;
+}
+
+/** R47: Q and E move along the tabs that are open, wrapping. */
+function walkTabs(scope: HTMLElement, dir: 1 | -1): void {
+  const tabs = Array.from(scope.querySelectorAll<HTMLButtonElement>('.ui-tab:not([disabled])'));
+  if (!tabs.length) return;
+  const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+  const next = tabs[i < 0 ? (dir > 0 ? 0 : tabs.length - 1) : (i + dir + tabs.length) % tabs.length]!;
+  next.focus();
 }
 
 function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (t: Tile) => void): HTMLElement {
@@ -145,13 +195,14 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
   const info = div('hc-banner-info');
   info.append(
     text('hc-tag', `An ${SHOW.service} Original · Back by popular demand`),
-    text('hc-show', SHOW.name),
+    showTitle(),
     text('hc-meta', '2006 · Cancelled after one season · Now streaming again'),
     text('hc-blurb', 'Twenty years ago it was cancelled mid-arc. Tonight its monsters walk out of the city’s screens, and the only people who know the moves are the original cast.'),
   );
   const buttons = div('hc-banner-buttons');
   const play = btn('hc-play', `▶  ${verb}: Episode ${tile.ep.number}, "${tile.ep.title}"`, () => choose({ kind: 'play', id: tile.ep.id, resume: verb === 'Resume' }));
   const more = btn('hc-more', 'Episode info', () => openDetail(tile));
+  info.appendChild(text('hc-now', ''));
   play.dataset.row = '1';
   more.dataset.row = '1';
   buttons.append(play, more);
@@ -171,6 +222,28 @@ function banner(model: HomeModel, choose: (c: HomeChoice) => void, openDetail: (
   );
   b.appendChild(info);
   return b;
+}
+
+/** R47: the show's title in the palette's logo treatment; the text is copied to an attribute for the split-light layer. */
+function showTitle(): HTMLElement {
+  const t = text('hc-show', SHOW.name);
+  t.dataset.text = SHOW.name;
+  return t;
+}
+
+/** R47: point the banner at an episode: its art, a line on it, and Play for it when it has aired. */
+function feature(home: HTMLElement, t: Tile, choose: (c: HomeChoice) => void): void {
+  const b = home.querySelector<HTMLElement>('.hc-banner');
+  if (!b) return;
+  b.style.setProperty('--art', artFor(t.ep.id));
+  const now = b.querySelector<HTMLElement>('.hc-now');
+  if (now) now.textContent = `Episode ${t.ep.number} · ${t.ep.title}: ${t.state === 'unaired' ? t.ep.teaser : t.ep.synopsis}`;
+  const play = b.querySelector<HTMLButtonElement>('.hc-play');
+  if (play && t.state !== 'unaired') {
+    const resume = t.progress !== null;
+    play.textContent = `▶  ${resume ? 'Resume' : 'Play'}: Episode ${t.ep.number}, "${t.ep.title}"`;
+    play.onclick = () => choose({ kind: 'play', id: t.ep.id, resume });
+  }
 }
 
 /** R44: Evermore's Renewal meter: whether the show earns a second season, and the two biggest reasons it moved. Hover lists them all. */
@@ -388,6 +461,13 @@ function div(cls: string): HTMLElement {
   return d;
 }
 
+function span(cls: string, t: string): HTMLElement {
+  const d = document.createElement('span');
+  d.className = cls;
+  d.textContent = t;
+  return d;
+}
+
 function text(cls: string, t: string): HTMLElement {
   const d = div(cls);
   d.textContent = t;
@@ -408,33 +488,34 @@ function ensureStyles(): void {
   styled = true;
   const s = document.createElement('style');
   s.textContent = `
-.hc-home { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: #0b0a10; font-family: system-ui, sans-serif; color: #f1ede6; padding-bottom: 40px; }
+.hc-home { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; background: var(--ui-bg, #0b0a10); font-family: var(--ui-body, system-ui, sans-serif); color: var(--ui-text, #f1ede6); padding-bottom: 64px; }
 .hc-home button { font: inherit; color: inherit; cursor: pointer; }
-.hc-home button:focus-visible, .hc-home button:focus { outline: 3px solid #f1ede6; outline-offset: 2px; }
-.hc-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 28px; padding: 14px clamp(16px, 4vw, 56px); background: linear-gradient(#0b0a10, #0b0a10e0 70%, transparent); }
-.hc-brand { font-weight: 900; letter-spacing: 0.32em; font-size: clamp(18px, 1.8vw, 26px); color: #ffd27a; text-shadow: 0 0 18px #ffb34766; }
-.hc-nav { display: flex; gap: 18px; font-size: 14px; flex: 1; }
-.hc-nav-on { font-weight: 700; }
-.hc-nav-dim { opacity: 0.45; }
-.hc-top-right { display: flex; gap: 8px; }
-.hc-gear { border: 1px solid #ffffff44; background: #ffffff10; border-radius: 8px; padding: 6px 12px; }
-.hc-gear.hc-locked { opacity: 0.55; border-style: dashed; }
-.hc-banner { position: relative; min-height: clamp(300px, 52vh, 620px); display: flex; align-items: flex-end; padding: 0 clamp(16px, 4vw, 56px) 36px; background: linear-gradient(90deg, #0b0a10 0, #0b0a10cc 35%, transparent 70%), linear-gradient(0deg, #0b0a10 0, transparent 40%), var(--art); }
+.hc-home button:focus-visible, .hc-home button:focus { outline: 2px solid var(--ui-accent); outline-offset: 3px; }
+.hc-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); padding: 10px clamp(16px, 4vw, 56px) 0; background: var(--ui-bg); border-bottom: 1px solid var(--ui-edge); }
+.hc-brand { font-family: var(--ui-font); font-weight: 700; letter-spacing: 0.28em; font-size: clamp(18px, 1.7vw, 24px); color: var(--ui-text); padding-bottom: 8px; border-bottom: 3px solid var(--ui-accent); margin-bottom: -1px; }
+.hc-gear { flex: none; }
+.hc-banner { position: relative; min-height: clamp(300px, 50vh, 600px); display: flex; align-items: flex-end; padding: 0 clamp(16px, 4vw, 56px) 56px; background: linear-gradient(90deg, var(--ui-bg) 0, color-mix(in srgb, var(--ui-bg) 80%, transparent) 35%, transparent 70%), linear-gradient(0deg, var(--ui-bg) 0, transparent 40%), var(--art); transition: background 0.35s; }
+.ui-tab.hc-locked { opacity: 0.55; }
 .hc-banner-info { max-width: min(640px, 92vw); display: flex; flex-direction: column; gap: 10px; }
-.hc-tag { font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: #ffd27a; }
-.hc-show { font-weight: 900; font-size: clamp(36px, 5.4vw, 84px); line-height: 1; background: linear-gradient(90deg,#e63946,#2f6fde,#f4c430,#2fa84f,#ee6fb0); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hc-show.small { font-size: clamp(22px, 2.4vw, 34px); }
+.hc-tag { font-family: var(--ui-font); font-size: 13px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--ui-accent-2); }
+.hc-show { position: relative; width: max-content; max-width: 100%; font-family: var(--ui-font); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; font-size: clamp(40px, 5vw, 84px); line-height: 1; white-space: nowrap; padding-bottom: 10px; background: var(--ui-logo-fill); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 10px #000a); }
+.hc-show::before { content: attr(data-text); position: absolute; inset: 0; z-index: -1; color: transparent; text-shadow: var(--ui-logo-glow); }
+.hc-show::after { content: ''; position: absolute; left: 0; bottom: 0; width: 38%; height: 5px; background: var(--ui-logo-bar); }
+.hc-show.small { font-size: clamp(22px, 2.4vw, 34px); padding-bottom: 6px; }
+.hc-show.small::after { height: 3px; width: 3em; }
+.hc-now { font-size: 14px; line-height: 1.4; color: var(--ui-text); border-left: 3px solid var(--ui-accent); padding-left: 10px; }
+.hc-now:empty { display: none; }
 .hc-meta { font-size: 13px; opacity: 0.7; }
 .hc-blurb { font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45; opacity: 0.9; }
 .hc-info { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .hc-info-sheet { background: #f1ede6; color: #1b1a20; border-radius: 6px; padding: 10px 14px; font-family: 'Courier New', ui-monospace, monospace; font-size: 13px; line-height: 1.45; box-shadow: 0 2px 10px #0008; }
 .hc-info-head { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #1b1a2055; padding-bottom: 4px; margin-bottom: 6px; }
 .hc-info-notes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
-.hc-info-clip { border-left: 3px solid #ffd27a; padding: 4px 0 4px 12px; }
-.hc-info-source { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #ffd27a; margin-bottom: 4px; }
+.hc-info-clip { border-left: 3px solid var(--ui-accent-2); padding: 4px 0 4px 12px; }
+.hc-info-source { font-family: var(--ui-font); font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ui-accent-2); margin-bottom: 4px; }
 .hc-info-quote { font-style: italic; font-size: 14px; line-height: 1.45; opacity: 0.9; }
 .hc-banner-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-.hc-season { font-size: 13px; color: #ffd27a; letter-spacing: 0.02em; }
+.hc-season { font-size: 13px; color: var(--ui-accent-2); letter-spacing: 0.02em; }
 .hc-garage { font-size: 12px; opacity: 0.8; }
 .hc-renew { width: min(420px, 100%); margin-top: 4px; display: flex; flex-direction: column; gap: 4px; cursor: help; }
 .hc-renew-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -448,42 +529,44 @@ function ensureStyles(): void {
 .hc-renew.bubble { --renew: #ffb13d; }
 .hc-renew.trending { --renew: #7ad7ff; }
 .hc-renew.likely { --renew: #5fe08a; }
-.hc-play { border: 0; background: #f1ede6; color: #0b0a10 !important; font-weight: 800; padding: 10px 20px; border-radius: 8px; font-size: clamp(14px, 1.1vw, 17px); }
-.hc-more { border: 1px solid #ffffff55; background: #ffffff18; padding: 10px 18px; border-radius: 8px; }
+.hc-play { border: 0; background: var(--ui-accent); color: var(--ui-accent-ink) !important; font-weight: 700; padding: 11px 22px; border-radius: var(--ui-radius); font-size: clamp(14px, 1.1vw, 17px); }
+.hc-more { border: 1px solid var(--ui-edge); background: transparent; padding: 11px 18px; border-radius: var(--ui-radius); }
 .hc-row { padding: 18px clamp(16px, 4vw, 56px) 0; }
+.hc-banner + .hc-row { position: relative; margin-top: -48px; }
 .hc-row-title { font-weight: 800; font-size: clamp(15px, 1.3vw, 20px); margin-bottom: 10px; }
 .hc-tiles { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 10px; }
-.hc-tile { flex: 0 0 clamp(220px, 21vw, 340px); text-align: left; border: 0; background: #16141d; border-radius: 10px; padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; transition: transform 0.15s; }
-.hc-tile:hover, .hc-tile:focus { transform: translateY(-3px); }
+.hc-tile { flex: 0 0 clamp(220px, 21vw, 340px); text-align: left; border: 1px solid transparent; background: var(--ui-bg-2); border-radius: var(--ui-radius); padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; transition: transform 0.15s; }
+.hc-tile:hover, .hc-tile:focus { transform: translateY(-3px); border-color: var(--ui-accent); }
+:root[data-palette] .hc-home .hc-tile:focus { outline: 2px solid var(--ui-accent); outline-offset: 2px; box-shadow: 0 10px 30px #000c; }
 .hc-tile.unaired { opacity: 0.6; }
 .hc-tile > div:not(.hc-art):not(.hc-chapters) { padding: 0 12px; }
 .hc-art { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 12px; box-sizing: border-box; }
-.hc-art.big { border-radius: 10px; width: 100%; }
-.hc-art-num { font-weight: 900; font-size: clamp(40px, 4vw, 64px); line-height: 0.9; opacity: 0.9; text-shadow: 0 2px 10px #000; }
-.hc-art-mon { font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; text-shadow: 0 1px 6px #000; }
+.hc-art.big { border-radius: var(--ui-radius); width: 100%; }
+.hc-art-num { font-family: var(--ui-font); font-weight: 700; font-size: clamp(40px, 4vw, 64px); line-height: 0.9; opacity: 0.9; text-shadow: 0 2px 10px #000; }
+.hc-art-mon { font-family: var(--ui-font); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; text-shadow: 0 1px 6px #000; }
 .hc-badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 800; background: #000000aa; border: 1px solid #ffffff55; border-radius: 4px; padding: 2px 6px; text-transform: uppercase; letter-spacing: 0.08em; }
 .hc-badge.ending { top: auto; bottom: 8px; background: #ffffffdd; color: #0b0a10; }
-.hc-badge.slot { background: #ffd27a; color: #0b0a10; border-color: #ffd27a; }
+.hc-badge.slot { background: var(--ui-accent-2); color: var(--ui-accent-2-ink); border-color: var(--ui-accent-2); }
 .hc-chapters { display: flex; gap: 2px; height: 4px; margin: 0 !important; padding: 0 !important; }
 .hc-ch { background: #ffffff2a; position: relative; overflow: hidden; }
-.hc-ch-fill { position: absolute; inset: 0 auto 0 0; background: #e63946; }
+.hc-ch-fill { position: absolute; inset: 0 auto 0 0; background: var(--ui-accent); }
 .hc-tile-title { font-weight: 800; font-size: clamp(14px, 1.1vw, 16px); }
 .hc-tile-syn { font-size: 13px; opacity: 0.8; line-height: 1.35; }
 .hc-tile-meta { font-size: 12px; opacity: 0.6; }
-.hc-tile-dial { font-size: 12px; color: #ffd27a; padding: 0 10px 8px; }
-.hc-cast { flex: 0 0 clamp(150px, 13vw, 200px); background: #16141d; border-radius: 10px; padding: 10px 12px; border-top: 4px solid var(--c); display: flex; flex-direction: column; gap: 3px; }
+.hc-tile-dial { font-size: 12px; color: var(--ui-accent-2); padding: 0 10px 8px; }
+.hc-cast { flex: 0 0 clamp(150px, 13vw, 200px); background: var(--ui-bg-2); border-radius: var(--ui-radius); padding: 10px 12px; border-left: 3px solid var(--c); display: flex; flex-direction: column; gap: 3px; }
 .hc-cast.c-red { --c: #e63946; } .hc-cast.c-blue { --c: #2f6fde; } .hc-cast.c-yellow { --c: #f4c430; } .hc-cast.c-green { --c: #2fa84f; } .hc-cast.c-pink { --c: #ee6fb0; }
-.hc-cast-col { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--c); font-weight: 800; }
+.hc-cast-col { font-family: var(--ui-font); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--c); font-weight: 800; }
 .hc-cast-name { font-weight: 700; font-size: 14px; }
 .hc-cast-joins { font-size: 12px; opacity: 0.6; }
 .hc-foot { padding: 28px clamp(16px, 4vw, 56px) 0; font-size: 11px; opacity: 0.45; }
-.hc-detail { position: fixed; inset: 0; z-index: 10; background: #000000b0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.hc-detail { position: fixed; inset: 0; z-index: 10; background: color-mix(in srgb, var(--ui-bg) 80%, transparent); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .hc-detail-card { width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; background: #16141d; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px #000; }
 .hc-trailer-card { width: min(1100px, 96vw); }
 .hc-trailer-video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; }
 .hc-trailer-list { display: flex; gap: 10px; flex-wrap: wrap; }
-.hc-trailer-pick { flex: 1 1 240px; text-align: left; border: 1px solid #ffffff33; background: #ffffff10; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
-.hc-trailer-status { color: #ffd27a; opacity: 1; }
+.hc-trailer-pick { flex: 1 1 240px; text-align: left; border: 1px solid var(--ui-edge); background: transparent; border-radius: var(--ui-radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.hc-trailer-status { color: var(--ui-accent-2); opacity: 1; }
 `;
   document.head.appendChild(s);
 }
