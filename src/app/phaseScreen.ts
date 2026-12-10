@@ -36,6 +36,7 @@ import {
   type ActionOption,
   type ThrowPick,
 } from './view/model';
+import { keptLines } from './logLines';
 
 const NAMES = CAST.map((c) => c.short);
 /** R25: how far a drag runs, in pixels, to turn the view one step. */
@@ -287,9 +288,13 @@ export class PhaseScreen {
       await this.stage.play(giantCues(next.giant.events));
       this.stage.syncGiant(next.giant);
     } else if (next.battle) {
+      // R55.1: the first line is what the player's click did; it stays in the log while the
+      // round's end (monster blows, Greylings, aims) fills the other lines, so a mix is never pushed out unread.
+      let mine = true;
       for (const e of next.battle.events) {
         if (e.e === 'ratings' || e.e === 'round') continue;
-        this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name));
+        this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name), mine);
+        mine = false;
       }
       await this.stage.play(battleCues(next.battle.events));
       // R49.5: Royce barks on the earpiece when a camera goes dark; on the last one, before the reset.
@@ -787,10 +792,13 @@ export class PhaseScreen {
     this.coachBox.classList.toggle('on', !!text);
   }
 
-  private addLog(text: string): void {
-    const line = span('rr-line', text);
-    this.log.appendChild(line);
-    while (this.log.children.length > 4) this.log.firstElementChild?.remove();
+  /** Adds a line to the four-line log; a pinned line (the player's own move) outlasts the rest of its batch. */
+  private addLog(text: string, pin = false): void {
+    if (pin) for (const old of this.log.querySelectorAll('.rr-pin')) old.classList.remove('rr-pin');
+    this.log.appendChild(span(pin ? 'rr-line rr-pin' : 'rr-line', text));
+    const all = [...this.log.children].map((el) => ({ el, pin: el.classList.contains('rr-pin') }));
+    const keep = new Set(keptLines(all).map((l) => l.el));
+    for (const { el } of all) if (!keep.has(el)) el.remove();
   }
 
   private setKeys(handler: ((e: KeyboardEvent) => void) | null): void {
