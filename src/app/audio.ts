@@ -35,6 +35,13 @@ const clamp = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) :
 
 type Bus = 'music' | 'voice' | 'sfx';
 
+/** Seconds two footfalls must be apart to both be heard. */
+export const STEP_GAP = 0.07;
+/** A person's footfall: a short scuff in the mids. */
+export const STEP_LIGHT = { peak: 1.3, decay: 0.08, freq: 900, q: 1.2 } as const;
+/** A giant's or a monster's footfall: a longer low thud, with a falling tone under it. */
+export const STEP_HEAVY = { peak: 0.35, decay: 0.24, freq: 160, q: 0.9 } as const;
+
 class Engine {
   private ctx: AudioContext | null = null;
   private gains: Record<Bus, GainNode> | null = null;
@@ -249,6 +256,51 @@ class Engine {
     const done = this.voiceDone;
     this.voiceDone = null;
     done?.();
+  }
+
+  private noise: AudioBuffer | null = null;
+  private lastStep = -1;
+
+  /**
+   * Jam feedback (Teyra, 9 Dec: "no footstep sounds, and since you walk a lot"): one footfall, made on the spot from
+   * filtered noise, so it needs no file. A light scuff for people, a low thud with a body under it for a giant or a
+   * monster (`heavy`). Steps closer together than STEP_GAP play as one, so a squad walking at once is not a drum roll.
+   */
+  step(heavy = false): void {
+    if (!this.ctx || !this.gains) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    if (t - this.lastStep < STEP_GAP) return;
+    this.lastStep = t;
+    if (!this.noise) {
+      const n = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.4), ctx.sampleRate);
+      const d = n.getChannelData(0);
+      for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1;
+      this.noise = n;
+    }
+    const shape = heavy ? STEP_HEAVY : STEP_LIGHT;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(shape.peak, t + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + shape.decay);
+    env.connect(this.gains.sfx);
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.playbackRate.value = 0.85 + Math.random() * 0.3;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = shape.freq * (0.8 + Math.random() * 0.4);
+    band.Q.value = shape.q;
+    src.connect(band).connect(env);
+    src.start(t, Math.random() * 0.2, shape.decay + 0.02);
+    if (heavy) {
+      const body = ctx.createOscillator();
+      body.frequency.setValueAtTime(70, t);
+      body.frequency.exponentialRampToValueAtTime(38, t + shape.decay);
+      body.connect(env);
+      body.start(t);
+      body.stop(t + shape.decay + 0.02);
+    }
   }
 
   /** A one-shot effect. Silent without a file. */

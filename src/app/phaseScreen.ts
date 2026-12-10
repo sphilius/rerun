@@ -11,6 +11,7 @@ import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
 import { portrait } from './stage/portraits';
 import { HUD_CSS } from './hud';
+import { INTERCOM_CSS, bark } from './intercom';
 import { dialEffect } from './view/dial';
 import { battleTip, giantTip, type Tip, type TipId } from './view/rehearsal';
 import { reducedMotion } from './stage/juice';
@@ -35,6 +36,7 @@ import {
   type ActionOption,
   type ThrowPick,
 } from './view/model';
+import { keptLines } from './logLines';
 
 const NAMES = CAST.map((c) => c.short);
 /** R25: how far a drag runs, in pixels, to turn the view one step. */
@@ -286,11 +288,18 @@ export class PhaseScreen {
       await this.stage.play(giantCues(next.giant.events));
       this.stage.syncGiant(next.giant);
     } else if (next.battle) {
+      // R56.1: the first line is what the player's click did; it stays in the log while the
+      // round's end (monster blows, Greylings, aims) fills the other lines, so a mix is never pushed out unread.
+      let mine = true;
       for (const e of next.battle.events) {
         if (e.e === 'ratings' || e.e === 'round') continue;
-        this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name));
+        this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name), mine);
+        mine = false;
       }
       await this.stage.play(battleCues(next.battle.events));
+      // R49.5: Royce barks on the earpiece when a camera goes dark; on the last one, before the reset.
+      const lost = next.battle.events.filter((e) => e.e === 'camera-lost');
+      if (lost.length) await bark(this.el, lost.some((e) => e.e === 'camera-lost' && e.last), this.baseSpeed);
       const arrived = next.battle.events.flatMap((e) => (e.e === 'arrive' ? [e.hero] : []));
       this.stage.syncBattle(next.battle);
       this.render(next, -1);
@@ -783,10 +792,13 @@ export class PhaseScreen {
     this.coachBox.classList.toggle('on', !!text);
   }
 
-  private addLog(text: string): void {
-    const line = span('rr-line', text);
-    this.log.appendChild(line);
-    while (this.log.children.length > 4) this.log.firstElementChild?.remove();
+  /** Adds a line to the four-line log; a pinned line (the player's own move) outlasts the rest of its batch. */
+  private addLog(text: string, pin = false): void {
+    if (pin) for (const old of this.log.querySelectorAll('.rr-pin')) old.classList.remove('rr-pin');
+    this.log.appendChild(span(pin ? 'rr-line rr-pin' : 'rr-line', text));
+    const all = [...this.log.children].map((el) => ({ el, pin: el.classList.contains('rr-pin') }));
+    const keep = new Set(keptLines(all).map((l) => l.el));
+    for (const { el } of all) if (!keep.has(el)) el.remove();
   }
 
   private setKeys(handler: ((e: KeyboardEvent) => void) | null): void {
@@ -886,6 +898,6 @@ function button(key: string, label: string, detail: string, onClick: () => void)
 
 function styles(): HTMLStyleElement {
   const s = document.createElement('style');
-  s.textContent = HUD_CSS;
+  s.textContent = HUD_CSS + INTERCOM_CSS;
   return s;
 }

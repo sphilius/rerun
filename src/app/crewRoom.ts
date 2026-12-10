@@ -5,7 +5,7 @@ import { CAST } from '../story';
 import { HERO_HEX } from './battleText';
 import { onAbort, ExitToHome, type Session } from './pause';
 import { stopwatch } from './timings';
-import { PAGES, STANDARD_KIT, crewView, firstHero, firstPage, tourFor, type CrewView, type HeroView, type Page, type TourStep } from './view/crew';
+import { PAGES, STANDARD_KIT, crewView, firstHero, firstPage, tourFor, type CrewView, type HeroView, type Page, type TourStep } from './view/crewBoard';
 
 /** A rank reached since the crew room last opened, for its news line. */
 export interface RankNews {
@@ -23,7 +23,7 @@ const PAGE_NAMES: Record<Page, string> = { promote: 'Promote', job: 'Job', kit: 
  * the right. A skill is chosen, then confirmed, and a confirmed skill stays
  * (PICKS_FINAL). The board stays shut until the Pilot is won, and the first
  * time it opens Royce walks the player through a job and a promotion
- * (view/crew.ts, tourFor). Colours come from the shared menu palette
+ * (view/crewBoard.ts, tourFor). Colours come from the shared menu palette
  * (var(--ui-*)); a Ranger's own colour is only a stripe.
  *
  * Keys: Up and Down change Ranger, Left and Right change page, Enter is Done,

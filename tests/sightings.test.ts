@@ -23,7 +23,7 @@ describe('districts and sightings (R11.1)', () => {
     expect(new Set(units).size).toBe(units.length);
     for (const u of units) {
       expect(episodeUnits.has(u)).toBe(false);
-      expect(u * 3 + 2).toBeLessThan(GREYLINGS);
+      expect(u).toBeLessThan(GREYLINGS); // R49: units are roster ids, one Greyling each
     }
   });
 

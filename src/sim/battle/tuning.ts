@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 6;
+export const BATTLE_VERSION = 7;
 
 export const TUNING = {
   heroHp: 30,
@@ -173,8 +173,8 @@ export const GRID = {
 /** R8.5: Greyling squads. Placeholders until the bots tune them. */
 export const SQUAD = {
   bodyHp: 6,
-  /** Each standing body's blow when the squad attacks a hero next to it. */
-  hit: [1, 2] as const,
+  /** Each standing body's blow when the squad attacks a hero next to it. R49.3: one body a unit now, so a harder blow. */
+  hit: [2, 3] as const,
   move: 2,
 } as const;
 
@@ -238,22 +238,29 @@ export const THROW = {
 
 
 /**
- * R40.2, the camera crew: two cameras film every fight on the board, and
- * they are the show's lifeline. The monster aims at one of them (every round
- * with two or more attacks, every other round with one). An aim that lands on a
- * camera takes one of its `hp`, the morph meter loses `meter` and the show
- * `ratings`, unless a hero who braced (Guard) stands next to it and takes the
- * blow instead (on top of the aim's own hit, if they stand in it). A camera at 0 goes dark; with both dark the
- * network cuts the feed and the fight is lost. A Greyling squad
- * standing in a shown aim is caught by it too: each standing body takes the
- * blow, a body at 0 is destroyed (it never comes home), and the show loses
+ * R40.2, the camera crew; R46.1, the crew are people: every camera on the
+ * board is manned by an operator with `hp` (a civilian ranger has 30), shown
+ * over their head. The monster aims at the nearest one (every round with two
+ * or more attacks, every other round with one). An aim or a shot that lands on
+ * a camera hits its operator for the monster's blow, the morph meter loses
+ * `meter` and the show `ratings`, unless a hero who braced (Guard) stands next
+ * to it and takes the blow instead. A Greyling squad next to an operator, with
+ * no hero beside it, beats on them too. At 0 HP the operator is down, the
+ * camera goes dark and the show loses `lostRatings` (Royce is on the intercom);
+ * with every camera dark the network cuts the feed and the fight is lost. A
+ * hero in heal reach can patch an operator up (not back from 0). A Greyling
+ * squad standing in a shown aim is caught by it too: each standing body takes
+ * the blow, a body at 0 is destroyed (it never comes home), and the show loses
  * `caughtRatings` for each.
  */
 export const CAMERA = {
-  hp: 3,
+  hp: 16,
   meter: 10,
-  ratings: 6,
+  ratings: 4,
+  lostRatings: 20,
   caughtRatings: 3,
+  /** R46.2: how many crews film a fight that does not say. */
+  count: 2,
 } as const;
 
 /**
@@ -297,5 +304,13 @@ export const OVERWATCH = { penalty: 15, ratings: 3 } as const;
  */
 export const COVER = { ratings: 1 } as const;
 
+/**
+ * R49.2, covering a camera operator (owner, 9 Dec: guarding is its own action
+ * and costs the ranger full damage or more): the hero takes each blow meant for
+ * the operator whole, never halved by a suit or a brace, and the show pays
+ * `ratings` for the sacrifice each time.
+ */
+export const COVER_CREW = { ratings: 3 } as const;
+
 /** R40.5: Greyling squads throw debris at a hero in a clear row or column up to `range` tiles off: `perBody` a body standing. */
-export const SQUAD_THROW = { range: 3, perBody: 1 } as const;
+export const SQUAD_THROW = { range: 3, perBody: 2 } as const;

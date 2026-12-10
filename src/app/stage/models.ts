@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { fetchAsset, hasAsset } from '../assets/assets';
+import { audio } from '../audio';
 
 /**
  * R7.6: Meshy models on the stage. A model is loaded once and handed out as
@@ -272,25 +273,65 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
  * Dolly, on Ingrid's calm stance with both arms aimed into finger guns, cocks her hip; Leon plants his feet wider;
  * Solvent stands up into his hunch. R28 (owner: Red's arm and Pink's legs looked stretched): Marco's right arm hangs
  * straight down to his fist, and Keisha's lunge is narrower with her palm arm bent, so the suit's hip panels stretch less.
+ * R50 (owner: on the rebuilt suits Ingrid's and Leon's crossed arms sank into their chest armour; swinging them forward
+ * looked worse): their upper arms swing out to the sides instead, so Ingrid's lower hand rests on her hip and Leon's
+ * hands sit on his hips, outside the body. R50.12 (owner: Leon's forearms showed behind his back; Ingrid should read
+ * apart from him): Leon's forearms open so his knuckles rest on his hips from every side; Ingrid bows her head into
+ * her raised palm, a face-palm. R50.10 (owner: "Give pink a new pose"): Keisha drops the cover lunge and
+ * stands upright in her own stance clip, palm out, which also stops the lunge from stretching her waist.
  */
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
   Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [-50, -15, 0] },
-  Stance_Pink: { RightUpLeg: [0, 0, 28], LeftUpLeg: [-42, 0, -15], LeftLeg: [58, 0, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90], LeftForeArm: [0, 0, -35] },
   Stance_Yellow: { Hips: [0, 0, 8], neck: [0, 0, 12] },
   Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
 };
 
-/** R23: a clip with its CLIP_TWEAKS laid over every key. */
-export function tweakClip(clip: THREE.AnimationClip, tweaks = CLIP_TWEAKS[clip.name]): THREE.AnimationClip {
-  if (!tweaks) return clip;
+/**
+ * R50: bones a stance holds still against their parent, per clip and bone, as the bone's own rotation (x, y, z, w).
+ * Where a hand has to rest on the body (crossed arms, a palm over a visor), turning a generated pose by eye left it
+ * sunk in or hovering, so these come from the posing kit in scripts/pose-arms, which lands each palm on a spot on the suit's own
+ * surface and keeps the forearm outside the body. Held against the chest, the arms ride its breathing.
+ */
+export const CLIP_HOLDS: Record<string, Record<string, readonly number[]>> = {
+  Stance_Blue: {
+    LeftShoulder: [-0.55736, -0.34300, -0.56514, 0.50231],
+    LeftArm: [0.14546, 0.58137, -0.69052, 0.40501],
+    LeftForeArm: [0.31487, -0.47993, -0.55927, 0.59811],
+    LeftHand: [-0.22358, -0.36950, 0.08375, 0.89804],
+    RightShoulder: [-0.51463, 0.46125, 0.50532, 0.51677],
+    RightArm: [-0.01652, -0.38663, 0.65190, 0.65213],
+    RightForeArm: [0.41159, 0.31848, 0.76581, 0.37776],
+    RightHand: [0.29266, 0.17779, -0.19224, 0.91967],
+    neck: [0.03693, 0.03061, -0.10352, 0.99347],
+    Head: [0.33658, -0.03595, 0.08979, 0.93668],
+  },
+  Stance_Green: {
+    LeftShoulder: [-0.51933, -0.42210, -0.50663, 0.54355],
+    LeftArm: [0.37382, 0.43015, -0.70324, 0.42506],
+    LeftForeArm: [0.34735, -0.28757, -0.41171, 0.79192],
+    LeftHand: [0.19657, -0.15701, -0.37700, 0.89139],
+    RightShoulder: [-0.50776, 0.42875, 0.53823, 0.51833],
+    RightArm: [0.00847, -0.52609, 0.71380, 0.46222],
+    RightForeArm: [0.34424, 0.31007, 0.50102, 0.73098],
+    RightHand: [-0.19817, 0.20651, 0.40559, 0.86809],
+  },
+};
+
+/** R23: a clip with its CLIP_TWEAKS laid over every key. R50: its CLIP_HOLDS first. */
+export function tweakClip(clip: THREE.AnimationClip, tweaks = CLIP_TWEAKS[clip.name], holds = CLIP_HOLDS[clip.name]): THREE.AnimationClip {
+  if (!tweaks && !holds) return clip;
   const c = clip.clone();
   const q = new THREE.Quaternion();
   const k = new THREE.Quaternion();
   const D = Math.PI / 180;
   c.tracks.forEach((t) => {
     const [bone, prop] = [t.name.slice(0, t.name.lastIndexOf('.')), t.name.slice(t.name.lastIndexOf('.') + 1)];
-    const tw = tweaks[bone];
+    const hold = holds?.[bone];
+    if (hold && prop === 'quaternion') {
+      for (let i = 0; i < t.values.length; i += 4) t.values.set(hold, i);
+    }
+    const tw = tweaks?.[bone];
     if (!tw) return;
     const v = t.values;
     if (prop === 'quaternion') {
@@ -530,7 +571,10 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
       const rate = walkRate(dt > 0 ? moved / dt : 0, p.stride * scale.x, turning);
       if (p.current !== 'walk') show(p, 'walk', rate);
       else p.actions.walk!.timeScale = rate;
+      const walk = p.actions.walk!;
+      const before = walk.time;
       p.mixer.update(dt);
+      if (footfalls(before, dt * rate, walk.getClip().duration) > 0) footstep(o, bodyHeight(p, scale.x) >= HEAVY_HEIGHT);
     } else if (p.actions.idle) {
       if (p.current !== 'idle') show(p, 'idle', idleRate(p.seed));
       p.mixer.update(dt);
@@ -539,6 +583,38 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
       p.mixer.setTime(0);
     }
   });
+}
+
+/**
+ * Jam feedback (Teyra, 9 Dec: no footstep sounds): told once a footfall of a walking body, two to a walk cycle.
+ * Plays a step on the effects bus; tests swap it with setFootstepHook.
+ */
+export type FootstepHook = (body: THREE.Object3D, heavy: boolean) => void;
+
+const playStep: FootstepHook = (_body, heavy) => audio.step(heavy);
+let footstep: FootstepHook = playStep;
+
+/** Sets what a footfall does; `null` puts the sound back. */
+export function setFootstepHook(hook: FootstepHook | null): void {
+  footstep = hook ?? playStep;
+}
+
+/** Metres tall from which a walking body is heavy (a monster, a giant, the robot): its steps thud. People are under 2. */
+export const HEAVY_HEIGHT = 2.2;
+
+/**
+ * How tall a walking body stands in the world: the height modelCopy fitted it to (kept in its stride) times the
+ * scale of the wrapper and its parents. A puppet with no stride counts as a person scaled by `scale`.
+ */
+export function bodyHeight(p: Pick<Puppet, 'stride'>, scale: number): number {
+  return (p.stride > 0 ? p.stride / STRIDE_PER_HEIGHT : 1.8) * scale;
+}
+
+/** How many footfalls a walk passes going from `time` on by `advance` seconds of a clip `duration` long: one each half cycle. */
+export function footfalls(time: number, advance: number, duration: number): number {
+  if (duration <= 0 || advance <= 0) return 0;
+  const half = duration / 2;
+  return Math.floor((time + advance) / half) - Math.floor(time / half);
 }
 
 /**

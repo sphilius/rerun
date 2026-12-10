@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptySave, parseSave, recordRun } from '../src/save/save';
 import { PICKS_FINAL, awardJp, crewUnlocked, setJob, setPick, setToured } from '../src/save/crew';
-import { crewView, firstHero, firstPage, tourFor } from '../src/app/view/crew';
+import { crewView, firstHero, firstPage, tourFor } from '../src/app/view/crewBoard';
 import { crewHasNews } from '../src/app/crewRoom';
 
 /** R46: the crew board (XCOM's armory) opens after the Pilot, walks the player through a job and a promotion, and keeps a confirmed skill. */

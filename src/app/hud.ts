@@ -73,6 +73,7 @@ export const HUD_CSS = `
 .rr-log { display: flex; flex-direction: column; gap: 1px; font-size: clamp(11px, 0.95vw, 14px); text-shadow: 0 1px 0 #10081c, 0 1px 4px #000; }
 .rr-line { opacity: 0.7; }
 .rr-line:last-child { opacity: 1; font-weight: 600; }
+.rr-line.rr-pin { opacity: 1; }
 .rr-cards { pointer-events: auto; padding-bottom: 12px; display: flex; align-items: flex-end; gap: clamp(6px, 0.7vw, 10px); }
 .rr-card { --size: clamp(46px, 4.6vw, 64px); position: relative; width: var(--size); height: var(--size); flex: none; border-radius: 50%; cursor: pointer; transition: width 0.18s, height 0.18s, filter 0.18s, opacity 0.18s;
   padding: 4px; background: conic-gradient(var(--hero) calc(var(--hp) * 360deg), #ffffff24 0); box-shadow: 0 0 0 2px #10081c, 0 4px 10px #000a; }

@@ -33,7 +33,7 @@ describe('R15.2 cold open', () => {
       seen.push(s.battle!.events.map((e) => e.e));
       ratings.push(s.battle!.ratings);
     }
-    // R40: two strikes, a pose, a guard that covers the camera, then the mix.
+    // R40: two strikes, a pose, a cover of the camera crew (R49: its own action, not Guard), then the mix.
     expect(seen[0]).toContain('strike');
     expect(seen[0]).not.toContain('miss');
     expect(seen[1]).toContain('strike');
@@ -66,8 +66,8 @@ describe('R15.2 cold open', () => {
     s = rules.step(s, COLD_OPEN_PATH[1]!);
     expect(lit(1, null)).toMatch(/Pose/);
     s = rules.step(s, COLD_OPEN_PATH[2]!);
-    expect(lit(1, null)).toMatch(/Hold\.\.\., then Guard/);
-    expect(lit(1, 'Hold...')).toMatch(/Guard/);
+    expect(lit(1, null)).toMatch(/Hold\.\.\., then Cover the crew/);
+    expect(lit(1, 'Hold...')).toMatch(/Cover the crew/);
     s = rules.step(s, COLD_OPEN_PATH[3]!);
     expect(lit(0, null)).toMatch(/Mix/);
     expect(lit(0, 'Mix...')).toMatch(/Violet Lance/);

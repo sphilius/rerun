@@ -45,7 +45,13 @@ import {
   JOB_DEFS,
   skillsOf,
   type Colour,
+  CREW_TARGET,
+  crewBeside,
+  SHARD_TARGET,
+  GREYLING_WHO,
 } from '../../sim/battle';
+import { crewName } from './crew';
+import { maskOf } from './masks';
 import { GIANT_ACTIONS, finisherOpen, giantDefFor, giantInputs, isFit, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
 import { CAST, SHOW } from '../../story';
@@ -180,10 +186,10 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     return `${hitChance(fight!, state, h, 'strike')} % to hit, ${lo} to ${hi} damage${from}${lit}`;
   };
   const targetName = (t: number): string =>
-    t === 0 ? `Strike ${state.monster.id === 'extras' ? 'the Greylings' : 'the monster'}` : t >= 3 ? `Strike violet shard ${t - 2}` : `Strike Greyling squad ${t}`;
+    t === 0 ? `Strike ${state.monster.id === 'extras' ? 'the ringleader' : 'the monster'}` : t >= SHARD_TARGET ? `Strike violet shard ${t - SHARD_TARGET + 1}` : `Strike ${greylingName(state, t - 1)}`;
   const strikeTarget = (input: BattleInput, k: number): TargetOption => {
     const t = input.act === 'strike' ? (input.target ?? 0) : 0;
-    return { colour: -1, key: String(k + 1), label: targetName(t), detail: strikeDetail(input), input };
+    return { colour: -1, ...(k < 9 ? { key: String(k + 1) } : {}), label: targetName(t), detail: strikeDetail(input), input };
   };
   const weak = h.morphed ? 'Strike' : 'Strike (weak)';
   // R40.3: blaster shots sit with the strikes: one "Attack" entry, so the menu keeps to six.
@@ -193,25 +199,26 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     const dir = (input.act === 'shoot' ? input.dir : 0) as Facing;
     const f = fight ?? gridFight(state);
     const b = boltPath(f, state, h.tile!, dir, blasterRange(f, h));
-    const what = b.what === 'monster' ? (state.monster.id === 'extras' ? 'the Greylings' : 'the monster') : b.what === 'squad' ? `Greyling squad ${b.k + 1}` : `violet shard ${b.k + 1}`;
+    const what = b.what === 'monster' ? (state.monster.id === 'extras' ? 'the ringleader' : 'the monster') : b.what === 'squad' ? greylingName(state, b.k) : `violet shard ${b.k + 1}`;
     const detail =
       b.what === 'monster'
         ? `${blasterChance(f, state, h, b.dist)} % to hit, ${blo} to ${bhi} damage, shoves it a tile; ${b.dist} tiles off`
         : `Always lands, ${blo} to ${bhi} damage; ${b.dist} tiles off`;
-    return { colour: -1, key: String(strikes.length + k + 1), label: `Blaster at ${what}`, detail, input };
+    const n = strikes.length + k;
+    return { colour: -1, ...(n < 9 ? { key: String(n + 1) } : {}), label: `Blaster at ${what}`, detail, input };
   };
   const attacks = strikes.length + shots.length;
   if (attacks === 1 && strikes.length === 1) {
     const only = strikes[0]!;
     const t = only.act === 'strike' ? (only.target ?? 0) : 0;
-    add(t >= 3 ? `${weak}: violet shard ${t - 2}` : t ? `${weak}: squad ${t}` : weak, strikeDetail(only), { input: only });
+    add(t >= SHARD_TARGET ? `${weak}: violet shard ${t - SHARD_TARGET + 1}` : t ? `${weak}: ${greylingName(state, t - 1)}` : weak, strikeDetail(only), { input: only });
   } else if (attacks === 1) {
     const one = shotTarget(shots[0]!, 0);
     add(one.label, one.detail, { input: shots[0]! });
   } else if (attacks > 1) {
     add(strikes.length ? `${weak}...` : 'Blaster...', 'More than one target: pick which', { targets: [...strikes.map(strikeTarget), ...shots.map(shotTarget)] });
   }
-  // R40.4: the stances (brace, overwatch, draw its eye) share one entry.
+  // R40.4: the stances (brace, overwatch, draw its eye; R49.2 cover the crew) share one entry.
   const stances: TargetOption[] = [];
   for (const input of legal) {
     if (input.act === 'morph') {
@@ -221,17 +228,21 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     } else if (input.act === 'distract') {
       stances.push({ colour: -1, key: String(stances.length + 1), label: 'Distract', detail: 'Draw the next attack, for half damage', input });
     } else if (input.act === 'guard') {
-      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Guard', detail: 'Take half from every hit until your next turn; covers a camera next to you', input });
+      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Guard', detail: 'Brace yourself: take half from every hit until your next turn', input });
+    } else if (input.act === 'cover') {
+      stances.push({ colour: -1, key: String(stances.length + 1), label: 'Cover the crew', detail: `Ends your turn: every blow meant for ${crewName(crewBeside(state, h.tile!))} hits you instead, at full force`, input });
     } else if (input.act === 'watch') {
       stances.push({ colour: -1, key: String(stances.length + 1), label: 'Overwatch', detail: `Ends your turn: the first step it takes into your reach draws a shot (${OVERWATCH.penalty} % less to hit)`, input });
     }
   }
   if (stances.length === 1) add(stances[0]!.label, stances[0]!.detail, { input: stances[0]!.input as BattleInput });
-  else if (stances.length > 1) add('Hold...', 'Guard, Overwatch or Distract: pick one', { targets: stances });
+  else if (stances.length > 1) add('Hold...', 'Guard, Cover the crew, Overwatch or Distract: pick one', { targets: stances });
   const healAmount = TUNING.heal + (jobOf(ff, h) === 'medic' ? JOB_TUNING.medicHeal : 0);
   const heals = legal.flatMap((input): TargetOption[] =>
     input.act === 'heal'
-      ? [
+      ? input.target === CREW_TARGET
+        ? [{ colour: -1, label: `Patch up ${crewName(crewBeside(state, h.tile!, healReach(ff, h)))}`, detail: `Camera operator: +${healAmount} HP`, input }]
+        : [
           state.heroes.find((x) => COLOURS.indexOf(x.colour) === input.target)?.down
             ? { colour: input.target, label: `Get ${heroName(input.target)} back up`, detail: `Revive with ${healAmount} HP`, input }
             : { colour: input.target, label: input.target === hero ? 'Patch yourself up' : `Patch up ${heroName(input.target)}`, detail: `+${healAmount} HP`, input },
@@ -252,9 +263,15 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   return out;
 }
 
+/** R49.3: a Greyling on the board by its place in the fight: "Greyling 3, angry mask". */
+export function greylingName(state: BattleState, k: number): string {
+  const q = state.squads?.[k];
+  return q ? `Greyling ${k + 1}, ${maskOf(q.unit)} mask` : `Greyling ${k + 1}`;
+}
+
 /** R9.3: one thing a hero can throw, and the tiles it can land on. */
 export interface ThrowPick {
-  /** The `who` of the throw: an ally's colour, or 5 and 6 for squads 1 and 2. */
+  /** The `who` of the throw: an ally's colour, or GREYLING_WHO + k for Greyling k (R49.3). */
   who: number;
   /** The ally's colour (picked by card or letter), or -1 for a squad (picked by its number key). */
   colour: number;
@@ -272,9 +289,9 @@ export function heroThrows(fight: FightDef, state: BattleState, hero: number): T
   const by = new Map<number, number[]>();
   for (const i of throwsFor(fight, state, h)) if (i.act === 'throw') by.set(i.who, [...(by.get(i.who) ?? []), i.to]);
   return [...by].map(([who, tiles]): ThrowPick => {
-    if (who >= 5) {
-      const k = who - 4;
-      return { who, colour: -1, key: String(k), label: `Throw Greyling squad ${k}`, detail: `${THROW.squadDmg} to every Greyling standing when it lands, up to ${THROW.reach} tiles away`, tiles };
+    if (who >= GREYLING_WHO) {
+      const k = who - GREYLING_WHO;
+      return { who, colour: -1, ...(k < 9 ? { key: String(k + 1) } : {}), label: `Throw ${greylingName(state, k)}`, detail: `${THROW.squadDmg} to it when it lands, up to ${THROW.reach} tiles away`, tiles };
     }
     const ally = state.heroes.find((x) => COLOURS.indexOf(x.colour) === who)!;
     const turn = ally.acted ? 'they have already acted' : 'they still get their turn';
@@ -426,7 +443,9 @@ export type Cue =
   | { kind: 'lost' }
   | { kind: 'move'; hero: number; to: number; dash?: boolean }
   /** R40: the stakes and the XCOM / Into the Breach moves on the board. */
-  | { kind: 'camera-hit'; camera: number; left: number; ratings: number }
+  | { kind: 'camera-hit'; camera: number; left: number; ratings: number; dmg: number; squad?: number }
+  | { kind: 'camera-lost'; camera: number; last: boolean; ratings: number }
+  | { kind: 'crew-heal'; hero: number; camera: number; amount: number }
   | { kind: 'cover-camera'; hero: number; camera: number; dmg: number }
   | { kind: 'caught'; squad: number; destroyed: number[] }
   | { kind: 'push'; hero: number; from: number; to: number; slam: number }
@@ -508,7 +527,11 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'move':
         return [e.dash ? { kind: 'move', hero: e.hero, to: e.to, dash: true } : { kind: 'move', hero: e.hero, to: e.to }];
       case 'camera-hit':
-        return [{ kind: 'camera-hit', camera: e.camera, left: e.left, ratings: e.ratings }];
+        return [{ kind: 'camera-hit', camera: e.camera, left: e.left, ratings: e.ratings, dmg: e.dmg, ...(e.squad !== undefined ? { squad: e.squad } : {}) }];
+      case 'camera-lost':
+        return [{ kind: 'camera-lost', camera: e.camera, last: e.last, ratings: e.ratings }];
+      case 'crew-heal':
+        return [{ kind: 'crew-heal', hero: e.hero, camera: e.camera, amount: e.amount }];
       case 'cover':
         return [{ kind: 'cover-camera', hero: e.hero, camera: e.camera, dmg: e.dmg }];
       case 'caught':
