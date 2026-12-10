@@ -733,3 +733,4 @@ Owner card 9 Dec ("Tier 1 now, rest after a look"): rebuild the five suits, Full
 | R50.5 | Pink suit, same route | Done |
 | R50.6 | Full Spectrum (`combo-a-colossus`): A-pose redone on gemini-3-pro-image (no handheld weapons, shield on the forearm), same route at 1.75 m, shrunk @1536wq. The cape is gone; the old build's fists were fused to its hips | Done |
 | R50.7 | Four-mech form (`combo-no-pink`), same as R50.6 | Done |
+| R50.8 | Owner (10 Dec): on the new Blue and Green the crossed arms sank into the chest armour. `CLIP_TWEAKS` swings their crossing upper arms forward (about 20 degrees) and opens the forearms, so the hands sit in front (`Stance_Blue`, `Stance_Green`). Test `tests/crossedArms.test.ts` | Done |

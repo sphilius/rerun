@@ -273,12 +273,15 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
  * Dolly, on Ingrid's calm stance with both arms aimed into finger guns, cocks her hip; Leon plants his feet wider;
  * Solvent stands up into his hunch. R28 (owner: Red's arm and Pink's legs looked stretched): Marco's right arm hangs
  * straight down to his fist, and Keisha's lunge is narrower with her palm arm bent, so the suit's hip panels stretch less.
+ * R50 (owner: on the rebuilt suits Ingrid's and Leon's crossed arms sank into their chest armour): their upper arms swing
+ * forward and their forearms open out, so the hands sit in front of the armour.
  */
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
   Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [-50, -15, 0] },
   Stance_Pink: { RightUpLeg: [0, 0, 28], LeftUpLeg: [-42, 0, -15], LeftLeg: [58, 0, 0], RightArm: [0, 60, -40], RightForeArm: [0, 0, 90], LeftForeArm: [0, 0, -35] },
   Stance_Yellow: { Hips: [0, 0, 8], neck: [0, 0, 12] },
-  Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14] },
+  Stance_Blue: { LeftArm: [-22, 0, 0], LeftForeArm: [0, 0, 15] },
+  Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14], LeftArm: [-20, 0, 0], RightArm: [-20, 0, 0], LeftForeArm: [0, 0, 8], RightForeArm: [0, 0, -8] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
 };
 
