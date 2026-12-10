@@ -702,3 +702,13 @@ Result: merged and published on the owner's card (9 Dec 16:07 UTC), after mergin
 | 1 | "Episode info" for an aired episode shows three in-world documents instead of the chapter list (the beats are the owner's sheet): Evermore's listing, the production's call sheet (real tips written as staging notes, each a rule the build has: cameras and Guard, two actions and dash, aim tape, downed vs finished, each monster's gimmick, the giant fight's building), and one archive clipping (lore). Text in `src/story/episodeInfo.ts`, drawn by `infoSheets` in `src/app/home.ts`. Matches the scripts as built; the Season v2 changes are drafted in the shot-list doc. Test `tests/episodeInfo.test.ts` | Done |
 
 **R54 result (2026-12-09):** verify green, 890 tests, release 43.81 MB. Merged and published on the owner's card (16:07 UTC); OpenGame still held.
+
+## Batch R55: footsteps (jam feedback; branch `claude/project-thread-ppyruq`, cut from `main` at 0bcc967, started 2026-12-10)
+
+Teyra on the Jamference page (9 Dec): "There are no footstep sounds either, and since you walk a lot, adding them would make it feel much more alive." The owner asked for them the same night.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R55.1 | Every rigged body that walks (heroes, civilians, Greylings, monsters, Royce, in fights, cutscenes and run-ins) makes a footfall twice a walk cycle (`footfalls`, `setFootstepHook` in `src/app/stage/models.ts`). The sound is made on the spot from filtered noise on the effects bus (`audio.step`), so it needs no file and no asset entry: a light scuff for people (about -29 dB RMS, under the UI click), a low thud with a falling tone for a body 2.2 m tall or more (monsters, giants, the robot; read from the height `modelCopy` fitted it to, times its scale) (about -20 dB RMS, under a strike). Steps under 70 ms apart play as one, so a squad is not a drum roll. The effects slider and mute apply. Tests: `tests/footsteps.test.ts` | Done |
+
+**R55 result (2026-12-10):** `npm run verify` green: 903 tests, release 194 files, 43.83 MB, no dev tools. `check:first-clicks` fails the same way on main 0bcc967 without this change (no colour mix within 10 clicks since the R40 and R49 fight changes); left for the fight threads. Merged and published to Pages and itch on the owner's card ("Merge and publish now", 10 Dec).
