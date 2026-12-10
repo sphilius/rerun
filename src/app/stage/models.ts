@@ -145,6 +145,18 @@ export function seedOf(text: string): number {
 const copies = new Map<string, number>();
 
 /**
+ * R50: the share of a model's box height that is its body, for a model that holds something taller than
+ * itself. modelCopy fits the body to the height asked for, so the thing it holds does not shrink it
+ * (Grove Weevil's lance stands 1.75 on a body of 1.30, Ground Knight's sword tip 1.83 on 1.75).
+ */
+export const BODY_SHARE: Readonly<Record<string, number>> = { 'model:mech-grove-weevil': 1.3 / 1.749, 'model:combo-ground-knight': 1.75 / 1.826 };
+
+/** The scale that stands `use`'s body `height` tall, from the height of its whole box. */
+export function fitScale(use: string, boxHeight: number, height: number): number {
+  return boxHeight > 0 ? height / (boxHeight * (BODY_SHARE[use] ?? 1)) : 1;
+}
+
+/**
  * A copy of the model for `use`, standing on y = 0, centred, `height` tall; null when there is none.
  * R16: `clipsFrom` lends a model its moves from another on the same Meshy skeleton (every Meshy rig
  * names its 24 bones alike): the street clothes move like the suits, Lord Achrom like the monsters.
@@ -169,7 +181,7 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
   copy.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(copy, true);
   const size = box.getSize(new THREE.Vector3());
-  const k = size.y > 0 ? height / size.y : 1;
+  const k = fitScale(use, size.y, height);
   const centre = box.getCenter(new THREE.Vector3());
   copy.position.set(-centre.x * k, -box.min.y * k, -centre.z * k);
   copy.scale.setScalar(k);
