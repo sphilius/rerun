@@ -283,21 +283,55 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
   Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [-50, -15, 0] },
   Stance_Yellow: { Hips: [0, 0, 8], neck: [0, 0, 12] },
-  Stance_Blue: { LeftArm: [0, 0, 35], Head: [25, 0, 0], RightArm: [-35, 0, 15] },
-  Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14], LeftArm: [0, 0, 35], RightArm: [0, 0, -35], LeftForeArm: [0, 0, 30], RightForeArm: [0, 0, -30] },
+  Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
 };
 
-/** R23: a clip with its CLIP_TWEAKS laid over every key. */
-export function tweakClip(clip: THREE.AnimationClip, tweaks = CLIP_TWEAKS[clip.name]): THREE.AnimationClip {
-  if (!tweaks) return clip;
+/**
+ * R50: bones a stance holds still against their parent, per clip and bone, as the bone's own rotation (x, y, z, w).
+ * Where a hand has to rest on the body (crossed arms, a palm over a visor), turning a generated pose by eye left it
+ * sunk in or hovering, so these come from the posing kit in scripts/pose-arms, which lands each palm on a spot on the suit's own
+ * surface and keeps the forearm outside the body. Held against the chest, the arms ride its breathing.
+ */
+export const CLIP_HOLDS: Record<string, Record<string, readonly number[]>> = {
+  Stance_Blue: {
+    LeftShoulder: [-0.55736, -0.34300, -0.56514, 0.50231],
+    LeftArm: [0.14546, 0.58137, -0.69052, 0.40501],
+    LeftForeArm: [0.31487, -0.47993, -0.55927, 0.59811],
+    LeftHand: [-0.22358, -0.36950, 0.08375, 0.89804],
+    RightShoulder: [-0.51463, 0.46125, 0.50532, 0.51677],
+    RightArm: [-0.01652, -0.38663, 0.65190, 0.65213],
+    RightForeArm: [0.41159, 0.31848, 0.76581, 0.37776],
+    RightHand: [0.29266, 0.17779, -0.19224, 0.91967],
+    neck: [0.03693, 0.03061, -0.10352, 0.99347],
+    Head: [0.33658, -0.03595, 0.08979, 0.93668],
+  },
+  Stance_Green: {
+    LeftShoulder: [-0.51933, -0.42210, -0.50663, 0.54355],
+    LeftArm: [0.37382, 0.43015, -0.70324, 0.42506],
+    LeftForeArm: [0.34735, -0.28757, -0.41171, 0.79192],
+    LeftHand: [0.19657, -0.15701, -0.37700, 0.89139],
+    RightShoulder: [-0.50776, 0.42875, 0.53823, 0.51833],
+    RightArm: [0.00847, -0.52609, 0.71380, 0.46222],
+    RightForeArm: [0.34424, 0.31007, 0.50102, 0.73098],
+    RightHand: [-0.19817, 0.20651, 0.40559, 0.86809],
+  },
+};
+
+/** R23: a clip with its CLIP_TWEAKS laid over every key. R50: its CLIP_HOLDS first. */
+export function tweakClip(clip: THREE.AnimationClip, tweaks = CLIP_TWEAKS[clip.name], holds = CLIP_HOLDS[clip.name]): THREE.AnimationClip {
+  if (!tweaks && !holds) return clip;
   const c = clip.clone();
   const q = new THREE.Quaternion();
   const k = new THREE.Quaternion();
   const D = Math.PI / 180;
   c.tracks.forEach((t) => {
     const [bone, prop] = [t.name.slice(0, t.name.lastIndexOf('.')), t.name.slice(t.name.lastIndexOf('.') + 1)];
-    const tw = tweaks[bone];
+    const hold = holds?.[bone];
+    if (hold && prop === 'quaternion') {
+      for (let i = 0; i < t.values.length; i += 4) t.values.set(hold, i);
+    }
+    const tw = tweaks?.[bone];
     if (!tw) return;
     const v = t.values;
     if (prop === 'quaternion') {
