@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { fetchAsset, hasAsset } from '../assets/assets';
+import { audio } from '../audio';
 
 /**
  * R7.6: Meshy models on the stage. A model is loaded once and handed out as
@@ -530,7 +531,10 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
       const rate = walkRate(dt > 0 ? moved / dt : 0, p.stride * scale.x, turning);
       if (p.current !== 'walk') show(p, 'walk', rate);
       else p.actions.walk!.timeScale = rate;
+      const walk = p.actions.walk!;
+      const before = walk.time;
       p.mixer.update(dt);
+      if (footfalls(before, dt * rate, walk.getClip().duration) > 0) footstep(o, scale.x >= HEAVY_SCALE);
     } else if (p.actions.idle) {
       if (p.current !== 'idle') show(p, 'idle', idleRate(p.seed));
       p.mixer.update(dt);
@@ -539,6 +543,30 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
       p.mixer.setTime(0);
     }
   });
+}
+
+/**
+ * Jam feedback (Teyra, 9 Dec: no footstep sounds): told once a footfall of a walking body, two to a walk cycle.
+ * Plays a step on the effects bus; tests swap it with setFootstepHook.
+ */
+export type FootstepHook = (body: THREE.Object3D, heavy: boolean) => void;
+
+const playStep: FootstepHook = (_body, heavy) => audio.step(heavy);
+let footstep: FootstepHook = playStep;
+
+/** Sets what a footfall does; `null` puts the sound back. */
+export function setFootstepHook(hook: FootstepHook | null): void {
+  footstep = hook ?? playStep;
+}
+
+/** World scale from which a walking body is heavy (a giant monster or robot): its steps thud. */
+export const HEAVY_SCALE = 2.5;
+
+/** How many footfalls a walk passes going from `time` on by `advance` seconds of a clip `duration` long: one each half cycle. */
+export function footfalls(time: number, advance: number, duration: number): number {
+  if (duration <= 0 || advance <= 0) return 0;
+  const half = duration / 2;
+  return Math.floor((time + advance) / half) - Math.floor(time / half);
 }
 
 /**
