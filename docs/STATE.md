@@ -746,3 +746,5 @@ Owner card 9 Dec ("Tier 1 now, rest after a look"): rebuild the five suits, Full
 | Item | What | Status |
 | --- | --- | --- |
 | R57.1 | The 16 earpiece barks (R49.8) voiced in Royce's approved voice (Eric, eleven_v4, one take each, 644 credits from Hardlight's held share on the owner's card, logged in the shared ledger). The last-camera set was read with a dash where each expletive goes, and a 1 kHz bleep (0.32 s or the pause's length) is spliced over that pause. Files `public/assets/voice/vance-<hash>.mp3`, logged in the manifest; the intercom already plays a bark's voice when its file exists | Done |
+
+**R57 result (2026-12-10):** verify green on the merge with R50 tier 1, 908 tests, 44.07 MB. Merged and published on the owner's card (17:57 UTC); OpenGame still held.
