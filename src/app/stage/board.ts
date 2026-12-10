@@ -28,28 +28,48 @@ export function approach(from: THREE.Vector3, to: THREE.Vector3, gap: number): T
   return to.clone().add(d.normalize().multiplyScalar(gap));
 }
 
+/** R48: the points a path preview runs through: each tile's centre, plus a point at the edge between tiles of different heights so a climb reads as a step. */
+export function pathPoints(set: StageSet, tiles: readonly number[]): THREE.Vector3[] {
+  const out: THREE.Vector3[] = [];
+  tiles.forEach((t, i) => {
+    const here = tileWorld(set, t);
+    const prev = i > 0 ? tileWorld(set, tiles[i - 1]!) : null;
+    if (prev && Math.abs(prev.y - here.y) > 1e-6) {
+      const mid = prev.clone().lerp(here, 0.5);
+      out.push(new THREE.Vector3(mid.x, Math.max(prev.y, here.y), mid.z));
+    }
+    out.push(here);
+  });
+  return out;
+}
+
 /** What a tile shows over its set piece, strongest first. */
-export type TileMark = 'none' | 'grey' | 'wax' | 'aim' | 'reach' | 'reach-aim' | 'cursor' | 'cursor-reach';
+export type TileMark = 'none' | 'grey' | 'wax' | 'aim' | 'reach' | 'dash' | 'reach-aim' | 'cursor' | 'cursor-reach' | 'cursor-dash';
+
+/** R48: XCOM's move colours: blue for a walk (one action), yellow for a dash (both). */
+export const MOVE_HEX = { walk: 0x2f86ff, dash: 0xffc21a };
 
 const MARK_LOOK: Record<TileMark, [number, number]> = {
   none: [0x000000, 0],
   grey: [0x9a9aa6, 0.45],
   wax: [0xe9d8a6, 0.55],
   aim: [0xff2a2a, 0.42],
-  reach: [0x3ad6ff, 0.32],
-  'reach-aim': [0xff8c3a, 0.5],
+  reach: [MOVE_HEX.walk, 0.4],
+  dash: [MOVE_HEX.dash, 0.4],
+  'reach-aim': [0xe8365a, 0.55],
   cursor: [0xffffff, 0.35],
-  'cursor-reach': [0x9af0ff, 0.7],
+  'cursor-reach': [0x8fc0ff, 0.72],
+  'cursor-dash': [0xffe37a, 0.72],
 };
 
-/** The marks of every tile: the cursor, the reach (orange where the monster aims), the monster's aim, Solvent's wax, grey drained tiles. */
-export function tileMarks(aims: readonly (readonly number[])[], grey: readonly number[], reach: ReadonlySet<number>, cursor: number, wax: readonly number[] = []): TileMark[] {
+/** The marks of every tile: the cursor, the reach (blue walks, R48 yellow dashes; red-pink where the monster aims), the monster's aim, Solvent's wax, grey drained tiles. */
+export function tileMarks(aims: readonly (readonly number[])[], grey: readonly number[], reach: ReadonlySet<number>, cursor: number, wax: readonly number[] = [], dash: ReadonlySet<number> = new Set()): TileMark[] {
   const aimed = new Set(aims.flat());
   const greyed = new Set(grey);
   const waxed = new Set(wax);
   return Array.from({ length: TILES }, (_, t): TileMark => {
-    if (t === cursor) return reach.has(t) ? 'cursor-reach' : 'cursor';
-    if (reach.has(t)) return aimed.has(t) ? 'reach-aim' : 'reach';
+    if (t === cursor) return reach.has(t) ? 'cursor-reach' : dash.has(t) ? 'cursor-dash' : 'cursor';
+    if (reach.has(t) || dash.has(t)) return aimed.has(t) ? 'reach-aim' : reach.has(t) ? 'reach' : 'dash';
     if (aimed.has(t)) return 'aim';
     if (waxed.has(t)) return 'wax';
     if (greyed.has(t)) return 'grey';
@@ -254,6 +274,8 @@ export class BoardView {
     this.group.add(this.ring);
   }
 
+  private path: THREE.Group | null = null;
+
   paint(marks: readonly TileMark[]): void {
     marks.forEach((m, t) => {
       const [colour, opacity] = MARK_LOOK[m];
@@ -292,6 +314,34 @@ export class BoardView {
     if (colour === this.focus) return;
     this.focus = colour;
     this.light();
+  }
+
+  /** R48: the way the picked hero would walk, from `from` through `tiles`, as a raised line in the move's colour with a dot where it ends; null hides it. */
+  showPath(from: number | null, tiles: readonly number[], dash = false): void {
+    if (this.path) {
+      this.group.remove(this.path);
+      this.path.traverse((o) => {
+        if (o instanceof THREE.Mesh) {
+          o.geometry.dispose();
+          (o.material as THREE.Material).dispose();
+        }
+      });
+      this.path = null;
+    }
+    if (from === null || !tiles.length) return;
+    const lift = new THREE.Vector3(0, 0.16, 0);
+    const pts = pathPoints(this.set, [from, ...tiles]).map((p) => p.add(lift));
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.2);
+    const mat = () => new THREE.MeshBasicMaterial({ color: dash ? MOVE_HEX.dash : MOVE_HEX.walk, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
+    const group = new THREE.Group();
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, pts.length * 10), 0.055, 6, false), mat());
+    const end = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), mat());
+    end.position.copy(pts[pts.length - 1]!);
+    group.add(tube, end);
+    group.renderOrder = 3;
+    group.traverse((o) => (o.renderOrder = 3));
+    this.path = group;
+    this.group.add(group);
   }
 
   /** A ring under the hero who is picking a move, in their colour; null hides it. */

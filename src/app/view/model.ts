@@ -44,6 +44,8 @@ import {
   healReach,
   JOB_DEFS,
   skillsOf,
+  walksFor,
+  walkPath,
   type Colour,
   CREW_TARGET,
   crewBeside,
@@ -325,6 +327,22 @@ export function nextCursor(tiles: readonly number[], cursor: number, dir: 0 | 1 
 }
 
 /** R8.9: the tiles a hero may move to now (empty off the board, after moving, or while another hero is mid-turn). */
+/** R48: the picked hero's moves split as XCOM shows them: tiles one walk reaches (blue), and those only a dash reaches (yellow). */
+export function heroReach(fight: FightDef, state: BattleState, hero: number): { walk: number[]; dash: number[] } {
+  const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === hero);
+  if (!h || !onGrid(state)) return { walk: [], dash: [] };
+  const moves = new Set(heroMoves(fight, state, hero));
+  const { walk, dash } = walksFor(fight, state, h);
+  return { walk: walk.filter((t) => moves.has(t)), dash: dash.filter((t) => moves.has(t)) };
+}
+
+/** R48: the way the hero would walk to `to` (tiles after their own), and whether it is a dash; null when `to` is not one of their moves. */
+export function heroPath(fight: FightDef, state: BattleState, hero: number, to: number): { tiles: number[]; dash: boolean } | null {
+  const h = state.heroes.find((x) => COLOURS.indexOf(x.colour) === hero);
+  if (!h || !heroMoves(fight, state, hero).includes(to)) return null;
+  return walkPath(fight, state, h, to);
+}
+
 export function heroMoves(fight: FightDef, state: BattleState, hero: number): number[] {
   if (!onGrid(state)) return [];
   return legalInputs(state, fight).flatMap((i) => (i.act === 'move' && i.hero === hero ? [i.to] : []));

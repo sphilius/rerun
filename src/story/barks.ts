@@ -6,8 +6,8 @@ import type { Line } from './types';
  * camera goes dark. Eight barks for a camera lost while others still roll, and
  * eight angrier ones for the last camera, played before the reset; the
  * expletives are bleeped ([bleep] in the text is a 1 kHz tone in the audio and
- * a bar on screen). Voiced in Royce's approved voice once the owner OKs the
- * ElevenLabs credits; until a file exists the bark shows as text only.
+ * a bar on screen). R57.1: voiced in Royce's approved voice (owner's OK, 10 Dec);
+ * a bark whose file is missing still shows as text only.
  */
 export const FIRST_CAMERA_BARKS: readonly string[] = [
   'We just lost a camera. Do you know what a camera costs? Protect my crew!',
