@@ -705,3 +705,74 @@ The owner's 9 Dec notes 9, 13, 14, 16, 17, 18 and 26. Layout and readability onl
 | R48.5 | Note 26: in giant fights the monster's next target is marked on the stage: a turning red reticle on the ground, a faint red beam up the target, an arc from the monster to it, and a "Next hit: ..." tag on the street in front. Hidden in the film build and still with reduced motion. | Done |
 
 Tests: `tests/hudR48.test.ts` (paths, the walk/dash split against the rules, tile marks, the log setting and headings).
+
+## Batch R49: camera crews, single Greylings and longer fights (branch `claude/project-thread-jcpzvc`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+Owner's list of 9 Dec, items 10, 11, 15, 20, 23 and 24, and the follow-ups that day: every Greyling its own unit with one of five masks; about 110 fought across the season, the rest freed when Achrom's mask breaks (card, 12:39 UTC); covering the crew is its own action and costs the ranger full damage (12:43 UTC).
+
+| Item | What | Status |
+|---|---|---|
+| R49.1 | The camera crews are people. Each camera has an operator with 20 HP (a civilian ranger has 30): an aim, a shot or a Greyling next to them hurts them, the meter and the show pay each time, and at 0 they are down, the camera goes dark and the show loses 20 ratings (`camera-lost`, `last` when none is left). Greylings beat on an operator beside them and walk toward one who is nearer than any hero. A hero in heal reach can patch an operator up (heal target 5, share-code action 21). A fight names how many crews film it, 1 to 4 (`FightDef.cameras`, spots (0,3), (5,3), (5,4), (0,4)). BATTLE_VERSION 7 | Done |
+| R49.2 | Cover the crew (owner, 9 Dec 12:43 UTC): its own action, offered next to a live operator; it ends the hero's turn, and every blow meant for that operator until the next round hits the hero instead at full force (no suit halving, no brace), paying 3 ratings (`cover`, share-code action 22). Guard only braces now. The cold open teaches it: Ingrid covers the camera crew where she used to guard | Done |
+| R49.3 | Every Greyling is its own unit with one of five masks (smiling, crying, angry, disgusted, scared), fixed per body id in blocks of five so every mask shows in a playthrough and no fight is all one mask. `FightDef.squads` lists roster ids; strikes on a Greyling and throws of one are their own share-code forms. Waves clear the floor: the ringleader down and no Greyling standing. 111 of the 213 are on a board across the season (openers 3 to 10, 3 to 6 beside each monster, 5 or 6 per sighting); the other 102 walk free when Achrom's mask breaks. The city map's sighting cards count Greylings and rounds from the fight (no more "two squads, five rounds") | Done |
+| R49.4 | A ranger's HP carries from the Greyling bout into the monster fight and on through the episode (`EpisodeState.hp`, never below the suit-break floor). EPISODE_VERSION 10 | Done |
+| R49.5 | Longer fights tuned on the bots (owner, 9 Dec, items 11 and 24): crews per fight rise through the season (Pilot wave 1, Pilot 2, static and rerun 3, mast wave and Achrom 4), operators 12 to 22 HP by fight, waves 6 to 8 rounds, sightings 8 rounds; the safe bot ignores the crews, the stylish bot covers and patches them. The audience dial makes the monster harder on the heroes but not on the operators. A camera hit costs 4 ratings, a cover pays 3. Restated on the owner's word: the wave round window (3 rounds or more, before the cap; was 2 to 3) and the episode length ceiling (8 minutes; was 6). Episode pars re-pinned to the style bot's medians: 160, 295, 290, 315, 335. Bots at 300 seeds: safe 53 to 68 % in the season fights, stylish 78 to 100 % | Done |
+| R49.6 | Share codes of the longer fights fit the QR budget: a Greyling throw is two bytes for Greylings 0 to 6 (an escape byte for 7 to 13, at most 14 a fight), and the QR code carries the base32 code in alphanumeric mode after the page address in byte mode. Every season run's link stays at QR version 20 or under and reads back the same | Done |
+| R49.7 | On the board (items 10 and 20): an operator stands behind every camera with a health bar over their head (green, amber, red) and lies down when their camera goes dark; hits, patch-ups and losses float the operator's name. Solvent's wax is a translucent amber puddle on its tile, and anyone standing in it has wax wrapped round their legs | Done |
+| R49.8 | Royce on the earpiece (item 23): 16 barks, 8 for a camera lost and 8 angrier, bleeped ones for the last camera, played in an intercom panel before the reset; a player hears all of a set before any repeats. Text only until the voice files are made (Royce's approved voice; ElevenLabs needs the owner's OK and a ledger entry) | Done (voice pending) |
+
+Result: merged and published on the owner's card (9 Dec 16:07 UTC), after merging main's R54; verify green, 899 tests, 43.94 MB.
+
+## Batch R54: Episode info (item 8; branch `claude/project-thread-fiynvo`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+| Item | What | Status |
+| --- | --- | --- |
+| 1 | "Episode info" for an aired episode shows three in-world documents instead of the chapter list (the beats are the owner's sheet): Evermore's listing, the production's call sheet (real tips written as staging notes, each a rule the build has: cameras and Guard, two actions and dash, aim tape, downed vs finished, each monster's gimmick, the giant fight's building), and one archive clipping (lore). Text in `src/story/episodeInfo.ts`, drawn by `infoSheets` in `src/app/home.ts`. Matches the scripts as built; the Season v2 changes are drafted in the shot-list doc. Test `tests/episodeInfo.test.ts` | Done |
+
+**R54 result (2026-12-09):** verify green, 890 tests, release 43.81 MB. Merged and published on the owner's card (16:07 UTC); OpenGame still held.
+
+## Batch R55: footsteps (jam feedback; branch `claude/project-thread-ppyruq`, cut from `main` at 0bcc967, started 2026-12-10)
+
+Teyra on the Jamference page (9 Dec): "There are no footstep sounds either, and since you walk a lot, adding them would make it feel much more alive." The owner asked for them the same night.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R55.1 | Every rigged body that walks (heroes, civilians, Greylings, monsters, Royce, in fights, cutscenes and run-ins) makes a footfall twice a walk cycle (`footfalls`, `setFootstepHook` in `src/app/stage/models.ts`). The sound is made on the spot from filtered noise on the effects bus (`audio.step`), so it needs no file and no asset entry: a light scuff for people (about -29 dB RMS, under the UI click), a low thud with a falling tone for a body 2.2 m tall or more (monsters, giants, the robot; read from the height `modelCopy` fitted it to, times its scale) (about -20 dB RMS, under a strike). Steps under 70 ms apart play as one, so a squad is not a drum roll. The effects slider and mute apply. Tests: `tests/footsteps.test.ts` | Done |
+
+**R55 result (2026-12-10):** `npm run verify` green: 903 tests, release 194 files, 43.83 MB, no dev tools. `check:first-clicks` fails the same way on main 0bcc967 without this change (no colour mix within 10 clicks since the R40 and R49 fight changes); left for the fight threads. Merged and published to Pages and itch on the owner's card ("Merge and publish now", 10 Dec).
+## Batch R56: first clicks (branch `claude/project-thread-jcpzvc`, cut from `main` at 0bcc967, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R56.1 | `check:first-clicks` failed on main 0bcc967: the cold open's Violet Lance landed at click 8, but the round's end (Solvent's blows, the Greylings on the crews, the aim) filled the four-line battle log at once and pushed the mix line out before anyone could read it. The line saying what the player's own click did is now pinned: it outlasts the rest of its batch (`keptLines` in `src/app/logLines.ts`, used by `addLog`). The check is unchanged and passes: hit and ratings at click 3, mix at click 10, sound at click 1. Test `tests/logLines.test.ts` | Done |
+
+**R56 result (2026-12-10):** verify green on the merge with R55, 905 tests, 43.94 MB; first-clicks ok. Merged and published on the owner's card (06:39 UTC); OpenGame still held.
+
+## Batch R50: hero suits and robots, tier 1 (branch `r50-suits-mechs`, cut from `main` at a4e54bf, started 2026-12-10)
+
+Owner card 9 Dec ("Tier 1 now, rest after a look"): rebuild the five suits, Full Spectrum and the four-mech form in the R39 style, show them in game, then ask before the other mechs, combos and sets. Plan and inputs: `second-game/r50/` in the project files.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R50.1 | Red suit: new clean A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.78 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @2048wq. Fixes the hand fused to the thigh | Done |
+| R50.2 | Blue suit, same route | Done |
+| R50.3 | Yellow suit, same route | Done |
+| R50.4 | Green suit, same route | Done |
+| R50.5 | Pink suit, same route | Done |
+| R50.6 | Full Spectrum (`combo-a-colossus`): A-pose redone on gemini-3-pro-image (no handheld weapons, shield on the forearm), same route at 1.75 m, shrunk @1536wq. The cape is gone; the old build's fists were fused to its hips | Done |
+| R50.7 | Four-mech form (`combo-no-pink`), same as R50.6 | Done |
+| R50.8 | Owner (10 Dec): on the new Blue and Green the crossed arms sank into the chest armour; swinging them forward looked worse. `CLIP_TWEAKS` now swings the crossing upper arms out to the sides (35 degrees), so Ingrid's lower hand rests on her hip and Leon's hands on his hips, outside the body (`Stance_Blue`, `Stance_Green`). Test `tests/crossedArms.test.ts` | Done |
+| R50.9 | Owner (10 Dec): "Redo Pink altogether". New A-pose on gemini-3-pro-image with an athletic, unpinched waist and hips no wider than her shoulders (`apose-hero-pink-v2.json`), Meshy 7.5 build, same clean-up and free rig. Replaces R50.5 and the R28 cover-matched build; the cover test now checks the new build (the lunge tweaks are unchanged) | Done |
+| R50.10 | Owner (10 Dec): widen Pink's torso to natural proportions. Her rigged mesh's waist is widened up to 22 % (fading out by the hips and chest, arms untouched; `second-game/r50/widen.py`), so her waist-to-hip ratio sits near the other suits' | Done |
+| R50.11 | Owner (10 Dec): "Give pink a new pose". Keisha drops the cover lunge (`Stance_Pink` tweaks removed) and stands upright in her own stance clip, palm out. The cover shots show her this way too; the cover test now checks for the upright stance | Done |
+| R50.12 | Owner (10 Dec): check Green from behind; make Blue's pose read apart from Green's. From behind, Leon's forearms crossed through his waist and showed at his back: his forearms now open 30 degrees, so his knuckles rest on his hips from every side. Ingrid bows her head 25 degrees into her raised palm (upper arm forward and in), a face-palm, with her other hand on her hip | Done |
+| R50.13 | Owner (10 Dec): Leon's hands-on-hips was uneven with his hands sunk in his thighs; Ingrid's pose did not read as a face-palm and her other arm ran into her torso. Turning generated poses by eye is dropped for these two: `CLIP_HOLDS` (models.ts) holds each arm bone at a rotation solved by the new posing kit (`scripts/pose-arms`), which lands the palm on a point of the suit's own skinned surface and keeps forearm and hand outside the body. Leon: arms crossed under the chest armour, each hand flat on the other arm. Ingrid: palm over her visor with her head bowed into it, her other forearm across her waist with the hand under the raised elbow. The film tool takes `?hold=` to try a pose | Done |
+
+**R50 tier 1 result (2026-12-10):** verify green, 908 tests, 43.43 MB (release 43.32 MB). Merged and published on the owner's typed OK (12:12 UTC); OpenGame not touched. Next on the owner's card: the other mechs and combos.
+## Batch R57: Royce's barks voiced (branch `claude/project-thread-jcpzvc`, cut from `main` at a4e54bf, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R57.1 | The 16 earpiece barks (R49.8) voiced in Royce's approved voice (Eric, eleven_v4, one take each, 644 credits from Hardlight's held share on the owner's card, logged in the shared ledger). The last-camera set was read with a dash where each expletive goes, and a 1 kHz bleep (0.32 s or the pause's length) is spliced over that pause. Files `public/assets/voice/vance-<hash>.mp3`, logged in the manifest; the intercom already plays a bark's voice when its file exists | Done |
+
+**R57 result (2026-12-10):** verify green on the merge with R50 tier 1, 908 tests, 44.07 MB. Merged and published on the owner's card (17:57 UTC); OpenGame still held.

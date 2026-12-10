@@ -87,14 +87,15 @@ export interface StageSet {
   monsterStart: number;
   squadStart: readonly number[];
   /**
-   * R40.2: the two studio cameras filming the fight live for Evermore. They
-   * stand on these tiles and block them; a shown aim can be on them.
+   * R40.2: the studio cameras filming the fight live for Evermore. They stand
+   * on these tiles and block them; a shown aim can be on them. R46.2: a fight
+   * sets up the first `FightDef.cameras` of these (1 to 4).
    */
   cameras: readonly number[];
 }
 
-/** R40.2: where the camera crew sets up on every set: halfway down each side. */
-const CAMERAS = [tileAt(0, 3), tileAt(5, 3)] as const;
+/** R40.2: where the camera crews set up on every set: halfway down each side, then (R46.2) a row nearer the heroes on each side. */
+const CAMERAS = [tileAt(0, 3), tileAt(5, 3), tileAt(5, 4), tileAt(0, 4)] as const;
 
 /** Heights from six strings of six digits, far row first. */
 const rows = (...r: string[]): number[] => r.join('').split('').map(Number);
@@ -142,6 +143,25 @@ export const SETS: Record<string, StageSet> = {
     cameras: CAMERAS,
   },
 };
+
+/**
+ * R49.3: where `n` single Greylings start on a set: the set's squad marks
+ * first, then the rest of the far three rows, nearest the middle columns first
+ * (rows nearer the heroes last), never on the monster's or a blocked tile,
+ * nor next to a camera spot (the crews get a round's warning), nor a tile too high to walk on (height 2).
+ */
+export function greylingStarts(set: StageSet, n: number, taken: ReadonlySet<number>): number[] {
+  const out: number[] = [];
+  const ok = (t: number) => !taken.has(t) && !out.includes(t) && set.heights[t]! < 2 && set.cameras.every((c) => distance(c, t) >= 2) && t !== set.monsterStart;
+  for (const t of set.squadStart) if (out.length < n && ok(t)) out.push(t);
+  const rest: number[] = [];
+  for (const y of [1, 2, 0, 3]) {
+    const row = [2, 3, 1, 4, 0, 5].map((x) => tileAt(x, y));
+    rest.push(...row);
+  }
+  for (const t of rest) if (out.length < n && ok(t)) out.push(t);
+  return out;
+}
 
 /** The tiles a unit at `from` can reach in up to `steps` steps, climbing or dropping at most one level a step, never through `blocked`, and stopping on any `sticky` tile (R8.12: wax). Excludes `from`. */
 export function reachable(heights: readonly number[], from: number, steps: number, blocked: ReadonlySet<number>, passable: ReadonlySet<number> = new Set(), sticky: ReadonlySet<number> = new Set()): number[] {

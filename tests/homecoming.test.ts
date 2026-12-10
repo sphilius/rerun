@@ -10,15 +10,16 @@ describe('who comes home (R8.13)', () => {
   it("puts the Greylings of an episode's won fights on its report card, met and destroyed", () => {
     const run = runEpisodeBot(EPISODES['previously-on']!, EPISODE_BOTS[2]!, 4);
     const g = run.state.report.greylings!;
-    expect(g.met).toEqual([3, 4, 5]);
+    // R49: each Greyling is its own unit; the episode's wave meets 6-9 and the recap fight 10-13.
+    expect(g.met).toEqual([6, 7, 8, 9, 10, 11, 12, 13]);
     for (const id of g.lost) expect(g.met).toContain(id);
-    expect(reportRows(run.state.report).find((r) => r[0] === 'Greylings')![1]).toMatch(/^3 met, \d destroyed/);
+    expect(reportRows(run.state.report).find((r) => r[0] === 'Greylings')![1]).toMatch(/^8 met, \d destroyed/);
   });
 
-  it('leaves an episode with no squads without the row, so it hashes as before', () => {
+  it('puts the Pilot\'s Greylings on its card too, now that the Pilot fights them (R49)', () => {
     const run = runEpisodeBot(EPISODES.pilot!, EPISODE_BOTS[2]!, 1);
-    expect(run.state.report.greylings).toBeUndefined();
-    expect(reportRows(run.state.report).some((r) => r[0] === 'Greylings')).toBe(false);
+    expect(run.state.report.greylings!.met).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(reportRows(run.state.report).some((r) => r[0] === 'Greylings')).toBe(true);
   });
 
   it('keeps each episode\'s destroyed Greylings in the save and counts the rest of the 213 as coming home', () => {

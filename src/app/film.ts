@@ -8,7 +8,7 @@ import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } f
 import { PILOT } from '../story';
 import { PhaseScreen } from './phaseScreen';
 import { filmStage, setFilmBuild, setFilmHook } from './stage/stage';
-import { act, CLIP_TWEAKS, FILM_MODELS, modelCopy, stepWalks, type Move, type Puppet } from './stage/models';
+import { act, CLIP_HOLDS, CLIP_TWEAKS, FILM_MODELS, modelCopy, stepWalks, type Move, type Puppet } from './stage/models';
 import { buildSet } from './stage/cutscene';
 import { dressCity, halo } from './stage/dressing';
 import { assetUrl } from './assets/assets';
@@ -878,6 +878,10 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   q.getAll('tw').forEach((tw) => {
     const [clip, ...bones] = tw.split(';');
     CLIP_TWEAKS[clip!] = Object.fromEntries(bones.filter(Boolean).map((b) => { const [n, r] = b.split(':'); return [n!, r!.split(',').map(Number)]; }));
+  });
+  q.getAll('hold').forEach((h) => {
+    const [clip, ...bones] = h.split(';');
+    CLIP_HOLDS[clip!] = Object.fromEntries(bones.filter(Boolean).map((b) => { const [n, r] = b.split(':'); return [n!, r!.split(',').map(Number)]; }));
   });
   const shot = name === 'turn' ? turnShot(q) : SHOTS[name];
   if (shot?.models) Object.assign(FILM_MODELS, shot.models);

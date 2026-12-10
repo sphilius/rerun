@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FIGHTS,
   BLASTER,
+  SQUAD_THROW,
   battleRules,
   boltPath,
   distance,
@@ -168,7 +169,7 @@ describe('monster shots and Greyling throws (R40.5)', () => {
     };
     let st = s;
     while (st.round === s.round) st = rq.step(st, legalInputs(st, squads).find((i) => i.act === 'play')!);
-    expect(events(st, 'squad-throw')).toEqual([{ e: 'squad-throw', squad: 0, target: 0, dmg: 3 }]);
+    expect(events(st, 'squad-throw')).toEqual([{ e: 'squad-throw', squad: 0, target: 0, dmg: SQUAD_THROW.perBody }]); // R49: one Greyling throws
     expect(st.squads![0]!.tile).toBe(tileAt(2, 3));
   });
 

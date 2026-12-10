@@ -13,6 +13,10 @@ import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
+import { hasAsset } from '../assets/assets';
+import { maskModel, maskOf } from '../view/masks';
+import { crewName } from '../view/crew';
+import { buildCrewBar, buildOperator, operatorDown, setCrewBar, waxLegs, waxPuddle } from './crewProps';
 import { FLIES, dockingMechs, formFor, propFor } from '../view/mechs';
 import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
@@ -129,6 +133,11 @@ export class Stage {
   private shards: THREE.Mesh[] = [];
   /** R40.2: the two studio cameras on the board that the monster aims at. */
   private boardCams: THREE.Group[] = [];
+  /** R49.1: each camera operator's health as last shown, and the most they can have. */
+  private crewHp: number[] = [];
+  private crewMax = 1;
+  /** R49.4: Solvent's wax puddles by tile. */
+  private waxPuddles = new Map<number, THREE.Group>();
   /** R18.3: the trapped people of a rescue, each a small figure with a ring on its tile. */
   private trapped: THREE.Group[] = [];
   private reach = new Set<number>();
@@ -477,6 +486,8 @@ export class Stage {
     this.drained = [];
     this.shards = [];
     this.boardCams = [];
+    this.crewHp = [];
+    this.waxPuddles.clear();
     this.trapped = [];
     this.reach = new Set();
     this.dashReach = new Set();
@@ -536,7 +547,7 @@ export class Stage {
     } else this.buildMonster(1.0, state.monster.id);
     this.squads = (state.squads ?? []).map((q) => this.buildSquad(q.bodies.map((b) => b.id)));
     this.shards = (state.shards ?? []).map((sh) => this.buildShard(sh.tile));
-    this.boardCams = (state.cameras ?? []).map((t) => this.buildBoardCam(t));
+    this.boardCams = (state.cameras ?? []).map((t, k) => this.buildBoardCam(t, k));
     this.trapped = (state.trapped ?? []).map((t, k) => this.buildTrapped(t.tile, k));
     this.syncBattle(state);
     this.endCast();
@@ -575,8 +586,8 @@ export class Stage {
     return m;
   }
 
-  /** R40.2: a studio camera the crew must keep rolling: a squat tripod rig on its tile, lens to the board's middle, red tally lit. */
-  private buildBoardCam(t: number): THREE.Group {
+  /** R40.2: a studio camera the crew must keep rolling: a squat tripod rig on its tile, lens to the board's middle, red tally lit. R49.1: its operator stands behind it, health bar overhead. */
+  private buildBoardCam(t: number, k: number): THREE.Group {
     const g = new THREE.Group();
     const metal = new THREE.MeshStandardMaterial({ color: 0x4a4e5a, roughness: 0.5, metalness: 0.4 });
     for (let i = 0; i < 3; i++) {
@@ -596,6 +607,13 @@ export class Stage {
     const tally = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
     tally.position.set(0, 1.3, 0.22);
     g.add(body, stripe, lens, tally);
+    const op = buildOperator(k);
+    op.position.z = -0.62;
+    const bar = buildCrewBar();
+    bar.position.set(0, 1.5, -0.62);
+    g.add(op, bar);
+    g.userData.op = op;
+    g.userData.bar = bar;
     g.position.copy(this.at(t));
     // Yaw only (not lookAt): lookAt can give an Euler with x and z at pi, which camDark's tilt would flip upside down.
     g.rotation.set(0, Math.atan2(-g.position.x, -g.position.z), 0);
@@ -604,19 +622,21 @@ export class Stage {
     return g;
   }
 
-  /** Three Greylings on one tile, the front one toward the heroes. */
+  /** R49.3: one Greyling on its tile, in its mask's model when the rebuild has made it (the plain Greyling until then). */
   private buildSquad(ids: readonly number[]): { group: THREE.Group; bodies: Map<number, THREE.Mesh> } {
     const group = new THREE.Group();
     const bodies = new Map<number, THREE.Mesh>();
-    const spots = [new THREE.Vector3(0, 0, 0.32), new THREE.Vector3(-0.34, 0, -0.22), new THREE.Vector3(0.34, 0, -0.22)];
-    ids.forEach((id, i) => {
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
-      m.position.copy(spots[i] ?? new THREE.Vector3()).setY(0.42);
+    ids.forEach((id) => {
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
+      m.position.set(0, 0.45, 0);
       group.add(m);
       bodies.set(id, m);
-      void this.track('model:extra', modelCopy('model:extra', 1.05)).then((model) => {
+      const mask = maskOf(id);
+      group.userData.mask = mask;
+      const use = hasAsset(maskModel(mask)) ? maskModel(mask) : 'model:extra';
+      void this.track(use, modelCopy(use, 1.15)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
-        model.position.set(0, -0.42, 0);
+        model.position.set(0, -0.45, 0);
         (m.material as THREE.Material).visible = false;
         m.add(model);
       });
@@ -702,8 +722,48 @@ export class Stage {
     return { x: (p.x + 1) / 2, y: (1 - p.y) / 2 };
   }
 
+  /** R49.1: a camera and its operator at `hp`: the bar, and at 0 the camera dark and the operator down. */
+  private showCrew(g: THREE.Group, hp: number): void {
+    camDark(g, hp <= 0);
+    setCrewBar(g.userData.bar as THREE.Group, hp, this.crewMax);
+    operatorDown(g.userData.op as THREE.Object3D, hp <= 0);
+  }
+
+  /** R49.4: a translucent puddle on every wax tile, and wax round the legs of anyone standing in one. */
+  private syncWax(): void {
+    const wax = new Set(this.wax);
+    for (const [t, g] of this.waxPuddles) {
+      if (wax.has(t)) continue;
+      this.world.remove(g);
+      this.waxPuddles.delete(t);
+    }
+    for (const t of wax) {
+      if (this.waxPuddles.has(t)) continue;
+      const g = waxPuddle(t);
+      g.position.copy(this.at(t));
+      this.world.add(g);
+      this.waxPuddles.set(t, g);
+    }
+    const stuck = (o: THREE.Object3D): boolean => [...wax].some((t) => {
+      const p = this.at(t);
+      return Math.hypot(o.position.x - p.x, o.position.z - p.z) < 0.35;
+    });
+    const groups = [...this.heroes.flatMap((h) => (h ? [h.group] : [])), ...this.squads.map((q) => q.group)];
+    for (const g of groups) {
+      let legs = g.children.find((c) => c.userData.waxLegs);
+      const on = g.visible && stuck(g);
+      if (on && !legs) {
+        legs = waxLegs();
+        legs.scale.divideScalar(g.scale.x || 1);
+        g.add(legs);
+      }
+      if (legs) legs.visible = on;
+    }
+  }
+
   private paintBoard(): void {
     if (!this.board) return;
+    this.syncWax();
     const lit = litPanels(this.grey, this.drained);
     const grey = lit.flatMap((on, t) => (on ? [] : [t]));
     this.board.light(lit);
@@ -771,7 +831,7 @@ export class Stage {
         if (!m) continue;
         m.visible = b.fate !== 'destroyed';
         m.rotation.z = b.fate === 'downed' && !setDowned(m, true) ? Math.PI / 2 : 0;
-        m.position.y = b.fate === 'downed' ? 0.2 : 0.42;
+        m.position.y = b.fate === 'downed' ? 0.2 : 0.45;
         if (b.fate === 'destroyed') ashFor(rig.group, m).scale.setScalar(1);
       }
     });
@@ -783,7 +843,9 @@ export class Stage {
       const m = this.shards[k];
       if (m) m.visible = sh.hp > 0;
     });
-    this.boardCams.forEach((g, k) => camDark(g, (state.cameraHp?.[k] ?? 1) <= 0));
+    this.crewMax = state.cameraMax ?? 1;
+    this.crewHp = [...(state.cameraHp ?? [])];
+    this.boardCams.forEach((g, k) => this.showCrew(g, this.crewHp[k] ?? 0));
     (state.trapped ?? []).forEach((t, k) => {
       const g = this.trapped[k];
       if (!g) return;
@@ -1281,6 +1343,12 @@ export class Stage {
         this.aimTag.style.top = `${((1 - p.y) / 2) * 100}%`;
       }
     } else this.aimTag?.classList.remove('on');
+    for (const g of this.boardCams) {
+      const bar = g.userData.bar as THREE.Group | undefined;
+      if (!bar) continue;
+      if (film) bar.visible = false;
+      g.getWorldQuaternion(bar.quaternion).invert().multiply(this.camera.quaternion);
+    }
     for (const g of this.trapped) {
       const ring = g.children.find((c) => c.userData.pulse) as THREE.Mesh | undefined;
       if (ring) ring.scale.setScalar(1 + Math.sin(t / 260) * 0.12);
@@ -1811,16 +1879,36 @@ export class Stage {
         return;
       }
       case 'camera-hit': {
-        // R40.2: the studio camera takes the blow: it rocks, sparks, and goes dark on its last life.
+        // R40.2: the studio camera takes the blow: it rocks, sparks, and goes dark on its last life. R49.1: the operator takes it.
         const g = this.boardCams[cue.camera];
         if (!g) return;
         void this.shake(g, 360);
         this.flashScreen(cue.left <= 0 ? '#ff2a2a55' : '#ff2a2a22');
-        const top = g.position.clone().add(new THREE.Vector3(0, 2, 0));
-        this.float(top, cue.left <= 0 ? 'CAMERA DOWN' : `CAMERA -1 (${cue.left} left)`, '#ff6b6b');
+        const top = g.position.clone().add(new THREE.Vector3(0, 2.1, 0));
+        this.float(top, `${crewName(cue.camera).toUpperCase()} -${cue.dmg}`, '#ff6b6b');
         if (cue.ratings) this.float(top.clone().add(new THREE.Vector3(0, 0.45, 0)), `-${cue.ratings} ratings`, '#ffb3b3');
-        if (cue.left <= 0) camDark(g, true);
+        this.crewHp[cue.camera] = cue.left;
+        this.showCrew(g, cue.left);
         await this.wait(380);
+        return;
+      }
+      case 'camera-lost': {
+        const g = this.boardCams[cue.camera];
+        if (!g) return;
+        this.flashScreen(cue.last ? '#ff000088' : '#ff2a2a55');
+        this.float(g.position.clone().add(new THREE.Vector3(0, 2.6, 0)), cue.last ? 'DEAD AIR' : `${crewName(cue.camera).toUpperCase()} IS DOWN: CAMERA DARK`, '#ff4d4d');
+        this.crewHp[cue.camera] = 0;
+        this.showCrew(g, 0);
+        await this.wait(cue.last ? 700 : 450);
+        return;
+      }
+      case 'crew-heal': {
+        const g = this.boardCams[cue.camera];
+        if (!g) return;
+        this.crewHp[cue.camera] = Math.min(this.crewMax, (this.crewHp[cue.camera] ?? 0) + cue.amount);
+        this.showCrew(g, this.crewHp[cue.camera]!);
+        this.float(g.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `${crewName(cue.camera).toUpperCase()} +${cue.amount}`, '#7dff9e');
+        await this.wait(300);
         return;
       }
       case 'cover-camera': {

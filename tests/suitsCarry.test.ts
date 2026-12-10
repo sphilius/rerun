@@ -61,10 +61,11 @@ describe('suits carry from one fight to the next (R33)', () => {
     const legal = episodeInputs(twoFights, next);
     expect(legal.some((i) => isAct(i, 'morph', 0))).toBe(false);
     expect(legal.some((i) => isAct(i, 'morph', 1))).toBe(true);
-    // The new fight is new in every other way: full health, the starting meter, round 1.
+    // The new fight is new in every other way but health: the starting meter, round 1.
+    // R49 (owner, 9 Dec): health carries over from the first bout, never below the suit-break floor.
     expect(next.battle!.meter).toBe(TUNING.meterStart);
     expect(next.battle!.round).toBe(1);
-    expect(hero(next, 'red').hp).toBe(TUNING.heroHp);
+    expect(hero(next, 'red').hp).toBe(Math.max(TUNING.suitBreakHp, hero(won, 'red').hp));
   });
 
   it('a hero who never morphed starts the next fight in street clothes', () => {

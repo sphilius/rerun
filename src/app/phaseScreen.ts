@@ -11,6 +11,7 @@ import { ExitToHome, onAbort, type Session } from './pause';
 import { Stage } from './stage/stage';
 import { portrait } from './stage/portraits';
 import { HUD_CSS } from './hud';
+import { INTERCOM_CSS, bark } from './intercom';
 import { dialEffect } from './view/dial';
 import { battleTip, giantTip, type Tip, type TipId } from './view/rehearsal';
 import { reducedMotion } from './stage/juice';
@@ -317,12 +318,19 @@ export class PhaseScreen {
       await this.stage.play(giantCues(next.giant.events));
       this.stage.syncGiant(next.giant);
     } else if (next.battle) {
+      // R56.1: the first line is what the player's click did; it stays in the log while the
+      // round's end (monster blows, Greylings, aims) fills the other lines, so a mix is never pushed out unread.
+      let mine = true;
       for (const e of next.battle.events) {
         if (e.e === 'round') this.markRound(e.round);
         if (e.e === 'ratings' || e.e === 'round') continue;
-        this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name));
+        this.addLog(describeEvent(e, NAMES, (phase as { fight: FightDef }).fight.monster.name), false, mine);
+        mine = false;
       }
       await this.stage.play(battleCues(next.battle.events));
+      // R49.5: Royce barks on the earpiece when a camera goes dark; on the last one, before the reset.
+      const lost = next.battle.events.filter((e) => e.e === 'camera-lost');
+      if (lost.length) await bark(this.el, lost.some((e) => e.e === 'camera-lost' && e.last), this.baseSpeed);
       const arrived = next.battle.events.flatMap((e) => (e.e === 'arrive' ? [e.hero] : []));
       this.stage.syncBattle(next.battle);
       this.render(next, -1);
@@ -839,10 +847,10 @@ export class PhaseScreen {
   }
 
   /** R48: one line in the log, kept for the whole episode (a heading is a phase's or a round's title); the log follows the newest line unless the player has scrolled back. */
-  private addLog(text: string, heading = false): void {
+  private addLog(text: string, heading = false, mine = false): void {
     const log = this.log;
     const following = log.scrollHeight - log.scrollTop - log.clientHeight < 24;
-    log.appendChild(span(heading ? 'rr-line rr-mark' : 'rr-line', text));
+    log.appendChild(span(heading ? 'rr-line rr-mark' : mine ? 'rr-line rr-pin' : 'rr-line', text));
     while (log.children.length > LOG_KEEP) log.firstElementChild?.remove();
     if (following || !this.logBox.matches(':hover')) log.scrollTop = log.scrollHeight;
   }
@@ -1025,6 +1033,6 @@ function button(key: string, label: string, detail: string, onClick: () => void)
 
 function styles(): HTMLStyleElement {
   const s = document.createElement('style');
-  s.textContent = HUD_CSS;
+  s.textContent = HUD_CSS + INTERCOM_CSS;
   return s;
 }

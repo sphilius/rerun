@@ -9,24 +9,24 @@ describe('R24 cover match', () => {
     expect(assetFile(COVER_PLATE)).toBe('film/stage4-plate.webp');
   });
 
-  it('stands Keisha in the wide lunge of the target on her rebuilt suit, Leon planted wider and Marco with his right arm hanging down', async () => {
+  // R50.10: the owner gave Keisha a new pose (10 Dec), so she stands upright in her own stance clip instead of the lunge.
+  it('stands Keisha upright in her own stance, Leon planted wider and Marco with his right arm hanging down', async () => {
     const { CLIP_TWEAKS } = await import('../src/app/stage/models');
-    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeGreaterThanOrEqual(25);
-    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeLessThanOrEqual(40);
-    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeGreaterThanOrEqual(35);
-    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeLessThanOrEqual(55);
-    expect(CLIP_TWEAKS.Stance_Pink!.LeftLeg![0]).toBeGreaterThan(30);
+    expect(CLIP_TWEAKS.Stance_Pink).toBeUndefined();
     expect(CLIP_TWEAKS.Stance_Green!.RightUpLeg![2]).toBeGreaterThan(0);
     expect(CLIP_TWEAKS.Stance_Green!.LeftUpLeg![2]).toBeLessThan(0);
     expect(CLIP_TWEAKS.Stance_Red!.RightArm![0]).toBeLessThan(-30);
     expect(CLIP_TWEAKS.Stance_Red!.RightForeArm).toBeUndefined();
   });
 
-  it('logs the suit that holds that lunge: Pink rebuilt from three views, her rig moved onto it', async () => {
-    const manifest = JSON.parse((await import('node:fs')).readFileSync('assets/manifest.json', 'utf8')) as { assets: { file: string; model: string; post?: string }[] };
+  // R50: the owner asked for Pink to be redone altogether (10 Dec), so the R28 three-view build gave way to an
+  // athletic A-pose rebuild on the same 24 bones; the lunge above still drives her.
+  it('logs the suit that holds that lunge: Pink rebuilt from an athletic A-pose, rigged on the same bones', async () => {
+    const manifest = JSON.parse((await import('node:fs')).readFileSync('assets/manifest.json', 'utf8')) as { assets: { file: string; model: string; prompt: string; post?: string }[] };
     const pink = manifest.assets.find((a) => a.file === 'models/hero-pink.glb')!;
-    expect(pink.model).toMatch(/multi-image-to-3d/);
-    expect(pink.post).toMatch(/reskin-glb\.py/);
+    expect(pink.model).toMatch(/auto-rigging/);
+    expect(pink.prompt).toMatch(/apose-hero-pink-v2\.json/);
+    expect(pink.post).toMatch(/same 24 bones/);
   });
 
   it('frames cover B through the lens fitted to the target: the same eye, aim and field of view, heroes on the back row turned square to it, Solvent swept and posed', async () => {
