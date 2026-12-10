@@ -719,3 +719,17 @@ Teyra on the Jamference page (9 Dec): "There are no footstep sounds either, and 
 | R56.1 | `check:first-clicks` failed on main 0bcc967: the cold open's Violet Lance landed at click 8, but the round's end (Solvent's blows, the Greylings on the crews, the aim) filled the four-line battle log at once and pushed the mix line out before anyone could read it. The line saying what the player's own click did is now pinned: it outlasts the rest of its batch (`keptLines` in `src/app/logLines.ts`, used by `addLog`). The check is unchanged and passes: hit and ratings at click 3, mix at click 10, sound at click 1. Test `tests/logLines.test.ts` | Done |
 
 **R56 result (2026-12-10):** verify green on the merge with R55, 905 tests, 43.94 MB; first-clicks ok. Merged and published on the owner's card (06:39 UTC); OpenGame still held.
+
+## Batch R50: hero suits and robots, tier 1 (branch `r50-suits-mechs`, cut from `main` at a4e54bf, started 2026-12-10)
+
+Owner card 9 Dec ("Tier 1 now, rest after a look"): rebuild the five suits, Full Spectrum and the four-mech form in the R39 style, show them in game, then ask before the other mechs, combos and sets. Plan and inputs: `second-game/r50/` in the project files.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R50.1 | Red suit: new clean A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.78 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @2048wq. Fixes the hand fused to the thigh | Done |
+| R50.2 | Blue suit, same route | Done |
+| R50.3 | Yellow suit, same route | Done |
+| R50.4 | Green suit, same route | Done |
+| R50.5 | Pink suit, same route | Done |
+| R50.6 | Full Spectrum (`combo-a-colossus`): A-pose redone on gemini-3-pro-image (no handheld weapons, shield on the forearm), same route at 1.75 m, shrunk @1536wq. The cape is gone; the old build's fists were fused to its hips | Done |
+| R50.7 | Four-mech form (`combo-no-pink`), same as R50.6 | Done |
