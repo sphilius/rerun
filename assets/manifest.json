@@ -562,12 +562,12 @@
       "file": "models/combo-b-guardian.glb",
       "use": "model:combo-b-guardian",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Guardian five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one heavy, broad-shouldered giant guardian robot, wide stance, fists down. The green weevil forms the massive chest and hips, its drill snout jutting from the chest. The blue water-beetle splits into two big angular shoulder pauldrons. The red mantis forms both arms, its orange heat-blades as forearm swords. The yellow firefly forms the head and helmet, its lightning-bolt wing cases as a horned crest. The pink moth's wing panels form a fan of armour behind the shoulders. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
+      "prompt": "Guardian five-mech form, R8 angular robot redesign. R50: built from a new A-pose front (arms out with clear gaps, no handheld weapons, shield on the forearm, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 combo render (prompt in second-game/r50/inputs/apose-combo-b-guardian.json), so the auto-rig no longer fuses fists to hips.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f8-248c-7434-80f0-36b0355e83cb, rigging 01a240f9-9844-7742-911c-863f8e82257c",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-b-guardian, combo-b-guardian-rigged)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-c-skyform.glb",
