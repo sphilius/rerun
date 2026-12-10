@@ -11,7 +11,7 @@ import { ensureMenuStyles } from './menu';
  * colour of the interface. One condensed broadcast face (Oswald, OFL, bundled
  * so nothing loads from the network) for titles, labels and buttons.
  */
-export type PaletteId = 'primetime' | 'hangar' | 'brass' | 'signal';
+export type PaletteId = 'primetime' | 'hangar' | 'brass' | 'signal' | 'primehangar' | 'primebrass' | 'primesignal';
 
 export interface Palette {
   id: PaletteId;
@@ -81,6 +81,45 @@ export const PALETTES: Record<PaletteId, Palette> = {
       '--ui-act': '#16233a', '--ui-act-hi': '#223453', '--ui-act-lo': '#070d18', '--ui-act-ink': '#edf3ff',
       '--ui-logo-fill': 'linear-gradient(180deg, #ffffff, #e6eeff)', '--ui-logo-ink': '#edf3ff', '--ui-logo-bar': '#38d1ff', '--ui-logo-glow': '-0.028em 0 0 #38d1ffb0, 0.028em 0 0 #ff4d8db0',
       '--ui-gauge-0': '#ff4d6a', '--ui-gauge-1': '#4f5f78', '--ui-gauge-2': '#ff4d8d', '--ui-gauge-3': '#38d1ff',
+    }),
+  },
+  primehangar: {
+    id: 'primehangar',
+    name: 'A×B · Prime Hangar',
+    pitch: "Prime Time's ink black and on-air red, with Hangar's brushed-chrome title and hazard amber as the second accent. Drama first, hardware underneath.",
+    tokens: base({
+      '--ui-bg': '#0c0d10', '--ui-bg-2': '#14161a', '--ui-panel': '#121418eb', '--ui-panel-hi': '#1e2127eb', '--ui-edge': '#d4dde424', '--ui-gloss': '#ffffff17',
+      '--ui-text': '#eff0ee', '--ui-dim': '#a2a5a6', '--ui-accent': '#e4302b', '--ui-accent-ink': '#ffffff', '--ui-accent-2': '#ffb21a', '--ui-accent-2-ink': '#1a1200',
+      '--ui-danger': '#ff4a3d', '--ui-ok': '#7fd49a', '--ui-warn': '#ffb21a', '--ui-shadow': '#000000',
+      '--ui-act': '#23262c', '--ui-act-hi': '#363a42', '--ui-act-lo': '#0f1013', '--ui-act-ink': '#eff0ee',
+      '--ui-logo-fill': 'linear-gradient(180deg, #ffffff 0%, #d9dfe3 45%, #8f9aa3 55%, #e6eaed 100%)', '--ui-logo-ink': '#eff0ee', '--ui-logo-bar': '#e4302b', '--ui-logo-glow': 'none',
+      '--ui-gauge-0': '#e4302b', '--ui-gauge-1': '#5d6166', '--ui-gauge-2': '#ffb21a', '--ui-gauge-3': '#ffffff',
+    }),
+  },
+  primebrass: {
+    id: 'primebrass',
+    name: 'A×C · Prime Brass',
+    pitch: "Prime Time's black and red with a brass title and brass highlights; Achrom's violet only as a faint warmth in the panels. Prestige drama with a trophy shine.",
+    tokens: base({
+      '--ui-bg': '#0d0b10', '--ui-bg-2': '#16121a', '--ui-panel': '#141118eb', '--ui-panel-hi': '#211b27eb', '--ui-edge': '#f0dcc226', '--ui-gloss': '#ffffff14',
+      '--ui-text': '#f3eee6', '--ui-dim': '#aba29a', '--ui-accent': '#e4302b', '--ui-accent-ink': '#ffffff', '--ui-accent-2': '#d8a446', '--ui-accent-2-ink': '#1c1204',
+      '--ui-danger': '#ff4a3d', '--ui-ok': '#8fe0b0', '--ui-warn': '#d8a446', '--ui-shadow': '#050307',
+      '--ui-act': '#251f2b', '--ui-act-hi': '#372e40', '--ui-act-lo': '#0f0c12', '--ui-act-ink': '#f3eee6',
+      '--ui-logo-fill': 'linear-gradient(180deg, #fff1c9 0%, #e8bf6a 50%, #a8741f 100%)', '--ui-logo-ink': '#f3eee6', '--ui-logo-bar': '#e4302b', '--ui-logo-glow': 'none',
+      '--ui-gauge-0': '#e4302b', '--ui-gauge-1': '#66595f', '--ui-gauge-2': '#d8a446', '--ui-gauge-3': '#fff1c9',
+    }),
+  },
+  primesignal: {
+    id: 'primesignal',
+    name: 'A×D · Prime Signal',
+    pitch: "Prime Time's black and on-air red, with Signal's split-light title (a thin cyan and magenta offset) and cyan as the second accent. Network drama shot on 2006 tape.",
+    tokens: base({
+      '--ui-bg': '#0b0c11', '--ui-bg-2': '#13151c', '--ui-panel': '#111319eb', '--ui-panel-hi': '#1c1f28eb', '--ui-edge': '#cfdcff24', '--ui-gloss': '#ffffff14',
+      '--ui-text': '#f1f1f0', '--ui-dim': '#a3a5ab', '--ui-accent': '#e4302b', '--ui-accent-ink': '#ffffff', '--ui-accent-2': '#38d1ff', '--ui-accent-2-ink': '#03131c',
+      '--ui-danger': '#ff4a3d', '--ui-ok': '#6ee0b0', '--ui-warn': '#ffc861', '--ui-shadow': '#000000',
+      '--ui-act': '#22252e', '--ui-act-hi': '#333744', '--ui-act-lo': '#0e0f14', '--ui-act-ink': '#f1f1f0',
+      '--ui-logo-fill': 'linear-gradient(180deg, #ffffff, #ebebea)', '--ui-logo-ink': '#f1f1f0', '--ui-logo-bar': '#e4302b', '--ui-logo-glow': '-0.028em 0 0 #38d1ffb0, 0.028em 0 0 #ff4d8db0',
+      '--ui-gauge-0': '#e4302b', '--ui-gauge-1': '#5a5e68', '--ui-gauge-2': '#38d1ff', '--ui-gauge-3': '#ffffff',
     }),
   },
 };
