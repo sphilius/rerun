@@ -741,3 +741,12 @@ Owner card 9 Dec ("Tier 1 now, rest after a look"): rebuild the five suits, Full
 | R50.13 | Owner (10 Dec): Leon's hands-on-hips was uneven with his hands sunk in his thighs; Ingrid's pose did not read as a face-palm and her other arm ran into her torso. Turning generated poses by eye is dropped for these two: `CLIP_HOLDS` (models.ts) holds each arm bone at a rotation solved by the new posing kit (`scripts/pose-arms`), which lands the palm on a point of the suit's own skinned surface and keeps forearm and hand outside the body. Leon: arms crossed under the chest armour, each hand flat on the other arm. Ingrid: palm over her visor with her head bowed into it, her other forearm across her waist with the hand under the raised elbow. The film tool takes `?hold=` to try a pose | Done |
 
 **R50 tier 1 result (2026-12-10):** verify green, 908 tests, 43.43 MB (release 43.32 MB). Merged and published on the owner's typed OK (12:12 UTC); OpenGame not touched. Next on the owner's card: the other mechs and combos.
+
+## Batch R50 tiers 2-3: the other mechs and combined forms (branch `r50b-mechs`, cut from `main` at 5b569e1, started 2026-12-10)
+
+Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped mechs and the four other combined forms, by the tier 1 route. Kiln Mantis and Siege Shell are four-legged and stay as they are.
+
+| Item | What | Status |
+| --- | --- | --- |
+
+| R50.14 | Tide Whirligig: new A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles, recentred and sized like the model it replaces (`scripts/recentre-glb.py`; the single mechs are placed by their centre), shrunk @1536wq. Static as before; it now stands square with free arms, so it can take a rig later | Done |
