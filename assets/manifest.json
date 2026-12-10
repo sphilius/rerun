@@ -1640,7 +1640,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-ground-knight, combo-ground-knight-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/ground-knight-sword/add-sword.py (the sword back in the right hand: the blade cut from the R7 Ground Knight with its colour map, a plain guard, grip and pommel, all bound to RightHand), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-sky-trio.glb",

@@ -147,9 +147,9 @@ const copies = new Map<string, number>();
 /**
  * R50: the share of a model's box height that is its body, for a model that holds something taller than
  * itself. modelCopy fits the body to the height asked for, so the thing it holds does not shrink it
- * (Grove Weevil's lance stands 1.75 on a body of 1.30).
+ * (Grove Weevil's lance stands 1.75 on a body of 1.30, Ground Knight's sword tip 1.83 on 1.75).
  */
-export const BODY_SHARE: Readonly<Record<string, number>> = { 'model:mech-grove-weevil': 1.3 / 1.749 };
+export const BODY_SHARE: Readonly<Record<string, number>> = { 'model:mech-grove-weevil': 1.3 / 1.749, 'model:combo-ground-knight': 1.75 / 1.826 };
 
 /** The scale that stands `use`'s body `height` tall, from the height of its whole box. */
 export function fitScale(use: string, boxHeight: number, height: number): number {
