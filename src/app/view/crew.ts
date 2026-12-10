@@ -31,6 +31,18 @@ export const STANDARD_KIT: readonly { name: string; does: string }[] = [
   { name: 'Throw', does: 'Toss a Ranger or a Greyling squad clear of danger.' },
 ];
 
+/**
+ * Role names over the two columns of each job's tree, as XCOM 2 heads its
+ * branches (Battle Medic, Combat Hacker): a player may still mix the columns.
+ * Column one is each job's first skill at every rank.
+ */
+export const BRANCHES: Record<JobId, readonly [string, string]> = {
+  brawler: ['Crowd-pleaser', 'Scrapper'],
+  gunner: ['Marksman', 'Suppressor'],
+  guardian: ['The Wall', 'Last Line'],
+  medic: ['Field Medic', 'Hype Crew'],
+};
+
 export type SkillState = 'kept' | 'passed' | 'open' | 'locked';
 
 export interface SkillView {
@@ -82,6 +94,8 @@ export interface HeroView {
   needsJob: boolean;
   trait: string | null;
   tree: RankView[];
+  /** The tree's two column names, for the job held. */
+  branches: readonly [string, string] | null;
   jobs: JobView[];
   /** The skills kept in the current job, for the Kit page. */
   kept: SkillDef[];
@@ -136,6 +150,7 @@ export function crewView(save: SaveData): CrewView {
       needsJob: !job && bank > 0,
       trait: job ? JOB_DEFS[job].trait : null,
       tree,
+      branches: job ? BRANCHES[job] : null,
       jobs: JOBS.map((j) => ({ job: j, name: JOB_DEFS[j].name, blurb: JOB_DEFS[j].blurb, trait: JOB_DEFS[j].trait, rank: rankIn(cs, c, j), jp: jpOf(cs, c, j), current: job === j })),
       kept,
     };
@@ -217,7 +232,7 @@ export function tourFor(v: CrewView, c: Colour): TourStep[] {
       id: 'kit',
       spot: 'kit',
       page: 'kit',
-      line: `The kit is what ${h.short} takes into a fight: the standard moves everyone has, the job's trait and the skills kept.`,
+      line: `Good call: the audience won't know what hit them. The kit is what ${h.short} takes into a fight: the standard moves everyone has, the job's trait and the skills kept.`,
     },
     {
       id: 'done',

@@ -41,6 +41,8 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
   let page: Page = firstPage(heroOf(view, sel));
   /** A skill chosen and waiting for Confirm: rank 1 to 3 and the pick. */
   let pending: { rank: number; pick: 1 | 2 } | null = null;
+  /** The skill kept this moment, flashed once (XCOM's lock-in). */
+  let justKept: string | null = null;
   let tour: TourStep[] | null = view.unlocked && !view.toured ? tourFor(view, sel) : null;
   let step = 0;
 
@@ -88,8 +90,10 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
     card.innerHTML = '';
     if (!view.unlocked) return drawLocked();
     const h = heroOf(view, sel);
-    card.append(top(h), body(h), footer());
+    card.append(top(h), body(h));
+    // The walkthrough docks as a band above the footer, so it never covers the Ranger's numbers or the skills.
     if (tour) card.appendChild(coach(tour[step]!));
+    card.appendChild(footer());
     const spot = tour?.[step]?.spot;
     if (spot) card.querySelector(`[data-tour="${spot}"]`)?.classList.add('rr-x-spot');
     (['.rr-x-coach .rr-x-next', '.rr-x-confirm', '.rr-x-done'].map((q) => card.querySelector<HTMLElement>(q)).find(Boolean) ?? null)?.focus();
@@ -199,6 +203,9 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
       return box;
     }
     box.appendChild(text('rr-x-head', `${h.jobName} ranks`));
+    const heads = div('rr-x-rank rr-x-branches');
+    heads.append(div(''), text('rr-x-branch', h.branches![0]), text('rr-x-branch', h.branches![1]));
+    box.appendChild(heads);
     for (const r of h.tree) {
       const row = div(`rr-x-rank${r.reached ? '' : ' locked'}`);
       const label = div('rr-x-rlabel');
@@ -207,7 +214,7 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
       for (const s of r.skills) {
         const chosen = pending?.rank === r.rank && pending.pick === s.pick;
         const b = document.createElement('button');
-        b.className = `rr-x-skill ${s.state}${chosen ? ' chosen' : ''}`;
+        b.className = `rr-x-skill ${s.state}${chosen ? ' chosen' : ''}${justKept === s.skill.id ? ' flash' : ''}`;
         b.dataset.skill = s.skill.id;
         b.disabled = s.state !== 'open';
         b.append(text('rr-x-sname', s.skill.name), text('rr-x-sdoes', s.skill.does));
@@ -224,16 +231,32 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
     if (pending) {
       const p = pending;
       const sk = h.tree[p.rank - 1]!.skills[p.pick - 1]!.skill;
-      const bar = div('rr-x-confirmbar');
-      bar.append(
-        text('rr-x-note', view.final ? `Keep ${sk.name}? This is final: the other ${h.tree[p.rank - 1]!.title} skill is gone for ${h.short} as a ${h.jobName}.` : `Keep ${sk.name}?`),
-        button('rr-x-confirm', `Confirm ${sk.name}`, () => {
+      // XCOM 2's CONFIRM ABILITY SELECTION: a modal that says plainly the pick is for good.
+      const veil = div('rr-x-veil');
+      const modal = div('rr-x-modal');
+      modal.setAttribute('role', 'dialog');
+      modal.append(
+        text('rr-x-mtitle', 'Confirm skill'),
+        text('rr-x-mline', view.final ? `You can't remove or change a kept skill. Keep ${sk.name} for ${h.short} as a ${h.jobName}?` : `Keep ${sk.name} for ${h.short}?`),
+        text('rr-x-mdoes', sk.does),
+      );
+      const row = div('rr-x-mrow');
+      row.append(
+        button('rr-x-skip rr-x-no', 'No', () => {
           pending = null;
+          draw();
+        }),
+        button('rr-x-confirm', `Keep ${sk.name}`, () => {
+          pending = null;
+          justKept = sk.id;
           keep(setPick(save, sel, h.job!, p.rank, p.pick));
+          justKept = null;
           waitedFor('pick');
         }),
       );
-      box.appendChild(bar);
+      modal.appendChild(row);
+      veil.appendChild(modal);
+      card.appendChild(veil);
     } else if (h.promotions) {
       box.appendChild(text('rr-x-note on', `Promotion ready: pick one of the two skills at ${h.tree.find((t) => t.reached && t.skills.every((s) => s.state === 'open'))?.title ?? 'the new rank'}.`));
     }
@@ -351,7 +374,14 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
       resolve();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return session?.pause();
+      if (e.key === 'Escape') {
+        if (pending) {
+          pending = null;
+          draw();
+          return;
+        }
+        return session?.pause();
+      }
       const onButton = document.activeElement instanceof HTMLButtonElement && card.contains(document.activeElement);
       if (e.key === 'Enter') {
         if (onButton && !(document.activeElement as HTMLElement).classList.contains('rr-x-done')) return;
@@ -524,16 +554,19 @@ function ensureStyles(): void {
 .rr-x-skill.open { border-color: var(--x-gold); box-shadow: inset 0 0 0 1px #0000; }
 .rr-x-skill.open:hover, .rr-x-skill.chosen { background: color-mix(in srgb, var(--x-gold) 16%, transparent); }
 .rr-x-skill.chosen { box-shadow: inset 0 0 0 2px var(--x-gold); }
-.rr-x-skill.kept { border-color: var(--x-gold); background: color-mix(in srgb, var(--x-gold) 22%, transparent); cursor: default; }
+.rr-x-skill.kept { border-color: var(--x-acc); background: color-mix(in srgb, var(--x-acc) 18%, transparent); cursor: default; }
+.rr-x-skill.flash { animation: rr-x-flash 0.45s ease-out; }
+@keyframes rr-x-flash { 0% { filter: brightness(2.2); transform: scale(1.03); } 100% { filter: none; transform: none; } }
+.rr-x-branches { margin-bottom: -4px; }
+.rr-x-branch { font: 600 11px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.16em; color: var(--x-dim); padding-left: 2px; }
 .rr-x-skill.passed { opacity: 0.38; cursor: default; }
-.rr-x-skill.locked { opacity: 0.5; cursor: not-allowed; }
+.rr-x-skill.locked { opacity: 0.62; cursor: not-allowed; }
 .rr-x-rank.locked .rr-x-rtitle { color: var(--x-dim); }
 .rr-x-sname { font: 600 14px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.05em; }
 .rr-x-sdoes { font-size: 12.5px; color: var(--x-dim); line-height: 1.35; }
 .rr-x-skill.kept .rr-x-sdoes, .rr-x-skill.chosen .rr-x-sdoes { color: var(--x-text); }
-.rr-x-stag { position: absolute; top: 6px; right: 8px; font: 700 10px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.1em; color: var(--x-gold); }
+.rr-x-stag { position: absolute; top: 6px; right: 8px; font: 700 10px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.1em; color: var(--x-acc); }
 .rr-x-skill.passed .rr-x-stag { color: var(--x-dim); }
-.rr-x-confirmbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--x-gold); border-radius: var(--x-r); background: #0006; }
 .rr-x-confirm, .rr-x-act { padding: 9px 18px; border-radius: var(--x-r); border: 1px solid var(--x-gold); background: var(--x-gold); color: var(--x-gold-ink) !important; font: 700 14px var(--ui-font, system-ui, sans-serif) !important; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
 .rr-x-act { align-self: flex-start; }
 .rr-x-act.quiet { background: transparent; color: var(--x-dim) !important; border-color: var(--x-edge); font-size: 12px !important; }
@@ -548,7 +581,7 @@ function ensureStyles(): void {
 .rr-x-jfirst { font-size: 12px; color: var(--x-dim); }
 .rr-x-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .rr-x-slot { padding: 10px; border: 1px solid var(--x-edge); border-radius: var(--x-r); background: #0004; display: flex; flex-direction: column; gap: 4px; min-height: 92px; }
-.rr-x-slot.hi { border-color: var(--x-gold); }
+.rr-x-slot.hi { border-color: var(--x-acc); }
 .rr-x-slot.empty { border-style: dashed; }
 .rr-x-slot.empty .rr-x-sname { color: var(--x-dim); }
 .rr-x-skind { font: 600 10px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.14em; color: var(--x-dim); }
@@ -559,9 +592,15 @@ function ensureStyles(): void {
 .rr-x-news { font-size: 13px; color: var(--x-gold); }
 .rr-x-keys { flex: 1; font: 500 12px var(--ui-font, system-ui, sans-serif); letter-spacing: 0.1em; text-transform: uppercase; color: var(--x-dim); }
 .rr-x-done { padding: 9px 20px; border-radius: var(--x-r); border: 1px solid var(--x-acc); background: var(--ui-act, #1f2630); font: 700 14px var(--ui-font, system-ui, sans-serif) !important; text-transform: uppercase; letter-spacing: 0.1em; }
-.rr-x-spot { position: relative; z-index: 3; outline: 2px solid var(--x-gold) !important; outline-offset: 3px; box-shadow: 0 0 0 9999px #0000008c !important; animation: rr-x-pulse 1.6s ease-in-out infinite; }
+.rr-x-spot { position: relative; z-index: 3; outline: 2px solid var(--x-gold) !important; outline-offset: 3px; animation: rr-x-pulse 1.6s ease-in-out infinite; }
 @keyframes rr-x-pulse { 50% { outline-color: color-mix(in srgb, var(--x-gold) 40%, transparent); } }
-.rr-x-coach { position: absolute; z-index: 5; left: 50%; bottom: 64px; transform: translateX(-50%); width: min(720px, 90vw); padding: 14px 16px; border-radius: var(--x-r); background: #0b0d12f2; border: 1px solid var(--x-gold); box-shadow: 0 10px 40px #000a; display: flex; flex-direction: column; gap: 8px; }
+.rr-x-coach { flex: none; padding: 10px 16px; border-radius: var(--x-r); background: #0b0d12f2; border: 1px solid var(--x-gold); border-left-width: 4px; display: flex; flex-direction: column; gap: 6px; }
+.rr-x-veil { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: #000000a6; }
+.rr-x-modal { width: min(520px, 90vw); padding: 18px 20px; border-radius: var(--x-r); background: var(--x-hi); border: 1px solid var(--x-gold); box-shadow: 0 18px 60px #000c; display: flex; flex-direction: column; gap: 10px; }
+.rr-x-mtitle { font: 700 18px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.12em; color: var(--x-gold); }
+.rr-x-mline { font-size: 15px; line-height: 1.4; }
+.rr-x-mdoes { font-size: 13px; color: var(--x-dim); }
+.rr-x-mrow { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 4px; }
 .rr-x-who { font: 600 11px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.16em; color: var(--x-gold); }
 .rr-x-say { font-size: 15px; line-height: 1.45; }
 .rr-x-crow { display: flex; align-items: center; gap: 12px; }
