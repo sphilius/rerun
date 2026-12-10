@@ -814,3 +814,9 @@ Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped m
 | R50.23 | Ground Knight holds its sword again: the rebuild came from an A-pose picture with empty fists, so the blade is cut from the old model (406 triangles, its own colour map) and added with a plain guard, grip and pommel as two more primitives bound to RightHand alone (`scripts/ground-knight-sword/add-sword.py`); it moves with the hand in every clip. Its tip stands above the head, so the model is in `BODY_SHARE` too (tests/groundKnightSword.test.ts) | Done |
 
 **R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
+
+## Tooling U1: cloud thread usage log (branch `usage-log`, rebased onto `main` at 62165da, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| U1.1 | Cloud threads keep no transcript, so their usage was unmeasurable. `docs/USAGE_LOG.md` and a CLAUDE.md rule: before a thread ends, it calls `get_session` (claude-code-remote) and writes its cumulative model, effort, API-equivalent cost and token counts to the shared ledger's `usage` collection (id = session id), never to `log`. A daily sweep from the ledger reconcile is proposed there; it needs the owner's OK | Done |
