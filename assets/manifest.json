@@ -1635,12 +1635,12 @@
       "file": "models/combo-ground-knight.glb",
       "use": "model:combo-ground-knight",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the red mantis, the blue water-beetle and the green weevil, combine them into one standing knight robot holding a sword and a shield, feet planted. The green weevil forms both legs and the hips, its drill snout as a spiked knee guard. The red mantis forms the chest, the arms and the helmeted head, one orange heat-blade held out as a long sword. The blue water-beetle forms a big angular shield on the left arm. Leave out the yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
+      "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. R50: built from a new A-pose front (arms out with clear gaps, no handheld weapons, shield on the forearm, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 combo render (prompt in second-game/r50/inputs/apose-combo-ground-knight.json), so the auto-rig no longer fuses fists to hips.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f8-a21e-7241-9ade-da4fb293a3bd, rigging 01a240fa-3d0c-72a7-b79e-36284ad925da",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-ground-knight, combo-ground-knight-rigged)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-sky-trio.glb",
