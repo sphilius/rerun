@@ -719,3 +719,9 @@ Teyra on the Jamference page (9 Dec): "There are no footstep sounds either, and 
 | R56.1 | `check:first-clicks` failed on main 0bcc967: the cold open's Violet Lance landed at click 8, but the round's end (Solvent's blows, the Greylings on the crews, the aim) filled the four-line battle log at once and pushed the mix line out before anyone could read it. The line saying what the player's own click did is now pinned: it outlasts the rest of its batch (`keptLines` in `src/app/logLines.ts`, used by `addLog`). The check is unchanged and passes: hit and ratings at click 3, mix at click 10, sound at click 1. Test `tests/logLines.test.ts` | Done |
 
 **R56 result (2026-12-10):** verify green on the merge with R55, 905 tests, 43.94 MB; first-clicks ok. Merged and published on the owner's card (06:39 UTC); OpenGame still held.
+
+## Batch R57: Royce's barks voiced (branch `claude/project-thread-jcpzvc`, cut from `main` at a4e54bf, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R57.1 | The 16 earpiece barks (R49.8) voiced in Royce's approved voice (Eric, eleven_v4, one take each, 644 credits from Hardlight's held share on the owner's card, logged in the shared ledger). The last-camera set was read with a dash where each expletive goes, and a 1 kHz bleep (0.32 s or the pause's length) is spliced over that pause. Files `public/assets/voice/vance-<hash>.mp3`, logged in the manifest; the intercom already plays a bark's voice when its file exists | Done |
