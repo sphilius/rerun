@@ -3,7 +3,7 @@ import { keptLines, LOG_LINES } from '../src/app/logLines';
 
 const line = (text: string, pin = false) => ({ text, pin });
 
-describe('R55.1 battle log keeps the player move', () => {
+describe('R56.1 battle log keeps the player move', () => {
   it('drops the oldest lines past the cap', () => {
     const lines = ['a', 'b', 'c', 'd', 'e'].map((t) => line(t));
     expect(keptLines(lines).map((l) => l.text)).toEqual(['b', 'c', 'd', 'e']);

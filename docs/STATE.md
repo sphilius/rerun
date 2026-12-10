@@ -703,8 +703,17 @@ Result: merged and published on the owner's card (9 Dec 16:07 UTC), after mergin
 
 **R54 result (2026-12-09):** verify green, 890 tests, release 43.81 MB. Merged and published on the owner's card (16:07 UTC); OpenGame still held.
 
-## Batch R55: first clicks (branch `claude/project-thread-jcpzvc`, cut from `main` at 0bcc967, started 2026-12-10)
+## Batch R55: footsteps (jam feedback; branch `claude/project-thread-ppyruq`, cut from `main` at 0bcc967, started 2026-12-10)
+
+Teyra on the Jamference page (9 Dec): "There are no footstep sounds either, and since you walk a lot, adding them would make it feel much more alive." The owner asked for them the same night.
 
 | Item | What | Status |
 | --- | --- | --- |
-| R55.1 | `check:first-clicks` failed on main 0bcc967: the cold open's Violet Lance landed at click 8, but the round's end (Solvent's blows, the Greylings on the crews, the aim) filled the four-line battle log at once and pushed the mix line out before anyone could read it. The line saying what the player's own click did is now pinned: it outlasts the rest of its batch (`keptLines` in `src/app/logLines.ts`, used by `addLog`). The check is unchanged and passes: hit and ratings at click 3, mix at click 10, sound at click 1. Test `tests/logLines.test.ts` | Done |
+| R55.1 | Every rigged body that walks (heroes, civilians, Greylings, monsters, Royce, in fights, cutscenes and run-ins) makes a footfall twice a walk cycle (`footfalls`, `setFootstepHook` in `src/app/stage/models.ts`). The sound is made on the spot from filtered noise on the effects bus (`audio.step`), so it needs no file and no asset entry: a light scuff for people (about -29 dB RMS, under the UI click), a low thud with a falling tone for a body 2.2 m tall or more (monsters, giants, the robot; read from the height `modelCopy` fitted it to, times its scale) (about -20 dB RMS, under a strike). Steps under 70 ms apart play as one, so a squad is not a drum roll. The effects slider and mute apply. Tests: `tests/footsteps.test.ts` | Done |
+
+**R55 result (2026-12-10):** `npm run verify` green: 903 tests, release 194 files, 43.83 MB, no dev tools. `check:first-clicks` fails the same way on main 0bcc967 without this change (no colour mix within 10 clicks since the R40 and R49 fight changes); left for the fight threads. Merged and published to Pages and itch on the owner's card ("Merge and publish now", 10 Dec).
+## Batch R56: first clicks (branch `claude/project-thread-jcpzvc`, cut from `main` at 0bcc967, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R56.1 | `check:first-clicks` failed on main 0bcc967: the cold open's Violet Lance landed at click 8, but the round's end (Solvent's blows, the Greylings on the crews, the aim) filled the four-line battle log at once and pushed the mix line out before anyone could read it. The line saying what the player's own click did is now pinned: it outlasts the rest of its batch (`keptLines` in `src/app/logLines.ts`, used by `addLog`). The check is unchanged and passes: hit and ratings at click 3, mix at click 10, sound at click 1. Test `tests/logLines.test.ts` | Done |

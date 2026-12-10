@@ -288,7 +288,7 @@ export class PhaseScreen {
       await this.stage.play(giantCues(next.giant.events));
       this.stage.syncGiant(next.giant);
     } else if (next.battle) {
-      // R55.1: the first line is what the player's click did; it stays in the log while the
+      // R56.1: the first line is what the player's click did; it stays in the log while the
       // round's end (monster blows, Greylings, aims) fills the other lines, so a mix is never pushed out unread.
       let mine = true;
       for (const e of next.battle.events) {
