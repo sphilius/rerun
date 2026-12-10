@@ -9,13 +9,10 @@ describe('R24 cover match', () => {
     expect(assetFile(COVER_PLATE)).toBe('film/stage4-plate.webp');
   });
 
-  it('stands Keisha in the wide lunge of the target on her rebuilt suit, Leon planted wider and Marco with his right arm hanging down', async () => {
+  // R50.10: the owner gave Keisha a new pose (10 Dec), so she stands upright in her own stance clip instead of the lunge.
+  it('stands Keisha upright in her own stance, Leon planted wider and Marco with his right arm hanging down', async () => {
     const { CLIP_TWEAKS } = await import('../src/app/stage/models');
-    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeGreaterThanOrEqual(25);
-    expect(CLIP_TWEAKS.Stance_Pink!.RightUpLeg![2]).toBeLessThanOrEqual(40);
-    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeGreaterThanOrEqual(35);
-    expect(Math.abs(CLIP_TWEAKS.Stance_Pink!.LeftUpLeg![0]!)).toBeLessThanOrEqual(55);
-    expect(CLIP_TWEAKS.Stance_Pink!.LeftLeg![0]).toBeGreaterThan(30);
+    expect(CLIP_TWEAKS.Stance_Pink).toBeUndefined();
     expect(CLIP_TWEAKS.Stance_Green!.RightUpLeg![2]).toBeGreaterThan(0);
     expect(CLIP_TWEAKS.Stance_Green!.LeftUpLeg![2]).toBeLessThan(0);
     expect(CLIP_TWEAKS.Stance_Red!.RightArm![0]).toBeLessThan(-30);
