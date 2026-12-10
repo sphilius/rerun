@@ -124,8 +124,8 @@ export const PALETTES: Record<PaletteId, Palette> = {
   },
 };
 
-/** The palette the game ships with until the owner picks one. */
-export const DEFAULT_PALETTE: PaletteId = 'primetime';
+/** The owner's pick (10 Dec): A×C Prime Brass. */
+export const DEFAULT_PALETTE: PaletteId = 'primebrass';
 
 let applied: PaletteId | null = null;
 
