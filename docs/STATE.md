@@ -719,3 +719,25 @@ Teyra on the Jamference page (9 Dec): "There are no footstep sounds either, and 
 | R56.1 | `check:first-clicks` failed on main 0bcc967: the cold open's Violet Lance landed at click 8, but the round's end (Solvent's blows, the Greylings on the crews, the aim) filled the four-line battle log at once and pushed the mix line out before anyone could read it. The line saying what the player's own click did is now pinned: it outlasts the rest of its batch (`keptLines` in `src/app/logLines.ts`, used by `addLog`). The check is unchanged and passes: hit and ratings at click 3, mix at click 10, sound at click 1. Test `tests/logLines.test.ts` | Done |
 
 **R56 result (2026-12-10):** verify green on the merge with R55, 905 tests, 43.94 MB; first-clicks ok. Merged and published on the owner's card (06:39 UTC); OpenGame still held.
+
+## Batch R50: hero suits and robots, tier 1 (branch `r50-suits-mechs`, cut from `main` at a4e54bf, started 2026-12-10)
+
+Owner card 9 Dec ("Tier 1 now, rest after a look"): rebuild the five suits, Full Spectrum and the four-mech form in the R39 style, show them in game, then ask before the other mechs, combos and sets. Plan and inputs: `second-game/r50/` in the project files.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R50.1 | Red suit: new clean A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.78 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @2048wq. Fixes the hand fused to the thigh | Done |
+| R50.2 | Blue suit, same route | Done |
+| R50.3 | Yellow suit, same route | Done |
+| R50.4 | Green suit, same route | Done |
+| R50.5 | Pink suit, same route | Done |
+| R50.6 | Full Spectrum (`combo-a-colossus`): A-pose redone on gemini-3-pro-image (no handheld weapons, shield on the forearm), same route at 1.75 m, shrunk @1536wq. The cape is gone; the old build's fists were fused to its hips | Done |
+| R50.7 | Four-mech form (`combo-no-pink`), same as R50.6 | Done |
+| R50.8 | Owner (10 Dec): on the new Blue and Green the crossed arms sank into the chest armour; swinging them forward looked worse. `CLIP_TWEAKS` now swings the crossing upper arms out to the sides (35 degrees), so Ingrid's lower hand rests on her hip and Leon's hands on his hips, outside the body (`Stance_Blue`, `Stance_Green`). Test `tests/crossedArms.test.ts` | Done |
+| R50.9 | Owner (10 Dec): "Redo Pink altogether". New A-pose on gemini-3-pro-image with an athletic, unpinched waist and hips no wider than her shoulders (`apose-hero-pink-v2.json`), Meshy 7.5 build, same clean-up and free rig. Replaces R50.5 and the R28 cover-matched build; the cover test now checks the new build (the lunge tweaks are unchanged) | Done |
+| R50.10 | Owner (10 Dec): widen Pink's torso to natural proportions. Her rigged mesh's waist is widened up to 22 % (fading out by the hips and chest, arms untouched; `second-game/r50/widen.py`), so her waist-to-hip ratio sits near the other suits' | Done |
+| R50.11 | Owner (10 Dec): "Give pink a new pose". Keisha drops the cover lunge (`Stance_Pink` tweaks removed) and stands upright in her own stance clip, palm out. The cover shots show her this way too; the cover test now checks for the upright stance | Done |
+| R50.12 | Owner (10 Dec): check Green from behind; make Blue's pose read apart from Green's. From behind, Leon's forearms crossed through his waist and showed at his back: his forearms now open 30 degrees, so his knuckles rest on his hips from every side. Ingrid bows her head 25 degrees into her raised palm (upper arm forward and in), a face-palm, with her other hand on her hip | Done |
+| R50.13 | Owner (10 Dec): Leon's hands-on-hips was uneven with his hands sunk in his thighs; Ingrid's pose did not read as a face-palm and her other arm ran into her torso. Turning generated poses by eye is dropped for these two: `CLIP_HOLDS` (models.ts) holds each arm bone at a rotation solved by the new posing kit (`scripts/pose-arms`), which lands the palm on a point of the suit's own skinned surface and keeps forearm and hand outside the body. Leon: arms crossed under the chest armour, each hand flat on the other arm. Ingrid: palm over her visor with her head bowed into it, her other forearm across her waist with the hand under the raised elbow. The film tool takes `?hold=` to try a pose | Done |
+
+**R50 tier 1 result (2026-12-10):** verify green, 908 tests, 43.43 MB (release 43.32 MB). Merged and published on the owner's typed OK (12:12 UTC); OpenGame not touched. Next on the owner's card: the other mechs and combos.
