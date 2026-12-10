@@ -373,12 +373,12 @@
       "file": "models/hero-red.glb",
       "use": "model:hero-red",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R23 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Chroma Crew! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. Built from a clean A-pose front view (legs straight and apart, arms out from the body) re-rendered from the owner-locked suit lineup (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T), which fixes the twisted legs of the R18 build (R23 cover note).",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
+      "prompt": "Spectrum Five! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. R50: built from a new clean A-pose front (arms about 40 degrees out with clear gaps) made by Gemini gemini-3.1-flash-image from the R23 front view meshy-inputs/r23/red-front.png (prompt in second-game/r50/inputs/apose-hero-red.json), which fixes the hand fused to the thigh in the R23 build.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a2419c-b11c-7468-87ba-94b348db1709, rigging 01a2419d-b3fc-7272-bf7a-2f3c2c8b81ab",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-red, hero-red-rigged)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/hero-blue.glb",
