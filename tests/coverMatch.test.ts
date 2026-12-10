@@ -22,11 +22,14 @@ describe('R24 cover match', () => {
     expect(CLIP_TWEAKS.Stance_Red!.RightForeArm).toBeUndefined();
   });
 
-  it('logs the suit that holds that lunge: Pink rebuilt from three views, her rig moved onto it', async () => {
-    const manifest = JSON.parse((await import('node:fs')).readFileSync('assets/manifest.json', 'utf8')) as { assets: { file: string; model: string; post?: string }[] };
+  // R50: the owner asked for Pink to be redone altogether (10 Dec), so the R28 three-view build gave way to an
+  // athletic A-pose rebuild on the same 24 bones; the lunge above still drives her.
+  it('logs the suit that holds that lunge: Pink rebuilt from an athletic A-pose, rigged on the same bones', async () => {
+    const manifest = JSON.parse((await import('node:fs')).readFileSync('assets/manifest.json', 'utf8')) as { assets: { file: string; model: string; prompt: string; post?: string }[] };
     const pink = manifest.assets.find((a) => a.file === 'models/hero-pink.glb')!;
-    expect(pink.model).toMatch(/multi-image-to-3d/);
-    expect(pink.post).toMatch(/reskin-glb\.py/);
+    expect(pink.model).toMatch(/auto-rigging/);
+    expect(pink.prompt).toMatch(/apose-hero-pink-v2\.json/);
+    expect(pink.post).toMatch(/same 24 bones/);
   });
 
   it('frames cover B through the lens fitted to the target: the same eye, aim and field of view, heroes on the back row turned square to it, Solvent swept and posed', async () => {

@@ -418,10 +418,10 @@
       "use": "model:hero-pink",
       "provider": "meshy",
       "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
-      "prompt": "Spectrum Five! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. R50: built from a new clean A-pose front (arms about 40 degrees out with clear gaps) made by Gemini gemini-3.1-flash-image from the R23 front view meshy-inputs/r23/pink-front.png (prompt in second-game/r50/inputs/apose-hero-pink.json), for a cleaner auto-rig (no hand weight on the thighs).",
+      "prompt": "Spectrum Five! pink suit: the owner-locked hero suit (Blend A body, Blend C visor) in pink. R50 redo (owner, 10 Dec: \"Redo Pink altogether\"): built from a new clean A-pose front with an athletic, unpinched waist and hips no wider than her shoulders, made by Gemini gemini-3-pro-image from the R23 front view meshy-inputs/r23/pink-front.png (prompt in second-game/r50/inputs/apose-hero-pink-v2.json). Replaces the R28 cover-matched build.",
       "date": "2026-12-10",
       "ownAccount": true,
-      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-pink, hero-pink-rigged)",
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-pink-v2, hero-pink-v2-rigged)",
       "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
