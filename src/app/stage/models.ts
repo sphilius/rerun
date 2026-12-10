@@ -275,14 +275,16 @@ export function movesOf(clips: readonly THREE.AnimationClip[]): Partial<Record<M
  * straight down to his fist, and Keisha's lunge is narrower with her palm arm bent, so the suit's hip panels stretch less.
  * R50 (owner: on the rebuilt suits Ingrid's and Leon's crossed arms sank into their chest armour; swinging them forward
  * looked worse): their upper arms swing out to the sides instead, so Ingrid's lower hand rests on her hip and Leon's
- * hands sit on his hips, outside the body. R50.10 (owner: "Give pink a new pose"): Keisha drops the cover lunge and
+ * hands sit on his hips, outside the body. R50.12 (owner: Leon's forearms showed behind his back; Ingrid should read
+ * apart from him): Leon's forearms open so his knuckles rest on his hips from every side; Ingrid bows her head into
+ * her raised palm, a face-palm. R50.10 (owner: "Give pink a new pose"): Keisha drops the cover lunge and
  * stands upright in her own stance clip, palm out, which also stops the lunge from stretching her waist.
  */
 export const CLIP_TWEAKS: Record<string, Record<string, readonly number[]>> = {
   Stance_Red: { LeftArm: [-25, 0, 0], LeftHand: [40, 0, 0], RightArm: [-50, -15, 0] },
   Stance_Yellow: { Hips: [0, 0, 8], neck: [0, 0, 12] },
-  Stance_Blue: { LeftArm: [0, 0, 35] },
-  Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14], LeftArm: [0, 0, 35], RightArm: [0, 0, -35] },
+  Stance_Blue: { LeftArm: [0, 0, 35], Head: [25, 0, 0], RightArm: [-35, 0, 15] },
+  Stance_Green: { RightUpLeg: [0, 0, 14], LeftUpLeg: [0, 0, -14], LeftArm: [0, 0, 35], RightArm: [0, 0, -35], LeftForeArm: [0, 0, 30], RightForeArm: [0, 0, -30] },
   Stance_Solvent: { Hips: [-40, 0, 0], LeftUpLeg: [40, 0, 0], RightUpLeg: [40, 0, 0] },
 };
 
