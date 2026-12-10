@@ -534,7 +534,7 @@ export function stepWalks(root: THREE.Object3D, dt: number): void {
       const walk = p.actions.walk!;
       const before = walk.time;
       p.mixer.update(dt);
-      if (footfalls(before, dt * rate, walk.getClip().duration) > 0) footstep(o, scale.x >= HEAVY_SCALE);
+      if (footfalls(before, dt * rate, walk.getClip().duration) > 0) footstep(o, bodyHeight(p, scale.x) >= HEAVY_HEIGHT);
     } else if (p.actions.idle) {
       if (p.current !== 'idle') show(p, 'idle', idleRate(p.seed));
       p.mixer.update(dt);
@@ -559,8 +559,16 @@ export function setFootstepHook(hook: FootstepHook | null): void {
   footstep = hook ?? playStep;
 }
 
-/** World scale from which a walking body is heavy (a giant monster or robot): its steps thud. */
-export const HEAVY_SCALE = 2.5;
+/** Metres tall from which a walking body is heavy (a monster, a giant, the robot): its steps thud. People are under 2. */
+export const HEAVY_HEIGHT = 2.2;
+
+/**
+ * How tall a walking body stands in the world: the height modelCopy fitted it to (kept in its stride) times the
+ * scale of the wrapper and its parents. A puppet with no stride counts as a person scaled by `scale`.
+ */
+export function bodyHeight(p: Pick<Puppet, 'stride'>, scale: number): number {
+  return (p.stride > 0 ? p.stride / STRIDE_PER_HEIGHT : 1.8) * scale;
+}
 
 /** How many footfalls a walk passes going from `time` on by `advance` seconds of a clip `duration` long: one each half cycle. */
 export function footfalls(time: number, advance: number, duration: number): number {
