@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { emptySave, parseSave, recordRun } from '../src/save/save';
-import { PICKS_FINAL, awardJp, crewUnlocked, setJob, setPick, setToured } from '../src/save/crew';
+import { PICKS_FINAL, awardJp, crewUnlocked, ironmanOpen, jobLocked, setIronman, setJob, setPick, setToured } from '../src/save/crew';
 import { crewView, firstHero, firstPage, tourFor } from '../src/app/view/crewBoard';
 import { crewHasNews } from '../src/app/crewRoom';
 
@@ -65,5 +65,41 @@ describe('the crew board (R46)', () => {
     let done = seen;
     for (const c of ['red', 'pink'] as const) done = setPick(setJob(done, c, 'gunner'), c, 'gunner', 1, 1);
     expect(crewHasNews(done)).toBe(false);
+  });
+});
+
+/** R46.5: Ironman (owner, 10 Dec): a Ranger's first job is permanent. */
+describe('Ironman for the crew board (R46.5)', () => {
+  const afterPilot = () => awardJp(recordRun(emptySave(), 'pilot', 120, 'CODE'), ['red', 'pink'], 65).save;
+
+  it('is chosen before anyone has a job, and locks once one is taken', () => {
+    let save = setIronman(afterPilot(), true);
+    expect(crewView(save).ironman).toBe(true);
+    expect(crewView(save).ironmanOpen).toBe(true);
+    save = setJob(save, 'red', 'brawler');
+    expect(ironmanOpen(save)).toBe(false);
+    expect(setIronman(save, false)).toBe(save);
+    expect(parseSave(JSON.stringify(save)).crew!.ironman).toBe(true);
+  });
+
+  it('keeps the first job for the season and refuses another or none', () => {
+    let save = setJob(setIronman(afterPilot(), true), 'red', 'brawler');
+    expect(jobLocked(save, 'red')).toBe(true);
+    expect(setJob(save, 'red', 'medic')).toBe(save);
+    expect(setJob(save, 'red', null)).toBe(save);
+    expect(crewView(save).heroes[0]!.jobLocked).toBe(true);
+    // Keisha has no job yet: she can still take any one, once.
+    save = setJob(save, 'pink', 'gunner');
+    expect(save.crew!.job.pink).toBe('gunner');
+    expect(setJob(save, 'pink', 'guardian')).toBe(save);
+  });
+
+  it('leaves free switching alone when it is off, and the walkthrough says which', () => {
+    let save = setJob(afterPilot(), 'red', 'brawler');
+    save = setJob(save, 'red', 'medic');
+    expect(save.crew!.job.red).toBe('medic');
+    expect(ironmanOpen(save)).toBe(false);
+    expect(tourFor(crewView(afterPilot()), 'red').find((s) => s.id === 'job')!.line).toContain('Ironman before you pick');
+    expect(tourFor(crewView(setIronman(afterPilot(), true)), 'red').find((s) => s.id === 'job')!.line).toContain('for the season');
   });
 });

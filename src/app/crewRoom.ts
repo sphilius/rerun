@@ -1,5 +1,5 @@
 import { loadSave, writeSave, type SaveData } from '../save/save';
-import { setJob, setPick, setToured } from '../save/crew';
+import { setIronman, setJob, setPick, setToured } from '../save/crew';
 import { COLOURS, JOB_DEFS, type Colour, type JobId } from '../sim/battle';
 import { CAST } from '../story';
 import { HERO_HEX } from './battleText';
@@ -41,6 +41,8 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
   let page: Page = firstPage(heroOf(view, sel));
   /** A skill chosen and waiting for Confirm: rank 1 to 3 and the pick. */
   let pending: { rank: number; pick: 1 | 2 } | null = null;
+  /** R46.5: a job chosen under Ironman, waiting for its confirm. */
+  let pendingJob: JobId | null = null;
   /** The skill kept this moment, flashed once (XCOM's lock-in). */
   let justKept: string | null = null;
   let tour: TourStep[] | null = view.unlocked && !view.toured ? tourFor(view, sel) : null;
@@ -80,6 +82,7 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
     if (step >= tour.length) return endTour();
     if (tour[step]!.page) page = tour[step]!.page!;
     pending = null;
+    pendingJob = null;
     draw();
   };
   const waitedFor = (what: 'job' | 'pick') => {
@@ -118,7 +121,10 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
     titles.append(text('rr-x-kicker', 'Evermore · Crew board'), text('rr-x-title', h.joined ? h.name : 'Not on the crew yet'));
     const wait = text('rr-x-wait', view.waiting ? `${view.waiting} waiting: promotions and jobs to pick` : 'Nothing waiting');
     if (view.waiting) wait.classList.add('on');
-    bar.append(titles, wait);
+    const right = div('rr-x-topright');
+    if (view.ironman) right.appendChild(text('rr-x-ironbadge', 'Ironman'));
+    right.appendChild(wait);
+    bar.append(titles, right);
     return bar;
   };
 
@@ -149,6 +155,7 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
         sel = h.colour;
         page = firstPage(h);
         pending = null;
+        pendingJob = null;
         draw();
       };
       list.appendChild(row);
@@ -183,6 +190,7 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
         if (tour) return;
         page = p;
         pending = null;
+        pendingJob = null;
         draw();
       });
       t.dataset.page = p;
@@ -244,10 +252,12 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
       row.append(
         button('rr-x-skip rr-x-no', 'No', () => {
           pending = null;
+          pendingJob = null;
           draw();
         }),
         button('rr-x-confirm', `Keep ${sk.name}`, () => {
           pending = null;
+          pendingJob = null;
           justKept = sk.id;
           keep(setPick(save, sel, h.job!, p.rank, p.pick));
           justKept = null;
@@ -263,16 +273,47 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
     return box;
   };
 
+  const takeJob = (j: JobId) => {
+    pendingJob = null;
+    pending = null;
+    pendingJob = null;
+    keep(setJob(save, sel, j));
+    if (tour && tour[step]?.waits === 'job') {
+      // The banked points rank them up at once: the tour goes on to the promotion.
+      advance();
+      if (!heroOf(view, sel).promotions) advance();
+    }
+  };
+
   const jobPage = (h: HeroView): HTMLElement => {
     const box = div('rr-x-page rr-x-jobs');
     box.dataset.tour = 'jobs';
     box.appendChild(text('rr-x-head', 'Jobs'));
-    box.appendChild(text('rr-x-note', 'Switch any time between episodes. Points earned in a job stay with that job.'));
+    // R46.5: Ironman, chosen before anyone has a job (XCOM sets it at the start of a campaign).
+    if (view.ironmanOpen) {
+      const row = div('rr-x-iron');
+      const sw = button(`rr-x-switch${view.ironman ? ' on' : ''}`, view.ironman ? 'Ironman: on' : 'Ironman: off', () => {
+        keep(setIronman(save, !view.ironman));
+        if (tour) {
+          tour = tourFor(view, sel);
+          draw();
+        }
+      });
+      sw.dataset.ironman = view.ironman ? 'on' : 'off';
+      sw.setAttribute('aria-pressed', String(view.ironman));
+      row.append(sw, text('rr-x-note', 'Ironman makes each Ranger\'s first job permanent for the season. Choose now: it locks once anyone takes a job.'));
+      box.appendChild(row);
+    } else if (view.ironman) {
+      box.appendChild(text('rr-x-note on', h.jobLocked ? `Ironman: ${h.short} is a ${h.jobName} for the season.` : `Ironman: the job ${h.short} takes is theirs for the season.`));
+    } else {
+      box.appendChild(text('rr-x-note', 'Switch any time between episodes. Points earned in a job stay with that job.'));
+    }
     const grid = div('rr-x-jgrid');
     for (const j of h.jobs) {
       const b = document.createElement('button');
-      b.className = `rr-x-jobcard${j.current ? ' on' : ''}`;
+      b.className = `rr-x-jobcard${j.current ? ' on' : ''}${h.jobLocked && !j.current ? ' shut' : ''}`;
       b.dataset.job = j.job;
+      b.disabled = h.jobLocked && !j.current;
       b.append(
         text('rr-x-jname', j.name),
         text('rr-x-jrank', j.current ? `Current · ${rankName(j.rank)}` : j.rank ? rankName(j.rank) : j.jp ? `${j.jp} pts` : 'New'),
@@ -281,19 +322,36 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
         text('rr-x-jfirst', `First rank: ${JOB_DEFS[j.job].ranks[0]!.map((s) => s.name).join(' or ')}`),
       );
       b.onclick = () => {
-        if (j.current) return;
-        pending = null;
-        keep(setJob(save, sel, j.job));
-        if (tour && tour[step]?.waits === 'job') {
-          // The banked points rank them up at once: the tour goes on to the promotion.
-          advance();
-          if (!heroOf(view, sel).promotions) advance();
+        if (j.current || h.jobLocked) return;
+        if (view.ironman) {
+          pendingJob = j.job;
+          draw();
+          return;
         }
+        takeJob(j.job);
       };
       grid.appendChild(b);
     }
     box.appendChild(grid);
-    if (h.job && !tour) box.appendChild(button('rr-x-act quiet', 'Back to the standard kit', () => keep(setJob(save, sel, null))));
+    if (h.job && !tour && !h.jobLocked) box.appendChild(button('rr-x-act quiet', 'Back to the standard kit', () => keep(setJob(save, sel, null))));
+    if (pendingJob) {
+      const pj = pendingJob;
+      const veil = div('rr-x-veil');
+      const modal = div('rr-x-modal');
+      modal.setAttribute('role', 'dialog');
+      modal.append(text('rr-x-mtitle', 'Ironman'), text('rr-x-mline', `This is permanent: ${h.short} stays a ${JOB_DEFS[pj].name} for the season. Make ${h.short} a ${JOB_DEFS[pj].name}?`), text('rr-x-mdoes', `Trait: ${JOB_DEFS[pj].trait}`));
+      const row = div('rr-x-mrow');
+      row.append(
+        button('rr-x-skip rr-x-no', 'No', () => {
+          pendingJob = null;
+          draw();
+        }),
+        button('rr-x-confirm', `Make ${h.short} a ${JOB_DEFS[pj].name}`, () => takeJob(pj)),
+      );
+      modal.appendChild(row);
+      veil.appendChild(modal);
+      card.appendChild(veil);
+    }
     return box;
   };
 
@@ -375,8 +433,9 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (pending) {
+        if (pending || pendingJob) {
           pending = null;
+          pendingJob = null;
           draw();
           return;
         }
@@ -401,12 +460,14 @@ export function openCrew(root: HTMLElement, session?: Session, news: readonly Ra
         sel = joined[(at + (e.key === 'ArrowDown' ? 1 : joined.length - 1)) % joined.length]!.colour;
         page = firstPage(heroOf(view, sel));
         pending = null;
+        pendingJob = null;
         draw();
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         if (onButton && (document.activeElement as HTMLElement).closest('.rr-x-jgrid, .rr-x-rank')) return;
         e.preventDefault();
         page = PAGES[(PAGES.indexOf(page) + (e.key === 'ArrowRight' ? 1 : PAGES.length - 1)) % PAGES.length]!;
         pending = null;
+        pendingJob = null;
         draw();
       }
     };
@@ -609,6 +670,12 @@ function ensureStyles(): void {
 .rr-x-hint { font-size: 12px; color: var(--x-gold); }
 .rr-x-next { padding: 7px 18px; border-radius: var(--x-r); border: 1px solid var(--x-gold); background: var(--x-gold); color: var(--x-gold-ink) !important; font: 700 13px var(--ui-font, system-ui, sans-serif) !important; text-transform: uppercase; letter-spacing: 0.08em; }
 .rr-x-skip { padding: 6px 10px; border: 0; background: transparent; color: var(--x-dim) !important; font-size: 12px; text-decoration: underline; }
+.rr-x-topright { display: flex; align-items: center; gap: 14px; }
+.rr-x-ironbadge { padding: 3px 10px; border: 1px solid var(--x-gold); border-radius: var(--x-r); color: var(--x-gold); font: 700 12px var(--ui-font, system-ui, sans-serif); text-transform: uppercase; letter-spacing: 0.16em; }
+.rr-x-iron { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px dashed var(--x-edge); border-radius: var(--x-r); }
+.rr-x-switch { flex: none; padding: 7px 14px; border-radius: var(--x-r); border: 1px solid var(--x-edge); background: #0005; font: 700 13px var(--ui-font, system-ui, sans-serif) !important; text-transform: uppercase !important; letter-spacing: 0.1em !important; color: var(--x-dim) !important; }
+.rr-x-switch.on { border-color: var(--x-gold); color: var(--x-gold-ink) !important; background: var(--x-gold); }
+.rr-x-jobcard.shut { opacity: 0.45; cursor: not-allowed; }
 .rr-x-locked { margin: auto; max-width: 520px; padding: 24px; display: flex; flex-direction: column; gap: 10px; text-align: center; align-items: center; background: var(--x-panel); border: 1px solid var(--x-edge); border-radius: var(--x-r); }
 .rr-x-line { font-size: 14px; color: var(--x-dim); }
 @media (max-width: 1100px) { .rr-x-body { grid-template-columns: 200px 1fr; } .rr-x-hero { display: none; } .rr-x-slots { grid-template-columns: repeat(2, 1fr); } }

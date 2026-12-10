@@ -46,8 +46,32 @@ export function awardJp(save: SaveData, heroes: readonly Colour[], amount: numbe
   return { save: { ...save, crew: cs }, ranked };
 }
 
-/** Puts a hero in a job. The first job a hero takes gets the points they banked with none. */
+/**
+ * R46.5, Ironman (owner, 10 Dec: "an Ironman Mode that makes the first Job
+ * selection permanent"): like XCOM's class, a Ranger's first job is kept for the
+ * season. Skill picks are final either way (PICKS_FINAL). It can be switched on
+ * or off only while nobody has taken a job yet, so it cannot be dodged later.
+ */
+export const ironmanOpen = (save: SaveData): boolean => {
+  const cs = save.crew;
+  return !cs || (!COLOURS.some((c) => cs.job[c]) && !COLOURS.some((c) => Object.keys(cs.jp[c] ?? {}).length));
+};
+
+/** Switches Ironman on or off. Refused (save unchanged) once a Ranger has a job. */
+export function setIronman(save: SaveData, on: boolean): SaveData {
+  if (!ironmanOpen(save)) return save;
+  const cs = structuredClone(save.crew ?? emptyCrew());
+  if (on) cs.ironman = true;
+  else delete cs.ironman;
+  return { ...save, crew: cs };
+}
+
+/** Whether a hero's job is fixed: Ironman, and they have one. */
+export const jobLocked = (save: SaveData, c: Colour): boolean => !!save.crew?.ironman && !!save.crew.job[c];
+
+/** Puts a hero in a job. The first job a hero takes gets the points they banked with none. Refused (save unchanged) under Ironman once they have one. */
 export function setJob(save: SaveData, c: Colour, j: JobId | null): SaveData {
+  if (jobLocked(save, c)) return save;
   const cs = structuredClone(save.crew ?? emptyCrew());
   if (j === null) delete cs.job[c];
   else {

@@ -102,6 +102,8 @@ export interface CrewSave {
   bank: Partial<Record<Colour, number>>;
   /** R46: the crew board's walkthrough has been seen (or skipped). */
   toured?: boolean;
+  /** R46.5, Ironman (owner, 10 Dec): each Ranger's first job is theirs for the season. Chosen before anyone has a job. */
+  ironman?: boolean;
 }
 
 export function emptySave(): SaveData {
@@ -292,5 +294,6 @@ function parseCrew(raw: unknown): CrewSave | undefined {
     }
   }
   if (raw.toured === true) out.toured = true;
+  if (raw.ironman === true) out.ironman = true;
   return out;
 }

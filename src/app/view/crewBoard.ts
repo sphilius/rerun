@@ -1,5 +1,5 @@
 import type { SaveData } from '../../save/save';
-import { PICKS_FINAL, crewUnlocked, jpOf, rankIn, toNextRank } from '../../save/crew';
+import { PICKS_FINAL, crewUnlocked, ironmanOpen, jobLocked, jpOf, rankIn, toNextRank } from '../../save/crew';
 import { COLOURS, JOBS, JOB_DEFS, RANK_JP, type Colour, type JobId, type SkillDef } from '../../sim/battle';
 import { CAST } from '../../story';
 
@@ -92,6 +92,8 @@ export interface HeroView {
   promotions: number;
   /** A job to pick: banked points and no job. */
   needsJob: boolean;
+  /** Ironman and a job taken: the job is theirs for the season. */
+  jobLocked: boolean;
   trait: string | null;
   tree: RankView[];
   /** The tree's two column names, for the job held. */
@@ -108,6 +110,9 @@ export interface CrewView {
   /** Promotions and job picks waiting, across the crew. */
   waiting: number;
   toured: boolean;
+  /** R46.5: Ironman is on, and whether it can still be switched (nobody has a job yet). */
+  ironman: boolean;
+  ironmanOpen: boolean;
 }
 
 export function crewView(save: SaveData): CrewView {
@@ -148,6 +153,7 @@ export function crewView(save: SaveData): CrewView {
       bank,
       promotions,
       needsJob: !job && bank > 0,
+      jobLocked: jobLocked(save, c),
       trait: job ? JOB_DEFS[job].trait : null,
       tree,
       branches: job ? BRANCHES[job] : null,
@@ -163,6 +169,8 @@ export function crewView(save: SaveData): CrewView {
     heroes,
     waiting: heroes.filter((h) => h.joined).reduce((n, h) => n + h.promotions + (h.needsJob ? 1 : 0), 0),
     toured: !!cs?.toured,
+    ironman: !!cs?.ironman,
+    ironmanOpen: ironmanOpen(save),
   };
 }
 
@@ -219,7 +227,9 @@ export function tourFor(v: CrewView, c: Colour): TourStep[] {
       spot: 'jobs',
       page: 'job',
       waits: 'job',
-      line: `Pick ${h.short}'s job. Any Ranger can take any job, and you can switch between episodes: points earned in a job stay with that job. The trait works from the first fight.`,
+      line: v.ironman
+        ? `Pick ${h.short}'s job. You're running Ironman, so it's ${h.short}'s for the season: no switching later. The trait works from the first fight.`
+        : `Pick ${h.short}'s job. Any Ranger can take any job, and you can switch between episodes: points earned in a job stay with that job. Want it permanent? Switch on Ironman before you pick. The trait works from the first fight.`,
     },
     {
       id: 'promote',
