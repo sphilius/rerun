@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { assetUrl } from '../assets/assets';
+import { assetUrl, hasAsset } from '../assets/assets';
+import { modelCopy } from './models';
 
 /**
  * R20.5: set dressing shared by the fights and the cutscenes. Everything is
@@ -322,6 +323,55 @@ export function backdrop(world: THREE.Object3D, tint: number, radius: number, he
 }
 
 /**
+ * R60: lays a set's toy-photo backdrop plate (an asset use, a blurred 21:9 painting in the old toy cards' look) over a
+ * material once it has loaded, after the first frame; the code-drawn skyline stays until then, offline and in tests.
+ * `wrap` mirrors the plate once round a full cylinder (far half, then the near half mirrored), so the turning view
+ * never meets a seam.
+ */
+export function platePaint(material: THREE.MeshBasicMaterial, use: string, wrap = false): void {
+  const url = assetUrl(use);
+  if (!url || typeof document === 'undefined') return;
+  new THREE.TextureLoader().load(url, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    if (wrap) {
+      tex.wrapS = THREE.MirroredRepeatWrapping;
+      tex.repeat.set(2, 1);
+    }
+    material.map = tex;
+    material.color.set(0xffffff);
+    material.needsUpdate = true;
+  });
+}
+
+/**
+ * R60: a modelled set piece (a static toy-diorama model, by asset use) standing at (x, z), `height` tall, turned
+ * `yaw`, lit the cheap way like the rest of the dressing. When the model is not shipped, `fallback` draws the
+ * code-built piece instead, so a set never loses a piece. Returns whether the model is used.
+ */
+export function setPiece(world: THREE.Object3D, use: string, x: number, z: number, height: number, yaw: number, fallback: () => void): boolean {
+  if (!hasAsset(use)) {
+    fallback();
+    return false;
+  }
+  void modelCopy(use, height).then((g) => {
+    if (!g) return fallback();
+    g.position.set(x, 0, z);
+    g.rotation.y = yaw;
+    g.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        const m = o.material as THREE.MeshStandardMaterial;
+        o.material = new THREE.MeshLambertMaterial({ map: m.map ?? null, color: m.color, transparent: m.transparent, side: m.side });
+      }
+    });
+    world.add(g);
+  });
+  return true;
+}
+
+/** R60: the asset use of a set's backdrop plate. */
+export const plateOf = (setId: string): string => `art:set-${setId}-plate`;
+
+/**
  * R25: a group of set walls that only shows while the camera is on the room's side of it: the plane
  * nx·x + nz·z = d, with the room where nx·x + nz·z > d. The turning fight camera looks in as at a diorama.
  */
@@ -471,7 +521,7 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
   apron(world, { backlot: 0xf4c430, lobby: 0x9cc4ff, garden: 0xe8e2d0 }[setId] ?? 0xb45be0);
   switch (setId) {
     case 'backlot': {
-      backdrop(world, 0x5a6a9a, 30, 22, -1, 2);
+      platePaint(backdrop(world, 0x5a6a9a, 30, 22, -1, 2).material as THREE.MeshBasicMaterial, plateOf('backlot'), true);
       ground(world, 'asphalt', 0x3a3b42, 60);
       [-11, -8.4, 8.4, 11].forEach((x, i) => tower(world, x, -9 - (i % 2) * 1.5, 2.4, 6 + (i % 3) * 2, 2.4, i + 3, [0x3a3036, 0x2e3440, 0x38342e][i % 3]));
       for (let i = 0; i < 5; i++) tower(world, -8 + i * 4, -14, 3.6, 9 + (i % 2) * 4, 2, i + 7);
@@ -491,7 +541,9 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
       const back = cutaway(world, 0, 1, -7);
       const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), std({ color: 0x1a1d26 }));
       wall.position.set(0, 5, -7);
-      const glass = new THREE.Mesh(new THREE.PlaneGeometry(18, 8), new THREE.MeshBasicMaterial({ map: skyline(0x2f6fde, 3), fog: false }));
+      const glassPaint = new THREE.MeshBasicMaterial({ map: skyline(0x2f6fde, 3), fog: false });
+      platePaint(glassPaint, plateOf('lobby'));
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(18, 8), glassPaint);
       glass.position.set(0, 5, -6.95);
       back.add(wall, glass);
       for (let x = -9; x <= 9; x += 3) {
@@ -539,6 +591,7 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
     case 'garden': {
       const sky = backdrop(world, 0xf4c430, 30, 22, -1, 4);
       (sky.material as THREE.MeshBasicMaterial).color.setHex(0x9aa4c8);
+      platePaint(sky.material as THREE.MeshBasicMaterial, plateOf('garden'), true);
       ground(world, 'grass', 0x2f5a2e, 40);
       for (let x = -9; x <= 9; x += 0.5) {
         const picket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.1, 0.06), std({ color: 0xe8e2d0 }));

@@ -814,3 +814,12 @@ Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped m
 | R50.23 | Ground Knight holds its sword again: the rebuild came from an A-pose picture with empty fists, so the blade is cut from the old model (406 triangles, its own colour map) and added with a plain guard, grip and pommel as two more primitives bound to RightHand alone (`scripts/ground-knight-sword/add-sword.py`); it moves with the hand in every clip. Its tip stands above the head, so the model is in `BODY_SHARE` too (tests/groundKnightSword.test.ts) | Done |
 
 **R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
+
+## Batch R60: battle sets in the old toy cards' look (branch `r60-sets`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner, 11 Dec ("Go on the backgrounds and sets"), with his wish that the game look like the old toy cards: each battle set dressed as a collector toy diorama, a blurred toy-photo backdrop and miniature set pieces round the board. The board tiles and Stage 4's approved cover look stay.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R60.1 | `platePaint` lays a set's backdrop plate (`art:set-<id>-plate`) over the backlot and garden skies (mirrored once round) and the lobby's glass wall once loaded, after the first frame; `setPiece` stands a static set-piece model, lit the cheap way, and draws the code-built piece when the model is not shipped (tests/setPieces.test.ts) | Done |
+
