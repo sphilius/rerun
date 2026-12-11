@@ -814,3 +814,11 @@ Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped m
 | R50.23 | Ground Knight holds its sword again: the rebuild came from an A-pose picture with empty fists, so the blade is cut from the old model (406 triangles, its own colour map) and added with a plain guard, grip and pommel as two more primitives bound to RightHand alone (`scripts/ground-knight-sword/add-sword.py`); it moves with the hand in every clip. Its tip stands above the head, so the model is in `BODY_SHARE` too (tests/groundKnightSword.test.ts) | Done |
 
 **R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
+
+## Batch R55: title, menu and outro music (branch `r55-idle-music`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner's picks (11 Dec) from the idle-music round 2 takes (project files `second-game/idle-music/r2`: prompts, references analysis, takes): grunge-title-take1 for the title, grunge-menu-take1 for the menus, anime-title-take2 for the end-of-episode outro.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R55.1 | Title and menu loops: `music:home` (Evermore's home screen, 32 bars, 49.6 s) and `music:menu` (a new `menu` place for settings, the Crew room and the Director's Room opened from home; falls back to the title loop, then the theme). Both are cut bar-exact and `seamless`, so they wrap on themselves with no crossfade and the beat never stumbles at the seam; `music:home` now repeats from 0 (the 4 s skip was for the theme's fanfare) | Done |

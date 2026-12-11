@@ -46,6 +46,8 @@ export const ASSET_INDEX: Record<string, string> = {
   "music:cliffhanger-giant": "music/cliffhanger-giant.mp3",
   "music:finale-part-one-fight": "music/finale-part-one-fight.mp3",
   "music:finale-part-one-giant": "music/finale-part-one-giant.mp3",
+  "music:home": "music/home.mp3",
+  "music:menu": "music/menu.mp3",
   "music:pilot-fight": "music/pilot-fight.mp3",
   "music:pilot-giant": "music/pilot-giant.mp3",
   "music:previously-on-fight": "music/previously-on-fight.mp3",

@@ -2321,6 +2321,26 @@
       "flow": "wEjan5GYOUfOAzs3LkTB",
       "generation": "6AgcUTAMt8ykGgypw92F",
       "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "music/home.mp3",
+      "use": "music:home",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Instrumental, no vocals, about 30 seconds long, made to loop under a video game screen. Built on a short catchy two-bar motif repeated over one or two chords that barely move. Straight eighth notes with accents on the offbeats, and a steady ticking clock-like percussion line (closed hi-hat and woodblock) like a game-show timer. Plucked and staccato parts, a busy melodic bass line, mid register, even level, no build and no ending. Grown-up and cool, not childish: no bells, no glockenspiel, no cartoon effects. Style: 90s grunge rock at 152 bpm in B minor. Dark, slightly detuned clean-to-crunch electric guitar playing a palm-muted riff on a B pedal with a chromatic turn to G and back, warm fuzzy bass guitar, tight rock drums with the ticking hi-hat up front. Brooding but propulsive, a title screen before the show starts.",
+      "date": "2026-12-10",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), take 1 of 2 (grunge-title-take1), owner's pick 11 Dec; cut to a bar-exact 32-bar loop (49.6 s) with a 20 ms seam crossfade, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/menu.mp3",
+      "use": "music:menu",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Instrumental, no vocals, about 30 seconds long, made to loop under a video game screen. Built on a short catchy two-bar motif repeated over one or two chords that barely move. Straight eighth notes with accents on the offbeats, and a steady ticking clock-like percussion line (closed hi-hat and woodblock) like a game-show timer. Plucked and staccato parts, a busy melodic bass line, mid register, even level, no build and no ending. Grown-up and cool, not childish: no bells, no glockenspiel, no cartoon effects. Style: laid-back 90s grunge-tinged groove at 114 bpm in B minor. Clean chorus guitar arpeggios over a B and G two-chord vamp, round bass guitar melody, brushed snare, woodblock tick on every eighth, a low pizzicato string line doubling the bass. Calm, moody, patient, sits quietly under menus.",
+      "date": "2026-12-10",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), take 1 of 2 (grunge-menu-take1), owner's pick 11 Dec; cut to a bar-exact 24-bar loop (48.0 s) with a 20 ms seam crossfade, loudnorm -11 LUFS, 48 kbps stereo"
     }
   ]
 }
