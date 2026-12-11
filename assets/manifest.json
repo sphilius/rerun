@@ -496,45 +496,45 @@
       "file": "models/mech-tide-whirligig.glb",
       "use": "model:mech-tide-whirligig",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
-      "prompt": "Tide Whirligig (blue) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A blue water-beetle hovercraft mech with white wave markings and twin water cannons. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture), static, no rig (R50 rebuild, 2026-12-10)",
+      "prompt": "Tide Whirligig (blue) mech, R8 angular robot redesign. R50: built from a new A-pose front (standing straight, arms out with clear gaps, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 mech render (prompt in second-game/r50/inputs/apose-mech-tide-whirligig.json), so it stands square and can take a rig later.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f6-f361-7396-827f-8a2c25c6f8a1",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-tide-whirligig)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
     },
     {
       "file": "models/mech-volt-firefly.glb",
       "use": "model:mech-volt-firefly",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
-      "prompt": "Volt Firefly (yellow) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A yellow firefly jet mech with lightning-bolt wing cases, angular clear wing blades and a glowing blue tesla-cannon tail lamp. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture), static, no rig (R50 rebuild, 2026-12-10)",
+      "prompt": "Volt Firefly (yellow) mech, R8 angular robot redesign. R50: built from a new A-pose front (standing straight, arms out with clear gaps, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 mech render (prompt in second-game/r50/inputs/apose-mech-volt-firefly.json), so it stands square and can take a rig later.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f7-7131-761a-bd62-96753ea95658",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-volt-firefly)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
     },
     {
       "file": "models/mech-grove-weevil.glb",
       "use": "model:mech-grove-weevil",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
-      "prompt": "Grove Weevil (green) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A green weevil tank mech with leaf-pattern armour panels, a long white drill snout and brown tank tracks. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture), static, no rig (R50 rebuild, 2026-12-10)",
+      "prompt": "Grove Weevil (green) mech, R8 angular robot redesign. R50: built from a new A-pose front (standing straight, arms out with clear gaps, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 mech render (prompt in second-game/r50/inputs/apose-mech-grove-weevil.json), so it stands square and can take a rig later.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f7-7975-757b-8b14-85b7e9edb68f",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-grove-weevil)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
     },
     {
       "file": "models/mech-aurora-moth.glb",
       "use": "model:mech-aurora-moth",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) (R18 rebuild, 2026-12-04)",
-      "prompt": "Aurora Moth (pink) mech, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext from the concepts-v7 mech drawing; prompt: A pink four-winged moth glider mech with aurora-pink and teal wing panels and antenna fins. Redesign it as a hard-surface robot: a giant piloted sentai mech built from flat angular armour panels, chamfered edges, hexagonal bolts, visible hydraulic pistons and panel lines, mechanical joints, a faceted visor in place of eyes, no organic curves, no fur, no soft parts. Keep the insect silhouette, the main colour and the accent colours of the drawing, with pearl-white plating and gunmetal joints. Premium collector toy render: glossy painted metal and resin, soft studio key light and gentle rim light, three-quarter front view, the whole mech in frame and centred, standing on its own feet, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture), static, no rig (R50 rebuild, 2026-12-10)",
+      "prompt": "Aurora Moth (pink) mech, R8 angular robot redesign. R50: built from a new A-pose front (standing straight, arms out with clear gaps, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 mech render (prompt in second-game/r50/inputs/apose-mech-aurora-moth.json), so it stands square and can take a rig later.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f7-e3ec-7159-8555-93b93ed12b25",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-aurora-moth)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
     },
     {
       "file": "models/combo-no-pink.glb",
@@ -562,23 +562,23 @@
       "file": "models/combo-b-guardian.glb",
       "use": "model:combo-b-guardian",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Guardian five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one heavy, broad-shouldered giant guardian robot, wide stance, fists down. The green weevil forms the massive chest and hips, its drill snout jutting from the chest. The blue water-beetle splits into two big angular shoulder pauldrons. The red mantis forms both arms, its orange heat-blades as forearm swords. The yellow firefly forms the head and helmet, its lightning-bolt wing cases as a horned crest. The pink moth's wing panels form a fan of armour behind the shoulders. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
+      "prompt": "Guardian five-mech form, R8 angular robot redesign. R50: built from a new A-pose front (arms out with clear gaps, no handheld weapons, shield on the forearm, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 combo render (prompt in second-game/r50/inputs/apose-combo-b-guardian.json), so the auto-rig no longer fuses fists to hips.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f8-248c-7434-80f0-36b0355e83cb, rigging 01a240f9-9844-7742-911c-863f8e82257c",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-b-guardian, combo-b-guardian-rigged)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-c-skyform.glb",
       "use": "model:combo-c-skyform",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Skyform five-mech form, R8 angular robot redesign. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg, the five new mech renders side by side; prompt: Combine the five robot mechs shown side by side in the reference picture into one sleek flying humanoid super robot hovering upright, arms slightly out, ready to fight. The yellow firefly forms the slim torso and the jet pack, with glowing blue thrusters. The pink moth forms four big angular wings on the back. The red mantis forms the head and the arms, heat-blades on the wrists. The blue water-beetle forms the hips and a belly shield. The green weevil forms the lower legs and the drill is a heel spike. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.)",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
+      "prompt": "Skyform five-mech form, R8 angular robot redesign. R50: built from a new A-pose front (arms out with clear gaps, no handheld weapons, shield on the forearm, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 combo render (prompt in second-game/r50/inputs/apose-combo-c-skyform.json), so the auto-rig no longer fuses fists to hips.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f8-2c7b-73ce-8aed-21a1160fa403, rigging 01a240f9-7690-71c8-afa9-5e30a5aee0e0",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-c-skyform, combo-c-skyform-rigged)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "voice/director-ef3411e2.mp3",
@@ -1635,23 +1635,23 @@
       "file": "models/combo-ground-knight.glb",
       "use": "model:combo-ground-knight",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the red mantis, the blue water-beetle and the green weevil, combine them into one standing knight robot holding a sword and a shield, feet planted. The green weevil forms both legs and the hips, its drill snout as a spiked knee guard. The red mantis forms the chest, the arms and the helmeted head, one orange heat-blade held out as a long sword. The blue water-beetle forms a big angular shield on the left arm. Leave out the yellow and pink mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
+      "prompt": "Ground Knight form (R10 Mecha Garage), in the R8 angular robot style. R50: built from a new A-pose front (arms out with clear gaps, no handheld weapons, shield on the forearm, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 combo render (prompt in second-game/r50/inputs/apose-combo-ground-knight.json), so the auto-rig no longer fuses fists to hips.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f8-a21e-7241-9ade-da4fb293a3bd, rigging 01a240fa-3d0c-72a7-b79e-36284ad925da",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-ground-knight, combo-ground-knight-rigged)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/ground-knight-sword/add-sword.py (the sword back in the right hand: the blade cut from the R7 Ground Knight with its colour map, a plain guard, grip and pommel, all bound to RightHand), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/combo-sky-trio.glb",
       "use": "model:combo-sky-trio",
       "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:hero",
-      "prompt": "Sky Trio form (R10 Mecha Garage), in the R8 angular robot style. Built from its render on the owner's fal account (fal-ai/flux-pro/kontext/max/multi from all-five-v2.jpg; prompt: Using only three of the robot mechs shown in the reference picture, the blue water-beetle, the yellow firefly and the pink moth, combine them into one flying gunship robot hovering upright with its arms forward. The pink moth forms four big angular wings spread on the back. The yellow firefly forms the slim torso, the head and a blaster in both hands, its blue tesla lamp glowing at the muzzle. The blue water-beetle forms the hips and the lower legs, with thrusters glowing under the feet. Leave out the red and green mechs. Render it as a premium collector toy in the same hard-surface robot style as the reference picture: flat angular armour panels, chamfered edges, panel lines, hexagonal bolts, visible hydraulic pistons and gunmetal joints, a faceted glowing visor, glossy painted metal and resin with pearl-white plating, no organic curves, no soft parts, every part keeping its own colour and insect design so you can tell which mech it came from, soft studio key light and gentle rim light, full figure in frame and centred, plain light grey seamless studio background, no other objects, no text, no labels, no people.) Optimised with gltf-transform (meshopt, webp, 1024).",
-      "date": "2026-12-04",
+      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
+      "prompt": "Sky Trio form (R10 Mecha Garage), in the R8 angular robot style. R50: built from a new A-pose front (arms out with clear gaps, no handheld weapons, shield on the forearm, wings clear of the arms) made by Gemini gemini-3-pro-image from the R18 combo render (prompt in second-game/r50/inputs/apose-combo-sky-trio.json), so the auto-rig no longer fuses fists to hips.",
+      "date": "2026-12-10",
       "ownAccount": true,
-      "task": "01a240f8-f8e8-75f2-8963-87f0d2d1f78d, rigging 01a240fa-4bfa-741a-8703-3095a5831c7e",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-sky-trio, combo-sky-trio-rigged)",
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
     },
     {
       "file": "models/civ-red.glb",
