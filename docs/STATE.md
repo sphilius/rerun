@@ -814,3 +814,15 @@ Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped m
 | R50.23 | Ground Knight holds its sword again: the rebuild came from an A-pose picture with empty fists, so the blade is cut from the old model (406 triangles, its own colour map) and added with a plain guard, grip and pommel as two more primitives bound to RightHand alone (`scripts/ground-knight-sword/add-sword.py`); it moves with the hand in every clip. Its tip stands above the head, so the model is in `BODY_SHARE` too (tests/groundKnightSword.test.ts) | Done |
 
 **R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
+
+## Batch R61: episode intro and outro films (branch `claude/project-thread-a67j9m`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner's ask (11 Dec): reusable episode intro and outro films in a painted or cel-shaded toy-model look. Intro on the theme song, outro on anime-title-take2 (the owner's pick for the end of an episode). Kept generic: no episode plot. Film build only: nothing here changes the game a player runs.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R61.1 | Drawn looks for the film build (`src/app/view/filmLook.ts`, `?look=cel\|paint\|celpaint` or `Shot.look`): toon materials in three hard tones, ink lines where the depth jumps (silhouettes, not the noise inside scanned meshes), a Kuwahara brush pass and paper grain. The stage's film hook can now draw the frame itself (`FilmHook.draw`) | Done |
+| R61.2 | Four new generic film shots: `op-city` (glide down over the city to the robot striding up the road), `ed-back` (the five suited in a row on the road, camera craning up), `ed-walk` (the five in street clothes walking at us, out of step), `ed-robot` (the robot striding at a low camera) | Done |
+| R61.3 | `scripts/film-capture.mjs` takes `STEP` (32 = 30 fps takes; 16 played at 30 = half speed). `tools/op-ed`: `take.sh` films a list in a look, `cut.py` cuts the intro (60 s, the theme whole, cut on its sung words; the first 20 s follow the R37 trailer cut) or the outro (69 s, twelve shots at half speed, one per four bars, with the show's credits) and lays the music and supers. Previews (720p, celpaint) in project files second-game/r61-op-ed | Done |
+
+**R61 result (2026-12-11):** verify green, 936 tests, 43.38 MB (release 43.28 MB). Not pushed. How the films reach the game (live in the engine, or as video files, which the 50 MB budget barely allows) waits on the owner.
