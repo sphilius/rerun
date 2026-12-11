@@ -46,7 +46,7 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
     },
   ],
   body: [
-    { id: 'foam-body', slot: 'body', name: 'Foam body', short: 'foam body', from: 'The 2006 prop', cost: 0, does: '40 HP. A guard takes half the blow.', build: { hp: 40 } },
+    { id: 'foam-body', slot: 'body', name: 'Foam body', short: 'foam body', from: 'The 2006 prop', cost: 0, does: '36 HP. A guard takes half the blow.', build: { hp: 36 } },
     {
       id: 'steel-frame',
       slot: 'body',
@@ -54,8 +54,8 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       short: 'steel frame',
       from: 'The Evermore catalogue',
       cost: 140,
-      does: '46 HP. A guard shoves back a full punch.',
-      build: { hp: 46, fullShove: true },
+      does: '54 HP. A guard shoves back a full punch.',
+      build: { hp: 54, fullShove: true },
     },
     {
       id: 'bounce-core',
@@ -64,12 +64,12 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       short: 'bounce core',
       from: 'Dolly, a bouncy-castle blower',
       cost: 130,
-      does: '40 HP. A guard bounces the blow back into the Colossus: the next punch is charged.',
+      does: '40 HP. A guard or a cover bounces the blow back into the Colossus: the next heavy is charged, and pays 4 more.',
       build: { hp: 40, guardCharges: true },
     },
   ],
   rig: [
-    { id: 'foam-sword', slot: 'rig', name: 'Foam sword', short: 'foam sword', from: 'The 2006 prop', cost: 0, does: 'The finisher opens at 40 % HP.', build: { finisherBelowPct: 40 } },
+    { id: 'foam-sword', slot: 'rig', name: 'Foam sword', short: 'foam sword', from: 'The 2006 prop', cost: 0, does: 'Full Spectrum opens at a full meter.', build: { finisherBelowPct: 40 } },
     {
       id: 'spotlight',
       slot: 'rig',
@@ -77,7 +77,7 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       short: 'spotlight',
       from: 'Evermore\'s lighting truss',
       cost: 150,
-      does: 'The finisher hits for 30 and opens at 55 % HP, and a finishing blow pays 15 more.',
+      does: 'Full Spectrum opens at 85 on the meter and hits for 60, a finishing blow pays 15 more, and every perfect press pays 2 more.',
       build: { finisherBelowPct: 55, finisherDmg: 30, flairBonus: 15 },
     },
     {
@@ -87,7 +87,7 @@ export const PARTS: Record<SlotId, readonly PartDef[]> = {
       short: 'scaffold brace',
       from: 'Leon, from the building he sued',
       cost: 120,
-      does: 'The building takes half of any blow the Colossus does not guard, so the Colossus can keep swinging. The finisher opens at 40 % HP.',
+      does: 'The building takes half of any blow the Colossus does not cover, so the Colossus can keep swinging. Full Spectrum opens at a full meter.',
       build: { finisherBelowPct: 40, brace: true },
     },
   ],

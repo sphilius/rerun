@@ -31,19 +31,19 @@ describe('the seven forms (R10.1)', () => {
 
   it('builds each form on top of the parts', () => {
     const shell = titanFor(ep3, 0, formIndex('siege-shell'));
-    expect(shell.titan.hp).toBe(ep3.titan.hp + 8);
+    expect(shell.titan.hp).toBe(titanFor(ep3, 0).titan.hp + 8);
     expect(shell.titan.punch).toEqual([ep3.titan.punch[0] - 1, ep3.titan.punch[1] - 1]);
     expect(shell.titan.name).toMatch(/^Siege Shell/);
     expect(titanFor(ep3, 0, formIndex('ground-knight')).titan.guardShift).toBe(2);
     expect(titanFor(ep4, 0, formIndex('sky-trio')).buildingAimQuarters).toBe(ep4.buildingAimQuarters - 1);
-    expect(titanFor(ep4, 0, formIndex('colossus')).titan).toMatchObject({ hp: ep4.titan.hp, punch: ep4.titan.punch });
+    expect(titanFor(ep4, 0, formIndex('colossus')).titan).toMatchObject({ hp: titanFor(ep4, 0).titan.hp, punch: ep4.titan.punch });
   });
 
   it('the drill: a charged punch from the Siege Shell hits three times as hard', () => {
     const r = giantRules(ep3);
     let s = r.step(r.init(3), { titan: 'fit', loadout: 0, form: formIndex('siege-shell') });
-    s = r.step(s, { titan: 'charge' });
-    if (s.outcome !== 'ongoing') return;
+    // R59: the Shell has no Marco to parry; it winds the drill up with a counter (a perfect sweep or heavy that stops a blow).
+    s = { ...s, titan: { ...s.titan, charged: true } };
     s = r.step(s, { titan: 'punch' });
     const p = s.events.find((e) => e.e === 'punch')!;
     const [lo, hi] = giantDefFor(ep3, s).titan.punch;
@@ -58,7 +58,7 @@ describe('the seven forms (R10.1)', () => {
       while (s.outcome === 'ongoing' && domed === 0) {
         const aimed = s.aim === 'building';
         const hp = s.building.hp;
-        s = r.step(s, { titan: 'punch' });
+        s = r.step(s, { titan: s.cool.rarm ? 'jab' : 'punch', timing: 1 });
         if (aimed && s.outcome === 'ongoing') {
           expect(s.building.hp).toBe(hp);
           expect(s.events.some((e) => e.e === 'domes')).toBe(true);

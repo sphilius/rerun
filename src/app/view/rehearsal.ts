@@ -25,8 +25,8 @@ export const TIPS: Record<TipId, string> = {
   throw: 'Standing next to a teammate? T throws them across the set, into a better spot.',
   pair: 'Two of you on set now. Both suited and close together, and you can mix your colours.',
   mix: 'There it is: a mix. Two colours in one move, your biggest hit, and a fresh one pulls the ratings up.',
-  colossus: 'Now the big one. Watch where it aims: guard the building it is after, and charge before you punch.',
-  charge: 'Charge, then punch. A charged punch hits twice as hard.',
+  colossus: 'Now the big one. Watch the lane it telegraphs: Cover the building when it aims there (the robot takes the blow), block or hop the rest.',
+  charge: 'Press a card when the ring is gold to parry or stop a blow cold: the next heavy hits twice as hard.',
 };
 
 /** The first tip this battle state calls for that has not been seen, or null. */

@@ -89,6 +89,8 @@ export interface ReportCard {
   ending?: Ending;
   /** R6: the record-ratings bonus, already counted in `ratings`. */
   recordBonus?: number;
+  /** R59: camera crews lost in the ground fights (absent: none). The giant fight's close-up needs every crew kept. */
+  camerasLost?: number;
 }
 
 export interface EpisodeState {
