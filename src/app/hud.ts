@@ -216,4 +216,19 @@ export const HUD_CSS = `
 /* R48: a badge for a hero still on the way shows no face, colour, name or key until they arrive. */
 .rr-card.unknown .rr-face { background-image: none !important; display: flex; align-items: center; justify-content: center; font-size: calc(var(--size) * 0.42); font-weight: 700; color: #ffffff88; }
 .rr-card.unknown .rr-name { display: none !important; }
+
+/* R59: the kaiju fight's card hand (limb colour strip, resting, locked and dead cards) and the timing bar. */
+.rr-gcard { position: relative; border-top: 4px solid var(--limb, #888); }
+.rr-limb-larm { --limb: #f2c230; } .rr-limb-rarm { --limb: #3fb860; } .rr-limb-legs { --limb: #3f86e0; } .rr-limb-torso { --limb: #e04a3a; } .rr-limb-wings { --limb: #e070b8; }
+.rr-gcard:disabled { opacity: 0.38; filter: grayscale(0.7); cursor: not-allowed; transform: none; }
+.rr-gcard.rr-gcard-dead { opacity: 0.16; }
+.rr-gcard.rr-gcard-locked::after { content: 'LOCKED'; position: absolute; top: 2px; right: 4px; font-size: 7px; letter-spacing: 0.05em; }
+.rr-gcard.rr-gcard-resting::after { content: attr(data-rest); position: absolute; top: 2px; right: 5px; font-size: 10px; font-weight: 700; }
+.rr-ringbox { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: min(420px, 60vw); padding: 18px 10px 8px; }
+.rr-ring { position: relative; height: 26px; border-radius: 13px; background: #ffffff22; border: 2px solid var(--ui-text); overflow: hidden; cursor: pointer; }
+.rr-ring-clean { position: absolute; top: 0; bottom: 0; background: #ffffff40; }
+.rr-ring-gold { position: absolute; top: 0; bottom: 0; background: var(--ui-accent-2, #f5c542); }
+.rr-ring-pointer { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; background: var(--ui-text); box-shadow: 0 0 6px #000; }
+.rr-ring-label { font-family: var(--ui-font); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; }
+.rr-ring-result { font-family: var(--ui-font); font-size: 18px; font-weight: 700; text-align: center; min-height: 22px; }
 `;

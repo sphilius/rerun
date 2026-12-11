@@ -1,6 +1,7 @@
 import { COLOURS, GRID, dashRange, knownFight, moveRange, onGrid, type BattleState, type FightDef } from '../sim/battle';
 import { AUDIENCE_NAMES, awaitingNext, awaitingRetry, canRetake, episodeInputs, episodeRules, phaseOf, type EpisodeDef, type EpisodeInput, type EpisodeState } from '../sim/episode';
-import { giantDefFor, type GiantDef, type GiantState } from '../sim/giant';
+import { giantDefFor, type GiantDef, type GiantState, type Timing } from '../sim/giant';
+import { RING, TIMING_NAMES, cornerLine, handView, laneLine, ringTiming, type HandCard } from './view/giantHand';
 import { CAST, SHOW, speakerName, voiceUse, type EpisodeScript, type Line } from '../story';
 import { audio } from './audio';
 import { AUTO_BOT, autoActive, autoInput, autoLineMs, autoPickMs, isWatching } from './autodrive';
@@ -23,7 +24,6 @@ import {
   defaultHero,
   describeGiantEvent,
   finisherHint,
-  giantActions,
   giantCues,
   heroActions,
   heroCards,
@@ -638,12 +638,80 @@ export class PhaseScreen {
     const formTitle = span('rr-menu-title', shortForm(form));
     formTitle.title = form;
     this.menu.appendChild(formTitle);
-    const options = giantActions(def, g);
-    for (const o of options) this.menu.appendChild(button(o.key, o.label, o.detail, () => done(o.input!)));
+    // R59: the whole hand, in limb order, every card on its own key; a card that cannot be played says why.
+    const cards = handView(def, g);
+    const play = (c: HandCard) => {
+      if (c.state !== 'ready') return;
+      this.runRing(c, (timing) => done(timing === 1 ? { titan: c.card } : { titan: c.card, timing }), () => this.chooseGiant(def, g, state, done));
+    };
+    for (const c of cards) {
+      const b = button(c.key, c.name, c.note, () => play(c)) as HTMLButtonElement;
+      b.classList.add('rr-gcard', `rr-gcard-${c.state}`, `rr-limb-${c.limb}`);
+      b.disabled = c.state !== 'ready';
+      if (c.state === 'resting') b.dataset.rest = String(g.cool[c.limb]);
+      b.title = `${c.name} (${c.pilot}): ${c.note}`;
+      this.menu.appendChild(b);
+    }
     this.setKeys((e) => {
       if (e.key === 'Escape') return this.session?.pause();
-      const o = options.find((x) => x.key === e.key);
-      if (o) done(o.input!);
+      const c = cards.find((x) => x.key === e.key);
+      if (c) play(c);
+    });
+  }
+
+  /**
+   * R59: the timing bar. The pointer sweeps once; Space, Enter, the card's key or a click stops it. Gold is perfect,
+   * the light band around it clean, the rest sloppy, and a bar left to run out is sloppy. Esc goes back to the hand.
+   */
+  private runRing(c: HandCard, finish: (t: Timing) => void, back: () => void): void {
+    this.menu.innerHTML = '';
+    const box = div('rr-ringbox');
+    const label = span('rr-ring-label', `${c.name} (${c.pilot}): press Space on the gold`);
+    const ring = div('rr-ring');
+    const clean = div('rr-ring-clean');
+    clean.style.left = `${(RING.centre - RING.cleanHalf) * 100}%`;
+    clean.style.width = `${RING.cleanHalf * 200}%`;
+    const gold = div('rr-ring-gold');
+    gold.style.left = `${(RING.centre - RING.perfectHalf) * 100}%`;
+    gold.style.width = `${RING.perfectHalf * 200}%`;
+    const pointer = div('rr-ring-pointer');
+    ring.append(clean, gold, pointer);
+    const result = span('rr-ring-result', '');
+    box.append(label, ring, result);
+    this.menu.appendChild(box);
+    const ms = RING.ms / Math.max(0.25, this.stage.speed);
+    const start = performance.now();
+    let over = false;
+    const stop = (at: number) => {
+      if (over) return;
+      over = true;
+      const t = ringTiming(at);
+      pointer.style.left = `${Math.min(1, at) * 100}%`;
+      result.textContent = TIMING_NAMES[t];
+      result.dataset.timing = String(t);
+      audio.sfx(t === 2 ? 'sfx:strike' : 'sfx:ui', t === 2 ? 1.25 : 1);
+      window.setTimeout(() => finish(t), 260);
+    };
+    const tick = () => {
+      if (over || !box.isConnected) return;
+      const at = (performance.now() - start) / ms;
+      if (at >= 1) return stop(1.01);
+      pointer.style.left = `${at * 100}%`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    ring.onclick = () => stop((performance.now() - start) / ms);
+    this.setKeys((e) => {
+      if (e.repeat) return;
+      if (e.key === 'Escape') {
+        if (over) return;
+        over = true;
+        return back();
+      }
+      if (e.key === ' ' || e.key === 'Enter' || e.key === c.key) {
+        e.preventDefault();
+        stop((performance.now() - start) / ms);
+      }
     });
   }
 
@@ -678,11 +746,17 @@ export class PhaseScreen {
       this.el.classList.toggle('rr-danger', g.outcome === 'ongoing' && dangerOf([{ hp: g.titan.hp, maxHp: g.titan.maxHp }]));
       this.foe.append(chyron(def.monster.name, g.monster.hp, g.monster.maxHp, g.round, def.maxRounds));
       rate.append(meter(def.titan.name, g.titan.hp, g.titan.maxHp, 'rr-m-titan'), meter(def.building.name, g.building.hp, g.building.maxHp, 'rr-m-building'));
+      rate.append(meter('Spectrum', g.meter, 100, 'rr-m-morph'));
       if (g.outcome === 'ongoing') {
-        const atBuilding = g.aim === 'building' && g.building.hp > 0;
-        this.foe.append(chip(atBuilding ? `Aiming at ${def.building.name}!` : 'Aiming at the Colossus', atBuilding ? 'warn' : ''));
+        // R59: the telegraphed lane, how far the robot has been pushed, and what is charged.
+        const lane = laneLine(def, g);
+        const c = chip(lane.text, lane.tone);
+        c.title = lane.hint;
+        this.foe.append(c);
+        const corner = cornerLine(g);
+        if (corner) this.foe.append(chip(corner, g.back >= 3 ? 'warn' : 'dim'));
       }
-      const extra = `${g.titan.charged ? 'Charged: the next punch doubles. ' : ''}${finisherHint(def, g)}`.trim();
+      const extra = `${g.titan.charged ? 'Charged: the next heavy doubles. ' : ''}${finisherHint(def, g)}`.trim();
       if (extra) this.foe.append(chip(extra, 'dim'));
       this.cards.innerHTML = '';
       this.hint.textContent = '';

@@ -54,6 +54,7 @@ import {
 } from '../../sim/battle';
 import { crewName } from './crew';
 import { maskOf } from './masks';
+import { CARD_KEYS } from './giantHand';
 import { LIMBS, finisherOpen, limbsOf, superAt, giantDefFor, giantInputs, isFit, type GiantAction, type GiantDef, type GiantEvent, type GiantState } from '../../sim/giant';
 import type { EpisodeInput } from '../../sim/episode';
 import { CAST, SHOW } from '../../story';
@@ -415,7 +416,7 @@ export const GIANT_LABELS: Record<GiantAction, [string, string]> = {
 /** The fight's moves (the Garage screen fits the parts). `def` may be as written: the fitted Colossus is read from the state. */
 export function giantActions(written: GiantDef, state: GiantState): ActionOption[] {
   const def = giantDefFor(written, state);
-  return giantInputs(written, state).flatMap((input, k): ActionOption[] => {
+  return giantInputs(written, state).flatMap((input): ActionOption[] => {
     if (isFit(input)) return [];
     const [label, detail] = GIANT_LABELS[input.titan];
     const shove = def.titan.fullShove ? 'shove back a full punch' : 'shove back';
@@ -428,7 +429,7 @@ export function giantActions(written: GiantDef, state: GiantState): ActionOption
           : input.titan === 'guard'
             ? `${detail}: ${take}, ${shove}; perfect parries${def.titan.guardCharges ? ', and charges the next heavy' : ''}`
             : detail;
-    return [{ key: String(k + 1), label, detail: d, input }];
+    return [{ key: CARD_KEYS[input.titan], label, detail: d, input }];
   });
 }
 
@@ -694,7 +695,7 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
     case 'building-falls':
       return `${def.building.name} comes down, live on air.`;
     case 'aim':
-      return e.target === 'building' ? `${def.monster.name} turns toward ${def.building.name}! Only Cover saves it.` : e.lane === 'low' ? `${def.monster.name} drops low: hop, sweep or block.` : `${def.monster.name} winds up high: block it.`;
+      return e.target === 'building' ? `${def.monster.name} turns toward ${def.building.name}! Cover it, or stop it with a perfect heavy.` : e.lane === 'low' ? `${def.monster.name} drops low: hop, sweep or block.` : `${def.monster.name} winds up high: block it.`;
     case 'won':
       return `${def.monster.name} falls. Roll credits!`;
     case 'lost':

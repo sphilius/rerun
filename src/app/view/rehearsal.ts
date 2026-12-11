@@ -26,7 +26,7 @@ export const TIPS: Record<TipId, string> = {
   pair: 'Two of you on set now. Both suited and close together, and you can mix your colours.',
   mix: 'There it is: a mix. Two colours in one move, your biggest hit, and a fresh one pulls the ratings up.',
   colossus: 'Now the big one. Watch the lane it telegraphs: Cover the building when it aims there (the robot takes the blow), block or hop the rest.',
-  charge: 'Press a card when the ring is gold to parry or stop a blow cold: the next heavy hits twice as hard.',
+  charge: 'Stop the timing bar on the gold to parry or stop a blow cold: the next heavy hits twice as hard.',
 };
 
 /** The first tip this battle state calls for that has not been seen, or null. */
