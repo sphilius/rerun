@@ -2341,6 +2341,16 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "post": "Gemini API (v1beta interactions), take 1 of 2 (grunge-menu-take1), owner's pick 11 Dec; cut to a bar-exact 24-bar loop (48.0 s) with a 20 ms seam crossfade, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "music/outro.mp3",
+      "use": "music:outro",
+      "provider": "other",
+      "model": "google lyria-3.5 (Gemini API)",
+      "prompt": "Instrumental, no vocals, about 30 seconds long, made to loop under a video game screen. Built on a short catchy two-bar motif repeated over one or two chords that barely move. Straight eighth notes with accents on the offbeats, and a steady ticking clock-like percussion line (closed hi-hat and woodblock) like a game-show timer. Plucked and staccato parts, a busy melodic bass line, mid register, even level, no build and no ending. Grown-up and cool, not childish: no bells, no glockenspiel, no cartoon effects. Style: early-2000s anime opening rock at 172 bpm in D major, instrumental. Bright overdriven guitar riff on D and G with a lift to B minor and A, fast melodic bass, energetic drums with ticking eighth-note hi-hats, a short synth-brass hook every four bars. Upbeat, heroic, catchy, a title screen before the show starts.",
+      "date": "2026-12-10",
+      "ownAccount": true,
+      "post": "Gemini API (v1beta interactions), take 2 of 2 (anime-title-take2), owner's pick 11 Dec as the end-of-episode outro; trailing silence cut, 1 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
     }
   ]
 }

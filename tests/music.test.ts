@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { musicCues, musicEpisode, musicTracks, repeatFrom, seamless } from '../src/app/view/music';
+import { musicCues, musicEpisode, musicTracks, OUTRO, repeatFrom, seamless } from '../src/app/view/music';
 import { hasAsset } from '../src/app/assets/assets';
 import { SIGHTINGS } from '../src/sim/episode';
 
@@ -48,11 +48,11 @@ describe('music by place (R34)', () => {
     expect(musicTracks(musicCues({ kind: 'home' }), b.has, b.uses)).toEqual(['music:home']);
   });
 
-  it('R55: the title and menu loops wrap on themselves from the top; both ship', () => {
+  it('R55: the title and menu loops wrap on themselves from the top; the outro ships', () => {
     expect(seamless('music:home')).toBe(true);
     expect(seamless('music:menu')).toBe(true);
     expect(seamless('music:pilot-fight')).toBe(false);
     expect(repeatFrom('music:home')).toBe(0);
-    for (const use of ['music:home', 'music:menu']) expect(hasAsset(use)).toBe(true);
+    for (const use of ['music:home', 'music:menu', OUTRO]) expect(hasAsset(use)).toBe(true);
   });
 });

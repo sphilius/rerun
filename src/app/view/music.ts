@@ -71,3 +71,6 @@ export function repeatFrom(use: string): number {
 export function seamless(use: string): boolean {
   return use === 'music:home' || use === 'music:menu';
 }
+
+/** R55: the end card's music, played once over the wrap of a won episode. */
+export const OUTRO = 'music:outro';
