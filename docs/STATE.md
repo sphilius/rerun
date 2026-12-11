@@ -824,4 +824,4 @@ Owner's picks (11 Dec) from the idle-music round 2 takes (project files `second-
 | R55.1 | Title and menu loops: `music:home` (Evermore's home screen, 32 bars, 49.6 s) and `music:menu` (a new `menu` place for settings, the Crew room and the Director's Room opened from home; falls back to the title loop, then the theme). Both are cut bar-exact and `seamless`, so they wrap on themselves with no crossfade and the beat never stumbles at the seam; `music:home` now repeats from 0 (the 4 s skip was for the theme's fanfare) | Done |
 | R55.2 | Outro: `music:outro` (68.5 s) plays once over a won episode's end card | Done |
 
-**R55 result (2026-12-11):** verify green, 938 tests, 44.33 MB (release 44.23 MB, no dev tools). Music adds 0.95 MB. Not pushed.
+**R55 result (2026-12-11):** verify green, 938 tests, 44.33 MB (release 44.23 MB, no dev tools). Music adds 0.95 MB. Merged and published on the owner card (11 Dec 21:31 UTC): main 7fc7a22, gh-pages 39116a2, Pages and itch runs green; OpenGame not touched.
