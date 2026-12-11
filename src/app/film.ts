@@ -10,6 +10,7 @@ import { PhaseScreen } from './phaseScreen';
 import { filmStage, setFilmBuild, setFilmHook } from './stage/stage';
 import { act, CLIP_HOLDS, CLIP_TWEAKS, FILM_MODELS, modelCopy, stepWalks, type Move, type Puppet } from './stage/models';
 import { buildSet } from './stage/cutscene';
+import { toyLook } from './stage/toyLook';
 import { dressCity, halo } from './stage/dressing';
 import { assetUrl } from './assets/assets';
 import { setLook } from './view/shots';
@@ -139,6 +140,8 @@ interface Shot {
   models?: Record<string, string>;
   /** R28: plain set boxes a held shot adds (centre, size, colour of the sides, colour of the top), such as the road case at the cover's near left. */
   props?: readonly { at: V; size: V; side: number; top: number }[];
+  /** R53: the episode cards' collector-toy look: glossy vinyl on the cast and a shallow depth of field. */
+  toy?: boolean;
 }
 
 /** R23: the cover's facings: everyone toward the camera, Marco a touch to his right with his left arm out at Solvent, Dolly and Keisha turned toward the monster. */
@@ -708,7 +711,9 @@ function camAt(keys: Key[], t: number, cam: THREE.PerspectiveCamera, home: Marks
     cam.fov = fov;
     cam.updateProjectionMatrix();
   }
-  cam.lookAt(lerp(resolve(a.look, home, live), resolve(b.look, home, live)));
+  const target = lerp(resolve(a.look, home, live), resolve(b.look, home, live));
+  cam.lookAt(target);
+  cam.userData.focus = cam.position.distanceTo(target);
 }
 
 /** Where an actor is at `t`: straight lines between its path's points, at an even pace. */
@@ -958,6 +963,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   let keyed = false;
   let propped = false;
   const done = new Set<object>();
+  const toy = shot.toy || q.get('toy') === '1' ? toyLook(filmStage!.renderer, Number(q.get('ap') ?? 0.0025)) : null;
   setFilmHook({
     frame(cam, scene, t) {
       const live = t0 >= 0;
@@ -1043,7 +1049,9 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
         title.rotation.y = (shot.title.rotY ?? 0) + (1 - k) * 0.5;
       }
       last = t;
+      toy?.dress(scene);
     },
+    ...(toy ? { render: (r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera) => toy.render(r, scene, cam, (cam.userData.focus as number | undefined) ?? 5) } : {}),
   });
   const w = window as unknown as { __filmReady?: boolean; __filmGo?: () => void };
   await new Promise<void>((go) => {

@@ -34,6 +34,8 @@ import { blocksBoard, boardDir, gridView, nearestYaw, wrapTurn, yawOf } from './
 /** R19: the trailer's film build takes the camera every frame and draws without the stop-motion look or the dynamic resolution. */
 export interface FilmHook {
   frame(camera: THREE.PerspectiveCamera, scene: THREE.Scene, t: number): void;
+  /** R53: draws the frame itself (the toy look's depth of field); the stage's plain render otherwise. */
+  render?(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
 }
 let film: FilmHook | null = null;
 export function setFilmHook(hook: FilmHook | null): void {
@@ -185,7 +187,8 @@ export class Stage {
     if (film) {
       if (this.occluders.length) this.standBack();
       film.frame(this.camera, this.scene, t);
-      this.renderer.render(this.scene, this.camera);
+      if (film.render) film.render(this.renderer, this.scene, this.camera);
+      else this.renderer.render(this.scene, this.camera);
       return;
     }
     const scale = this.lastDraw < 0 ? null : this.pixels.tick(t, t - this.lastDraw);
