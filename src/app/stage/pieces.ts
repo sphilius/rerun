@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GRID_H, GRID_W, tileAt, tileX, tileY, type StageSet } from '../../sim/battle';
+import { hasAsset } from '../assets/assets';
 import { halo, surface, type Surface } from './dressing';
+import { modelCopy } from './models';
 import { LEVEL, TILE } from './board';
 
 /**
@@ -131,10 +133,72 @@ function railing(k: Kit, mat: Mat, side: Side, y: number, h: number, inset = 0.0
   }
 }
 
+/**
+ * R60: pieces drawn as one toy-diorama model over all the tiles they span, when that model ships: the model is
+ * fitted to the span's footprint, no taller than `tallest`, turned `yaw`. Without it the code-built piece stays.
+ */
+export const PIECE_MODELS: Partial<Record<PieceKind, { use: string; tallest: number; yaw: number }>> = {
+  castle: { use: 'model:set-bouncy-castle', tallest: 1.6, yaw: 0 },
+  desk: { use: 'model:set-reception-desk', tallest: 0.7, yaw: 0 },
+  'garden-wall': { use: 'model:set-garden-wall', tallest: 0.75, yaw: Math.PI / 2 },
+};
+
+/** R60: the tiles one piece spans: `t` and every tile joined to it by the same piece at the same height, in board order. */
+export function spanOf(set: StageSet, t: number): number[] {
+  const seen = new Set([t]);
+  const todo = [t];
+  while (todo.length) {
+    const at = todo.pop()!;
+    const sides = sidesOf(set, at);
+    for (const side of Object.keys(STEP) as Side[]) {
+      if (sides[side] !== 'same') continue;
+      const n = tileAt(tileX(at) + STEP[side][0], tileY(at) + STEP[side][1]);
+      if (!seen.has(n)) {
+        seen.add(n);
+        todo.push(n);
+      }
+    }
+  }
+  return [...seen].sort((a, b) => a - b);
+}
+
+/** R60: a span's model, on its first tile, fitted to the span; the span's other tiles get an empty group. */
+function spanModel(set: StageSet, t: number, model: { use: string; tallest: number; yaw: number }): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'piece-model';
+  const span = spanOf(set, t);
+  if (span[0] !== t) return g;
+  const xs = span.map(tileX);
+  const ys = span.map(tileY);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const turned = Math.abs(Math.sin(model.yaw)) > 0.5;
+  const w = (x1 - x0 + 1) * TILE * 0.98;
+  const d = (y1 - y0 + 1) * TILE * 0.98;
+  void modelCopy(model.use, 1).then((m) => {
+    if (!m) return;
+    m.rotation.y = model.yaw;
+    const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+    const [mw, md] = turned ? [size.z, size.x] : [size.x, size.z];
+    const k = Math.min(w / mw, d / md);
+    m.scale.set(k, Math.min(k, model.tallest / size.y), k);
+    m.position.set(((x0 + x1) / 2 - tileX(t)) * TILE, 0, ((y0 + y1) / 2 - tileY(t)) * TILE);
+    m.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        const mat = o.material as THREE.MeshStandardMaterial;
+        o.material = new THREE.MeshLambertMaterial({ map: mat.map ?? null, color: mat.color });
+      }
+    });
+    g.add(m);
+  });
+  return g;
+}
+
 /** The piece standing on tile `t` of `set`, built round the tile's centre on the floor (y 0), or null for none. */
 export function buildPiece(set: StageSet, t: number): THREE.Group | null {
   const kind = pieceOf(set, t);
   if (!kind) return null;
+  const model = PIECE_MODELS[kind];
+  if (model && hasAsset(model.use)) return spanModel(set, t, model);
   const top = set.heights[t]! * LEVEL;
   const sides = sidesOf(set, t);
   const k = new Kit();

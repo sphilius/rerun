@@ -21,3 +21,16 @@ describe('toy-diorama set pieces and plates (R60)', () => {
     expect(m.color.getHex()).toBe(0x123456);
   });
 });
+
+describe('pieces that span tiles (R60)', () => {
+  it('finds the whole bouncy castle and the whole garden wall from any of their tiles', async () => {
+    const { SETS, tileAt } = await import('../src/sim/battle');
+    const { spanOf, pieceOf } = await import('../src/app/stage/pieces');
+    const garden = SETS.garden!;
+    const castle = [tileAt(1, 1), tileAt(2, 1), tileAt(1, 2), tileAt(2, 2)].sort((a, b) => a - b);
+    expect(spanOf(garden, tileAt(2, 2))).toEqual(castle);
+    expect(pieceOf(garden, tileAt(5, 4))).toBe('garden-wall');
+    expect(spanOf(garden, tileAt(5, 5))).toEqual([tileAt(5, 4), tileAt(5, 5)]);
+    expect(spanOf(SETS.lobby!, tileAt(3, 2))).toEqual([tileAt(2, 2), tileAt(3, 2)]);
+  });
+});

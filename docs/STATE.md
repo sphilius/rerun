@@ -822,4 +822,4 @@ Owner, 11 Dec ("Go on the backgrounds and sets"), with his wish that the game lo
 | Item | What | Status |
 | --- | --- | --- |
 | R60.1 | `platePaint` lays a set's backdrop plate (`art:set-<id>-plate`) over the backlot and garden skies (mirrored once round) and the lobby's glass wall once loaded, after the first frame; `setPiece` stands a static set-piece model, lit the cheap way, and draws the code-built piece when the model is not shipped (tests/setPieces.test.ts) | Done |
-
+| R60.2 | A piece that spans tiles (the bouncy castle, the reception desk, the garden wall) can be one toy-diorama model fitted to its footprint and capped in height (`PIECE_MODELS`, `spanOf` in `pieces.ts`); the code-built piece stays when the model is not shipped (tests/setPieces.test.ts) | Done |
