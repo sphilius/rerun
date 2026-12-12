@@ -96,7 +96,9 @@ export function modelsUsed(assets) {
 // models 3 MB each and 45 MB (46 MB from R34.5) for all shipped assets, so the build stays under the jam's 50 MB.
 export const CAPS = { voice: 300_000, sfx: 200_000, music: 3_000_000, model: 3_000_000, clips: 300_000, card: 700_000, art: 700_000 };
 // R34.5 (owner, 7 Dec): 46 MB, to fit the nine fight tracks; the build stays under the jam's 50 MB.
-export const ASSETS_BUDGET = 46 * 1024 * 1024;
+// R61.5 (owner, 12 Dec): 67 MB, so the intro and outro films ship at 1080p, with room for the Season 1 voices and models;
+// the build then passes the jam's 50 MB warning line (a warning, not a rule).
+export const ASSETS_BUDGET = 67 * 1024 * 1024;
 
 /** Problems with file sizes: a use over its kind's cap, or all shipped assets over the budget. `sizes` maps file -> bytes. */
 export function sizeProblems(assets, sizes) {
