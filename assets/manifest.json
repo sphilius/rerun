@@ -2471,8 +2471,8 @@
       "provider": "procedural",
       "model": "RERUN film build (three.js, ?look=celpaint) + ffmpeg",
       "prompt": "R61 episode intro (OP) film: the theme song whole, cut on its words. Rendered from the game's own models and sets by tools/op-ed (take.sh, cut.py); no generative model.",
-      "date": "2026-12-11",
-      "post": "VP9 854x480 24 fps, two-pass 165 kbps (fits the 46 MB asset budget), no audio track (the game plays the music); captions in Inter Display (OFL) burned in"
+      "date": "2026-12-12",
+      "post": "VP9 1920x1080 24 fps, two-pass 1.2 Mbps (owner's 1080p pick, 12 Dec; asset cap 67 MiB), no audio track: the player plays the game's own music under it. Re-filmed at 1080p on the R60 sets."
     },
     {
       "file": "film/outro.webm",
@@ -2480,8 +2480,8 @@
       "provider": "procedural",
       "model": "RERUN film build (three.js, ?look=celpaint) + ffmpeg",
       "prompt": "R61 episode outro (ED) film: twelve shots at half speed with the show's credits, over music:outro. Rendered from the game's own models and sets by tools/op-ed (take.sh, cut.py); no generative model.",
-      "date": "2026-12-11",
-      "post": "VP9 854x480 24 fps, two-pass 165 kbps (fits the 46 MB asset budget), no audio track (the game plays the music); captions in Inter Display (OFL) burned in"
+      "date": "2026-12-12",
+      "post": "VP9 1920x1080 24 fps, two-pass 1.2 Mbps (owner's 1080p pick, 12 Dec; asset cap 67 MiB), no audio track: the player plays the game's own music under it. Re-filmed at 1080p on the R60 sets."
     }
   ]
 }
