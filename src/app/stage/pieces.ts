@@ -171,15 +171,13 @@ function spanModel(set: StageSet, t: number, model: { use: string; tallest: numb
   const xs = span.map(tileX);
   const ys = span.map(tileY);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const turned = Math.abs(Math.sin(model.yaw)) > 0.5;
   const w = (x1 - x0 + 1) * TILE * 0.98;
   const d = (y1 - y0 + 1) * TILE * 0.98;
   void modelCopy(model.use, 1).then((m) => {
     if (!m) return;
     m.rotation.y = model.yaw;
     const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
-    const [mw, md] = turned ? [size.z, size.x] : [size.x, size.z];
-    const k = Math.min(w / mw, d / md);
+    const k = Math.min(w / size.x, d / size.z);
     m.scale.set(k, Math.min(k, model.tallest / size.y), k);
     m.position.set(((x0 + x1) / 2 - tileX(t)) * TILE, 0, ((y0 + y1) / 2 - tileY(t)) * TILE);
     m.traverse((o) => {
