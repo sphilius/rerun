@@ -22,3 +22,6 @@ The simulation in src/sim is pure and deterministic: the same seed and input lis
 
 ## Assets
 Every generated asset is logged in assets/manifest.json (file, provider, model, prompt, date). Sponsor tracks open only for models listed under "models used" at submission, made on the owner's own account.
+
+## Usage log
+Before a cloud thread ends (and after any turn that resumes it), record its Claude usage in the shared ledger's `usage` collection: one `get_session` call, one `db_write`, numbers only. Steps and fields: docs/USAGE_LOG.md. It is not a spend: never write it to the `log` collection.

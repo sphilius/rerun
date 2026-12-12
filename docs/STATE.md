@@ -826,3 +826,33 @@ Owner, 11 Dec ("Go on the backgrounds and sets"), with his wish that the game lo
 | R60.3 | Three Gemini backdrop plates in the toy cards' look (backlot street, garden party, lobby glass), cropped clear of copied figures and pre-blurred by `scripts/set-plates.py` (WebP, 100 KB together); plates repeat round the sky by their aspect (`plateRepeats`) | Done |
 | R60.4 | A turned piece model (the garden wall) is fitted to its span after the turn, not before, so it runs the length of its two tiles instead of one | Done |
 | R60.5 | Eight toy-diorama set pieces from Meshy (6 Lite, 15 agent credits each, from the R60 Gemini concepts; 6,000 triangles, 512 px WebP, 1.2 MB together): bouncy castle, reception desk and garden wall on the board; street lamps on the backlot; trees round the garden; a fire escape and two water towers on the backlot's towers and two gallery balconies over the lobby glass (these sit above the battle camera's frame and show when it turns or in wide shots). The code-built pieces stay as the fallback | Done |
+
+## Batch R59: the timed-card kaiju fight (branch `claude/project-thread-un2m7m`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner, 11 Dec: "Real-time fighter after the jam, timed-card version during the jam." Design doc: https://claude.ai/artifact/RNKL8Qngm3MsYj9RGqkrvj (version C). The real-time fighter (R58) is parked on local branch `r58-realtime-fighter` and in project files at `second-game/r58/r58-realtime-fighter.bundle`.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R59.1 | The giant fight becomes a hand of limb cards pressed on a timing ring (GIANT_VERSION 3, EPISODE_VERSION 11). Each mech pilots a limb (Marco torso, Ingrid legs, Dolly left arm, Leon right arm, Keisha wings); a limb without its pilot is dead, so forms and episodes deal different hands. Cards: Punch and Grove Driver (right arm), Jab and Volt Flurry (left arm), Sweep and Step (legs), Block and Cover (torso), Hop and the Full Spectrum super (wings). A card rests its limb (cooldown). Timing: sloppy 75 %, clean 100 %, perfect 125 % plus ratings and meter. The kaiju telegraphs a lane (high, low, building). A perfect block parries (no damage, charges the next heavy); a perfect heavy stops a building blow and a perfect sweep a low one (both charge); a hop clears a low blow; an unblocked blow pushes the robot toward the building, and cornered, the building shakes. Owner's rule (9 Dec): Cover is not Block: the robot takes the building's blow in full, 125 % on a heavy roll, and a block never saves the building. The Spectrum meter (hits, perfect presses, varied limbs, parries, covers, close-ups) opens the super, which needs all five pilots. Economy (`src/sim/giant/kit.ts`): the ground fights' ratings against the giant's par set the gauge band (driver from Steady, flurry from Trending), colour mixes start the meter, downed heroes cost robot HP (floor 80 %), kept cameras give a close-up, spared Greylings a crowd lift. Parts retuned for the cards: foam body 36 HP, steel frame 54 HP, bounce core also charges on a cover and pays 4 more on a charged heavy, the spotlight opens the super at 85 and pays 2 more per perfect press. Share codes: a sloppy or perfect press is byte 140 or 141 then the card byte. Budgets: the owner raised the giant fight's time cap from 25 s to 36 s (card, 11 Dec 21:31 UTC); every other budget unchanged | Done |
+| R59.2 | The kaiju fight's screen: the whole hand in limb order (Dolly, Leon, Ingrid, Marco, Keisha; limb colour strip on each card), every card on its own key (1 Jab, 2 Volt Flurry, 3 Heavy, 4 Grove Driver, 5 Sweep, 6 Step up, 7 Block, 8 Cover, 9 Hop, 0 Full Spectrum); a card that cannot be played is greyed with why (pilot not aboard, not earned and which gauge band earns it, resting and for how many beats). Playing a card runs the timing bar (1.1 s at normal speed): Space, Enter, the card's key or a click stops it; gold is perfect, the band round it clean, the rest or a run-out sloppy; Esc goes back to the hand. Chips under the nameplate: the telegraphed lane, how far the robot is pushed back, charged, what opens Full Spectrum; the ratings card shows the Spectrum meter. The stage's aim tag names the lane. View model `src/app/view/giantHand.ts`, test `tests/giantHand.test.ts` | Done |
+
+**R59 result (2026-12-11):** verify green, 945 tests, release build 43.29 MB. Screenshots in project files `second-game/r59/`. Not pushed; merge waits on the owner's card.
+
+## Batch R55: title, menu and outro music (branch `r55-idle-music`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner's picks (11 Dec) from the idle-music round 2 takes (project files `second-game/idle-music/r2`: prompts, references analysis, takes): grunge-title-take1 for the title, grunge-menu-take1 for the menus, anime-title-take2 for the end-of-episode outro.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R55.1 | Title and menu loops: `music:home` (Evermore's home screen, 32 bars, 49.6 s) and `music:menu` (a new `menu` place for settings, the Crew room and the Director's Room opened from home; falls back to the title loop, then the theme). Both are cut bar-exact and `seamless`, so they wrap on themselves with no crossfade and the beat never stumbles at the seam; `music:home` now repeats from 0 (the 4 s skip was for the theme's fanfare) | Done |
+| R55.2 | Outro: `music:outro` (68.5 s) plays once over a won episode's end card | Done |
+
+**R55 result (2026-12-11):** verify green, 938 tests, 44.33 MB (release 44.23 MB, no dev tools). Music adds 0.95 MB. Merged and published on the owner card (11 Dec 21:31 UTC): main 7fc7a22, gh-pages 39116a2, Pages and itch runs green; OpenGame not touched.
+
+**R59 merged (2026-12-11, owner's card 22:01 UTC):** with R55 music, main f314f86, verify green 947 tests, release 44.25 MB; gh-pages d869b82 (Pages index-CgfxEiM0.js); Pages and itch runs succeeded. OpenGame still held.
+
+## Tooling U1: cloud thread usage log (branch `usage-log`, merged into `main` after f703fee, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| U1.1 | Cloud threads keep no transcript, so their usage was unmeasurable. `docs/USAGE_LOG.md` and a CLAUDE.md rule: before a thread ends, it calls `get_session` (claude-code-remote) and writes its cumulative model, effort, API-equivalent cost and token counts to the shared ledger's `usage` collection (id = session id), never to `log`. A daily sweep from the ledger reconcile is proposed there; it needs the owner's OK | Done |

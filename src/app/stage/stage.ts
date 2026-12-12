@@ -1133,12 +1133,13 @@ export class Stage {
       const top = onBuilding ? (this.bricks?.top() ?? 8.6) : topOf(target, 7.5);
       placeAim(this.aimMarker, target.position, top, this.monster ? this.monster.position : null, this.monster ? topOf(this.monster, 6) : 6);
       if (this.aimTag) {
-        this.aimTag.textContent = `Next hit: ${onBuilding ? this.aimNames.building : this.aimNames.titan}`;
+        this.aimTag.textContent = onBuilding ? `Next hit: ${this.aimNames.building}` : `Next hit: ${state.lane === 'low' ? 'low' : 'high'} blow`;
         this.aimTag.classList.toggle('on', on);
         this.aimTag.classList.toggle('building', onBuilding);
       }
     }
-    if (this.sword) this.sword.visible = !state.finisherUsed && state.titan.hp * 100 <= state.titan.maxHp * 40;
+    // R59: the sword comes out as the Spectrum meter nears the super.
+    if (this.sword) this.sword.visible = !state.finisherUsed && state.meter >= 85;
     if (this.monster) this.monster.visible = state.monster.hp > 0;
     if (this.titan) this.titan.rotation.z = state.titan.hp <= 0 ? -1.2 : 0;
   }

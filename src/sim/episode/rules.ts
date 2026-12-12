@@ -1,6 +1,6 @@
 import { IllegalInput, type Rules } from '../core';
 import { COLOURS, battleRules, crewCode, initBattle, legalInputs as battleInputs, type BattleInput } from '../battle';
-import { giantInputs, giantRules, type GiantInput } from '../giant';
+import { giantInputs, giantRules, kitFromReport, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
 import { reelCode } from './reel';
 import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetakeInput, RetryInput } from './types';
@@ -10,7 +10,7 @@ import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, Ph
  * an existing episode replay, once codes are out in the world (from the first
  * OpenGame upload in R3). The golden episode test fails first as a reminder.
  */
-export const EPISODE_VERSION = 10;
+export const EPISODE_VERSION = 11;
 
 const RETRY: RetryInput = { retry: true };
 const NEXT: NextInput = { next: true };
@@ -97,7 +97,8 @@ function startPhase(ep: EpisodeDef, s: EpisodeState): void {
   const phase = phaseOf(ep, s);
   const seed = attemptSeed(s.seeds[s.phase]!, s.attempt);
   s.battle = phase.kind === 'battle' ? initBattle(phase.fight, seed, s.suited, s.hp ?? {}) : null;
-  s.giant = phase.kind === 'giant' ? giantRules(phase.giant).init(seed) : null;
+  // R59: the giant fight's cards and head start come from how the episode went so far.
+  s.giant = phase.kind === 'giant' ? giantRules(phase.giant, kitFromReport(phase.giant, s.report)).init(seed) : null;
   if (s.battle) s.roundStart = { battle: s.battle, inputs: 0 };
   else delete s.roundStart;
 }
@@ -263,6 +264,7 @@ function noteStep(s: EpisodeState): void {
     else if (e.e === 'monster-hit') r.damageTaken += e.dmg;
     else if (e.e === 'finale') r.finales += 1;
     else if (e.e === 'mix' && !r.mixesFound.includes(e.mix)) r.mixesFound.push(e.mix);
+    else if (e.e === 'camera-lost') r.camerasLost = (r.camerasLost ?? 0) + 1;
   }
   for (const e of s.giant?.events ?? []) {
     if (e.e === 'round') r.rounds += 1;
