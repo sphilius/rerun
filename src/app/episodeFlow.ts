@@ -13,7 +13,9 @@ import { OUTRO } from './view/music';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT, AUTO_ENDING, autoActive, autoInput, autoLineMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
-import { playOpening } from './opening';
+import { OUTRO_FILM, OUTRO_SECONDS, playOpening } from './opening';
+import { playFilm } from './filmPlayer';
+import { hasAsset } from './assets/assets';
 import { onAbort, ExitToHome, type Session } from './pause';
 import { progressOf, type EpisodeStart } from './resume';
 import { autoplayPlan, type AfterEpisode } from './view/autoplay';
@@ -168,12 +170,16 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     const { code, score, slot } = result();
     if (state.outcome === 'won') bank(code, score, slot);
     if (!watching && !side) saveQuietly((s) => setInProgress(s, null));
+    // R61: a won episode of the season rolls the outro film (its credits over the end-of-episode song), unless intros are skipped.
+    const filmed = state.outcome === 'won' && !watching && !side && !autoActive() && !loadSave().settings.skipIntro && hasAsset(OUTRO_FILM)
+      ? await playFilm(root, OUTRO_FILM, { music: OUTRO, seconds: OUTRO_SECONDS }, session)
+      : false;
     // R42: a new rank or banked points with no job: the crew room, before the end card.
     if (state.outcome === 'won' && !watching && !autoActive()) {
       const room = await import('./crewRoom');
       if (room.crewHasNews(loadSave())) await room.openCrew(root, session, ranked);
     }
-    return { state, after: await endCard(root, ep, script, state, score, code, slot, watching) };
+    return { state, after: await endCard(root, ep, script, state, score, code, slot, watching, filmed) };
   } finally {
     screen?.dispose();
   }
@@ -365,11 +371,11 @@ function wipe(card: HTMLElement, scene: Scene): void {
  * autoplay on, a won episode counts down to the next one (or back to Evermore
  * with the next episode's teaser until it airs); Esc cancels the countdown.
  */
-function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string, slot: SlotResult, watching = false): Promise<AfterEpisode> {
+function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string, slot: SlotResult, watching = false, filmed = false): Promise<AfterEpisode> {
   const card = panel(root, 'rr-end');
   const won = state.outcome === 'won';
-  // R55: the outro song plays once over a won episode's wrap.
-  if (won) void audio.playMusic(OUTRO, { loop: false });
+  // R55: the outro song plays once over a won episode's wrap; R61: after the outro film it has already played with the credits.
+  if (won && !filmed) void audio.playMusic(OUTRO, { loop: false });
   // A replay from the Director's Room counts down to nothing and goes back to the room.
   const plan: ReturnType<typeof autoplayPlan> = watching
     ? { primary: { kind: 'home' }, label: "Back to the Director's Room", countdown: null, upcoming: null }

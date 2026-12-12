@@ -82,6 +82,7 @@ const look = () =>
         speech: !!vis('.rr-speech.on'),
         scene: !!vis('.rr-scene'),
         titles: !!vis('.op-titles'),
+        film: !!vis('.rr-film-play'),
         act: !!vis('.rr-menu .rr-act'),
       },
     };
@@ -108,6 +109,7 @@ while (clicks < BUDGET + 2 && Date.now() < deadline && !(firsts.hit && firsts.mi
   else if (s.can.speech) target = '.rr-speech.on';
   else if (s.can.scene) target = '.rr-scene';
   else if (s.can.titles) target = '.op-titles';
+  else if (s.can.film) target = '.rr-film-play';
   else if (s.can.act) target = '.rr-menu .rr-act';
   if (!target) {
     await p.waitForTimeout(250);

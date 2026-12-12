@@ -31,7 +31,7 @@ export function shippedFiles() {
 }
 
 // What the game asks for: voice:<line key>, music:theme, sfx:strike, model:laugh-track, clips:hero (R18), card:pilot, art:key.
-export const USE_KINDS = ['voice', 'music', 'sfx', 'model', 'clips', 'card', 'art'];
+export const USE_KINDS = ['voice', 'music', 'sfx', 'model', 'clips', 'card', 'art', 'film'];
 const USE = new RegExp(`^(${USE_KINDS.join('|')}):[a-z0-9-]+$`);
 
 /** The game's index: use -> file, sorted, for src/app/assets/index.gen.ts. Files without a use are logged but not looked up. */

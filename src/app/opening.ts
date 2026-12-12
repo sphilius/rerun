@@ -3,6 +3,7 @@ import { ExitToHome, onAbort, type Session } from './pause';
 import { startTitleCard } from './titleCard';
 import { audio, MUSIC_TRIM } from './audio';
 import { assetUrl, hasAsset } from './assets/assets';
+import { playFilm } from './filmPlayer';
 
 /** Seconds the opening titles run when not skipped. */
 export const OPENING_SECONDS = 8.5;
@@ -18,8 +19,23 @@ export function openingTheme(has: (use: string) => boolean = hasAsset): string {
  * episode card. "Skip intro" (the button, a click anywhere, S or Enter) jumps to the episode.
  * The theme plays under it (R7).
  */
-export function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean, session?: Session): Promise<void> {
-  if (skip) return Promise.resolve();
+/** R61: the intro film (the theme song whole, cut on its words) and the outro film (the end-of-episode song). */
+export const INTRO_FILM = 'film:intro';
+export const INTRO_SECONDS = 60;
+export const OUTRO_FILM = 'film:outro';
+export const OUTRO_SECONDS = 68.5;
+/** R61: the episode's card shows over the intro's last shot, the title in the sky, from "one thing" to the end. */
+export const INTRO_CARD_FROM = 54.6;
+
+/** R61: the intro film when it ships and plays; else the R7 titles below. */
+export async function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean, session?: Session): Promise<void> {
+  if (skip) return;
+  const card = `Episode ${script.number}: "${script.title}"`;
+  if (hasAsset(INTRO_FILM) && (await playFilm(root, INTRO_FILM, { music: openingTheme(), seconds: INTRO_SECONDS, captions: [{ text: card, from: INTRO_CARD_FROM, to: INTRO_SECONDS + 1 }] }, session))) return;
+  return playTitles(root, script, session);
+}
+
+function playTitles(root: HTMLElement, script: EpisodeScript, session?: Session): Promise<void> {
   ensureStyles();
   const stop = startTitleCard(root, false);
   const el = div('op-titles');

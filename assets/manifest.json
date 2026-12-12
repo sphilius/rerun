@@ -2351,6 +2351,24 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "post": "Gemini API (v1beta interactions), take 2 of 2 (anime-title-take2), owner's pick 11 Dec as the end-of-episode outro; trailing silence cut, 1 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
+    },
+    {
+      "file": "film/intro.webm",
+      "use": "film:intro",
+      "provider": "procedural",
+      "model": "RERUN film build (three.js, ?look=celpaint) + ffmpeg",
+      "prompt": "R61 episode intro (OP) film: the theme song whole, cut on its words. Rendered from the game's own models and sets by tools/op-ed (take.sh, cut.py); no generative model.",
+      "date": "2026-12-11",
+      "post": "VP9 854x480 24 fps, two-pass 165 kbps (fits the 46 MB asset budget), no audio track (the game plays the music); captions in Inter Display (OFL) burned in"
+    },
+    {
+      "file": "film/outro.webm",
+      "use": "film:outro",
+      "provider": "procedural",
+      "model": "RERUN film build (three.js, ?look=celpaint) + ffmpeg",
+      "prompt": "R61 episode outro (ED) film: twelve shots at half speed with the show's credits, over music:outro. Rendered from the game's own models and sets by tools/op-ed (take.sh, cut.py); no generative model.",
+      "date": "2026-12-11",
+      "post": "VP9 854x480 24 fps, two-pass 165 kbps (fits the 46 MB asset budget), no audio track (the game plays the music); captions in Inter Display (OFL) burned in"
     }
   ]
 }
