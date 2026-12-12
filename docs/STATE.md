@@ -838,3 +838,8 @@ Owner's picks (11 Dec) from the idle-music round 2 takes (project files `second-
 **R55 result (2026-12-11):** verify green, 938 tests, 44.33 MB (release 44.23 MB, no dev tools). Music adds 0.95 MB. Merged and published on the owner card (11 Dec 21:31 UTC): main 7fc7a22, gh-pages 39116a2, Pages and itch runs green; OpenGame not touched.
 
 **R59 merged (2026-12-11, owner's card 22:01 UTC):** with R55 music, main f314f86, verify green 947 tests, release 44.25 MB; gh-pages d869b82 (Pages index-CgfxEiM0.js); Pages and itch runs succeeded. OpenGame still held.
+## Tooling U1: cloud thread usage log (branch `usage-log`, merged into `main` after f703fee, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| U1.1 | Cloud threads keep no transcript, so their usage was unmeasurable. `docs/USAGE_LOG.md` and a CLAUDE.md rule: before a thread ends, it calls `get_session` (claude-code-remote) and writes its cumulative model, effort, API-equivalent cost and token counts to the shared ledger's `usage` collection (id = session id), never to `log`. A daily sweep from the ledger reconcile is proposed there; it needs the owner's OK | Done |
