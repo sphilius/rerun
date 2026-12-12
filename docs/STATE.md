@@ -815,6 +815,20 @@ Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped m
 
 **R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
 
+## Batch R60: battle sets in the old toy cards' look (branch `r60-sets`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner, 11 Dec ("Go on the backgrounds and sets"), with his wish that the game look like the old toy cards: each battle set dressed as a collector toy diorama, a blurred toy-photo backdrop and miniature set pieces round the board. The board tiles and Stage 4's approved cover look stay.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R60.1 | `platePaint` lays a set's backdrop plate (`art:set-<id>-plate`) over the backlot and garden skies (mirrored once round) and the lobby's glass wall once loaded, after the first frame; `setPiece` stands a static set-piece model, lit the cheap way, and draws the code-built piece when the model is not shipped (tests/setPieces.test.ts) | Done |
+| R60.2 | A piece that spans tiles (the bouncy castle, the reception desk, the garden wall) can be one toy-diorama model fitted to its footprint and capped in height (`PIECE_MODELS`, `spanOf` in `pieces.ts`); the code-built piece stays when the model is not shipped (tests/setPieces.test.ts) | Done |
+| R60.3 | Three Gemini backdrop plates in the toy cards' look (backlot street, garden party, lobby glass), cropped clear of copied figures and pre-blurred by `scripts/set-plates.py` (WebP, 100 KB together); plates repeat round the sky by their aspect (`plateRepeats`) | Done |
+| R60.4 | A turned piece model (the garden wall) is fitted to its span after the turn, not before, so it runs the length of its two tiles instead of one | Done |
+| R60.5 | Eight toy-diorama set pieces from Meshy (6 Lite, 15 agent credits each, from the R60 Gemini concepts; 6,000 triangles, 512 px WebP, 1.2 MB together): bouncy castle, reception desk and garden wall on the board; street lamps on the backlot; trees round the garden; a fire escape and two water towers on the backlot's towers and two gallery balconies over the lobby glass (these sit above the battle camera's frame and show when it turns or in wide shots). The code-built pieces stay as the fallback | Done |
+
+**R60 merged (2026-12-12, owner's card 16:27 UTC):** with main 8aa9114 (R55 music, R59, usage log) brought in, verify green 952 tests, build 45.60 MB (release 45.50 MB). Pages and itch, not OpenGame. Shipped assets now leave about 2.8 MB under the 46 MiB asset budget, less than the unmerged R61 films need.
+
 ## Batch R59: the timed-card kaiju fight (branch `claude/project-thread-un2m7m`, cut from `main` at 62165da, started 2026-12-11)
 
 Owner, 11 Dec: "Real-time fighter after the jam, timed-card version during the jam." Design doc: https://claude.ai/artifact/RNKL8Qngm3MsYj9RGqkrvj (version C). The real-time fighter (R58) is parked on local branch `r58-realtime-fighter` and in project files at `second-game/r58/r58-realtime-fighter.bundle`.
@@ -838,6 +852,7 @@ Owner's picks (11 Dec) from the idle-music round 2 takes (project files `second-
 **R55 result (2026-12-11):** verify green, 938 tests, 44.33 MB (release 44.23 MB, no dev tools). Music adds 0.95 MB. Merged and published on the owner card (11 Dec 21:31 UTC): main 7fc7a22, gh-pages 39116a2, Pages and itch runs green; OpenGame not touched.
 
 **R59 merged (2026-12-11, owner's card 22:01 UTC):** with R55 music, main f314f86, verify green 947 tests, release 44.25 MB; gh-pages d869b82 (Pages index-CgfxEiM0.js); Pages and itch runs succeeded. OpenGame still held.
+
 ## Tooling U1: cloud thread usage log (branch `usage-log`, merged into `main` after f703fee, started 2026-12-10)
 
 | Item | What | Status |
