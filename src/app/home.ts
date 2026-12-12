@@ -25,6 +25,9 @@ const ART: Record<string, string> = {
   'previously-on': 'repeating-linear-gradient(0deg, #ffffff10 0 2px, transparent 2px 4px), linear-gradient(150deg, #5d6b7a, #1a1f27 70%)',
   cliffhanger: 'linear-gradient(170deg, #ff8a3d 0, #8a2b17 45%, #120806 80%)',
   'finale-part-one': 'repeating-linear-gradient(90deg, #e6394633 0 6px, #2f6fde33 6px 12px, #f4c43033 12px 18px, #2fa84f33 18px 24px), radial-gradient(circle at 50% 45%, #d8c8a0, #0b0a10 70%)',
+  'terms-and-conditions': 'linear-gradient(160deg, #b5532a 0, #4a2412 45%, #0c0705 80%)',
+  'the-notes': 'repeating-linear-gradient(0deg, #ee6fb022 0 3px, transparent 3px 9px), linear-gradient(170deg, #7a3a8c, #120a16 75%)',
+  'master-tape': 'repeating-radial-gradient(circle at 50% 50%, #3a3a44 0 6px, #18181e 6px 12px)',
   'series-finale': 'linear-gradient(115deg, #e6394688, #2f6fde88, #f4c43088, #2fa84f88, #ee6fb088), radial-gradient(circle at 50% 50%, #ffffff, #1b1b24 70%)',
 };
 

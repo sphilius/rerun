@@ -8,6 +8,12 @@ export type SpeakerId = 'caption' | 'dex' | 'priya' | 'sunny' | 'theo' | 'bea' |
 export interface Line {
   who: SpeakerId;
   text: string;
+  /**
+   * R50, Royce's notes: said only when the season so far kept most of Royce's
+   * notes (`kept`) or ignored most of them (`ignored`); see forSeason. A
+   * caption may also hold {home}, the number of the 213 coming home.
+   */
+  notes?: 'kept' | 'ignored';
 }
 
 /** A scene takes no input: the player reads it or skips it. `art` names a placeholder still the screen draws. */
