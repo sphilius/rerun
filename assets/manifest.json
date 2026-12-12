@@ -185,110 +185,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/sunny-b16e7818.mp3",
-      "use": "voice:sunny-b16e7818",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Is that Leon on the mezzanine?",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "JCIXgtNKP9OTy2CNKFZO",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/sunny-37bd9157.mp3",
-      "use": "voice:sunny-37bd9157",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Leon.",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "wnBJivWBKLSEU5tS1OXI",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-80ad644a.mp3",
-      "use": "voice:theo-80ad644a",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "If the tower falls, who signs my cheque?",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "S9IGEDO2HfR3n9ZDM1JP",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-be758e18.mp3",
-      "use": "voice:theo-be758e18",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "For the record, I am here under protest.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "FofQadhPHW9M7Nyt6qkW",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-2cbd8006.mp3",
-      "use": "voice:dex-2cbd8006",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting, alarmed] Leon!",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "lFUcmCJO9nezV5hcO1nn",
-      "post": "ffmpeg: gain -8.8 dB to match the replaced line (-21.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/sunny-b33550be.mp3",
-      "use": "voice:sunny-b33550be",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Leon Thompson, turning down money. On camera.",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "O5XoIxoTO0FOy33TgPzC",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-a3755179.mp3",
-      "use": "voice:theo-a3755179",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Do not make it a thing.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "dLrJv9TmnUX8wTtauEyP",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-bfa232d6.mp3",
-      "use": "voice:theo-bfa232d6",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "So. About my twenty percent.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "6dWlIbs5gUSlPfLVJ7dj",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-1de72819.mp3",
       "use": "voice:dex-1de72819",
       "provider": "elevenlabs",
@@ -300,19 +196,6 @@
       "flow": "X082ocSIocyXTcTcSCHs",
       "generation": "H70XT3boe6BrVMZS9yrF",
       "post": "ffmpeg: gain +1.5 dB to match the replaced line (-23.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-68ba33c5.mp3",
-      "use": "voice:bea-68ba33c5",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "I have never done this part.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-11-30",
-      "ownAccount": true,
-      "flow": "R1FwhfPD2qTen5OAaBA6",
-      "generation": "GJ5T8FZAtGanp8AgFkWC",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
       "file": "models/laugh-track.glb",
@@ -607,32 +490,6 @@
       "post": "ffmpeg: gain +2.3 dB to match the replaced line (-26.3 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/dex-506df1ed.mp3",
-      "use": "voice:dex-506df1ed",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, squinting, confused] Who let an audience in?",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "suHOVEuIn0TEJdUdaRHP",
-      "post": "ffmpeg: gain -3.4 dB to match the replaced line (-26.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/kid-d460d0da.mp3",
-      "use": "voice:kid-d460d0da",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "There isn't one.",
-      "voice": "kid (CRDdl3uCAJtQAqRpVaRe)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "Z4AatnyQ9r9nNkAm1hDB",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/laugh-track-89bdda25.mp3",
       "use": "voice:laugh-track-89bdda25",
       "provider": "elevenlabs",
@@ -698,45 +555,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/priya-472fd20f.mp3",
-      "use": "voice:priya-472fd20f",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "I worked the fire claims that year. My first job. Nobody in those seats was ever found.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "gV9umOJwNPogfK4vMick",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-90744ffe.mp3",
-      "use": "voice:dex-90744ffe",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, quiet, haunted] We were there. We got out.",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "0l7Ws5mpZlZF9zHNQalm",
-      "post": "ffmpeg: gain +2.3 dB to match the replaced line (-25.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/priya-f71b54ef.mp3",
-      "use": "voice:priya-f71b54ef",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "They didn't.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "05YC3GPcpvhSD9e6IRhv",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/vance-b37f7cf4.mp3",
       "use": "voice:vance-b37f7cf4",
       "provider": "elevenlabs",
@@ -786,19 +604,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "F7TXZQ9ljsmmwYrsijsM",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/priya-433aa766.mp3",
-      "use": "voice:priya-433aa766",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "He is not wrong about the money.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "91h1yOhuyaNwPEuaicR8",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -906,32 +711,6 @@
       "post": "ffmpeg: gain -1.7 dB to match the replaced line (-25.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/sunny-148c047a.mp3",
-      "use": "voice:sunny-148c047a",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Then I want a new bouncy castle.",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "psySlFVUQS0dnZ6WBIHj",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-74ed6995.mp3",
-      "use": "voice:bea-74ed6995",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Network says I am your producer now.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "azIfR5CT24PmOjxPfBHb",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-bd45297b.mp3",
       "use": "voice:dex-bd45297b",
       "provider": "elevenlabs",
@@ -984,19 +763,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/priya-bdddf54c.mp3",
-      "use": "voice:priya-bdddf54c",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Hold it up.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "fKGIdRZoZUvl3PcUdyBU",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/bea-914d830f.mp3",
       "use": "voice:bea-914d830f",
       "provider": "elevenlabs",
@@ -1020,32 +786,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "Dl6MgbW7OGi5xEfPCyhS",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/sunny-2dd19d55.mp3",
-      "use": "voice:sunny-2dd19d55",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "We work for the kids, Leon.",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "gPFjVhWdJlqebuPja2zt",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-4d3e8d26.mp3",
-      "use": "voice:theo-4d3e8d26",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Then let the kids pay you.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "kqD89rxwl7bsbtmhqJ86",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1088,45 +828,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/lawyer-a00e39e9.mp3",
-      "use": "voice:lawyer-a00e39e9",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Mr. Thompson, the network owes you nothing. The show was cancelled, and the 2006 settlements are sealed.",
-      "voice": "lawyer (flHkNRp1BlvT73UL6gyz)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "nAAgJHYWRxDwmL7WxjOr",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-de5ca2d3.mp3",
-      "use": "voice:theo-de5ca2d3",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Sealed. Two hundred and thirteen of them, and your last lawyer sent me the lot by mistake. Want to guess what seat G3 got paid?",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "PPTlS2d7k6pwFLclDzgq",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-52d0e84b.mp3",
-      "use": "voice:theo-52d0e84b",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Do not wave. I am on the clock, and you are not my client.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "6ouwY7cl4WTQCcUSttzT",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/static-2b027adf.mp3",
       "use": "voice:static-2b027adf",
       "provider": "elevenlabs",
@@ -1137,175 +838,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "xBuUnqjaGuqlkUBsWdd7",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/priya-c19036a6.mp3",
-      "use": "voice:priya-c19036a6",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Stay out of reach of the brushes.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "m7zziTTwkNJQ0kLcgChH",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-1bcf3b1c.mp3",
-      "use": "voice:theo-1bcf3b1c",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Your producer's phone has not stopped ringing since we got here.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "tsF98BtMudKgvlLgOh0V",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-308162a5.mp3",
-      "use": "voice:dex-308162a5",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, firm] She is on our side.",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "BpaVEqzlDrpGhkjR3RnQ",
-      "post": "ffmpeg: gain -6.8 dB to match the replaced line (-25.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-1ed28cc7.mp3",
-      "use": "voice:theo-1ed28cc7",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Whose side is she on at three in the morning?",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "ylIKJnkx5TiQ73w3CbI8",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-5165eeab.mp3",
-      "use": "voice:theo-5165eeab",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "About that cut. Fifteen percent of whatever Evermore pays for this.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "iiU2jDRqMJepfS7Lv7CZ",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-31566842.mp3",
-      "use": "voice:theo-31566842",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Twenty. Have you seen what that robot is made of?",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "aZhsM30c45slRr0lokvX",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-8ae42cec.mp3",
-      "use": "voice:theo-8ae42cec",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "F12. G3. G4. H11. Every seat a settlement. They paid every family to stop asking.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "YmEXlRsyjb38XKWEunR5",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/priya-3a8f0285.mp3",
-      "use": "voice:priya-3a8f0285",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Two hundred and thirteen seats.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "mb5Crw0StkDMMAvEHwn6",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/sunny-7d1f04d3.mp3",
-      "use": "voice:sunny-7d1f04d3",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Then they are not monsters. They are the audience.",
-      "voice": "sunny (XescS24CsOySAkKrLAO3)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "5LNzq9ZV5hnUw9Hj5LpM",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-1b5c37ac.mp3",
-      "use": "voice:dex-1b5c37ac",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, troubled] And how many of them have we put down?",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "f2iHvLBrBC099xIXIPDT",
-      "post": "ffmpeg: gain -2.1 dB to match the replaced line (-24.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-c602f9ab.mp3",
-      "use": "voice:bea-c602f9ab",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "I have to go.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "WECYsjl1Y1fUDkUDzViv",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-e0779e13.mp3",
-      "use": "voice:dex-e0779e13",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, quiet, earnest] Keisha. Do you trust me?",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "izgSvyYfmrkmeazLgszI",
-      "post": "ffmpeg: gain -1.5 dB to match the replaced line (-29.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-39111990.mp3",
-      "use": "voice:bea-39111990",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "I always have. That is the problem.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "jeAt6HYk9GR5WlQM6awd",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1335,45 +867,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/vance-29f9bf64.mp3",
-      "use": "voice:vance-29f9bf64",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Stand next to me when the red light comes on, Keisha. Smile.",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "fVJcBYjC6RhPWNltzOFw",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-e872936c.mp3",
-      "use": "voice:bea-e872936c",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Show me my sister first.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "1EdTNL8uOiLXo7g90x49",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-fee5c63a.mp3",
-      "use": "voice:vance-fee5c63a",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Front row. She has the best seat in the house.",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "YAMY14GnTjQbm5zHJ7qU",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/achrom-cd80b0e7.mp3",
       "use": "voice:achrom-cd80b0e7",
       "provider": "elevenlabs",
@@ -1400,19 +893,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/priya-8bf841e7.mp3",
-      "use": "voice:priya-8bf841e7",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "It moves like us. It moves exactly like us.",
-      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "IXwj1yvbDONAramyYkGO",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/dex-e8fbdb1d.mp3",
       "use": "voice:dex-e8fbdb1d",
       "provider": "elevenlabs",
@@ -1436,19 +916,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "MIGqws4UlF2Di0nNdLfD",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-c23ae450.mp3",
-      "use": "voice:theo-c23ae450",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Keep the twenty percent. Put it in the robot. Those settlements were people.",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-02",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "brTinSt6d9VVNM956Jgg",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1554,32 +1021,6 @@
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "KsUkLcM4FSc49iLQzlpF",
       "post": "trimmed to one read of the line, then ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-5c0713fc.mp3",
-      "use": "voice:dex-5c0713fc",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, firm] Nobody gets hurt. That is the whole part.",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "MscK3JSa3iMCpumanFsG",
-      "post": "ffmpeg: gain -8.8 dB to match the replaced line (-26.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-023b7c30.mp3",
-      "use": "voice:dex-023b7c30",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, resolute] Then let us go and get them.",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "mkDvTvuWdXcgcxGbs2PG",
-      "post": "ffmpeg: gain -6.3 dB to match the replaced line (-22.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/achrom-fe8d047a.mp3",
@@ -1730,19 +1171,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "6WIYUSlDm8u3ru9rGScu",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/bea-6634a859.mp3",
-      "use": "voice:bea-6634a859",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "He has my sister, Marco. He has all of them.",
-      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
-      "date": "2026-12-04",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "inRbm2gFO2aC3mK1IEAq",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -1908,58 +1336,6 @@
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
-      "file": "voice/announcer-9ed5755f.mp3",
-      "use": "voice:announcer-9ed5755f",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Spectrum Five!: \"Cliffhanger\". Green wants his money. Pink wants something she will not say. And the ink is spreading.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-05",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "Z2Omf56dEv6jzsTZt52T",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/announcer-68b5793a.mp3",
-      "use": "voice:announcer-68b5793a",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Spectrum Five!: \"Series Finale\". Four of them, one empty seat, and the biggest night Evermore has ever had.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-05",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "YNcA4Fa4feKZSMQr0s0V",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/announcer-23c808ce.mp3",
-      "use": "voice:announcer-23c808ce",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Spectrum Five!: \"Series Finale, Part 2\". The villain who never got his ending.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-05",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "xVYkP85f6yQnpMSGOG0p",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-f6ad68a4.mp3",
-      "use": "voice:dex-f6ad68a4",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, exasperated] You have got to be kidding me. [shouting, heroic] Colorburst!",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "ePARG3rrLAIslcVG2LlT",
-      "post": "ffmpeg: gain -7.3 dB to match the replaced line (-24.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "voice/sunny-0fbf2a11.mp3",
       "use": "voice:sunny-0fbf2a11",
       "provider": "elevenlabs",
@@ -1970,32 +1346,6 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "Cx0aCW0RxPQw1w0nebu8",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/dex-9f0557ac.mp3",
-      "use": "voice:dex-9f0557ac",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[gruff, resolved] Together, then. [shouting, heroic] Colorburst!",
-      "voice": "Pablo Marshal (OhisAd2u8Q6qSA4xXAAT)",
-      "date": "2026-12-07",
-      "ownAccount": true,
-      "flow": "X082ocSIocyXTcTcSCHs",
-      "generation": "esomm2SxzVjpAjC6Ia7N",
-      "post": "ffmpeg: gain -5.4 dB to match the replaced line (-21.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/theo-1888445a.mp3",
-      "use": "voice:theo-1888445a",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "And for a cut. We talk numbers after. Colorburst!",
-      "voice": "theo (N2lVS1w4EtoT3dr4eOWO)",
-      "date": "2026-12-05",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "iU8SXptqooIoPtETVzQQ",
       "post": "ffmpeg: mono 44.1 kHz 64 kbps"
     },
     {
@@ -2115,214 +1465,6 @@
       "post": "Gemini API (v1beta interactions), the owner's pick, take 1 of 1; ffmpeg: leading and trailing silence cut, 0.8 s fade out, loudnorm -11 LUFS, 48 kbps stereo"
     },
     {
-      "file": "voice/vance-82d7f9f6.mp3",
-      "use": "voice:vance-82d7f9f6",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] We just lost a camera. Do you know what a camera costs? Protect my crew!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "kxnHdk3WfoQ2e2jwBKOZ",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-b242612c.mp3",
-      "use": "voice:vance-b242612c",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] I'm looking at static on monitor two. Static doesn't trend. Fix it.",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "tT4ILfmFhDtUiXm6aaJm",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-3cfa0964.mp3",
-      "use": "voice:vance-3cfa0964",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] That was our best angle, people! Somebody get between that thing and my crew!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "clkO0G6834Vv3qEnTcSL",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-8733a677.mp3",
-      "use": "voice:vance-8733a677",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] Every dark camera is a viewer changing the channel. Keep. Them. Rolling.",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "964DdbswlqOCEknLTkqk",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-5cf63bbf.mp3",
-      "use": "voice:vance-5cf63bbf",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] Legal just called. Legal never calls. Cover the crew!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "ihQN8D9RxagSWwaiVVGy",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-53d03aac.mp3",
-      "use": "voice:vance-53d03aac",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] You're heroes, not a blooper reel. Stand in front of the lens, not behind it!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "TjfwDRFzuNIf9UxzLGpd",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-7a06c88a.mp3",
-      "use": "voice:vance-7a06c88a",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] One camera down. The sponsors are watching the feed, and so am I.",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "d2LM1jsy5wPpFI5EfmZi",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-f6ade59f.mp3",
-      "use": "voice:vance-f6ade59f",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[angry] That crew has families and union cards. Act like it!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "i66iiij1YLTk708Q0oSc",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-7787f08c.mp3",
-      "use": "voice:vance-7787f08c",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] That's the last — camera! We're dead air! DEAD AIR! Reset! From the top!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "iYs7AezFPhL1vG36dnkg",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-388093df.mp3",
-      "use": "voice:vance-388093df",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] Are you — kidding me? Every monitor is black! Cut! CUT! Go again!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "I7CR2bS77hRFdVa1cXVm",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-a8c51641.mp3",
-      "use": "voice:vance-a8c51641",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] I have thirty million people staring at a — test pattern! Back to one!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "rkbKUIDVXbcvtb0t6ngl",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-38ca2604.mp3",
-      "use": "voice:vance-38ca2604",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] No cameras, no show, no — season two! Reset the set!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "K0xN3aleSxA5VLXzPMvs",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-048f67bb.mp3",
-      "use": "voice:vance-048f67bb",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] Oh, that's beautiful. A — masterpiece of nothing. From the top, and protect my — crew!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "xkuLu9RIAzTbfI6QuDsk",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-d92d3563.mp3",
-      "use": "voice:vance-d92d3563",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] You — ... you — ... Somebody get me a camera that's still standing! Reset!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "rQH6HJOnt6biDoClTo6B",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-75395ba7.mp3",
-      "use": "voice:vance-75395ba7",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] Twenty years I've waited for this broadcast and you give me a — blackout?! Again!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "vc3K22SkKQb9PkSBmQdB",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
-      "file": "voice/vance-21df7da0.mp3",
-      "use": "voice:vance-21df7da0",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "[shouting] The network just pulled the — feed. Do you hear me? We go again, and this time nobody touches my crew!",
-      "voice": "vance (cjVigY5qzO86Huf0OWal)",
-      "date": "2026-12-10",
-      "ownAccount": true,
-      "flow": "wEjan5GYOUfOAzs3LkTB",
-      "generation": "6AgcUTAMt8ykGgypw92F",
-      "post": "1 kHz bleep (0.32 s+) spliced over each dash pause; ffmpeg: mono 44.1 kHz 64 kbps"
-    },
-    {
       "file": "music/home.mp3",
       "use": "music:home",
       "provider": "other",
@@ -2385,7 +1527,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "s9YBcy5sFowzur5tebDC",
-      "post": "ffmpeg: gain +4.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +4.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/walt-8fb53903.mp3",
@@ -2398,7 +1540,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "s8zyAhwhpddve14xYYXw",
-      "post": "ffmpeg: gain +2.5 dB to match the walt takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.5 dB to match the walt takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-81411fee.mp3",
@@ -2411,7 +1553,7 @@
       "ownAccount": true,
       "flow": "VvWT6tH9c60vhUEva3nr",
       "generation": "zfHLZowrMT5lsZsYF2Im",
-      "post": "ffmpeg: gain -3.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -3.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-095a8bd2.mp3",
@@ -2424,7 +1566,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "l5NDG9wSmkpaI7H2wjsK",
-      "post": "ffmpeg: gain -1.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-8a702762.mp3",
@@ -2437,7 +1579,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "WckALFQ88Qjnw9367lJO",
-      "post": "ffmpeg: gain +1.7 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.7 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-723916e7.mp3",
@@ -2450,7 +1592,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "dGfsBAOtcGqTEUrxYR4w",
-      "post": "ffmpeg: gain +2.7 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.7 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-18a42c7d.mp3",
@@ -2463,7 +1605,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "4udeFP7XUwV51XuG7fWM",
-      "post": "ffmpeg: gain -1.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-3a0a022c.mp3",
@@ -2476,7 +1618,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "7eSCUQnuV0Zedm56s6F0",
-      "post": "ffmpeg: gain +5.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +5.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-0737caf3.mp3",
@@ -2489,7 +1631,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "u7aiYhrxD56kFV8WFfVx",
-      "post": "ffmpeg: gain +1.1 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.1 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-1e275730.mp3",
@@ -2502,7 +1644,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "XP78JizSE4lqfDRl59u6",
-      "post": "ffmpeg: gain -1.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-3dbfa11a.mp3",
@@ -2515,7 +1657,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "3DxN3Xya8xLZlR9Vve1e",
-      "post": "ffmpeg: gain -1.8 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.8 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-68e4599a.mp3",
@@ -2528,7 +1670,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "rjhYn7ukvWVwXVZGjYUd",
-      "post": "ffmpeg: gain -0.9 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.9 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-abdd88fd.mp3",
@@ -2541,7 +1683,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "plW3x1BMyZdFh8LpDlGN",
-      "post": "ffmpeg: gain +1.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-a804baed.mp3",
@@ -2554,7 +1696,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "H5p60DMh56xtGQ14vSKy",
-      "post": "ffmpeg: gain -4.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-88d9c674.mp3",
@@ -2567,7 +1709,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "tBkg4AVpgUMs4jp4L4nm",
-      "post": "ffmpeg: gain +1.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-a9f16f90.mp3",
@@ -2580,7 +1722,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "G4raoszeNuQBDT3d3l6h",
-      "post": "ffmpeg: gain +6.1 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +6.1 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-543d0e26.mp3",
@@ -2593,7 +1735,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "mc785xEZ9erEzOJu3FUy",
-      "post": "ffmpeg: gain -0.2 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.2 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-97d610b0.mp3",
@@ -2606,7 +1748,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "OQ5cWfwVwrZdsyLO9V1t",
-      "post": "ffmpeg: gain -2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/vance-da1113a9.mp3",
@@ -2619,7 +1761,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "cWXIl34cgA0DznKcTIIU",
-      "post": "ffmpeg: gain +5.4 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +5.4 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-8ac45966.mp3",
@@ -2632,7 +1774,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "sKzHwTAq8wq0Mf6CMa4I",
-      "post": "ffmpeg: gain +0.1 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.1 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/vance-843dac69.mp3",
@@ -2645,7 +1787,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "PjxWacQqhPKbCduMU0an",
-      "post": "ffmpeg: gain +3.2 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +3.2 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-433aa766.mp3",
@@ -2658,7 +1800,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "YznoDO8SU7tFogXvIixi",
-      "post": "ffmpeg: gain +0.8 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.8 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-6f4c9da5.mp3",
@@ -2671,7 +1813,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "duKGRxPZjT9jCV6y8Pcq",
-      "post": "ffmpeg: gain +4.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +4.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-14e339f3.mp3",
@@ -2684,7 +1826,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "fjM1avUUU4IkiRrJu8j6",
-      "post": "ffmpeg: gain -8.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -8.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-f8cfabef.mp3",
@@ -2697,7 +1839,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "4GuBiy0FB2NKJ8YFOfn6",
-      "post": "ffmpeg: gain -4.0 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.0 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-f9c0b4ac.mp3",
@@ -2710,7 +1852,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "LC2QNQMf4XD0BhzAhmtf",
-      "post": "ffmpeg: gain -7.0 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -7.0 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-d4d06905.mp3",
@@ -2723,7 +1865,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "ZtpsdKwL5Or5Pap8KlL3",
-      "post": "ffmpeg: gain -4.1 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.1 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-3bb72940.mp3",
@@ -2736,7 +1878,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "uVoZJdIDWxyxVCpdJ9Ew",
-      "post": "ffmpeg: gain -2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/walt-e6c98744.mp3",
@@ -2749,7 +1891,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "8Qb8iv1njk5KSh7Zt560",
-      "post": "ffmpeg: gain +2.4 dB to match the walt takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.4 dB to match the walt takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-9315e3a2.mp3",
@@ -2762,7 +1904,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "jOLjioajh4bBNTNWO6eY",
-      "post": "ffmpeg: gain -0.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-3c6d1559.mp3",
@@ -2775,7 +1917,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "BLY6hQf0sD8b14KrDPIp",
-      "post": "ffmpeg: gain +2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-58fdc107.mp3",
@@ -2788,7 +1930,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "S1uUS30ERtgnUqn17Cqq",
-      "post": "ffmpeg: gain +0.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-e8eb8c6a.mp3",
@@ -2801,7 +1943,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "LAtmOpnTFiMp4vwlVH7E",
-      "post": "ffmpeg: gain +0.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-e4fd62e1.mp3",
@@ -2814,7 +1956,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "iKFRex57vM4t8Fab7mq5",
-      "post": "ffmpeg: gain -0.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-d6d8228f.mp3",
@@ -2827,7 +1969,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "vvRyqzVQFmmbtdRiGopi",
-      "post": "ffmpeg: gain -8.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -8.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/vance-0de00850.mp3",
@@ -2840,7 +1982,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Y8iyRJp8uHFn8Hvy4dnQ",
-      "post": "ffmpeg: gain +3.9 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +3.9 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-d750c77f.mp3",
@@ -2853,7 +1995,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "3F9hoipEMoyoG5OWzKLq",
-      "post": "ffmpeg: gain -3.7 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -3.7 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/vance-6c193463.mp3",
@@ -2866,7 +2008,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "2sk49HtWUqq6EaBh1xXY",
-      "post": "ffmpeg: gain +5.7 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +5.7 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-bb273f83.mp3",
@@ -2879,7 +2021,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "vMsud3WeD5WDI0iXNvVg",
-      "post": "ffmpeg: gain -0.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-214795a8.mp3",
@@ -2892,7 +2034,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "c6NiYrue7nxjA33ZfjV7",
-      "post": "ffmpeg: gain +0.0 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.0 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-9ae62bc5.mp3",
@@ -2905,7 +2047,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "ijpMXpfpSSv3sVnl1t59",
-      "post": "ffmpeg: gain -0.2 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.2 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-d246939a.mp3",
@@ -2918,7 +2060,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "U4lEuiiaXy2akDxa8SOR",
-      "post": "ffmpeg: gain -0.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/announcer-23213b89.mp3",
@@ -2931,7 +2073,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "kLfhXUbxR36whBMvpWI3",
-      "post": "ffmpeg: gain -2.0 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.0 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-66de5b78.mp3",
@@ -2944,7 +2086,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "7pS3PXysuNaWdYAasCWM",
-      "post": "ffmpeg: gain -8.2 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -8.2 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-42fa841c.mp3",
@@ -2957,7 +2099,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "E5eTl0HROHLE75tmD0n3",
-      "post": "ffmpeg: gain +1.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-c7324d83.mp3",
@@ -2970,7 +2112,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "pgDfaWyITd9yllOUvIzj",
-      "post": "ffmpeg: gain -3.8 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -3.8 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-b759f75e.mp3",
@@ -2983,7 +2125,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "BsltW4n6yrAu5DhQgbRY",
-      "post": "ffmpeg: gain -0.3 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.3 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-7378c105.mp3",
@@ -2996,7 +2138,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "kxwyaXe7fpbEy2V2MtPA",
-      "post": "ffmpeg: gain -6.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -6.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-bdddf54c.mp3",
@@ -3009,7 +2151,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Ub0SzH3EbExKH8SSPDix",
-      "post": "ffmpeg: gain -2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-92a9ebbb.mp3",
@@ -3022,7 +2164,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "hW8RlgohTwDezfImy8hk",
-      "post": "ffmpeg: gain -4.2 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.2 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-2fc91f76.mp3",
@@ -3035,7 +2177,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "nlfRhE9WnflGnLhqJJY0",
-      "post": "ffmpeg: gain -0.1 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.1 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-a8222670.mp3",
@@ -3048,7 +2190,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "AjRc1nTGptCPccB7BGuC",
-      "post": "ffmpeg: gain -0.6 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.6 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-1bccce2c.mp3",
@@ -3061,7 +2203,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "C2CTMRrup1k9gXi4K9Gh",
-      "post": "ffmpeg: gain +0.6 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.6 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-68bf1460.mp3",
@@ -3074,7 +2216,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "fMXwOxHp1FBfeZGkye2K",
-      "post": "ffmpeg: gain -1.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/announcer-97c0c8c9.mp3",
@@ -3087,7 +2229,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "VyhohRZuwbA9jFKaA2tQ",
-      "post": "ffmpeg: gain -2.1 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.1 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-ecd82960.mp3",
@@ -3100,7 +2242,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "kC0gBet8m5mITog2xOLB",
-      "post": "ffmpeg: gain +1.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-cdf926d0.mp3",
@@ -3113,7 +2255,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "faliom04OTZ2QjLNnSfH",
-      "post": "ffmpeg: gain -2.8 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.8 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-9c18704a.mp3",
@@ -3126,7 +2268,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "nOLLnsOqPpaku6W6JgmX",
-      "post": "ffmpeg: gain +0.9 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.9 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-2dc0348d.mp3",
@@ -3139,7 +2281,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "FyK8hVXyX4oWte82aEAH",
-      "post": "ffmpeg: gain +2.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/guest-terms-and-conditions-cee3c469.mp3",
@@ -3152,7 +2294,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Nivf4KfNhHCmU9aHcBGt",
-      "post": "ffmpeg: gain +2.5 dB to match the guest-terms-and-conditions takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.5 dB to match the guest-terms-and-conditions takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-dd4bb26b.mp3",
@@ -3165,7 +2307,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "GzUqYr1L30gJWicZfpOX",
-      "post": "ffmpeg: gain +0.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-deb56368.mp3",
@@ -3178,7 +2320,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "1EIDDDnzfAl3fLwVDd5h",
-      "post": "ffmpeg: gain -0.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-c2850ad4.mp3",
@@ -3191,7 +2333,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "EyEEU2CEvnA3k23lXLc8",
-      "post": "ffmpeg: gain -3.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -3.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/rustquill-db765710.mp3",
@@ -3204,7 +2346,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "dZ2k74rWQdRLRtZfFMUo",
-      "post": "ffmpeg: gain -2.9 dB to match the rustquill takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.9 dB to match the rustquill takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-fec7f0fc.mp3",
@@ -3217,7 +2359,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "QHloivDLHbXiTOACvNQU",
-      "post": "ffmpeg: gain -4.6 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.6 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-89fd0eba.mp3",
@@ -3230,7 +2372,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "SncCkv0w8Xg3HxtqmmfD",
-      "post": "ffmpeg: gain -0.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-130b7b3d.mp3",
@@ -3243,7 +2385,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Fekxsx0kJypLIpbTTysQ",
-      "post": "ffmpeg: gain -4.0 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.0 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-be67ff66.mp3",
@@ -3256,7 +2398,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Jkdh4nkLscNOa4CwdtV3",
-      "post": "ffmpeg: gain -2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-ff0da3fb.mp3",
@@ -3269,7 +2411,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "geimbvbI91XXvt1ViOvY",
-      "post": "ffmpeg: gain -0.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/rustquill-a85731c5.mp3",
@@ -3282,7 +2424,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "fnwmSFNsPO8AQDM7G5oh",
-      "post": "ffmpeg: gain -3.2 dB to match the rustquill takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -3.2 dB to match the rustquill takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-7cb8e571.mp3",
@@ -3295,7 +2437,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "DTQD4OZkn3eHS9sjhcRV",
-      "post": "ffmpeg: gain +1.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.9 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-e80ebf0f.mp3",
@@ -3308,7 +2450,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "1k4rm4uCrR9xUp2SdMIa",
-      "post": "ffmpeg: gain +1.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-4ab9533b.mp3",
@@ -3321,7 +2463,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "KxAA1S7Fx6941oK3Udsm",
-      "post": "ffmpeg: gain -1.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/vance-61353194.mp3",
@@ -3334,7 +2476,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "2xzWU5ZhxOp69IkPZwwr",
-      "post": "ffmpeg: gain +6.0 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +6.0 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-1038305c.mp3",
@@ -3347,7 +2489,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "1k3L5lhqwEXWM9p352ed",
-      "post": "ffmpeg: gain -0.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/vance-b4065b81.mp3",
@@ -3360,7 +2502,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "RYABP8CDUzl2xeVABXjD",
-      "post": "ffmpeg: gain +5.0 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +5.0 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-66821101.mp3",
@@ -3373,7 +2515,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "0OhKT3Ortqdk6sRfYpK9",
-      "post": "ffmpeg: gain +2.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/announcer-f4bf77f1.mp3",
@@ -3386,7 +2528,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "KEPDqhEDKLimNCnoH2Mc",
-      "post": "ffmpeg: gain -2.4 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.4 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-5b34afd6.mp3",
@@ -3399,7 +2541,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "8iCseaIelUsApS2kIq6w",
-      "post": "ffmpeg: gain -2.1 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.1 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-90f28483.mp3",
@@ -3412,7 +2554,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "G3glgUVAIS4WFnxqO40U",
-      "post": "ffmpeg: gain +4.8 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +4.8 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-1255a66d.mp3",
@@ -3425,7 +2567,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "a94nSbEqWdbzwZ4LQJ81",
-      "post": "ffmpeg: gain -2.3 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.3 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-9a5bb12c.mp3",
@@ -3438,7 +2580,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "9Wshkym9TWHjf74uMDTS",
-      "post": "ffmpeg: gain -2.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-838aecde.mp3",
@@ -3451,7 +2593,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "oO4uBBsobS7ESa6Bp6pN",
-      "post": "ffmpeg: gain +2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-fe31942c.mp3",
@@ -3464,7 +2606,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "SOflVF2CMkoSXLi2x8Mz",
-      "post": "ffmpeg: gain -1.8 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.8 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-833a0cba.mp3",
@@ -3477,7 +2619,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Uj0ZK46aF7aqK87uXkTR",
-      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-80552f2e.mp3",
@@ -3490,7 +2632,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Zk4x9ZV9hHpXjK9pmw8Y",
-      "post": "ffmpeg: gain -1.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-1ca1ca8c.mp3",
@@ -3503,7 +2645,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "DT9EdmvOfYFaK9XaMeqn",
-      "post": "ffmpeg: gain +3.2 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +3.2 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-77353787.mp3",
@@ -3516,7 +2658,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "d4NSi0oOrTGXURRYd6Jj",
-      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-e994429b.mp3",
@@ -3529,7 +2671,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "lG8T3UGJ5ZLRvZuxzwuI",
-      "post": "ffmpeg: gain -4.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-d80de7d1.mp3",
@@ -3542,7 +2684,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "pDPG0V55l9ka1cDNBS8K",
-      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-d212566f.mp3",
@@ -3555,7 +2697,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "hWssTnp85eoAYv5Awp5l",
-      "post": "ffmpeg: gain -2.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.5 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-904da204.mp3",
@@ -3568,7 +2710,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "n98Z1vqVWIBSzClEJBsm",
-      "post": "ffmpeg: gain +8.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +8.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/achrom-89828b9a.mp3",
@@ -3581,7 +2723,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "YLPQRVrAPDjYWr1JS0yC",
-      "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/announcer-43949d2e.mp3",
@@ -3594,7 +2736,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "H6Cof1au2VP20itXh3TP",
-      "post": "ffmpeg: gain +0.6 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.6 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/vance-d817245b.mp3",
@@ -3607,7 +2749,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "wGDEgKUovZiFp6YpwZLD",
-      "post": "ffmpeg: gain +5.1 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +5.1 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/guest-the-notes-af4717fb.mp3",
@@ -3620,7 +2762,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "VXs0c1dyysTtg3JpdN5x",
-      "post": "ffmpeg: gain +4.6 dB to match the guest-the-notes takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +4.6 dB to match the guest-the-notes takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-c8e22c25.mp3",
@@ -3633,7 +2775,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Hl47l0RGJuvyAwBrIS4O",
-      "post": "ffmpeg: gain +3.8 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +3.8 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-228164f5.mp3",
@@ -3646,7 +2788,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "Ebzr5mRGHDXeHoj0FWSU",
-      "post": "ffmpeg: gain +0.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/static-713b9705.mp3",
@@ -3659,7 +2801,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "FGcgU9tFbmo7ejseFcPR",
-      "post": "ffmpeg: gain -3.3 dB to match the static takes (-24.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -3.3 dB to match the static takes (-24.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-43b05366.mp3",
@@ -3672,7 +2814,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "bXGLODJLhF80SahP7WkP",
-      "post": "ffmpeg: gain -1.0 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.0 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-9105ce2f.mp3",
@@ -3685,7 +2827,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "mI69IwULBXPxYne3kS0V",
-      "post": "ffmpeg: gain +0.6 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.6 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-fcbce469.mp3",
@@ -3698,7 +2840,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "WHoA6afyOL6dprkj9BC2",
-      "post": "ffmpeg: gain +2.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-fd76cbe9.mp3",
@@ -3711,7 +2853,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "5s2Sv6OYY2xE723iPoVh",
-      "post": "ffmpeg: gain -2.4 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.4 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-bc9b7f19.mp3",
@@ -3724,7 +2866,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "aGl4hSZgEYPfhsU4nex9",
-      "post": "ffmpeg: gain +4.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +4.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-e0c8d39d.mp3",
@@ -3737,7 +2879,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "8eqVu6mnks903I4D2JBF",
-      "post": "ffmpeg: gain +0.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-88f0c615.mp3",
@@ -3750,7 +2892,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "VTVbwkNszBsirNPm0z16",
-      "post": "ffmpeg: gain -1.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.1 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-b9709954.mp3",
@@ -3763,7 +2905,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "5guOKE783NuvstcbgYDI",
-      "post": "ffmpeg: gain +3.5 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +3.5 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-261dde50.mp3",
@@ -3776,7 +2918,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "kEMA7wXNLF8FxlbISldH",
-      "post": "ffmpeg: gain +3.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +3.4 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-3f43b208.mp3",
@@ -3789,7 +2931,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "CCWWiIxKDZVHMDi0kCZl",
-      "post": "ffmpeg: gain -0.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -0.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-5497b87c.mp3",
@@ -3802,7 +2944,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "r5LmFgpUGoE4UK9vbJP9",
-      "post": "ffmpeg: gain +2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-532f44e2.mp3",
@@ -3815,7 +2957,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "ZR3RGVPwLPoS6lhb9XIE",
-      "post": "ffmpeg: gain -4.3 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.3 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/achrom-6d655e94.mp3",
@@ -3828,7 +2970,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "fJXajxhKqdDzJoAtWMUJ",
-      "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/announcer-9812892b.mp3",
@@ -3841,7 +2983,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "um690QfMPUIBzeNPkcgz",
-      "post": "ffmpeg: gain -2.5 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -2.5 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-465e0da7.mp3",
@@ -3854,7 +2996,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "wcMPs7k6EYohKliS9WAh",
-      "post": "ffmpeg: gain -10.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -10.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-5a5c3a91.mp3",
@@ -3867,7 +3009,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "7oey2d5jzxjgVn00TDat",
-      "post": "ffmpeg: gain -1.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.1 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-523d6bdc.mp3",
@@ -3880,7 +3022,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "YfxYmNSxjeJ371QWbhzu",
-      "post": "ffmpeg: gain -3.0 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -3.0 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-830f4cfd.mp3",
@@ -3893,7 +3035,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "twH59cx58iPBFPrN0Ihc",
-      "post": "ffmpeg: gain -1.6 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.6 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-00edba75.mp3",
@@ -3906,7 +3048,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "9Cx5EDtnREZn4w9grdTx",
-      "post": "ffmpeg: gain -4.2 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.2 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-6344b2c3.mp3",
@@ -3919,7 +3061,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "vZFoxvp7HOCOIfrzl5zB",
-      "post": "ffmpeg: gain +2.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.9 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-a2e2fc3c.mp3",
@@ -3932,7 +3074,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "2QHmSajTY9KC8w74kYgd",
-      "post": "ffmpeg: gain -7.7 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -7.7 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-49cc41b7.mp3",
@@ -3945,7 +3087,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "OKbRaEyDkU3of6Nd5skS",
-      "post": "ffmpeg: gain +1.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.8 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-58cc5954.mp3",
@@ -3958,7 +3100,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "rcKLtpkmgnI8jo57WdpE",
-      "post": "ffmpeg: gain -5.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -5.8 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-0d538230.mp3",
@@ -3971,7 +3113,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "rWY0rKOzsdP0OIEtn4ow",
-      "post": "ffmpeg: gain +1.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.2 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/sunny-ad795abf.mp3",
@@ -3984,7 +3126,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "VzzFZoKzS8XT437Pj791",
-      "post": "ffmpeg: gain +4.0 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +4.0 dB to match the sunny takes (-21.6 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/spoolwick-5710e99c.mp3",
@@ -3997,7 +3139,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "LSHsduZtyVqhmy0sC7mZ",
-      "post": "ffmpeg: gain +1.8 dB to match the spoolwick takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.8 dB to match the spoolwick takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/spoolwick-19bbb3f8.mp3",
@@ -4010,7 +3152,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "OLVMxZEpdrUkcGALNF1F",
-      "post": "ffmpeg: gain -4.8 dB to match the spoolwick takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -4.8 dB to match the spoolwick takes (-20.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/bea-35e77581.mp3",
@@ -4023,7 +3165,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "LhpA4g1Qf9jG77X0AUPo",
-      "post": "ffmpeg: gain +2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.4 dB to match the bea takes (-19.9 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/priya-bdc1933c.mp3",
@@ -4036,7 +3178,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "nDYs2BL7dIWku4V5VhyQ",
-      "post": "ffmpeg: gain +0.6 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.6 dB to match the priya takes (-19.4 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-45d85009.mp3",
@@ -4049,7 +3191,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "tezXqXuq1IVGVgZqKu1z",
-      "post": "ffmpeg: gain +1.5 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +1.5 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-ba9a31a4.mp3",
@@ -4062,7 +3204,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "JmChf0AOtfc0O8CZs0BP",
-      "post": "ffmpeg: gain -5.9 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -5.9 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/achrom-5e24c1ae.mp3",
@@ -4075,7 +3217,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "l4LGeXz4X0rEEWCbAK9g",
-      "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: Achrom chain (pitch 0.87; dry, convolution reverb 0.30, whisper, sub octave, guttural layers; loudnorm -16), then mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/announcer-1af38681.mp3",
@@ -4088,7 +3230,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "WkUUIPXXtnLeu2VaLq3K",
-      "post": "ffmpeg: gain -1.0 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.0 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/dex-4f260008.mp3",
@@ -4101,7 +3243,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "aW7d2L1fM0UBLIQW5HE1",
-      "post": "ffmpeg: gain -8.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -8.3 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-f72601a5.mp3",
@@ -4114,7 +3256,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "dCOT1ytv375Lsj3ypIc1",
-      "post": "ffmpeg: gain +0.9 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +0.9 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-c27e9c98.mp3",
@@ -4127,7 +3269,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "7j1ZvaeLpEZWMftvvgJJ",
-      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain -1.6 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     },
     {
       "file": "voice/theo-5b2b7c30.mp3",
@@ -4140,7 +3282,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "fyFgcYQeooPRvh0AN2Ne",
-      "post": "ffmpeg: gain +2.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: gain +2.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
     }
   ]
 }
