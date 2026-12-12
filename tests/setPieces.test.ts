@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { plateOf, platePaint, setPiece } from '../src/app/stage/dressing';
+import { plateOf, platePaint, plateRepeats, setPiece } from '../src/app/stage/dressing';
 
 describe('toy-diorama set pieces and plates (R60)', () => {
   it('names each set plate as an art use', () => {
@@ -14,9 +14,15 @@ describe('toy-diorama set pieces and plates (R60)', () => {
     expect(drawn).toBe(1);
   });
 
+  it('repeats a plate round a cylinder often enough to keep its shape, in mirrored pairs', () => {
+    expect(plateRepeats(8.57, 1.03)).toBe(8);
+    expect(plateRepeats(8.57, 2.36)).toBe(4);
+    expect(plateRepeats(1, 2.36)).toBe(2);
+  });
+
   it('leaves a material alone when its plate is not shipped', () => {
     const m = new THREE.MeshBasicMaterial({ color: 0x123456 });
-    platePaint(m, plateOf('no-such-set'), true);
+    platePaint(m, plateOf('no-such-set'), 8);
     expect(m.map).toBeNull();
     expect(m.color.getHex()).toBe(0x123456);
   });
