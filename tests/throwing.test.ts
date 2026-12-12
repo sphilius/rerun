@@ -5,7 +5,8 @@ import { episodeCodec } from '../src/save/episodeCodec';
 
 /** R9.3: throwing allies and Greyling squads. */
 describe('throwing (R9.3)', () => {
-  const fight = FIGHTS.recap!;
+  // R50: episode 2 is two heroes now; the rules of a throw are tested on its board with three.
+  const fight = { ...FIGHTS.recap!, heroes: ['red', 'blue', 'yellow'] as const };
   const rules = battleRules(fight);
 
   it('lifts only a unit next to the thrower, onto a free tile within reach', () => {

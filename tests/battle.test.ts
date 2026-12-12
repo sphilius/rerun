@@ -266,11 +266,11 @@ describe('battle replays', () => {
 describe('mid-fight arrivals', () => {
   const pilot = battleRules(FIGHTS.pilot!);
 
-  it('start the Pilot with Red alone, and bring Blue in at the start of the set round', () => {
+  it('start the Pilot with Red and Pink, and bring Blue in at the start of the set round (R50: all five, three join on rounds 2 to 4)', () => {
     let s = pilot.init(4);
-    expect(s.heroes.map((h) => h.colour)).toEqual(['red']);
+    expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'pink']);
     while (s.round < FIGHTS.pilot!.arrivals!.blue! && !pilot.isOver(s)) s = first(pilot)(s, { act: 'distract' });
-    expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'blue']);
+    expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'blue', 'pink']);
     expect(s.events).toContainEqual({ e: 'arrive', hero: 1 });
     const blue = s.heroes[1]!;
     expect(blue.hp).toBe(TUNING.heroHp);

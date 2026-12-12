@@ -16,7 +16,15 @@ export const MECHS: readonly Mech[] = ['kiln-mantis', 'tide-whirligig', 'volt-fi
 /** Flying mechs come in from above, the rest along the ground. */
 export const FLIES: ReadonlySet<Mech> = new Set<Mech>(['volt-firefly', 'aurora-moth']);
 
-const CREW: Record<string, number> = { pilot: 2, 'previously-on': 3, cliffhanger: 4, 'finale-part-one': 5, 'series-finale': 5 };
+/**
+ * R50 (owner, 12 Dec): all five morphers flare in the Pilot, so all five mechs
+ * come to every giant fight; a mech whose pilot has walked away flies itself,
+ * its seat empty, until they come back.
+ */
+const CREW: Record<string, number> = { pilot: 5, 'previously-on': 5, cliffhanger: 5, 'terms-and-conditions': 5, 'finale-part-one': 5, 'master-tape': 5, 'series-finale': 5 };
+
+/** R50: the giant fights where the mechs climb into the 2006 foam prop instead of locking together: only the Pilot's. */
+const IN_THE_PROP: ReadonlySet<string> = new Set(['pilot']);
 
 /** The mechs that arrive for a giant fight, in the order they came into the story. */
 export function mechsFor(giantId: string): Mech[] {
@@ -39,7 +47,7 @@ const shownForm = (def: Pick<GiantDef, 'form' | 'forms'>): number | undefined =>
 
 /**
  * The combined form's model use, or null when the Colossus is still the
- * foam prop with the mechs inside it (the Pilot and Previously On). Since
+ * foam prop with the mechs inside it (R50: the Pilot only). Since
  * R10 the form picked in the Garage's bays decides it. A giant without forms
  * keeps the R7.19 rule: four mechs make the form with no Pink, and in the
  * finale the fitted body picks one of the three five-mech forms.
@@ -47,6 +55,7 @@ const shownForm = (def: Pick<GiantDef, 'form' | 'forms'>): number | undefined =>
 export function formFor(def: Pick<GiantDef, 'id' | 'fitted' | 'form' | 'forms'>): string | null {
   const k = shownForm(def);
   if (k !== undefined) return FORM_MODELS[FORMS[k]!.id];
+  if (IN_THE_PROP.has(def.id)) return null;
   const n = CREW[def.id] ?? 0;
   if (n === 4) return 'model:combo-no-pink';
   if (n < 5) return null;
@@ -62,7 +71,7 @@ export interface Prop {
 
 /**
  * R36: while the Colossus is still the 2006 prop (formFor gives null: the
- * Pilot and Previously On), it is drawn as the Colossus model in its own bold
+ * Pilot), it is drawn as the Colossus model in its own bold
  * colours, a head shorter than the real one (7.6 against 8.4), instead of
  * the code-drawn boxes. Owner, 6 Dec: no pastels, as bold and vibrant as the
  * rest of the game. Null when a real form stands there.

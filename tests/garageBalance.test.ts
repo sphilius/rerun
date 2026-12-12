@@ -29,8 +29,9 @@ const play = (id: string, level: number, def: GiantDef, loadout: number): GiantR
 const alone = (slot: SlotId, k: number): number => loadoutCode([slot === 'arms' ? k : 0, slot === 'body' ? k : 0, slot === 'rig' ? k : 0]);
 
 describe('the Garage has Garage giants to test', () => {
-  it('in episodes 2, 3 and 4 (the finale\'s first part since R12)', () => {
-    expect(new Set(garageGiants.map(([id]) => id))).toEqual(new Set(['previously-on', 'cliffhanger', 'finale-part-one']));
+  // R50 changed this test on purpose: eight episodes, and Rustquill (4) and Spoolwick (7) grow too.
+  it('in episodes 2, 3, 4, 5 and 7 (Loopwyrm\'s since R12)', () => {
+    expect(new Set(garageGiants.map(([id]) => id))).toEqual(new Set(['previously-on', 'cliffhanger', 'terms-and-conditions', 'finale-part-one', 'master-tape']));
   });
 });
 

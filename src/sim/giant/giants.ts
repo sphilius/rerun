@@ -55,7 +55,37 @@ export const GIANTS: Record<string, GiantDef> = {
     maxRounds: 12,
     groundPar: 85,
   },
-  /** Episode 4 (R6): Loopwyrm, grown on the biggest audience yet, against the Colossus as fitted, with Evermore's broadcast mast in the way. */
+  /** Episode 4 (R50): Rustquill, grown, against the Colossus as fitted, with the county courthouse in the way. */
+  'terms-and-conditions': {
+    id: 'terms-and-conditions',
+    monster: { id: 'rustquill', name: 'Rustquill', hp: 98, hit: [9, 14] },
+    titan: FOAM_TITAN,
+    garage: true,
+    block: 'the courthouse car park',
+    forms: [0, 1, 2, 4, 5, 6],
+    building: { name: 'the county courthouse', hp: 20 },
+    buildingAimQuarters: 2,
+    finisherBelowPct: 40,
+    finisherDmg: 25,
+    maxRounds: 14,
+    groundPar: 80,
+  },
+  /** Episode 7 (R50): Spoolwick, grown out of the vault, against the Colossus, with Evermore Tower in the way. */
+  'master-tape': {
+    id: 'master-tape',
+    monster: { id: 'spoolwick', name: 'Spoolwick', hp: 98, hit: [9, 14] },
+    titan: FOAM_TITAN,
+    garage: true,
+    block: 'the Evermore archive',
+    forms: [0, 1, 2, 4, 5, 6],
+    building: { name: 'Evermore Tower', hp: 20 },
+    buildingAimQuarters: 2,
+    finisherBelowPct: 40,
+    finisherDmg: 25,
+    maxRounds: 14,
+    groundPar: 80,
+  },
+  /** Episode 5 (R6): Loopwyrm, grown on the biggest audience yet, against the Colossus as fitted, with Evermore's broadcast mast in the way. */
   'series-finale': {
     id: 'series-finale',
     monster: { id: 'rerun', name: 'Loopwyrm', hp: 98, hit: [9, 14] },

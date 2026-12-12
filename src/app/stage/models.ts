@@ -89,7 +89,7 @@ export function clipsFor(use: string): string[] {
   if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
   if (id === 'laugh-track') return ['clips:monster', 'clips:stance'];
   if (id === 'extra') return ['clips:monster', 'clips:fight'];
-  if (/^(recap|static|rerun|achrom)$/.test(id)) return ['clips:monster'];
+  if (/^(recap|static|rerun|achrom|rustquill|spoolwick)$/.test(id)) return ['clips:monster'];
   return [];
 }
 

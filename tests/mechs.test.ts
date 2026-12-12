@@ -9,18 +9,16 @@ import { ASSET_INDEX } from '../src/app/assets/index.gen';
 const fitted = (body: string) => loadoutFromIds({ arms: 'foam-arms', body, rig: 'foam-sword' });
 
 describe('the mechs in each giant fight', () => {
-  it('grows by one mech an episode, in story order', () => {
-    expect(mechsFor('pilot')).toEqual(['kiln-mantis', 'tide-whirligig']);
-    expect(mechsFor('previously-on')).toEqual(['kiln-mantis', 'tide-whirligig', 'volt-firefly']);
-    expect(mechsFor('cliffhanger')).toEqual(['kiln-mantis', 'tide-whirligig', 'volt-firefly', 'grove-weevil']);
-    expect(mechsFor('series-finale')).toEqual([...MECHS]);
+  // R50 (owner, 12 Dec) changed this test on purpose: all five morphers flare in the Pilot, and a mech whose pilot walked away flies itself.
+  it('brings all five mechs to every giant fight of the season', () => {
+    for (const id of ['pilot', 'previously-on', 'cliffhanger', 'terms-and-conditions', 'finale-part-one', 'master-tape', 'series-finale']) expect(mechsFor(id)).toEqual([...MECHS]);
     expect(mechsFor('no-such-giant')).toEqual([]);
     expect([...FLIES].every((m) => MECHS.includes(m))).toBe(true);
   });
 
   it('brings each mech in the episode whose script wakes it', () => {
     const woken: Record<string, string> = { 'kiln-mantis': 'red mantis', 'tide-whirligig': 'blue water-beetle', 'volt-firefly': 'yellow firefly', 'grove-weevil': 'green weevil', 'aurora-moth': 'pink moth' };
-    const order = ['pilot', 'previously-on', 'cliffhanger', 'finale-part-one'];
+    const order = ['pilot', 'previously-on', 'cliffhanger', 'terms-and-conditions', 'finale-part-one'];
     order.forEach((ep, i) => {
       const fresh = mechsFor(ep).filter((m) => !(i > 0 && mechsFor(order[i - 1]!).includes(m)));
       const text = JSON.stringify(SCRIPTS[ep]);
@@ -28,10 +26,11 @@ describe('the mechs in each giant fight', () => {
     });
   });
 
-  it('keeps the foam prop until four mechs lock together', () => {
+  // R50 changed this test on purpose: the mechs climb into the foam prop in the Pilot only, then lock together.
+  it('keeps the foam prop for the Pilot, then locks the five together', () => {
     expect(formFor({ id: 'pilot' })).toBeNull();
-    expect(formFor({ id: 'previously-on', fitted: fitted('steel-frame') })).toBeNull();
-    expect(formFor({ id: 'cliffhanger', fitted: fitted('bounce-core') })).toBe('model:combo-no-pink');
+    expect(formFor({ id: 'previously-on', fitted: fitted('steel-frame') })).toBe('model:combo-b-guardian');
+    expect(formFor({ id: 'previously-on' })).toBe('model:combo-a-colossus');
   });
 
   it('R36: draws the 2006 prop as the Colossus model, a little shorter, never as boxes', () => {
@@ -39,8 +38,8 @@ describe('the mechs in each giant fight', () => {
     expect(pilot).toEqual({ model: FORM_MODELS.colossus, height: 7.6 });
     expect(ASSET_INDEX).toHaveProperty(pilot.model);
     expect(pilot.height).toBeLessThan(8.4);
-    expect(propFor(GIANTS['previously-on']!)).toEqual(pilot);
-    expect(propFor({ id: 'previously-on', fitted: loadoutFromIds({ arms: 'steel-fist', body: 'steel-frame', rig: 'spotlight' }) })).toEqual(pilot);
+    expect(propFor({ id: 'pilot', fitted: loadoutFromIds({ arms: 'steel-fist', body: 'steel-frame', rig: 'spotlight' }) })).toEqual(pilot);
+    expect(propFor(GIANTS['previously-on']!)).toBeNull();
     Object.values(GIANTS).forEach((g) => expect(!!propFor(g), g.id).toBe(formFor(g) === null));
     expect(propFor(GIANTS.cliffhanger!)).toBeNull();
     expect(propFor(GIANTS['series-finale']!)).toBeNull();
