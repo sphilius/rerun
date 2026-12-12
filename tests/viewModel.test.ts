@@ -21,8 +21,12 @@ describe('battle screen model', () => {
     const pilot = battleRules(FIGHTS.pilot!).init(1);
     const cards = heroCards(FIGHTS.pilot!, pilot);
     expect(cards.map((c) => [c.name, c.present, c.ready])).toEqual([
+      // R50: the Pilot is all five; Marco and Keisha start, the other three run in on rounds 2 to 4.
       ['Marco', true, true],
       ['Ingrid', false, false],
+      ['Dolly', false, false],
+      ['Leon', false, false],
+      ['Keisha', true, true],
     ]);
     expect(defaultHero(pilot)).toBe(0);
   });
