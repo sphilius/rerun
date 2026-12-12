@@ -15,7 +15,7 @@ export interface SeasonEpisode {
   monster: string;
   /** Shown on a tile that has not aired yet. */
   teaser: string;
-  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0; R6.5: 636 in episode 4 at level 0 with the written reel, record ratings taken; R8.11: 865 with Lord Achrom's fight, scaled by the bots' 495 to 675; R9.5: Spectrum Panels shorten the fights, so 180, 250 and 275 are the new medians, and episode 4 scales again with the bots' 675 to 687). */
+  /** Ratings that earn an A for popularity: about the style bot's median (R2.9: 193 in the Pilot; R4.5: 279 in episode 2; R4.7: 365 in episode 3 at audience level 0; R6.5: 636 in episode 4 at level 0 with the written reel, record ratings taken; R8.11: 865 with Lord Achrom's fight, scaled by the bots' 495 to 675; R9.5: Spectrum Panels shorten the fights, so 180, 250 and 275 are the new medians, and episode 4 scales again with the bots' 675 to 687; R49: single Greylings, camera crews and longer fights, so 160, 295, 290, 315 and 335, the style bot's medians over 100 runs). */
   par: number;
   /** Estimated seconds of each playable phase, for chapter widths (R29: the style bot's medians at the owner's measured pace). */
   phaseSeconds: readonly number[];
@@ -24,7 +24,7 @@ export interface SeasonEpisode {
 export const SEASON: readonly SeasonEpisode[] = [
   {
     id: 'pilot',
-    par: 180,
+    par: 160,
     number: 1,
     title: 'Pilot',
     synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Marco Reyes still has the morpher.',
@@ -34,7 +34,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'previously-on',
-    par: 250,
+    par: 295,
     number: 2,
     title: 'Previously On',
     synopsis: 'Dolly Albright still plays Yellow at birthday parties. This Saturday, the party bites back.',
@@ -44,7 +44,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'cliffhanger',
-    par: 275,
+    par: 290,
     number: 3,
     title: 'Cliffhanger',
     synopsis: 'Leon Thompson will fight for a cut of the revenue. Someone at Evermore is caught on camera.',
@@ -54,7 +54,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'finale-part-one',
-    par: 340,
+    par: 315,
     number: 4,
     title: 'Series Finale, Part 1',
     synopsis: 'Keisha has to choose a side. Loopwyrm knows every move you made this season, and the broadcast mast is next.',
@@ -64,7 +64,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
   {
     id: 'series-finale',
-    par: 270,
+    par: 335,
     number: 5,
     title: 'Series Finale, Part 2',
     synopsis: 'The mask is back on every screen in the city. The villain who never got his ending wants one tonight.',

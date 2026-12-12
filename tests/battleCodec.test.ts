@@ -56,8 +56,10 @@ describe('battle input codec', () => {
       const enc = battleCodec.encode(input);
       expect(Array.isArray(enc) ? enc[0] : enc).toBe(b);
     }
-    // R40: 21 one-byte actions a hero (overwatch is the 21st); moves and throws take 7 as their second byte; a shot refuses direction 7.
-    expect(accepted).toBe(5 * 21 + 5 + 5);
+    // R40: 21 one-byte actions a hero; moves and throws take 7 as their second byte; a shot refuses direction 7.
+    // R49: one-Greyling targets left the one-byte codes (1 and 2 refused), crew heal (21) and cover (22) joined them,
+    // and a Greyling strike (0xd0+hero) and Greyling throw (0xd5+hero) take the Greyling's index as a second byte.
+    expect(accepted).toBe(5 * 21 + 5 + 5 + 5 + 5);
     expect(battleCodec.decode(SHOOT_BASE + 2, () => 3)).toEqual({ hero: 2, act: 'shoot', dir: 3 });
     expect(() => battleCodec.decode(SHOOT_BASE, () => 4)).toThrow(BadShareCode);
     expect(() => battleCodec.decode(MOVE_BASE, () => 36)).toThrow(BadShareCode);

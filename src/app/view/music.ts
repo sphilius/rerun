@@ -9,7 +9,10 @@ import { sightingById } from '../../sim/episode';
  * theme. Pure, so the choices are tested; src/app/audio.ts plays them.
  */
 export type MusicPlace =
+  /** Evermore's home screen, the first screen: the title loop. */
   | { kind: 'home' }
+  /** R55: the screens opened from home (settings, the Crew room, the Director's Room). */
+  | { kind: 'menu' }
   | { kind: 'city' }
   /** The scenes between fights. */
   | { kind: 'story'; episode: string }
@@ -28,6 +31,8 @@ export function musicCues(place: MusicPlace): string[] {
   switch (place.kind) {
     case 'home':
       return ['home', 'theme'];
+    case 'menu':
+      return ['menu', 'home', 'theme'];
     case 'city':
       return ['city', 'home', 'theme'];
     case 'story':
@@ -59,5 +64,13 @@ export const CROSSFADE = 3;
 
 /** Where a track starts, and starts again on a repeat: Evermore's theme past its opening fanfare, so the seam is not the intro again. */
 export function repeatFrom(use: string): number {
-  return use === 'music:theme' || use === 'music:home' ? 4 : 0;
+  return use === 'music:theme' ? 4 : 0;
 }
+
+/** R55: tracks cut bar-exact to loop on themselves: they wrap with no crossfade, so the beat never stumbles at the seam. */
+export function seamless(use: string): boolean {
+  return use === 'music:home' || use === 'music:menu';
+}
+
+/** R55: the end card's music, played once over the wrap of a won episode. */
+export const OUTRO = 'music:outro';

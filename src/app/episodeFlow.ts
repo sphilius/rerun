@@ -9,6 +9,7 @@ import { COLOURS, type Colour } from '../sim/battle';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
 import { CAST, SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
 import { audio } from './audio';
+import { OUTRO } from './view/music';
 import { PhaseScreen } from './phaseScreen';
 import { AUTO_BOT, AUTO_ENDING, autoActive, autoInput, autoLineMs, isWatching } from './autodrive';
 import { stopwatch } from './timings';
@@ -367,6 +368,8 @@ function wipe(card: HTMLElement, scene: Scene): void {
 function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state: EpisodeState, score: number, code: string, slot: SlotResult, watching = false): Promise<AfterEpisode> {
   const card = panel(root, 'rr-end');
   const won = state.outcome === 'won';
+  // R55: the outro song plays once over a won episode's wrap.
+  if (won) void audio.playMusic(OUTRO, { loop: false });
   // A replay from the Director's Room counts down to nothing and goes back to the room.
   const plan: ReturnType<typeof autoplayPlan> = watching
     ? { primary: { kind: 'home' }, label: "Back to the Director's Room", countdown: null, upcoming: null }

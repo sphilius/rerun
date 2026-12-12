@@ -17,11 +17,13 @@ const storySeconds = (id: string): number => {
 };
 
 describe('episode length at the owner\'s measured pace (R29)', () => {
-  it.each(Object.keys(EPISODES).filter((id) => SCRIPTS[id]))('%s runs 2.5 to 6 minutes for the style bot, story included, round the jam brief of 4 to 5', (id) => {
+  // R49 restated the ceiling on the owner's word: episodes can run about 8 minutes (1 Dec), and every fight
+  // is longer for the new mechanics (9 Dec, item 11). It matches the R13.1 ceiling below.
+  it.each(Object.keys(EPISODES).filter((id) => SCRIPTS[id]))('%s runs 2.5 to 8 minutes for the style bot, story included (owner: episodes can run about 8)', (id) => {
     const r = episodePlaytest(EPISODES[id]!, styleEpisodeBot, 100);
     const minutes = r.playMinutes + storySeconds(id) / 60;
     expect(minutes).toBeGreaterThanOrEqual(2.5);
-    expect(minutes).toBeLessThanOrEqual(6);
+    expect(minutes).toBeLessThanOrEqual(8);
   });
 });
 

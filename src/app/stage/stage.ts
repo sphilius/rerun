@@ -13,6 +13,10 @@ import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
+import { hasAsset } from '../assets/assets';
+import { maskModel, maskOf } from '../view/masks';
+import { crewName } from '../view/crew';
+import { buildCrewBar, buildOperator, operatorDown, setCrewBar, waxLegs, waxPuddle } from './crewProps';
 import { FLIES, dockingMechs, formFor, propFor } from '../view/mechs';
 import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
@@ -80,7 +84,10 @@ export class Stage {
   private sword: THREE.Mesh | null = null;
   private building: THREE.Group | null = null;
   private buildingBody: THREE.Mesh | null = null;
-  private aimMarker: THREE.Mesh | null = null;
+  /** R48: the giant monster's aim, plain to see: a reticle on the ground, a beam, an arrow over the target and an arc from the monster; and its tag. */
+  private aimMarker: THREE.Group | null = null;
+  private aimTag: HTMLElement | null = null;
+  private aimNames = { titan: 'the Colossus', building: 'the building' };
   /** R5.6: the building in the way, in bricks; the condemned block behind the monster; scaffolding when braced. */
   private bricks: BrickBuilding | null = null;
   private buildingSign: THREE.Mesh | null = null;
@@ -126,9 +133,16 @@ export class Stage {
   private shards: THREE.Mesh[] = [];
   /** R40.2: the two studio cameras on the board that the monster aims at. */
   private boardCams: THREE.Group[] = [];
+  /** R49.1: each camera operator's health as last shown, and the most they can have. */
+  private crewHp: number[] = [];
+  private crewMax = 1;
+  /** R49.4: Solvent's wax puddles by tile. */
+  private waxPuddles = new Map<number, THREE.Group>();
   /** R18.3: the trapped people of a rescue, each a small figure with a ring on its tile. */
   private trapped: THREE.Group[] = [];
   private reach = new Set<number>();
+  /** R48: the tiles only a dash reaches (yellow). */
+  private dashReach = new Set<number>();
   private cursor = -1;
   private readonly ray = new THREE.Raycaster();
   /** R25: the grid camera's turn round the board (eighths), the yaw it shows now, and the kicks and leans that hold it still meanwhile. */
@@ -453,6 +467,8 @@ export class Stage {
     this.building = null;
     this.buildingBody = null;
     this.aimMarker = null;
+    this.aimTag?.remove();
+    this.aimTag = null;
     this.bricks?.dispose();
     this.block?.dispose();
     this.bricks = null;
@@ -470,8 +486,11 @@ export class Stage {
     this.drained = [];
     this.shards = [];
     this.boardCams = [];
+    this.crewHp = [];
+    this.waxPuddles.clear();
     this.trapped = [];
     this.reach = new Set();
+    this.dashReach = new Set();
     this.cursor = -1;
   }
 
@@ -528,7 +547,7 @@ export class Stage {
     } else this.buildMonster(1.0, state.monster.id);
     this.squads = (state.squads ?? []).map((q) => this.buildSquad(q.bodies.map((b) => b.id)));
     this.shards = (state.shards ?? []).map((sh) => this.buildShard(sh.tile));
-    this.boardCams = (state.cameras ?? []).map((t) => this.buildBoardCam(t));
+    this.boardCams = (state.cameras ?? []).map((t, k) => this.buildBoardCam(t, k));
     this.trapped = (state.trapped ?? []).map((t, k) => this.buildTrapped(t.tile, k));
     this.syncBattle(state);
     this.endCast();
@@ -567,8 +586,8 @@ export class Stage {
     return m;
   }
 
-  /** R40.2: a studio camera the crew must keep rolling: a squat tripod rig on its tile, lens to the board's middle, red tally lit. */
-  private buildBoardCam(t: number): THREE.Group {
+  /** R40.2: a studio camera the crew must keep rolling: a squat tripod rig on its tile, lens to the board's middle, red tally lit. R49.1: its operator stands behind it, health bar overhead. */
+  private buildBoardCam(t: number, k: number): THREE.Group {
     const g = new THREE.Group();
     const metal = new THREE.MeshStandardMaterial({ color: 0x4a4e5a, roughness: 0.5, metalness: 0.4 });
     for (let i = 0; i < 3; i++) {
@@ -588,6 +607,13 @@ export class Stage {
     const tally = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
     tally.position.set(0, 1.3, 0.22);
     g.add(body, stripe, lens, tally);
+    const op = buildOperator(k);
+    op.position.z = -0.62;
+    const bar = buildCrewBar();
+    bar.position.set(0, 1.5, -0.62);
+    g.add(op, bar);
+    g.userData.op = op;
+    g.userData.bar = bar;
     g.position.copy(this.at(t));
     // Yaw only (not lookAt): lookAt can give an Euler with x and z at pi, which camDark's tilt would flip upside down.
     g.rotation.set(0, Math.atan2(-g.position.x, -g.position.z), 0);
@@ -596,19 +622,21 @@ export class Stage {
     return g;
   }
 
-  /** Three Greylings on one tile, the front one toward the heroes. */
+  /** R49.3: one Greyling on its tile, in its mask's model when the rebuild has made it (the plain Greyling until then). */
   private buildSquad(ids: readonly number[]): { group: THREE.Group; bodies: Map<number, THREE.Mesh> } {
     const group = new THREE.Group();
     const bodies = new Map<number, THREE.Mesh>();
-    const spots = [new THREE.Vector3(0, 0, 0.32), new THREE.Vector3(-0.34, 0, -0.22), new THREE.Vector3(0.34, 0, -0.22)];
-    ids.forEach((id, i) => {
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
-      m.position.copy(spots[i] ?? new THREE.Vector3()).setY(0.42);
+    ids.forEach((id) => {
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
+      m.position.set(0, 0.45, 0);
       group.add(m);
       bodies.set(id, m);
-      void this.track('model:extra', modelCopy('model:extra', 1.05)).then((model) => {
+      const mask = maskOf(id);
+      group.userData.mask = mask;
+      const use = hasAsset(maskModel(mask)) ? maskModel(mask) : 'model:extra';
+      void this.track(use, modelCopy(use, 1.15)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
-        model.position.set(0, -0.42, 0);
+        model.position.set(0, -0.45, 0);
         (m.material as THREE.Material).visible = false;
         m.add(model);
       });
@@ -619,10 +647,16 @@ export class Stage {
   }
 
   /** R8.9: the tiles the picked hero can move to (empty clears them), and the tile under the pointer or the keyboard cursor. */
-  showReach(tiles: readonly number[], cursor = -1): void {
+  showReach(tiles: readonly number[], cursor = -1, dash: readonly number[] = []): void {
     this.reach = new Set(tiles);
+    this.dashReach = new Set(dash);
     this.cursor = cursor;
     this.paintBoard();
+  }
+
+  /** R48: the path preview from the picked hero's tile to where they would go (blue a walk, yellow a dash); no tiles hides it. */
+  showPath(from: number | undefined, tiles: readonly number[], dash = false): void {
+    this.board?.showPath(from ?? null, tiles, dash);
   }
 
   /** R25: turns the grid camera an eighth of a turn round the board (+1 one way, -1 the other); false off a grid fight. */
@@ -688,12 +722,52 @@ export class Stage {
     return { x: (p.x + 1) / 2, y: (1 - p.y) / 2 };
   }
 
+  /** R49.1: a camera and its operator at `hp`: the bar, and at 0 the camera dark and the operator down. */
+  private showCrew(g: THREE.Group, hp: number): void {
+    camDark(g, hp <= 0);
+    setCrewBar(g.userData.bar as THREE.Group, hp, this.crewMax);
+    operatorDown(g.userData.op as THREE.Object3D, hp <= 0);
+  }
+
+  /** R49.4: a translucent puddle on every wax tile, and wax round the legs of anyone standing in one. */
+  private syncWax(): void {
+    const wax = new Set(this.wax);
+    for (const [t, g] of this.waxPuddles) {
+      if (wax.has(t)) continue;
+      this.world.remove(g);
+      this.waxPuddles.delete(t);
+    }
+    for (const t of wax) {
+      if (this.waxPuddles.has(t)) continue;
+      const g = waxPuddle(t);
+      g.position.copy(this.at(t));
+      this.world.add(g);
+      this.waxPuddles.set(t, g);
+    }
+    const stuck = (o: THREE.Object3D): boolean => [...wax].some((t) => {
+      const p = this.at(t);
+      return Math.hypot(o.position.x - p.x, o.position.z - p.z) < 0.35;
+    });
+    const groups = [...this.heroes.flatMap((h) => (h ? [h.group] : [])), ...this.squads.map((q) => q.group)];
+    for (const g of groups) {
+      let legs = g.children.find((c) => c.userData.waxLegs);
+      const on = g.visible && stuck(g);
+      if (on && !legs) {
+        legs = waxLegs();
+        legs.scale.divideScalar(g.scale.x || 1);
+        g.add(legs);
+      }
+      if (legs) legs.visible = on;
+    }
+  }
+
   private paintBoard(): void {
     if (!this.board) return;
+    this.syncWax();
     const lit = litPanels(this.grey, this.drained);
     const grey = lit.flatMap((on, t) => (on ? [] : [t]));
     this.board.light(lit);
-    this.board.paint(tileMarks(this.aims, grey, this.reach, this.cursor, this.wax));
+    this.board.paint(tileMarks(this.aims, grey, this.reach, this.cursor, this.wax, this.dashReach));
   }
 
   private at(t: number): THREE.Vector3 {
@@ -757,7 +831,7 @@ export class Stage {
         if (!m) continue;
         m.visible = b.fate !== 'destroyed';
         m.rotation.z = b.fate === 'downed' && !setDowned(m, true) ? Math.PI / 2 : 0;
-        m.position.y = b.fate === 'downed' ? 0.2 : 0.42;
+        m.position.y = b.fate === 'downed' ? 0.2 : 0.45;
         if (b.fate === 'destroyed') ashFor(rig.group, m).scale.setScalar(1);
       }
     });
@@ -769,7 +843,9 @@ export class Stage {
       const m = this.shards[k];
       if (m) m.visible = sh.hp > 0;
     });
-    this.boardCams.forEach((g, k) => camDark(g, (state.cameraHp?.[k] ?? 1) <= 0));
+    this.crewMax = state.cameraMax ?? 1;
+    this.crewHp = [...(state.cameraHp ?? [])];
+    this.boardCams.forEach((g, k) => this.showCrew(g, this.crewHp[k] ?? 0));
     (state.trapped ?? []).forEach((t, k) => {
       const g = this.trapped[k];
       if (!g) return;
@@ -1036,10 +1112,12 @@ export class Stage {
     if (def.block) this.buildBlock(new THREE.Vector3(10.5, 0, -1.5));
     this.buildingMax = Math.max(1, state.building.maxHp);
     this.intact = state.building.hp / this.buildingMax;
-    const marker = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.2, 4), new THREE.MeshStandardMaterial({ color: 0xff2a2a, emissive: 0x991111 }));
-    marker.rotation.x = Math.PI;
-    this.world.add(marker);
-    this.aimMarker = marker;
+    this.aimMarker = aimMarker();
+    this.world.add(this.aimMarker);
+    this.aimNames = { titan: def.titan.name.replace(/\s*\(.*$/, ''), building: def.building.name };
+    this.aimTag = document.createElement('div');
+    this.aimTag.className = 'rr-aimtag';
+    this.overlay.appendChild(this.aimTag);
     this.syncGiant(state);
   }
 
@@ -1050,10 +1128,18 @@ export class Stage {
     if (this.aimMarker) {
       const onBuilding = state.aim === 'building' && state.building.hp > 0;
       const target = onBuilding ? this.building! : this.titan!;
-      this.aimMarker.visible = state.outcome === 'ongoing';
-      this.aimMarker.position.set(target.position.x, onBuilding ? (this.bricks?.top() ?? 8.6) + 1.6 : 9.4, target.position.z);
+      const on = state.outcome === 'ongoing' && !film;
+      this.aimMarker.visible = on;
+      const top = onBuilding ? (this.bricks?.top() ?? 8.6) : topOf(target, 7.5);
+      placeAim(this.aimMarker, target.position, top, this.monster ? this.monster.position : null, this.monster ? topOf(this.monster, 6) : 6);
+      if (this.aimTag) {
+        this.aimTag.textContent = onBuilding ? `Next hit: ${this.aimNames.building}` : `Next hit: ${state.lane === 'low' ? 'low' : 'high'} blow`;
+        this.aimTag.classList.toggle('on', on);
+        this.aimTag.classList.toggle('building', onBuilding);
+      }
     }
-    if (this.sword) this.sword.visible = !state.finisherUsed && state.titan.hp * 100 <= state.titan.maxHp * 40;
+    // R59: the sword comes out as the Spectrum meter nears the super.
+    if (this.sword) this.sword.visible = !state.finisherUsed && state.meter >= 85;
     if (this.monster) this.monster.visible = state.monster.hp > 0;
     if (this.titan) this.titan.rotation.z = state.titan.hp <= 0 ? -1.2 : 0;
   }
@@ -1249,7 +1335,21 @@ export class Stage {
     });
     // A film take hides the HUD, and the aim marker is part of it.
     if (film && this.aimMarker) this.aimMarker.visible = false;
-    if (this.aimMarker?.visible) this.aimMarker.position.y += Math.sin(t / 180) * 0.01;
+    if (this.aimMarker?.visible) {
+      spinAim(this.aimMarker, t, this.reduced);
+      if (this.aimTag) {
+        // The tag stands on the street in front of the reticle, clear of the HUD at the top.
+        const p = this.aimMarker.position.clone().add(new THREE.Vector3(0, 0, 3.4)).project(this.camera);
+        this.aimTag.style.left = `${((p.x + 1) / 2) * 100}%`;
+        this.aimTag.style.top = `${((1 - p.y) / 2) * 100}%`;
+      }
+    } else this.aimTag?.classList.remove('on');
+    for (const g of this.boardCams) {
+      const bar = g.userData.bar as THREE.Group | undefined;
+      if (!bar) continue;
+      if (film) bar.visible = false;
+      g.getWorldQuaternion(bar.quaternion).invert().multiply(this.camera.quaternion);
+    }
     for (const g of this.trapped) {
       const ring = g.children.find((c) => c.userData.pulse) as THREE.Mesh | undefined;
       if (ring) ring.scale.setScalar(1 + Math.sin(t / 260) * 0.12);
@@ -1780,16 +1880,36 @@ export class Stage {
         return;
       }
       case 'camera-hit': {
-        // R40.2: the studio camera takes the blow: it rocks, sparks, and goes dark on its last life.
+        // R40.2: the studio camera takes the blow: it rocks, sparks, and goes dark on its last life. R49.1: the operator takes it.
         const g = this.boardCams[cue.camera];
         if (!g) return;
         void this.shake(g, 360);
         this.flashScreen(cue.left <= 0 ? '#ff2a2a55' : '#ff2a2a22');
-        const top = g.position.clone().add(new THREE.Vector3(0, 2, 0));
-        this.float(top, cue.left <= 0 ? 'CAMERA DOWN' : `CAMERA -1 (${cue.left} left)`, '#ff6b6b');
+        const top = g.position.clone().add(new THREE.Vector3(0, 2.1, 0));
+        this.float(top, `${crewName(cue.camera).toUpperCase()} -${cue.dmg}`, '#ff6b6b');
         if (cue.ratings) this.float(top.clone().add(new THREE.Vector3(0, 0.45, 0)), `-${cue.ratings} ratings`, '#ffb3b3');
-        if (cue.left <= 0) camDark(g, true);
+        this.crewHp[cue.camera] = cue.left;
+        this.showCrew(g, cue.left);
         await this.wait(380);
+        return;
+      }
+      case 'camera-lost': {
+        const g = this.boardCams[cue.camera];
+        if (!g) return;
+        this.flashScreen(cue.last ? '#ff000088' : '#ff2a2a55');
+        this.float(g.position.clone().add(new THREE.Vector3(0, 2.6, 0)), cue.last ? 'DEAD AIR' : `${crewName(cue.camera).toUpperCase()} IS DOWN: CAMERA DARK`, '#ff4d4d');
+        this.crewHp[cue.camera] = 0;
+        this.showCrew(g, 0);
+        await this.wait(cue.last ? 700 : 450);
+        return;
+      }
+      case 'crew-heal': {
+        const g = this.boardCams[cue.camera];
+        if (!g) return;
+        this.crewHp[cue.camera] = Math.min(this.crewMax, (this.crewHp[cue.camera] ?? 0) + cue.amount);
+        this.showCrew(g, this.crewHp[cue.camera]!);
+        this.float(g.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `${crewName(cue.camera).toUpperCase()} +${cue.amount}`, '#7dff9e');
+        await this.wait(300);
         return;
       }
       case 'cover-camera': {
@@ -2338,4 +2458,75 @@ function hazeTexture(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+/** R48: how tall a piece stands (the top of its bounds), or `fallback` before its model is in. */
+function topOf(o: THREE.Object3D, fallback: number): number {
+  const box = new THREE.Box3().setFromObject(o);
+  return box.isEmpty() || !Number.isFinite(box.max.y) ? fallback : Math.max(1, box.max.y);
+}
+
+const AIM_RED = 0xff2a3c;
+
+/** R48: the giant monster's aim marker, built once: a turning reticle on the ground, a faint beam up the target, a big arrow over it and an arc from the monster. */
+function aimMarker(): THREE.Group {
+  const g = new THREE.Group();
+  const glow = (opacity: number) => new THREE.MeshBasicMaterial({ color: AIM_RED, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+  const reticle = new THREE.Group();
+  reticle.name = 'aim-reticle';
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.3, 2.65, 48), glow(0.9));
+  const inner = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.36, 40), glow(0.6));
+  reticle.add(ring, inner);
+  for (let i = 0; i < 4; i++) {
+    const tick = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 1.1), glow(0.9));
+    const a = (i * Math.PI) / 2;
+    tick.position.set(Math.sin(a) * 3.1, Math.cos(a) * 3.1, 0);
+    tick.rotation.z = -a;
+    reticle.add(tick);
+  }
+  reticle.rotation.x = -Math.PI / 2;
+  reticle.position.y = 0.06;
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 1, 32, 1, true), glow(0.12));
+  beam.name = 'aim-beam';
+  beam.material.blending = THREE.AdditiveBlending;
+  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.5, 4), new THREE.MeshStandardMaterial({ color: AIM_RED, emissive: 0xc0101e, emissiveIntensity: 0.9 }));
+  arrow.name = 'aim-arrow';
+  arrow.rotation.x = Math.PI;
+  const arc = new THREE.Mesh(new THREE.BufferGeometry(), glow(0.75));
+  arc.name = 'aim-arc';
+  g.add(reticle, beam, arrow, arc);
+  g.traverse((o) => (o.renderOrder = 4));
+  return g;
+}
+
+/** R48: puts the aim marker on its target (standing `top` tall) and runs the arc from the monster's head to it. */
+function placeAim(g: THREE.Group, at: THREE.Vector3, top: number, from: THREE.Vector3 | null, fromTop: number): void {
+  g.position.set(at.x, 0, at.z);
+  const beam = g.getObjectByName('aim-beam')!;
+  beam.scale.set(1, top, 1);
+  beam.position.y = top / 2;
+  const arrow = g.getObjectByName('aim-arrow')!;
+  arrow.position.y = top + 1.4;
+  arrow.userData.y = arrow.position.y;
+  const arc = g.getObjectByName('aim-arc') as THREE.Mesh;
+  arc.geometry.dispose();
+  arc.visible = !!from;
+  if (!from) {
+    arc.geometry = new THREE.BufferGeometry();
+    return;
+  }
+  const a = new THREE.Vector3(from.x - at.x, fromTop * 0.8, from.z - at.z);
+  const b = new THREE.Vector3(0, top * 0.75, 0);
+  const mid = a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, 2.2, 0));
+  arc.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 40, 0.09, 6, false);
+}
+
+/** R48: the reticle turns and breathes, the arrow bobs (held still with less motion). */
+function spinAim(g: THREE.Group, t: number, still: boolean): void {
+  if (still) return;
+  const reticle = g.getObjectByName('aim-reticle')!;
+  reticle.rotation.z = t / 1400;
+  reticle.scale.setScalar(1 + Math.sin(t / 220) * 0.06);
+  const arrow = g.getObjectByName('aim-arrow')!;
+  arrow.position.y = (arrow.userData.y as number) + Math.sin(t / 180) * 0.25;
 }

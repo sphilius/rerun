@@ -89,6 +89,8 @@ export interface ReportCard {
   ending?: Ending;
   /** R6: the record-ratings bonus, already counted in `ratings`. */
   recordBonus?: number;
+  /** R59: camera crews lost in the ground fights (absent: none). The giant fight's close-up needs every crew kept. */
+  camerasLost?: number;
 }
 
 export interface EpisodeState {
@@ -107,6 +109,13 @@ export interface EpisodeState {
    * next fight suited, and a retry of that fight starts the same way; a giant fight leaves the list as it is.
    */
   suited: Colour[];
+  /**
+   * R49.4: each hero's HP at the end of the episode's last won fight, carried
+   * into the next one (owner, 9 Dec: the monster fight does not reset the
+   * Greyling bout's damage). A retry of a fight starts from the same HP; a hero
+   * who has not fought yet is absent and starts full. Absent until a fight is won.
+   */
+  hp?: Partial<Record<Colour, number>>;
   /** Score of the phases already won. */
   banked: number;
   /** Score of each won phase, in order. */

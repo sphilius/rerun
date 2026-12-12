@@ -678,6 +678,172 @@ From the UI-comps research (project files second-game/ui-comps/UI-PATTERNS.md): 
 
 R44 result (2026-12-09): `npm run verify` green (882 tests, release 194 files, 43.81 MB, no dev tools). Merged and published on the owner's card ("Merge and publish R44 now", 2026-12-09 00:38 UTC).
 
+## Batch R47: menus, palette and the ratings gauge (branch `r47-menus`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+The owner's notes of 9 Dec: the menus look like an amateur HTML game and should navigate like Battlefield Hardline (item 5); the rainbow title and move buttons read as preschool TV, so new palettes with concept art for each (item 19); the ratings meter becomes a gauge with the numbers hidden until the episode ends (item 21). The battle HUD layout (tray position, log box, turn buttons) is batch R46 in the HUD thread; this batch only colours the HUD.
+
+| Item | What | Status |
+|---|---|---|
+| R47.1 | Palette tokens (`src/app/palette.ts`): four palettes as one set of `--ui-*` custom properties on the page root (A Prime Time, B Hangar Steel, C Achrom Brass, D Signal Split), a condensed broadcast face (Oswald, OFL, bundled) instead of Fredoka, square corners. The battle HUD takes every colour from the tokens: the logo is one colour with a bar under it (D adds a thin cyan and magenta split), move buttons are neutral with the first move edged in the accent, Finale in the second accent. `?palette=<id>` compares them (dev tools only). Concept boards: project files second-game/r47-palette/. | Done |
+| R47.2 | The ratings gauge (`src/app/view/gauge.ts`): a needle reads tonight's ratings against the episode's par so far (phases won plus the monster's health gone, each phase weighted by its monster's health, so a Greyling wave counts for little), in the four bands of next week's audience (under 60 %, 90 %, 120 % of par, above): Losing viewers, Steady, Trending, Must-see TV. A small prior holds it in Steady at the start. No number in the fight; a word pops only when the needle crosses into a new band; the number shows on the end card as before. `check:first-clicks` reads the total from the gauge's `data-ratings`. | Done |
+| R47.3 | The menu shell (`src/app/menu.ts`), Hardline-style: a tab strip that Q and E walk (Home, Episodes, Crew, City map, Director's Room, Trailers, Originals and Live now marked Soon, Settings), a key-prompt footer, one accent focus mark, the banner follows the focused episode (art, a line on it, Play for it), the show title in the palette's logo treatment on one line, the season row pulled up so banner and tiles share the first screen. Settings, Pause, Director's Room, City map, the end panel and the opening titles take the same type, buttons and focus. | Done |
+
+R47 so far (2026-12-09): `npm run verify` green before the R47.2 weighting fix (892 tests, 199 files, 43.93 MB; release 194 files, 43.82 MB, no dev tools). `check:first-clicks` fails on "colour mix not within 10 clicks" here and on `main` 9b8e21d alike (the R40 two-action rules), not from this batch. R47 + R48 MERGED and published on the owner's card ("Merge and publish R47 + R48 now", 2026-12-10 18:25 UTC): main a78fdec, gh-pages 107418f, Pages index-m9iK1J0G.js; verify green 923 tests, 44.10 MB.
+
+Palette: the owner asked for Prime Time blends (10 Dec) and picked A×C Prime Brass (black, warm white, on-air red, brass title and highlights), now the default; the other six stay behind the `?palette=` dev switch.
+
+R47.2 calibration (bots, 12 seeds per episode, won runs): the style bot's ratings track par linearly with progress (0.52 of par at half way, 0.99 at 80 %, 1.27 at the end with the win bonus), so it reads Steady to Trending through a fight and Must-see TV at the end; the greedy bot sits near 0.5 of par and reads Losing viewers. The prior holds Steady early and fades to nothing by the end. In the cold open the two coached plain strikes dip the needle to Losing viewers and the coached mix lifts it back to Steady.
+
+## Batch R48: battle HUD layout and readability (branch `r48-hud`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+The owner's 9 Dec notes 9, 13, 14, 16, 17, 18 and 26. Layout and readability only: no rule, score or replay changes. Colours of the buttons, the logo and the ratings card belong to R47 (menus and palette); new HUD pieces read `var(--ui-*)` tokens with a fallback until R47 lands. Built as one commit because the items share `hud.ts` and `phaseScreen.ts` line for line.
+
+| Item | What | Status |
+|---|---|---|
+| R48.1 | Note 9: a move's detail and the pick hint float above the tray (`.rr-above`), so pointing at Guard or any move no longer widens the tray. Note 18: the move tray sits bottom centre and is smaller (buttons about 20 % smaller, tighter padding). Note 17: the Q/E view turn buttons sit bottom right, side by side. The coach banner moved up to clear the hint. | Done |
+| R48.2 | Note 13: a hero still on the way shows as a grey "?" badge, with no face, colour, name or key, until they arrive. | Done |
+| R48.3 | Note 14: XCOM's move colours on the board: blue tiles one walk reaches, yellow tiles only a dash reaches (both actions); tiles the monster aims at stay red. Pointing at a tile (or the keyboard cursor) draws the hero's way there as a raised line in the move's colour, stepping up at climbs (`pathTo` in `grid.ts`, `walkPath` in `rules.ts`, preview only). Enemies get no path. | Done |
+| R48.4 | Note 16: the combat log is a high-contrast see-through box above the badges with All, Last 5 and Hide (L cycles; kept in the save as `settings.logView`, default Last 5). It keeps the whole episode with a heading per phase and per round. Last 5 scrolls under the pointer; All reaches up to an inch (96 CSS px) under the show's bug and is a third of the screen wide; Hide leaves only the bar. Royce's rehearsal tip steps right while All is open. | Done |
+| R48.5 | Note 26: in giant fights the monster's next target is marked on the stage: a turning red reticle on the ground, a faint red beam up the target, an arc from the monster to it, and a "Next hit: ..." tag on the street in front. Hidden in the film build and still with reduced motion. | Done |
+
+Tests: `tests/hudR48.test.ts` (paths, the walk/dash split against the rules, tile marks, the log setting and headings).
+
+## Batch R49: camera crews, single Greylings and longer fights (branch `claude/project-thread-jcpzvc`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+Owner's list of 9 Dec, items 10, 11, 15, 20, 23 and 24, and the follow-ups that day: every Greyling its own unit with one of five masks; about 110 fought across the season, the rest freed when Achrom's mask breaks (card, 12:39 UTC); covering the crew is its own action and costs the ranger full damage (12:43 UTC).
+
+| Item | What | Status |
+|---|---|---|
+| R49.1 | The camera crews are people. Each camera has an operator with 20 HP (a civilian ranger has 30): an aim, a shot or a Greyling next to them hurts them, the meter and the show pay each time, and at 0 they are down, the camera goes dark and the show loses 20 ratings (`camera-lost`, `last` when none is left). Greylings beat on an operator beside them and walk toward one who is nearer than any hero. A hero in heal reach can patch an operator up (heal target 5, share-code action 21). A fight names how many crews film it, 1 to 4 (`FightDef.cameras`, spots (0,3), (5,3), (5,4), (0,4)). BATTLE_VERSION 7 | Done |
+| R49.2 | Cover the crew (owner, 9 Dec 12:43 UTC): its own action, offered next to a live operator; it ends the hero's turn, and every blow meant for that operator until the next round hits the hero instead at full force (no suit halving, no brace), paying 3 ratings (`cover`, share-code action 22). Guard only braces now. The cold open teaches it: Ingrid covers the camera crew where she used to guard | Done |
+| R49.3 | Every Greyling is its own unit with one of five masks (smiling, crying, angry, disgusted, scared), fixed per body id in blocks of five so every mask shows in a playthrough and no fight is all one mask. `FightDef.squads` lists roster ids; strikes on a Greyling and throws of one are their own share-code forms. Waves clear the floor: the ringleader down and no Greyling standing. 111 of the 213 are on a board across the season (openers 3 to 10, 3 to 6 beside each monster, 5 or 6 per sighting); the other 102 walk free when Achrom's mask breaks. The city map's sighting cards count Greylings and rounds from the fight (no more "two squads, five rounds") | Done |
+| R49.4 | A ranger's HP carries from the Greyling bout into the monster fight and on through the episode (`EpisodeState.hp`, never below the suit-break floor). EPISODE_VERSION 10 | Done |
+| R49.5 | Longer fights tuned on the bots (owner, 9 Dec, items 11 and 24): crews per fight rise through the season (Pilot wave 1, Pilot 2, static and rerun 3, mast wave and Achrom 4), operators 12 to 22 HP by fight, waves 6 to 8 rounds, sightings 8 rounds; the safe bot ignores the crews, the stylish bot covers and patches them. The audience dial makes the monster harder on the heroes but not on the operators. A camera hit costs 4 ratings, a cover pays 3. Restated on the owner's word: the wave round window (3 rounds or more, before the cap; was 2 to 3) and the episode length ceiling (8 minutes; was 6). Episode pars re-pinned to the style bot's medians: 160, 295, 290, 315, 335. Bots at 300 seeds: safe 53 to 68 % in the season fights, stylish 78 to 100 % | Done |
+| R49.6 | Share codes of the longer fights fit the QR budget: a Greyling throw is two bytes for Greylings 0 to 6 (an escape byte for 7 to 13, at most 14 a fight), and the QR code carries the base32 code in alphanumeric mode after the page address in byte mode. Every season run's link stays at QR version 20 or under and reads back the same | Done |
+| R49.7 | On the board (items 10 and 20): an operator stands behind every camera with a health bar over their head (green, amber, red) and lies down when their camera goes dark; hits, patch-ups and losses float the operator's name. Solvent's wax is a translucent amber puddle on its tile, and anyone standing in it has wax wrapped round their legs | Done |
+| R49.8 | Royce on the earpiece (item 23): 16 barks, 8 for a camera lost and 8 angrier, bleeped ones for the last camera, played in an intercom panel before the reset; a player hears all of a set before any repeats. Text only until the voice files are made (Royce's approved voice; ElevenLabs needs the owner's OK and a ledger entry) | Done (voice pending) |
+
+Result: merged and published on the owner's card (9 Dec 16:07 UTC), after merging main's R54; verify green, 899 tests, 43.94 MB.
+
+## Batch R54: Episode info (item 8; branch `claude/project-thread-fiynvo`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+| Item | What | Status |
+| --- | --- | --- |
+| 1 | "Episode info" for an aired episode shows three in-world documents instead of the chapter list (the beats are the owner's sheet): Evermore's listing, the production's call sheet (real tips written as staging notes, each a rule the build has: cameras and Guard, two actions and dash, aim tape, downed vs finished, each monster's gimmick, the giant fight's building), and one archive clipping (lore). Text in `src/story/episodeInfo.ts`, drawn by `infoSheets` in `src/app/home.ts`. Matches the scripts as built; the Season v2 changes are drafted in the shot-list doc. Test `tests/episodeInfo.test.ts` | Done |
+
+**R54 result (2026-12-09):** verify green, 890 tests, release 43.81 MB. Merged and published on the owner's card (16:07 UTC); OpenGame still held.
+
+## Batch R55: footsteps (jam feedback; branch `claude/project-thread-ppyruq`, cut from `main` at 0bcc967, started 2026-12-10)
+
+Teyra on the Jamference page (9 Dec): "There are no footstep sounds either, and since you walk a lot, adding them would make it feel much more alive." The owner asked for them the same night.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R55.1 | Every rigged body that walks (heroes, civilians, Greylings, monsters, Royce, in fights, cutscenes and run-ins) makes a footfall twice a walk cycle (`footfalls`, `setFootstepHook` in `src/app/stage/models.ts`). The sound is made on the spot from filtered noise on the effects bus (`audio.step`), so it needs no file and no asset entry: a light scuff for people (about -29 dB RMS, under the UI click), a low thud with a falling tone for a body 2.2 m tall or more (monsters, giants, the robot; read from the height `modelCopy` fitted it to, times its scale) (about -20 dB RMS, under a strike). Steps under 70 ms apart play as one, so a squad is not a drum roll. The effects slider and mute apply. Tests: `tests/footsteps.test.ts` | Done |
+
+**R55 result (2026-12-10):** `npm run verify` green: 903 tests, release 194 files, 43.83 MB, no dev tools. `check:first-clicks` fails the same way on main 0bcc967 without this change (no colour mix within 10 clicks since the R40 and R49 fight changes); left for the fight threads. Merged and published to Pages and itch on the owner's card ("Merge and publish now", 10 Dec).
+## Batch R56: first clicks (branch `claude/project-thread-jcpzvc`, cut from `main` at 0bcc967, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R56.1 | `check:first-clicks` failed on main 0bcc967: the cold open's Violet Lance landed at click 8, but the round's end (Solvent's blows, the Greylings on the crews, the aim) filled the four-line battle log at once and pushed the mix line out before anyone could read it. The line saying what the player's own click did is now pinned: it outlasts the rest of its batch (`keptLines` in `src/app/logLines.ts`, used by `addLog`). The check is unchanged and passes: hit and ratings at click 3, mix at click 10, sound at click 1. Test `tests/logLines.test.ts` | Done |
+
+**R56 result (2026-12-10):** verify green on the merge with R55, 905 tests, 43.94 MB; first-clicks ok. Merged and published on the owner's card (06:39 UTC); OpenGame still held.
+
+## Batch R50: hero suits and robots, tier 1 (branch `r50-suits-mechs`, cut from `main` at a4e54bf, started 2026-12-10)
+
+Owner card 9 Dec ("Tier 1 now, rest after a look"): rebuild the five suits, Full Spectrum and the four-mech form in the R39 style, show them in game, then ask before the other mechs, combos and sets. Plan and inputs: `second-game/r50/` in the project files.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R50.1 | Red suit: new clean A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.78 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @2048wq. Fixes the hand fused to the thigh | Done |
+| R50.2 | Blue suit, same route | Done |
+| R50.3 | Yellow suit, same route | Done |
+| R50.4 | Green suit, same route | Done |
+| R50.5 | Pink suit, same route | Done |
+| R50.6 | Full Spectrum (`combo-a-colossus`): A-pose redone on gemini-3-pro-image (no handheld weapons, shield on the forearm), same route at 1.75 m, shrunk @1536wq. The cape is gone; the old build's fists were fused to its hips | Done |
+| R50.7 | Four-mech form (`combo-no-pink`), same as R50.6 | Done |
+| R50.8 | Owner (10 Dec): on the new Blue and Green the crossed arms sank into the chest armour; swinging them forward looked worse. `CLIP_TWEAKS` now swings the crossing upper arms out to the sides (35 degrees), so Ingrid's lower hand rests on her hip and Leon's hands on his hips, outside the body (`Stance_Blue`, `Stance_Green`). Test `tests/crossedArms.test.ts` | Done |
+| R50.9 | Owner (10 Dec): "Redo Pink altogether". New A-pose on gemini-3-pro-image with an athletic, unpinched waist and hips no wider than her shoulders (`apose-hero-pink-v2.json`), Meshy 7.5 build, same clean-up and free rig. Replaces R50.5 and the R28 cover-matched build; the cover test now checks the new build (the lunge tweaks are unchanged) | Done |
+| R50.10 | Owner (10 Dec): widen Pink's torso to natural proportions. Her rigged mesh's waist is widened up to 22 % (fading out by the hips and chest, arms untouched; `second-game/r50/widen.py`), so her waist-to-hip ratio sits near the other suits' | Done |
+| R50.11 | Owner (10 Dec): "Give pink a new pose". Keisha drops the cover lunge (`Stance_Pink` tweaks removed) and stands upright in her own stance clip, palm out. The cover shots show her this way too; the cover test now checks for the upright stance | Done |
+| R50.12 | Owner (10 Dec): check Green from behind; make Blue's pose read apart from Green's. From behind, Leon's forearms crossed through his waist and showed at his back: his forearms now open 30 degrees, so his knuckles rest on his hips from every side. Ingrid bows her head 25 degrees into her raised palm (upper arm forward and in), a face-palm, with her other hand on her hip | Done |
+| R50.13 | Owner (10 Dec): Leon's hands-on-hips was uneven with his hands sunk in his thighs; Ingrid's pose did not read as a face-palm and her other arm ran into her torso. Turning generated poses by eye is dropped for these two: `CLIP_HOLDS` (models.ts) holds each arm bone at a rotation solved by the new posing kit (`scripts/pose-arms`), which lands the palm on a point of the suit's own skinned surface and keeps forearm and hand outside the body. Leon: arms crossed under the chest armour, each hand flat on the other arm. Ingrid: palm over her visor with her head bowed into it, her other forearm across her waist with the hand under the raised elbow. The film tool takes `?hold=` to try a pose | Done |
+
+**R50 tier 1 result (2026-12-10):** verify green, 908 tests, 43.43 MB (release 43.32 MB). Merged and published on the owner's typed OK (12:12 UTC); OpenGame not touched. Next on the owner's card: the other mechs and combos.
+## Batch R57: Royce's barks voiced (branch `claude/project-thread-jcpzvc`, cut from `main` at a4e54bf, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| R57.1 | The 16 earpiece barks (R49.8) voiced in Royce's approved voice (Eric, eleven_v4, one take each, 644 credits from Hardlight's held share on the owner's card, logged in the shared ledger). The last-camera set was read with a dash where each expletive goes, and a 1 kHz bleep (0.32 s or the pause's length) is spliced over that pause. Files `public/assets/voice/vance-<hash>.mp3`, logged in the manifest; the intercom already plays a bark's voice when its file exists | Done |
+
+**R57 result (2026-12-10):** verify green on the merge with R50 tier 1, 908 tests, 44.07 MB. Merged and published on the owner's card (17:57 UTC); OpenGame still held.
+
+## Batch R46: crew board (branch `claude/project-thread-9ngcod`, cut from `main` at 9b8e21d, started 2026-12-09)
+
+Owner, 9 Dec (items 6 and 21): the Crew job and skill screen should work like XCOM's upgrade, loadout and ability-pick screens; it stays shut until after the first episode, every Ranger keeps the same standard kit until a job is picked for them, and jobs and upgrades are introduced with a mini tutorial like XCOM's.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R46.1 | Save rules: the crew board opens once the Pilot is won (`crewUnlocked`); a skill kept at a rank is final (`PICKS_FINAL`, one switch while the owner decides item 7); jobs still switch freely between episodes and each job keeps its own picks; `CrewSave.toured` notes the walkthrough as seen | Done |
+| R46.2 | The crew board (`src/app/crewRoom.ts`, model `src/app/view/crewBoard.ts`), XCOM's armory: roster on the left with show-business rank chevrons (Rookie, Stand-in, Co-star, Headliner) and Promote/Job flags, Rangers not yet on the crew as nameless locked slots; the chosen Ranger in the middle with a suit portrait drawn from the game's models, points bar and trait; Promote (ability tree, choose then Confirm), Job (four job cards) and Kit (job, three skill slots and the standard kit) pages. Colours are the shared menu tokens (`var(--ui-*)`) with fallbacks. Home's Crew button reads "Crew (after the Pilot)" until then and opens a card that explains; the Garage hides its Crew button until then | Done |
+| R46.3 | First-time walkthrough: Royce, in the Rangers' earpieces, takes the first Ranger through the board, their banked points, picking a job (waits for it), the promotion those points give (waits for a confirmed skill) and the kit, then names who else is waiting. Skip at any step; leaving part way counts as seen | Done |
+
+| R46.4 | After the Gemini 4 Neon study of three XCOM videos (reports in project files second-game/r46/xcom-study): a confirm modal with XCOM 2's plain wording ("You can't remove or change a kept skill"), role names over the two columns of each job (Crowd-pleaser/Scrapper, Marksman/Suppressor, The Wall/Last Line, Field Medic/Hype Crew), gold only for what waits on the player and cyan for what is kept, a flash when a skill locks in, the walkthrough docked as a band so it never covers the Ranger's numbers, and Royce's reaction to the first pick. The model moved to `view/crewBoard.ts` (R49 took `view/crew.ts` for the camera operators) | Done |
+
+| R46.5 | Ironman (owner, 10 Dec: "an Ironman Mode that makes the first Job selection permanent"): a switch on the Job page, open only while no Ranger has a job yet; with it on, a job asks for an Ironman confirm and is then the Ranger's for the season (`setJob` refuses a change or none), other job cards are shut and the top bar shows an Ironman badge. Royce's job step says which mode is running. Skill picks stay final either way. Owner kept free switching plus final picks as the default (10 Dec). Verify green, 931 tests, 44.23 MB | Done |
+**R46 result (2026-12-10):** verify green on the merge with main b1dfab6 (R47), 928 tests, 44.23 MB (release 44.14 MB). Merged and published on the owner card (10 Dec 18:26 UTC).
+
+**R46.5 result (2026-12-11):** verify green on the merge with main e1f700a (R50 tiers 2-3), 936 tests, 43.38 MB (release 43.28 MB, no dev tools). Merged and published on the owner card (11 Dec 12:52 UTC).
+
+## Batch R50 tiers 2-3: the other mechs and combined forms (branch `r50b-mechs`, cut from `main` at 5b569e1, started 2026-12-10)
+
+Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped mechs and the four other combined forms, by the tier 1 route. Kiln Mantis and Siege Shell are four-legged and stay as they are.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R50.14 | Tide Whirligig: new A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles, recentred and sized like the model it replaces (`scripts/recentre-glb.py`; the single mechs are placed by their centre), shrunk @1536wq. Static as before; it now stands square with free arms, so it can take a rig later | Done |
+| R50.15 | Volt Firefly: new A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles, recentred and sized like the model it replaces (`scripts/recentre-glb.py`; the single mechs are placed by their centre), shrunk @1536wq. Static as before; it now stands square with free arms, so it can take a rig later | Done |
+| R50.16 | Grove Weevil: new A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles, recentred and sized like the model it replaces (`scripts/recentre-glb.py`; the single mechs are placed by their centre), shrunk @1536wq. Static as before; it now stands square with free arms, so it can take a rig later | Done |
+| R50.17 | Aurora Moth: new A-pose front (Gemini), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles, recentred and sized like the model it replaces (`scripts/recentre-glb.py`; the single mechs are placed by their centre), shrunk @1536wq. Static as before; it now stands square with free arms, so it can take a rig later | Done |
+| R50.18 | Guardian: new A-pose front (Gemini; no handheld weapon, shield on the forearm, wings clear of the arms), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.75 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @1536wq. Fists no longer fuse to the hips | Done |
+| R50.19 | Skyform: new A-pose front (Gemini; no handheld weapon, shield on the forearm, wings clear of the arms), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.75 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @1536wq. Fists no longer fuse to the hips | Done |
+| R50.20 | Ground Knight: new A-pose front (Gemini; no handheld weapon, shield on the forearm, wings clear of the arms), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.75 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @1536wq. Fists no longer fuse to the hips | Done |
+| R50.21 | Sky Trio: new A-pose front (Gemini; no handheld weapon, shield on the forearm, wings clear of the arms), Meshy 7.5 Standard + PBR build in the Meshy 3D Agent, welded and cut to 39,200 triangles at 1.75 m, the Meshy app's free humanoid auto-rig (same 24 bones, so the borrowed hero clips play), shrunk @1536wq. Fists no longer fuse to the hips | Done |
+| R50.22 | Grove Weevil stands as tall as the other mechs again: the new model holds a lance taller than itself, and fitting the whole box to the mech's height shrank its body by a quarter. `BODY_SHARE` in `models.ts` gives the share of a model's height that is its body and `fitScale` fits that (tests/bodyShare.test.ts) | Done |
+| R50.23 | Ground Knight holds its sword again: the rebuild came from an A-pose picture with empty fists, so the blade is cut from the old model (406 triangles, its own colour map) and added with a plain guard, grip and pommel as two more primitives bound to RightHand alone (`scripts/ground-knight-sword/add-sword.py`); it moves with the hand in every clip. Its tip stands above the head, so the model is in `BODY_SHARE` too (tests/groundKnightSword.test.ts) | Done |
+
+**R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
+
+## Batch R59: the timed-card kaiju fight (branch `claude/project-thread-un2m7m`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner, 11 Dec: "Real-time fighter after the jam, timed-card version during the jam." Design doc: https://claude.ai/artifact/RNKL8Qngm3MsYj9RGqkrvj (version C). The real-time fighter (R58) is parked on local branch `r58-realtime-fighter` and in project files at `second-game/r58/r58-realtime-fighter.bundle`.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R59.1 | The giant fight becomes a hand of limb cards pressed on a timing ring (GIANT_VERSION 3, EPISODE_VERSION 11). Each mech pilots a limb (Marco torso, Ingrid legs, Dolly left arm, Leon right arm, Keisha wings); a limb without its pilot is dead, so forms and episodes deal different hands. Cards: Punch and Grove Driver (right arm), Jab and Volt Flurry (left arm), Sweep and Step (legs), Block and Cover (torso), Hop and the Full Spectrum super (wings). A card rests its limb (cooldown). Timing: sloppy 75 %, clean 100 %, perfect 125 % plus ratings and meter. The kaiju telegraphs a lane (high, low, building). A perfect block parries (no damage, charges the next heavy); a perfect heavy stops a building blow and a perfect sweep a low one (both charge); a hop clears a low blow; an unblocked blow pushes the robot toward the building, and cornered, the building shakes. Owner's rule (9 Dec): Cover is not Block: the robot takes the building's blow in full, 125 % on a heavy roll, and a block never saves the building. The Spectrum meter (hits, perfect presses, varied limbs, parries, covers, close-ups) opens the super, which needs all five pilots. Economy (`src/sim/giant/kit.ts`): the ground fights' ratings against the giant's par set the gauge band (driver from Steady, flurry from Trending), colour mixes start the meter, downed heroes cost robot HP (floor 80 %), kept cameras give a close-up, spared Greylings a crowd lift. Parts retuned for the cards: foam body 36 HP, steel frame 54 HP, bounce core also charges on a cover and pays 4 more on a charged heavy, the spotlight opens the super at 85 and pays 2 more per perfect press. Share codes: a sloppy or perfect press is byte 140 or 141 then the card byte. Budgets: the owner raised the giant fight's time cap from 25 s to 36 s (card, 11 Dec 21:31 UTC); every other budget unchanged | Done |
+| R59.2 | The kaiju fight's screen: the whole hand in limb order (Dolly, Leon, Ingrid, Marco, Keisha; limb colour strip on each card), every card on its own key (1 Jab, 2 Volt Flurry, 3 Heavy, 4 Grove Driver, 5 Sweep, 6 Step up, 7 Block, 8 Cover, 9 Hop, 0 Full Spectrum); a card that cannot be played is greyed with why (pilot not aboard, not earned and which gauge band earns it, resting and for how many beats). Playing a card runs the timing bar (1.1 s at normal speed): Space, Enter, the card's key or a click stops it; gold is perfect, the band round it clean, the rest or a run-out sloppy; Esc goes back to the hand. Chips under the nameplate: the telegraphed lane, how far the robot is pushed back, charged, what opens Full Spectrum; the ratings card shows the Spectrum meter. The stage's aim tag names the lane. View model `src/app/view/giantHand.ts`, test `tests/giantHand.test.ts` | Done |
+
+**R59 result (2026-12-11):** verify green, 945 tests, release build 43.29 MB. Screenshots in project files `second-game/r59/`. Not pushed; merge waits on the owner's card.
+
+## Batch R55: title, menu and outro music (branch `r55-idle-music`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner's picks (11 Dec) from the idle-music round 2 takes (project files `second-game/idle-music/r2`: prompts, references analysis, takes): grunge-title-take1 for the title, grunge-menu-take1 for the menus, anime-title-take2 for the end-of-episode outro.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R55.1 | Title and menu loops: `music:home` (Evermore's home screen, 32 bars, 49.6 s) and `music:menu` (a new `menu` place for settings, the Crew room and the Director's Room opened from home; falls back to the title loop, then the theme). Both are cut bar-exact and `seamless`, so they wrap on themselves with no crossfade and the beat never stumbles at the seam; `music:home` now repeats from 0 (the 4 s skip was for the theme's fanfare) | Done |
+| R55.2 | Outro: `music:outro` (68.5 s) plays once over a won episode's end card | Done |
+
+**R55 result (2026-12-11):** verify green, 938 tests, 44.33 MB (release 44.23 MB, no dev tools). Music adds 0.95 MB. Merged and published on the owner card (11 Dec 21:31 UTC): main 7fc7a22, gh-pages 39116a2, Pages and itch runs green; OpenGame not touched.
+
+**R59 merged (2026-12-11, owner's card 22:01 UTC):** with R55 music, main f314f86, verify green 947 tests, release 44.25 MB; gh-pages d869b82 (Pages index-CgfxEiM0.js); Pages and itch runs succeeded. OpenGame still held.
+## Tooling U1: cloud thread usage log (branch `usage-log`, merged into `main` after f703fee, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| U1.1 | Cloud threads keep no transcript, so their usage was unmeasurable. `docs/USAGE_LOG.md` and a CLAUDE.md rule: before a thread ends, it calls `get_session` (claude-code-remote) and writes its cumulative model, effort, API-equivalent cost and token counts to the shared ledger's `usage` collection (id = session id), never to `log`. A daily sweep from the ledger reconcile is proposed there; it needs the owner's OK | Done |
+
 ## Batch R50: Greyling reveal and Season v2 (branch `claude/project-thread-wmnsv6`, from `main` at 9b8e21d, started 2026-12-08)
 
 Owner direction 8 Dec: players learn in the Pilot that the Greylings are the 2006 audience; attacking, downing or avoiding them carries later consequences; the crew argues about what the victims know; a bystander is badly hurt early; Season v2 lineup (Marco and Keisha morph first, Keisha already works for Royce, Ingrid, Dolly and Leon get their powers back during Solvent and walk away after; Dolly back in episode 3, Leon and Ingrid in episode 4). Draft: https://claude.ai/artifact/7vgbSeRyfqFqu69CHCYZJZ

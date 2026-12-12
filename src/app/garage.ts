@@ -8,6 +8,7 @@ import { stopwatch } from './timings';
 import { buyPart, canBuy, canBuyForm, fitLoadout, garageBooks, openingForm, openingLoadout, owns, ownsForm, pickForm } from './view/garage';
 import { CAST } from '../story';
 import { COLOSSUS } from '../sim/names';
+import { crewUnlocked } from '../save/crew';
 
 /** R10: the keys of the form bays, left to right. */
 const BAY_KEYS = ['q', 'w', 'e', 'r', 't', 'y'] as const;
@@ -129,7 +130,9 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
     go.className = 'rr-e-main rr-g-go';
     go.textContent = after ? 'Done for the week (Enter)' : 'Launch the Colossus (Enter)';
     go.onclick = () => finish();
-    card.append(crew, go);
+    // R46: the crew board opens after the Pilot is won.
+    if (crewUnlocked(save)) card.append(crew);
+    card.append(go);
     go.focus();
   };
 
@@ -171,7 +174,7 @@ export function openGarage(root: HTMLElement, def: GiantDef, session?: Session, 
     };
     onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') return session?.pause();
-      if (e.key.toLowerCase() === 'j') return void crewRoom();
+      if (e.key.toLowerCase() === 'j' && crewUnlocked(save)) return void crewRoom();
       if (e.key === 'Enter' && document.activeElement?.classList.contains('rr-g-part') !== true) {
         e.preventDefault();
         return finish();

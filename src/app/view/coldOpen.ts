@@ -6,8 +6,9 @@ import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } f
  * few guided turns from later that night, Marco and Ingrid already suited up on
  * the backlot against Solvent. R40: it teaches the rules that make the fight a
  * choice. Marco spends both his actions striking and stands in Solvent's red;
- * Ingrid poses and the ratings jump, then braces in front of the camera
- * Solvent is aiming at, because losing both cameras cuts the feed. Next round
+ * Ingrid poses and the ratings jump, then covers the camera crew
+ * Solvent is aiming at (R49: taking the blow at full force, which is not the
+ * same as guarding herself), because losing both cameras cuts the feed. Next round
  * the two mix their colours into Violet Lance. It is a taste of the fight,
  * played on the real rules, and it is not part of the episode: nothing is
  * scored, saved or shared.
@@ -38,12 +39,12 @@ export function coldOpenStart(): EpisodeState {
   return s;
 }
 
-/** The guided path: Marco strikes twice, Ingrid poses and braces by the camera, then Marco mixes with Ingrid. */
+/** The guided path: Marco strikes twice, Ingrid poses and covers the camera crew, then Marco mixes with Ingrid. */
 export const COLD_OPEN_PATH: readonly EpisodeInput[] = [
   { hero: 0, act: 'strike' },
   { hero: 0, act: 'strike' },
   { hero: 1, act: 'play' },
-  { hero: 1, act: 'guard' },
+  { hero: 1, act: 'cover' },
   { hero: 0, act: 'mix', partner: 1 },
 ];
 
@@ -64,8 +65,8 @@ export function coachFor(b: BattleState, picking: string | null): Coach | null {
   if (b.round === 1 && !blue.acted && !blue.spent) return { text: 'Now play to the cameras: click Pose, and watch the ratings climb.', match: /^Pose/ };
   if (b.round === 1 && !blue.acted) {
     return picking?.startsWith('Hold')
-      ? { text: 'Guard: Ingrid takes the hit for the camera next to her.', match: /^Guard/ }
-      : { text: 'Solvent is aiming at the camera too. Lose both cameras and the network cuts the feed. Click Hold..., then Guard: Ingrid takes the hit for it.', match: /^Hold/ };
+      ? { text: 'Cover the crew: Ingrid takes the full blow meant for the camera operator next to her.', match: /^Cover the crew/ }
+      : { text: 'Solvent is aiming at the camera crew too. Lose every camera and the network cuts the feed. Click Hold..., then Cover the crew: Ingrid takes the hit for them.', match: /^Hold/ };
   }
   if (b.round === 2 && !red.acted) {
     return picking?.startsWith('Mix')

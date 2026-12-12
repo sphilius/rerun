@@ -88,10 +88,12 @@ describe.each(Object.keys(WAVES))('wave: %s', (id) => {
     expect(r.style!.winRate).toBeGreaterThanOrEqual(0.95);
   });
 
-  it('bots win in 2 to 3 rounds (owner, 29 Nov: enough repetition to learn)', () => {
+  // R49 restated the old 2-to-3 round window on the owner's word (9 Dec, item 11: lengthen the Greyling openers for the
+  // new mechanics); it keeps the lesson's floor and still asks the bots to finish before the cap.
+  it('bots win in 3 rounds or more, a round or more before the cap (owner, 29 Nov: enough repetition to learn; 9 Dec: longer openers)', () => {
     for (const bot of ['greedy', 'style']) {
-      expect(r[bot]!.rounds.median).toBeGreaterThanOrEqual(2);
-      expect(r[bot]!.rounds.median).toBeLessThanOrEqual(3);
+      expect(r[bot]!.rounds.median).toBeGreaterThanOrEqual(3);
+      expect(r[bot]!.rounds.median).toBeLessThanOrEqual(wave.maxRounds - 1);
     }
   });
 });

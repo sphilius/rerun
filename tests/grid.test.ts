@@ -5,6 +5,8 @@ import { nextInt, seedRng } from '../src/sim/rng';
 import {
   FIGHTS,
   SETS,
+  SQUAD,
+  greylingStarts,
   offBoard,
   angleOf,
   angleTo,
@@ -416,73 +418,56 @@ describe('mixes, the finale and team attacks on the board', () => {
   });
 });
 
-describe('Greyling squads', () => {
-  const squadDuo: FightDef = { ...FIGHTS.duo!, id: 'grid-squads', set: 'stage4', squads: [4, 9] };
+describe('Greylings, each its own unit (R49.3)', () => {
+  const squadDuo: FightDef = { ...FIGHTS.duo!, id: 'grid-squads', set: 'stage4', squads: [12, 27] };
   const r = battleRules(squadDuo);
   const sq = (s: BattleState, k: number) => s.squads![k]!;
-  /** Red, suited, right next to squad 0 at the tile `side` of it (south when 2). */
+  /** Red, suited, right next to Greyling 0 at the tile `at` gives. */
   const besideSquad = (seed: number, at: (q: number) => number, morphed = true): BattleState => {
     const s = r.init(seed);
     return { ...s, heroes: s.heroes.map((h, i) => (i === 0 ? { ...h, morphed, tile: at(sq(s, 0).tile) } : h)) };
   };
 
-  it('puts each squad on its mark with three bodies named from the season roster', () => {
+  it('puts each Greyling on a start tile of its own, one body named by its roster id', () => {
     const s = r.init(1);
-    expect(s.squads!.map((q) => q.tile)).toEqual([...SETS.stage4!.squadStart]);
-    expect(sq(s, 0).bodies.map((b) => b.id)).toEqual([12, 13, 14]);
-    expect(sq(s, 1).bodies.map((b) => b.id)).toEqual([27, 28, 29]);
-    expect(s.squads!.every((q) => q.bodies.every((b) => b.fate === 'standing'))).toBe(true);
+    expect(s.squads!.map((q) => q.tile)).toEqual(greylingStarts(SETS.stage4!, 2, new Set(s.heroes.map((h) => h.tile!))));
+    expect(s.squads!.map((q) => q.bodies.map((b) => b.id))).toEqual([[12], [27]]);
+    expect(s.squads!.every((q) => q.bodies.length === 1 && q.bodies[0]!.fate === 'standing')).toBe(true);
   });
 
-  it('lets a hero next to a squad strike it, and the front body takes it', () => {
-    const s = besideSquad(1, (t) => t + 1);
+  it('never starts a Greyling next to a camera spot', () => {
+    for (const set of Object.values(SETS)) for (const t of greylingStarts(set, 10, new Set())) expect(set.cameras.every((c) => distance(c, t) >= 2)).toBe(true);
+  });
+
+  it('lets a hero next to a Greyling strike it', () => {
+    const s = besideSquad(1, (t) => t + 6);
     const legal = legalInputs(s, squadDuo);
     expect(legal.some((i) => i.act === 'strike' && i.hero === 0 && i.target === 1)).toBe(true);
     const after = r.step(s, { hero: 0, act: 'strike', target: 1 });
     const hit = after.events.find((e) => e.e === 'squad-hit') as { body: number; dmg: number };
     expect(hit.body).toBe(12);
-    expect(sq(after, 0).bodies[0]!.hp).toBe(sq(s, 0).bodies[0]!.hp - hit.dmg);
+    expect(sq(after, 0).bodies[0]!.hp).toBe(Math.max(0, sq(s, 0).bodies[0]!.hp - hit.dmg));
   });
 
-  it('reaches a body at the back from higher ground', () => {
-    const s = besideSquad(1, (t) => t + 6);
-    const after = r.step(s, { hero: 0, act: 'strike', target: 1 });
-    expect((after.events.find((e) => e.e === 'squad-hit') as { body: number }).body).toBe(14);
-  });
-
-  it('reaches a body at the back from behind the squad', () => {
-    const s = besideSquad(1, (t) => t - 6);
-    expect(sq(s, 0).facing).toBe(2);
-    const after = r.step(s, { hero: 0, act: 'strike', target: 1 });
-    expect((after.events.find((e) => e.e === 'squad-hit') as { body: number }).body).toBe(14);
-  });
-
-  it('downs a body at 0 HP, beats the squad when all three are down, and only then lets a strike finish one', () => {
+  it('downs a Greyling at 0 HP, and only then lets a strike finish it', () => {
     let s = besideSquad(1, (t) => t + 6);
     s = { ...s, squads: s.squads!.map((q, k) => (k === 0 ? { ...q, bodies: q.bodies.map((b) => ({ ...b, hp: 1 })) } : q)) };
-    const play = (st: BattleState): BattleState => (st.heroes[1]!.acted || st.heroes[1]!.down ? st : play(r.step(st, { hero: 1, act: 'play' })));
-    for (let k = 0; k < 3; k++) {
-      s = r.step(s, { hero: 0, act: 'strike', target: 1 });
-      if (!s.heroes[0]!.acted && sq(s, 0).bodies.some((b) => b.fate === 'standing')) s = r.step(s, { hero: 0, act: 'play' });
-      else if (!s.heroes[0]!.acted) s = r.step(s, { hero: 0, act: 'guard' });
-      s = play(s);
-    }
-    expect(sq(s, 0).bodies.every((b) => b.fate === 'downed')).toBe(true);
+    s = r.step(s, { hero: 0, act: 'strike', target: 1 });
+    expect(sq(s, 0).bodies[0]!.fate).toBe('downed');
     const finish = legalInputs(s, squadDuo).find((i) => i.act === 'strike' && i.hero === 0 && i.target === 1);
-    if (finish && !s.heroes[0]!.down) {
-      const after = r.step(s, finish);
-      expect(sq(after, 0).bodies.filter((b) => b.fate === 'destroyed')).toHaveLength(1);
-      expect(after.events.some((e) => e.e === 'ratings' && e.why === 'finish')).toBe(true);
-    }
+    expect(finish).toBeDefined();
+    const after = r.step(s, finish!);
+    expect(sq(after, 0).bodies[0]!.fate).toBe('destroyed');
+    expect(after.events.some((e) => e.e === 'ratings' && e.why === 'finish')).toBe(true);
   });
 
-  it('hits a hero next to it once per body standing, and walks toward the far ones, draining the floor', () => {
+  it('hits a hero next to it, and the far one walks toward the nearest hero or camera crew, draining the floor', () => {
     const s = besideSquad(3, (t) => t + 6, false);
     const after = [0, 0, 1, 1].reduce((st, hero) => r.step(st, { hero, act: 'play' }), s);
     const attack = after.events.find((e) => e.e === 'squad-attack' && e.squad === 0) as { dmg: number; target: number };
     expect(attack.target).toBe(0);
-    expect(attack.dmg).toBeGreaterThanOrEqual(3);
-    expect(attack.dmg).toBeLessThanOrEqual(6);
+    expect(attack.dmg).toBeGreaterThanOrEqual(SQUAD.hit[0]);
+    expect(attack.dmg).toBeLessThanOrEqual(SQUAD.hit[1]);
     const walk = after.events.find((e) => e.e === 'squad-move' && e.squad === 1) as { from: number };
     expect(walk).toBeDefined();
     expect(after.grey).toContain(walk.from);

@@ -42,7 +42,8 @@ describe('panels, shards and throws on the screen (R9.6)', () => {
     const legal = throwsFor(fight, s, cal).map((i) => (i.act === 'throw' ? `${i.who}:${i.to}` : ''));
     expect(picks.flatMap((p) => p.tiles.map((t) => `${p.who}:${t}`)).sort()).toEqual(legal.sort());
     expect(picks.find((p) => p.who === 1)).toMatchObject({ colour: 1, label: 'Throw Ingrid' });
-    expect(picks.find((p) => p.who === 5)).toMatchObject({ colour: -1, key: '1', label: 'Throw Greyling squad 1' });
+    expect(picks.find((p) => p.who === 5)).toMatchObject({ colour: -1, key: '1' });
+    expect(picks.find((p) => p.who === 5)!.label).toMatch(/^Throw Greyling 1, \w+ mask$/); // R49: one Greyling a unit, named by its mask
     expect(heroActions(s, 0, fight).length).toBeLessThanOrEqual(6);
   });
 

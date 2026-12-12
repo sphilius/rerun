@@ -1,6 +1,7 @@
 import { COLOURS, MIXES, mixOf, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
 import { TUNING, MIX } from '../sim/battle';
 import { SHOW } from '../story';
+import { crewLabel, crewName } from './view/crew';
 
 /** Words for the debug screen. Every name is a placeholder until the owner approves the cast and the mixes. */
 export const HERO_NAMES = ['Red', 'Blue', 'Yellow', 'Green', 'Pink'] as const;
@@ -102,15 +103,15 @@ function describe(e: BattleEvent): string {
         ? `${name(e.hero)} finishes a downed Greyling for the cameras. That one is not coming home.`
         : `${name(e.hero)} hits a Greyling for ${e.dmg}${e.fate === 'downed' ? '. It goes down.' : '.'}`;
     case 'squad-attack':
-      return `The Greylings hit ${name(e.target)} for ${e.dmg}.`;
+      return `A Greyling hits ${name(e.target)} for ${e.dmg}.`;
     case 'squad-move':
-      return 'The Greylings shuffle closer, draining the floor to grey.';
+      return 'A Greyling shuffles closer, draining the floor to grey.';
     case 'team':
       return `${name(e.hero)} jumps in for ${e.dmg}!`;
     case 'stalk':
       return `${FOE} takes aim.`;
     case 'throw':
-      return e.who < 5 ? `${name(e.hero)} throws ${name(e.who)} across the set!` : `${name(e.hero)} hurls a squad of Greylings! They take ${e.dmg} each.`;
+      return e.who < 5 ? `${name(e.hero)} throws ${name(e.who)} across the set!` : `${name(e.hero)} hurls a Greyling across the set! It takes ${e.dmg}.`;
     case 'shard-hit':
       return e.left > 0 ? `${name(e.hero)} cracks a violet shard (${e.left} left).` : `${name(e.hero)} breaks the violet shard!`;
     case 'rescue':
@@ -118,11 +119,17 @@ function describe(e: BattleEvent): string {
     case 'greyed':
       return 'The Greylings reach a trapped bystander first. The grey takes them.';
     case 'camera-hit':
-      return e.left > 0
-        ? `${FOE} smashes into a camera! The feed shakes: -${e.meter} meter${e.ratings ? `, -${e.ratings} ratings` : ''}.`
-        : `${FOE} smashes a camera, and it goes dark! Lose both and the network cuts the feed.`;
+      return e.squad !== undefined
+        ? `The Greylings pile onto ${crewLabel(e.camera)}: -${e.dmg} HP${e.left > 0 ? ` (${e.left} left)` : ''}.`
+        : `${FOE} smashes into ${crewLabel(e.camera)}: -${e.dmg} HP${e.left > 0 ? ` (${e.left} left)` : ''}. The feed shakes: -${e.meter} meter${e.ratings ? `, -${e.ratings} ratings` : ''}.`;
+    case 'camera-lost':
+      return e.last ? `${crewName(e.camera)} is down and the last camera goes dark. The network cuts the feed.` : `${crewName(e.camera)} is down and Camera ${e.camera + 1} goes dark: -${e.ratings} ratings. Royce is on the intercom.`;
+    case 'shield-crew':
+      return `${name(e.hero)} plants themselves in front of ${crewLabel(e.camera)}. Anything aimed at them hits ${name(e.hero)} instead, full force.`;
+    case 'crew-heal':
+      return `${name(e.hero)} patches up ${crewLabel(e.camera)} (+${e.amount} HP).`;
     case 'cover':
-      return `${name(e.hero)} throws themselves in front of the camera and takes ${e.dmg}.`;
+      return `${name(e.hero)} takes the hit for ${crewName(e.camera)}: -${e.dmg} HP, full force.`;
     case 'caught':
       return e.destroyed.length
         ? `${FOE} tramples its own Greylings. ${e.destroyed.length} of them ${e.destroyed.length === 1 ? 'is' : 'are'} not coming home.`
@@ -158,8 +165,10 @@ export function describeInput(state: BattleState, input: BattleInput): string {
       return morphed ? 'Pose' : 'Play to the cameras';
     case 'distract':
       return 'Distract';
+    case 'cover':
+      return 'Cover the crew';
     case 'heal':
-      return `Heal ${name(input.target)}`;
+      return input.target === 5 ? 'Patch up the camera operator' : `Heal ${name(input.target)}`;
     case 'mix': {
       const mix = mixOf(state, input)!;
       return `Mix with ${name(input.partner)}: ${mix.name} (${mix.does})`;
@@ -175,7 +184,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     case 'shoot':
       return `Blaster ${['north', 'east', 'south', 'west'][input.dir]}`;
     case 'throw':
-      return input.who < 5 ? `Throw ${name(input.who)}` : `Throw Greyling squad ${input.who - 4}`;
+      return input.who < 5 ? `Throw ${name(input.who)}` : `Throw Greyling ${input.who - 4}`;
   }
 }
 

@@ -43,7 +43,7 @@ describe('throwing (R9.3)', () => {
     expect(legalInputs(done, fight).some((i) => i.hero === 1)).toBe(true);
   });
 
-  it('hurls a squad, whose standing bodies take the fall', () => {
+  it('hurls a Greyling, who takes the fall', () => {
     const s = rules.init(1);
     const q = s.squads![0]!;
     const cal = s.heroes[0]!;
@@ -57,13 +57,15 @@ describe('throwing (R9.3)', () => {
   });
 
   it('goes through a share code both ways, in the battle and the episode codecs', () => {
-    const input = { hero: 3, act: 'throw' as const, who: 6, to: 35 };
-    const bytes = battleCodec.encode(input) as number[];
-    expect(bytes).toHaveLength(2);
-    let k = 1;
-    expect(battleCodec.decode(bytes[0]!, () => bytes[k++]!)).toEqual(input);
-    k = 1;
-    expect(episodeCodec.decode(bytes[0]!, () => bytes[k++]!)).toEqual(input);
-    expect(() => battleCodec.encode({ hero: 0, act: 'throw', who: 7, to: 0 })).toThrow();
+    // R49: an ally throw is two bytes; so is a throw of Greylings 0 to 6, and a later Greyling takes an escape byte.
+    for (const [input, len] of [[{ hero: 3, act: 'throw' as const, who: 2, to: 35 }, 2], [{ hero: 3, act: 'throw' as const, who: 6, to: 35 }, 2], [{ hero: 3, act: 'throw' as const, who: 5 + 13, to: 35 }, 3]] as const) {
+      const bytes = battleCodec.encode(input) as number[];
+      expect(bytes).toHaveLength(len);
+      let k = 1;
+      expect(battleCodec.decode(bytes[0]!, () => bytes[k++]!)).toEqual(input);
+      k = 1;
+      expect(episodeCodec.decode(bytes[0]!, () => bytes[k++]!)).toEqual(input);
+    }
+    expect(() => battleCodec.encode({ hero: 0, act: 'throw', who: 5 + 14, to: 0 })).toThrow();
   });
 });
