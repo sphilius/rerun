@@ -6,9 +6,12 @@ import type { EpisodeScript, Line, SpeakerId } from './types';
  */
 const EPISODE_VOICES: Record<string, Partial<Record<SpeakerId, string>>> = {
   pilot: { monster: 'laugh-track', guest: 'walt' },
-  'previously-on': { monster: 'recap', guest: 'kid' },
-  cliffhanger: { monster: 'static', guest: 'lawyer' },
+  'previously-on': { monster: 'recap', guest: 'walt' },
+  cliffhanger: { monster: 'static', guest: 'kid' },
+  'terms-and-conditions': { monster: 'rustquill' },
   'finale-part-one': { monster: 'rerun' },
+  'the-notes': { monster: 'static' },
+  'master-tape': { monster: 'spoolwick' },
   'series-finale': { monster: 'rerun' },
 };
 
