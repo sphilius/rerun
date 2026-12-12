@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
+import { ASH, COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
 import { BoardView, LAMP_CHAIN, LAMP_OPACITY, TILE, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
@@ -67,7 +67,7 @@ interface HeroRig {
 
 
 /** Each monster's placeholder colour (R4): Solvent purple, Gargolem grey-blue, Inklash white noise. */
-const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0, achrom: 0x4b2a6e };
+const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0, achrom: 0x4b2a6e, rustquill: 0x8a3b1e, spoolwick: 0x3a3a44 };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -627,7 +627,9 @@ export class Stage {
     const group = new THREE.Group();
     const bodies = new Map<number, THREE.Mesh>();
     ids.forEach((id) => {
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
+      // R50: Achrom's ash soldiers (ids past the 213) are charcoal, not grey.
+      const ash = id >= ASH.firstId;
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: ash ? 0x2e2a28 : 0x8b8b93, roughness: 0.9 }));
       m.position.set(0, 0.45, 0);
       group.add(m);
       bodies.set(id, m);
@@ -637,6 +639,12 @@ export class Stage {
       void this.track(use, modelCopy(use, 1.15)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
         model.position.set(0, -0.45, 0);
+        if (ash)
+          model.traverse((o) => {
+            const mesh = o as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            mesh.material = new THREE.MeshStandardMaterial({ color: 0x2e2a28, roughness: 1 });
+          });
         (m.material as THREE.Material).visible = false;
         m.add(model);
       });
