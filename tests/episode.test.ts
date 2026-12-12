@@ -13,7 +13,7 @@ import {
   type EpisodeInput,
   type EpisodeState,
 } from '../src/sim/episode';
-import { END_BYTE, episodeCodec, NEXT_BYTE, RECORD_BYTE, RETRY_BYTE } from '../src/save/episodeCodec';
+import { END_BYTE, episodeCodec, NEXT_BYTE, RECORD_BYTE, RETRY_BYTE, TIMING_BASE } from '../src/save/episodeCodec';
 import { BadShareCode, decodeShareCode, encodeShareCode } from '../src/save/shareCode';
 import { EPISODE_BOTS, runEpisodeBot } from '../src/bots/episodeBots';
 
@@ -229,7 +229,18 @@ describe('episode share codes', () => {
     expect(episodeCodec.decode(NEXT_BYTE)).toEqual({ next: true });
     expect(episodeCodec.encode({ next: true })).toBe(NEXT_BYTE);
     expect(episodeCodec.decode(0x81)).toEqual({ titan: 'guard' });
-    expect(() => episodeCodec.decode(0x84)).toThrow(BadShareCode);
+    expect(episodeCodec.decode(0x84)).toEqual({ titan: 'driver' });
+    expect(() => episodeCodec.decode(0x8a)).toThrow(BadShareCode);
+    // R59: a sloppy or perfect press is a timing byte, then the card; a clean one is the card alone.
+    expect(episodeCodec.encode({ titan: 'cover', timing: 2 })).toEqual([TIMING_BASE + 1, 0x88]);
+    expect(episodeCodec.encode({ titan: 'cover', timing: 1 })).toBe(0x88);
+    let at = 0;
+    const bytes = [TIMING_BASE + 1, 0x88];
+    expect(episodeCodec.decode(bytes[at++]!, () => bytes[at++]!)).toEqual({ titan: 'cover', timing: 2 });
+    const sloppy = [TIMING_BASE, 0x83];
+    at = 0;
+    expect(episodeCodec.decode(sloppy[at++]!, () => sloppy[at++]!)).toEqual({ titan: 'jab', timing: 0 });
+    expect(() => episodeCodec.decode(TIMING_BASE, () => RETRY_BYTE)).toThrow(BadShareCode);
     expect(() => episodeCodec.decode(0x5f)).toThrow(BadShareCode);
   });
 });

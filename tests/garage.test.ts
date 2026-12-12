@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IllegalInput } from '../src/sim/core';
-import { GIANTS, GIANT_RATINGS, KNOCK_THROUGH, finisherOpen, giantInputs, giantRules, needsFit, type GiantDef, type GiantState } from '../src/sim/giant';
+import { GIANTS, GIANT_RATINGS, KNOCK_THROUGH, finisherOpen, giantInputs, giantRules, needsFit, titanHp, type GiantDef, type GiantState } from '../src/sim/giant';
 import { episodeInputs, episodeRules, type EpisodeDef } from '../src/sim/episode';
 import { FIT_BASE, episodeCodec } from '../src/save/episodeCodec';
 import { BadShareCode } from '../src/save/shareCode';
@@ -34,16 +34,16 @@ describe('the Garage: slots and parts', () => {
     const base = GIANTS['previously-on']!;
     const fist = titanFor(base, loadoutFromIds({ arms: 'steel-fist', body: 'foam-body', rig: 'foam-sword' }));
     expect(fist.titan.punch).toEqual([11, 14]);
-    expect(fist.titan.hp).toBe(40);
+    expect(fist.titan.hp).toBe(36);
     expect(fist.finisherBelowPct).toBe(40);
     expect(fist.titan.name).toBe(`${COLOSSUS} (steel fist, foam body, foam sword)`);
-    expect(titanFor(base, 0).titan).toMatchObject({ punch: [8, 11], hp: 40 });
+    expect(titanFor(base, 0).titan).toMatchObject({ punch: [8, 11], hp: 36 });
     const all = titanFor(base, loadoutCode([2, 2, 1]));
     expect(all.titan).toMatchObject({ punch: [7, 10], knockThrough: true, hp: 40, guardCharges: true });
     expect(all.finisherBelowPct).toBe(55);
     expect(all.finisherDmg).toBe(30);
     expect(all.flairBonus).toBe(15);
-    expect(titanFor(base, loadoutCode([0, 1, 2])).titan).toMatchObject({ hp: 46, fullShove: true, brace: true, punch: [8, 11] });
+    expect(titanFor(base, loadoutCode([0, 1, 2])).titan).toMatchObject({ hp: 54, fullShove: true, brace: true, punch: [8, 11] });
   });
 
   it('is pure and safe to apply twice', () => {
@@ -79,9 +79,10 @@ describe('the Garage in the giant fight', () => {
     expect(() => rules.step(s, { titan: 'fit', loadout: 27 })).toThrow(IllegalInput);
     const f = rules.step(s, { titan: 'fit', loadout: loadoutCode([0, 1, 0]) });
     expect(f.round).toBe(1);
-    expect(f.titan).toMatchObject({ hp: 46, maxHp: 46 });
-    expect(f.events).toEqual([{ e: 'fit', loadout: 3, hp: 46 }]);
-    expect(giantInputs(garage, f).map((i) => i.titan)).toEqual(['punch', 'guard', 'charge']);
+    const hp = titanHp(54);
+    expect(f.titan).toMatchObject({ hp, maxHp: hp });
+    expect(f.events).toEqual([{ e: 'fit', loadout: 3, hp }]);
+    expect(giantInputs(garage, f).map((i) => i.titan)).toEqual(['punch', 'guard', 'jab', 'driver', 'sweep', 'cover']);
     expect(() => rules.step(f, { titan: 'fit', loadout: 0 })).toThrow(IllegalInput);
     const pilot = GIANTS.pilot!;
     expect(needsFit(pilot, giantRules(pilot).init(1))).toBe(false);
@@ -90,11 +91,11 @@ describe('the Garage in the giant fight', () => {
   });
 
   it('plays a fitted Colossus exactly as a giant written with the same numbers', () => {
-    const r4: GiantDef = { ...garage, garage: undefined, titan: { name: 'written', hp: 40, punch: [11, 14] } };
+    const r4: GiantDef = { ...garage, garage: undefined, titan: { name: 'written', hp: 36, punch: [11, 14] } };
     for (const seed of [1, 2, 3, 4, 5]) {
       let a = giantRules(r4).init(seed);
       let b = giantRules(garage).step(giantRules(garage).init(seed), { titan: 'fit', loadout: 9 });
-      for (const t of ['charge', 'punch', 'guard', 'punch', 'punch', 'punch'] as const) {
+      for (const t of ['guard', 'punch', 'guard', 'punch', 'sweep', 'punch'] as const) {
         if (a.outcome !== 'ongoing') break;
         a = giantRules(r4).step(a, { titan: t });
         b = giantRules(garage).step(b, { titan: t });
@@ -106,23 +107,23 @@ describe('the Garage in the giant fight', () => {
   });
 
   it('steel frame: a guard shoves back a full punch; bounce core: a guard charges the next punch', () => {
-    const d = big();
+    const d = big({ buildingAimQuarters: 0 });
     const foam = giantRules(d).step(fitted(d, loadoutCode([1, 0, 0])), { titan: 'guard' });
     const frame = giantRules(d).step(fitted(d, loadoutCode([1, 1, 0])), { titan: 'guard' });
     const bounce = giantRules(d).step(fitted(d, loadoutCode([1, 2, 0])), { titan: 'guard' });
-    expect(999 - foam.monster.hp).toBeLessThanOrEqual(7);
-    expect(999 - frame.monster.hp).toBeGreaterThanOrEqual(11);
-    expect(40 - foam.titan.hp).toBe(4);
-    expect(46 - frame.titan.hp).toBe(4);
+    const top = fitted(d, 0).monster.hp;
+    expect(top - foam.monster.hp).toBeLessThanOrEqual(7);
+    expect(top - frame.monster.hp).toBeGreaterThanOrEqual(11);
+    expect(titanHp(36) - foam.titan.hp).toBe(4);
+    expect(titanHp(54) - frame.titan.hp).toBe(4);
     expect(foam.titan.charged).toBe(false);
     expect(bounce.titan.charged).toBe(true);
-    expect(giantInputs(d, bounce).map((i) => i.titan)).not.toContain('charge');
   });
 
   it('scaffold brace: an unguarded blow on the building does half', () => {
     const d = big({ monster: { ...garage.monster, hp: 999, hit: [9, 9] } });
-    const braced = giantRules(d).step(fitted(d, loadoutCode([0, 0, 2])), { titan: 'charge' });
-    const bare = giantRules(d).step(fitted(d, loadoutCode([0, 0, 0])), { titan: 'charge' });
+    const braced = giantRules(d).step(fitted(d, loadoutCode([0, 0, 2])), { titan: 'jab' });
+    const bare = giantRules(d).step(fitted(d, loadoutCode([0, 0, 0])), { titan: 'jab' });
     expect(bare.building.hp).toBe(d.building.hp - 9);
     expect(braced.building.hp).toBe(d.building.hp - 4);
     expect(braced.events).toContainEqual({ e: 'brace', held: 5 });
@@ -132,30 +133,33 @@ describe('the Garage in the giant fight', () => {
   it('wrecking arm: the first charged punch throws the monster through the block, once', () => {
     const d = big({ buildingAimQuarters: 0 });
     const rules = giantRules(d);
-    let s = fitted(d, loadoutCode([2, 1, 0]));
-    s = rules.step(rules.step(s, { titan: 'charge' }), { titan: 'punch' });
+    const parryThenPunch = (from: GiantState): [GiantState, number] => {
+      const parried = rules.step(from, { titan: 'guard', timing: 2 });
+      expect(parried.titan.charged).toBe(true);
+      return [rules.step(parried, { titan: 'punch' }), parried.monster.hp];
+    };
+    let [s, before] = parryThenPunch(fitted(d, loadoutCode([2, 1, 0])));
     const knock = s.events.find((e) => e.e === 'knock-through');
     expect(knock).toEqual({ e: 'knock-through', dmg: KNOCK_THROUGH.dmg, city: KNOCK_THROUGH.city });
     expect(s.events).toContainEqual({ e: 'ratings', amount: GIANT_RATINGS.smash, why: 'smash' });
     expect(s.cityDamage).toBe(KNOCK_THROUGH.city);
     const punch = s.events.find((e) => e.e === 'punch') as { dmg: number };
-    expect(999 - s.monster.hp).toBe(punch.dmg + KNOCK_THROUGH.dmg);
-    s = rules.step(rules.step(s, { titan: 'charge' }), { titan: 'punch' });
+    expect(before - s.monster.hp).toBe(punch.dmg + KNOCK_THROUGH.dmg);
+    [s] = parryThenPunch(s);
     expect(s.events.some((e) => e.e === 'knock-through')).toBe(false);
-    const steel = giantRules(d).step(giantRules(d).step(fitted(d, loadoutCode([1, 1, 0])), { titan: 'charge' }), { titan: 'punch' });
+    const [steel] = parryThenPunch(fitted(d, loadoutCode([1, 1, 0])));
     expect(steel.events.some((e) => e.e === 'knock-through')).toBe(false);
   });
 
   it('studio spotlight: the finisher opens at 55 % and a finishing blow pays 15 more', () => {
-    const d: GiantDef = { ...garage, monster: { ...garage.monster, hp: 20 } };
-    const at = (loadout: number, hp: number): GiantState => {
-      const s = fitted(d, loadout);
-      return { ...s, titan: { ...s.titan, hp } };
-    };
-    expect(finisherOpen(d, at(loadoutCode([0, 0, 1]), 22))).toBe(true);
-    expect(finisherOpen(d, at(loadoutCode([0, 0, 1]), 23))).toBe(false);
-    expect(finisherOpen(d, at(loadoutCode([0, 0, 0]), 22))).toBe(false);
-    const flair = (loadout: number) => giantRules(d).step(at(loadout, 10), { titan: 'finisher' }).events.find((e) => e.e === 'ratings' && e.why === 'flair');
+    // R59: the studio spotlight opens the super on a lower meter (85, not 100); the super needs all five pilots aboard.
+    const d: GiantDef = { ...garage, limbs: ['larm', 'rarm', 'legs', 'torso', 'wings'], monster: { ...garage.monster, hp: 20 } };
+    const at = (loadout: number, meter: number): GiantState => ({ ...fitted(d, loadout), meter });
+    expect(finisherOpen(d, at(loadoutCode([0, 0, 1]), 85))).toBe(true);
+    expect(finisherOpen(d, at(loadoutCode([0, 0, 1]), 84))).toBe(false);
+    expect(finisherOpen(d, at(loadoutCode([0, 0, 0]), 85))).toBe(false);
+    expect(finisherOpen(garage, { ...fitted(garage, loadoutCode([0, 0, 1])), meter: 100 })).toBe(false);
+    const flair = (loadout: number) => giantRules(d).step(at(loadout, 100), { titan: 'finisher' }).events.find((e) => e.e === 'ratings' && e.why === 'flair');
     expect(flair(loadoutCode([0, 0, 1]))).toEqual({ e: 'ratings', amount: GIANT_RATINGS.flair + 15, why: 'flair' });
     expect(flair(loadoutCode([0, 0, 0]))).toEqual({ e: 'ratings', amount: GIANT_RATINGS.flair, why: 'flair' });
   });

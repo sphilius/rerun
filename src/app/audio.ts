@@ -1,7 +1,7 @@
 import { loadSave, setSetting, writeSave, type Settings } from '../save/save';
 import { fetchAsset, hasAsset } from './assets/assets';
 import { ASSET_INDEX } from './assets/index.gen';
-import { CROSSFADE, musicCues, musicTracks, repeatFrom, type MusicPlace } from './view/music';
+import { CROSSFADE, musicCues, musicTracks, repeatFrom, seamless, type MusicPlace } from './view/music';
 
 /**
  * R7: the game's sound. Three buses (music, voices, effects) under a master
@@ -182,7 +182,7 @@ class Engine {
       src.onended = () => {
         if (this.music === playing) this.music = null;
       };
-      if (!loop) return;
+      if (!loop || (tracks.length === 1 && seamless(use))) return;
       const left = buf.duration - at - CROSSFADE;
       if (left < CROSSFADE) return;
       // Hands over only while this track is still the one playing and nothing else is on its way; else it loops on.
