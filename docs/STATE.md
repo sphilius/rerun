@@ -827,6 +827,8 @@ Owner, 11 Dec ("Go on the backgrounds and sets"), with his wish that the game lo
 | R60.4 | A turned piece model (the garden wall) is fitted to its span after the turn, not before, so it runs the length of its two tiles instead of one | Done |
 | R60.5 | Eight toy-diorama set pieces from Meshy (6 Lite, 15 agent credits each, from the R60 Gemini concepts; 6,000 triangles, 512 px WebP, 1.2 MB together): bouncy castle, reception desk and garden wall on the board; street lamps on the backlot; trees round the garden; a fire escape and two water towers on the backlot's towers and two gallery balconies over the lobby glass (these sit above the battle camera's frame and show when it turns or in wide shots). The code-built pieces stay as the fallback | Done |
 
+**R60 merged (2026-12-12, owner's card 16:27 UTC):** with main 8aa9114 (R55 music, R59, usage log) brought in, verify green 952 tests, build 45.60 MB (release 45.50 MB). Pages and itch, not OpenGame. Shipped assets now leave about 2.8 MB under the 46 MiB asset budget, less than the unmerged R61 films need.
+
 ## Batch R59: the timed-card kaiju fight (branch `claude/project-thread-un2m7m`, cut from `main` at 62165da, started 2026-12-11)
 
 Owner, 11 Dec: "Real-time fighter after the jam, timed-card version during the jam." Design doc: https://claude.ai/artifact/RNKL8Qngm3MsYj9RGqkrvj (version C). The real-time fighter (R58) is parked on local branch `r58-realtime-fighter` and in project files at `second-game/r58/r58-realtime-fighter.bundle`.
