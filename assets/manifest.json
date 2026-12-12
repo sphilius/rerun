@@ -2325,7 +2325,7 @@
     {
       "file": "sets/set-backlot-plate.webp",
       "use": "art:set-backlot-plate",
-      "provider": "google",
+      "provider": "other",
       "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
       "prompt": "Image edit with the old episode card cards/pilot.webp as the style reference: Collector toy render ... A wide painted backdrop for the back of a tabletop toy diorama, shallow depth of field: a night city street behind a studio backlot: brick tenement facades with iron fire escapes, lit windows, a rooftop water tower, street lamps, wet reflections, deep blue night sky with a sodium orange glow. Full prompt in second-game/r60/inputs/plate-backlot.json",
       "date": "2026-12-12",
@@ -2336,7 +2336,7 @@
     {
       "file": "sets/set-lobby-plate.webp",
       "use": "art:set-lobby-plate",
-      "provider": "google",
+      "provider": "other",
       "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
       "prompt": "Image edit with the old episode card cards/series-finale.webp as the style reference: Collector toy render ... A wide painted backdrop for the back of a tabletop toy diorama, shallow depth of field: the lobby of a big streaming company at night: a tall glass wall onto a city skyline at night, a large glowing blue marquee screen, polished dark marble, cool blue light with one warm lamp. Full prompt in second-game/r60/inputs/plate-lobby.json",
       "date": "2026-12-12",
@@ -2347,7 +2347,7 @@
     {
       "file": "sets/set-garden-plate.webp",
       "use": "art:set-garden-plate",
-      "provider": "google",
+      "provider": "other",
       "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
       "prompt": "Image edit with the old episode card cards/previously-on.webp as the style reference: Collector toy render ... A wide painted backdrop for the back of a tabletop toy diorama, shallow depth of field: a suburban back garden at a child's birthday party at dusk: the back of a house with warm lit windows, a wooden fence, model trees with flocked foliage, string lights and a few balloons, a soft lilac dusk sky. Full prompt in second-game/r60/inputs/plate-garden.json",
       "date": "2026-12-12",
