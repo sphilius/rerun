@@ -2354,6 +2354,86 @@
       "ownAccount": true,
       "task": "r60/gemini-sets.py plate-garden",
       "post": "scripts/set-plates.py: cropped, blurred, WebP quality 78"
+    },
+    {
+      "file": "models/set-fire-escape.glb",
+      "use": "model:set-fire-escape",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a rusted black fire escape on a brick wall. Built from the R60 Gemini concept second-game/r60/out piece-fire-escape.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-fire-escape.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+    },
+    {
+      "file": "models/set-water-tower.glb",
+      "use": "model:set-water-tower",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a wooden rooftop water tower on steel legs. Built from the R60 Gemini concept second-game/r60/out piece-water-tower.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-water-tower.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+    },
+    {
+      "file": "models/set-street-lamp.glb",
+      "use": "model:set-street-lamp",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a cast-iron street lamp. Built from the R60 Gemini concept second-game/r60/out piece-street-lamp.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-street-lamp.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+    },
+    {
+      "file": "models/set-tree.glb",
+      "use": "model:set-tree",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a flocked round-crowned garden tree. Built from the R60 Gemini concept second-game/r60/out piece-tree.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-tree.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+    },
+    {
+      "file": "models/set-reception-desk.glb",
+      "use": "model:set-reception-desk",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a curved reception desk. Built from the R60 Gemini concept second-game/r60/out piece-reception-desk.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-reception-desk.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+    },
+    {
+      "file": "models/set-mezzanine.glb",
+      "use": "model:set-mezzanine",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a glass-railed mezzanine balcony. Built from the R60 Gemini concept second-game/r60/out piece-mezzanine.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-mezzanine.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+    },
+    {
+      "file": "models/set-bouncy-castle.glb",
+      "use": "model:set-bouncy-castle",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a bouncy castle. Built from the R60 Gemini concept second-game/r60/out piece-bouncy-castle.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-bouncy-castle.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+    },
+    {
+      "file": "models/set-garden-wall.glb",
+      "use": "model:set-garden-wall",
+      "provider": "meshy",
+      "model": "Meshy Agent (Meshy desktop app), Meshy 6 Lite image-to-3D, Standard, textured (15 agent credits); cleaned to 6,000 triangles by scripts/civ-normalise.py, textures 512 px WebP by scripts/shrink-glb.py @512wq",
+      "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a low brick garden wall with a coping. Built from the R60 Gemini concept second-game/r60/out piece-garden-wall.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-garden-wall.json, made against the old episode cards).",
+      "date": "2026-12-12",
+      "ownAccount": true,
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     }
   ]
 }

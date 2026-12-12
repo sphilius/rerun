@@ -349,14 +349,14 @@ export function platePaint(material: THREE.MeshBasicMaterial, use: string, aroun
  * `yaw`, lit the cheap way like the rest of the dressing. When the model is not shipped, `fallback` draws the
  * code-built piece instead, so a set never loses a piece. Returns whether the model is used.
  */
-export function setPiece(world: THREE.Object3D, use: string, x: number, z: number, height: number, yaw: number, fallback: () => void): boolean {
+export function setPiece(world: THREE.Object3D, use: string, x: number, z: number, height: number, yaw: number, fallback: () => void, y = 0): boolean {
   if (!hasAsset(use)) {
     fallback();
     return false;
   }
   void modelCopy(use, height).then((g) => {
     if (!g) return fallback();
-    g.position.set(x, 0, z);
+    g.position.set(x, y, z);
     g.rotation.y = yaw;
     g.traverse((o) => {
       if (o instanceof THREE.Mesh) {
@@ -530,15 +530,19 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
       platePaint(backdrop(world, 0x5a6a9a, 30, 22, -1, 2).material as THREE.MeshBasicMaterial, plateOf('backlot'), (2 * Math.PI * 30) / 22);
       ground(world, 'asphalt', 0x3a3b42, 60);
       [-11, -8.4, 8.4, 11].forEach((x, i) => tower(world, x, -9 - (i % 2) * 1.5, 2.4, 6 + (i % 3) * 2, 2.4, i + 3, [0x3a3036, 0x2e3440, 0x38342e][i % 3]));
+      // R60: toy-diorama pieces on the near towers: a fire escape down one face, a water tower on a roof.
+      setPiece(world, 'model:set-fire-escape', -11, -7.75, 4.6, 0, () => {});
+      setPiece(world, 'model:set-water-tower', 11, -10.5, 2.6, 0.4, () => {}, 6);
+      setPiece(world, 'model:set-water-tower', -8.4, -10.5, 2.2, -0.5, () => {}, 8);
       for (let i = 0; i < 5; i++) tower(world, -8 + i * 4, -14, 3.6, 9 + (i % 2) * 4, 2, i + 7);
-      [-6.6, 6.6].forEach((x) => streetlamp(world, x, -6));
+      [-6.6, 6.6].forEach((x) => setPiece(world, 'model:set-street-lamp', x, -6, 3.2, 0, () => streetlamp(world, x, -6)));
       crate(world, -7.6, 3.2, 0.9);
       crate(world, -8.2, 4.1, 0.7);
       crate(world, 7.6, -3, 1);
       // R25: the view turns, so the street goes on behind the camera and down both sides.
       for (let i = 0; i < 5; i++) tower(world, -9 + i * 4.5, 13 + (i % 2) * 1.5, 3.4, 7 + (i % 3) * 2.5, 2.4, i + 12, [0x3a3036, 0x2e3440, 0x38342e][i % 3]);
       [-1, 1].forEach((s) => [-2, 4].forEach((z, i) => tower(world, s * 12.5, z, 2.6, 6 + i * 3, 3.2, i + (s > 0 ? 20 : 24))));
-      [-6.6, 6.6].forEach((x) => streetlamp(world, x, 7));
+      [-6.6, 6.6].forEach((x) => setPiece(world, 'model:set-street-lamp', x, 7, 3.2, Math.PI, () => streetlamp(world, x, 7)));
       return { floor: floorOf('asphalt', 0x34353c, 1), fog: 0x0e1018 };
     }
     case 'lobby': {
@@ -560,6 +564,8 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.9), new THREE.MeshBasicMaterial({ map: wordmark('EVERMORE', '#dfe2ea'), transparent: true }));
       sign.position.set(0, 6.3, -6.8);
       back.add(sign, halo(0, 6.3, -6.6, 0x9cc4ff, 6));
+      // R60: a toy gallery balcony either side of the sign, over the glass.
+      [-5.2, 5.2].forEach((x) => setPiece(back, 'model:set-mezzanine', x, -6.5, 1.6, 0, () => {}, 3.4));
       [-6, 6].forEach((x) => {
         const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.7, 14), std({ color: 0x1a1a1e }));
         pot.position.set(x * 1.25, 0.35, -5.6);
@@ -607,13 +613,15 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
       const rail = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.1, 0.08), std({ color: 0xe8e2d0 }));
       rail.position.set(0, 0.8, -6.05);
       world.add(rail);
-      [[-8, -9], [8, -10], [-11, 1], [11, 2]].forEach(([x, z], i) => {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.4, 8), std({ color: 0x4a3626 }));
-        trunk.position.set(x!, 1.2, z!);
-        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + (i % 2) * 0.4, 1), std({ color: [0x2f6a34, 0x3a7a3a][i % 2], flatShading: true }));
-        crown.position.set(x!, 3.2, z!);
-        world.add(trunk, crown);
-      });
+      [[-8, -9], [8, -10], [-11, 1], [11, 2]].forEach(([x, z], i) =>
+        setPiece(world, 'model:set-tree', x!, z!, 4.6 + (i % 2) * 0.6, i * 1.3, () => {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.4, 8), std({ color: 0x4a3626 }));
+          trunk.position.set(x!, 1.2, z!);
+          const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6 + (i % 2) * 0.4, 1), std({ color: [0x2f6a34, 0x3a7a3a][i % 2], flatShading: true }));
+          crown.position.set(x!, 3.2, z!);
+          world.add(trunk, crown);
+        }),
+      );
       bunting(world, new THREE.Vector3(-8, 3.4, -6.5), new THREE.Vector3(8, 3.4, -6.5));
       [0xe63946, 0x2f6fde, 0xf4c430].forEach((c, i) => {
         const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 10), std({ color: c, roughness: 0.3 }));
@@ -621,13 +629,15 @@ export function dressBattle(world: THREE.Object3D, setId: string): { floor: THRE
         world.add(b);
       });
       // R25: the view turns, so the garden runs on behind the camera: the house's back wall and more trees.
-      [[-10, 10], [10, 11], [-12, -4], [12, -3]].forEach(([x, z], i) => {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.4, 8), std({ color: 0x4a3626 }));
-        trunk.position.set(x!, 1.2, z!);
-        const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5 + (i % 2) * 0.5, 1), std({ color: [0x3a7a3a, 0x2f6a34][i % 2], flatShading: true }));
-        crown.position.set(x!, 3.1, z!);
-        world.add(trunk, crown);
-      });
+      [[-10, 10], [10, 11], [-12, -4], [12, -3]].forEach(([x, z], i) =>
+        setPiece(world, 'model:set-tree', x!, z!, 4.4 + (i % 2) * 0.7, 0.7 + i * 1.1, () => {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.4, 8), std({ color: 0x4a3626 }));
+          trunk.position.set(x!, 1.2, z!);
+          const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5 + (i % 2) * 0.5, 1), std({ color: [0x3a7a3a, 0x2f6a34][i % 2], flatShading: true }));
+          crown.position.set(x!, 3.1, z!);
+          world.add(trunk, crown);
+        }),
+      );
       tower(world, 0, 13, 12, 5, 3, 31, 0x6a5a4e);
       const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1), std({ color: 0xf4f1ea }));
       table.position.set(7.8, 0.8, -4.5);
