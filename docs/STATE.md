@@ -894,3 +894,5 @@ Owner's ask (11 Dec): reusable episode intro and outro films in a painted or cel
 **R61 result (2026-12-12):** verify green, 951 tests, 46.91 MB (release 46.81 MB); first-clicks ok (the films skip on a click like the titles). Not pushed.
 
 **R61 at 1080p (2026-12-12):** main 2f74bb1 (R60 sets) merged in; verify green in parts after one fix: typecheck, 956 tests (the asset budget test now checks `ASSETS_BUDGET`, not a fixed 47 MiB), check:assets, build 64.11 MB, release 64.00 MB, no dev tools. The intro plays in the game in a browser, in time with the song, and S skips it. Not pushed: held for the owner's picks from the sentai references.
+
+**R61 on main 034e40c (2026-12-13):** R50 (Season 1, with the R61.5 caps as R50.8) merged in, taking main's cap lines. Verify green, 1,150 tests, build 66.78 MB of 69 (release 66.68 MB, no dev tools). Not pushed: held for the owner's picks from the sentai references.
