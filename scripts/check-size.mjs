@@ -1,11 +1,12 @@
 // Fails verify if the build breaks OpenGame's limits.
 // Hard limits (rules): 4.0 GB packed, 5.0 GB unpacked, 25,000 files.
-// Warning target: under 50 MB before first frame. We hold the whole build to that as a budget.
+// Warning target: under 50 MB before first frame (a warning on the jam page, not a rule). R61.5 (owner, 12 Dec): the build may
+// pass it so the episode films ship at 1080p; they load only when they play, so the first frame is unchanged. Budget 69 MB.
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = 'dist';
-const BUDGET_BYTES = 50 * 1024 * 1024;
+const BUDGET_BYTES = 69 * 1024 * 1024;
 const MAX_FILES = 25000;
 
 if (!existsSync(DIST)) {
@@ -29,7 +30,7 @@ const walk = (dir) => {
 walk(DIST);
 
 const mb = (bytes / 1024 / 1024).toFixed(2);
-console.log(`check-size: ${files} files, ${mb} MB (budget 50 MB, ${MAX_FILES} files)`);
+console.log(`check-size: ${files} files, ${mb} MB (budget 69 MB, ${MAX_FILES} files)`);
 if (bytes > BUDGET_BYTES || files > MAX_FILES) {
   console.error('check-size: FAIL, build is over budget');
   process.exit(1);
