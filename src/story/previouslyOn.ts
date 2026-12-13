@@ -1,53 +1,48 @@
 import type { EpisodeScript } from './types';
 
 /**
- * Episode 2, "Previously On", on the owner's ten classic beats. R7 rewrite
- * from the owner's commentary (2 Dec): the episode gathers the crew. Dolly
- * morphs at a party when Greylings step out of a park gone grey; Marco and
- * Ingrid arrive with an Evermore camera crew and Keisha, the network's new
- * liaison (her history with Marco starts here); Leon turns them down and goes
- * quiet at a seat number on a ticket stub. No recap jokes, no TV doorway.
+ * Episode 2, "Previously On" (R50, Season 1 on the owner's Story Grid, signed off 12 Dec): the story problem.
+ * Marco and Keisha alone. The downed Greylings fill a ward at St. Lumen's and do not wake, but they hear;
+ * Gargolem rises from the hospital car park; Royce's deal pays for everything if they go on air, and Marco
+ * takes it on one condition, on camera: down them, never finish one. Every recruiting call fails. The stinger
+ * is Royce's first note to Keisha.
  */
 export const PREVIOUSLY_ON: EpisodeScript = {
   episode: 'previously-on',
   number: 2,
   title: 'Previously On',
-  speakers: { monster: 'Gargolem', guest: 'Birthday kid' },
+  speakers: { monster: 'Gargolem', guest: 'Walt' },
   scenes: [
     {
-      id: 'party',
+      id: 'ward',
       beat: 1,
-      art: 'party',
+      art: 'static',
       lines: [
-        { who: 'caption', text: 'Saturday. Funland party hall. Dolores "Dolly" Albright, once the Yellow lead, has played Yellow at four birthdays this weekend, and her knee has opinions about all of them.' },
-        { who: 'guest', text: 'Are you the real Yellow?' },
-        { who: 'sunny', text: 'Sweetheart, I am the only Yellow you can afford. Cake first, questions after.' },
-        { who: 'caption', text: 'Through the window, the park across the road has lost its colour. The grass, the swings, a parked ice-cream van: all of it the grey of wet cement.' },
+        { who: 'caption', text: "St. Lumen's Hospital, ward 4 West. Fourteen beds, fourteen porcelain faces, none of them awake. Down the hall, Walt has his leg in a frame." },
+        { who: 'guest', text: 'They put me next door to them. All night they hum the theme song.' },
+        { who: 'dex', text: 'Sal. It is Marco. From the show.' },
+        { who: 'caption', text: "In bed 3, Sal's hand closes on the blanket." },
+        { who: 'bea', text: 'They can hear us.' },
       ],
     },
     {
-      id: 'previously',
+      id: 'airing',
       beat: 2,
-      art: 'grey-park',
+      art: 'static',
       lines: [
-        { who: 'caption', text: 'Grey figures with porcelain faces step out of the grey, one by one, and walk toward the bouncy castle. One of them stops dead when the birthday kid\'s little brother shouts "Dad?"' },
-        { who: 'sunny', text: 'Everyone behind the cake table. Now, please.' },
+        { who: 'caption', text: "The humming stops. Fourteen sleepers sit up at once and turn to the TV over the nurses' station, where Evermore is airing the Pilot." },
+        { who: 'bea', text: 'Somebody is airing us.' },
       ],
     },
     {
-      id: 'live',
+      id: 'carpark',
       beat: 4,
       art: 'recap',
       lines: [
-        { who: 'caption', text: 'Marco and Ingrid come through the fire door. Behind them, an Evermore camera crew, and a woman in an Evermore lanyard with a clipboard. A red light comes on. They are live.' },
-        { who: 'sunny', text: 'You brought a camera crew to a five-year-old\'s party?' },
-        { who: 'dex', text: 'Evermore is paying for the damage.' },
-        { who: 'sunny', text: 'Then I want a new bouncy castle.' },
-        { who: 'bea', text: 'Network says I am your producer now.' },
-        { who: 'dex', text: 'Keisha? Last time I saw you, you were eighteen and stealing my lines.' },
-        { who: 'bea', text: 'They were better in my mouth.' },
-        { who: 'caption', text: 'The car park cracks open. A golem of grey stone hauls itself up, a violet shard pulsing in its chest. A pigeon in its gaze turns to stone mid-flight and drops.' },
+        { who: 'caption', text: "The hospital car park cracks open. A golem of grey stone hauls itself up, a violet shard pulsing in its chest. A pigeon in its gaze turns to stone mid-flight and drops." },
         { who: 'monster', text: 'Stand still. Stand still forever.' },
+        { who: 'bea', text: 'Two of us, Marco.' },
+        { who: 'dex', text: 'Two is a show.' },
       ],
     },
     {
@@ -55,7 +50,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 5,
       art: 'grow',
       lines: [
-        { who: 'caption', text: 'Gargolem staggers. The violet pulse rolls across the sky again, from somewhere high above the city, and the shard in its chest answers. Stone piles on stone until it is looking down at Funland\'s roof.' },
+        { who: 'caption', text: "Gargolem staggers. The violet pulse rolls across the sky again, from somewhere high above the city, and the shard in its chest answers. Stone piles on stone until it is looking down at St. Lumen's roof." },
       ],
     },
     {
@@ -63,33 +58,35 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 6,
       art: 'titan-fist',
       lines: [
-        { who: 'sunny', text: 'My morpher is doing the thing.' },
-        { who: 'priya', text: 'Hold it up.' },
-        { who: 'caption', text: 'A yellow firefly tears free of the light, wings sputtering, and joins the mantis and the water-beetle in the car park. The old Colossus stands up around them.' },
+        { who: 'dex', text: 'Mantis! And whoever else still answers.' },
+        { who: 'caption', text: 'The mantis and the moth come down out of the light. Behind them, the beetle, the firefly and the weevil, flying themselves, three empty seats.' },
         { who: 'bea', text: 'Camera two, stay on the robot. Do not lose the robot.' },
       ],
     },
     {
-      id: 'cake',
+      id: 'deal',
       beat: 9,
-      art: 'party',
+      chapter: 'The deal',
+      art: 'deposition',
       lines: [
-        { who: 'caption', text: 'Later. The party hall has three walls left. Where the grey figures fell, there is ash, and more ticket stubs. G3. G4. H11.' },
-        { who: 'guest', text: 'You are the real Yellow.' },
-        { who: 'sunny', text: 'I am Dolly. Yellow is just the suit.' },
+        { who: 'caption', text: "After. A hospital corridor. Royce Myers came himself, with a contract and a camera crew." },
+        { who: 'vance', text: "Evermore pays for the ward, the repairs and Walt's knee. You give me an hour a week, live." },
+        { who: 'dex', text: 'One condition. We down them. We never finish one. Say it on camera.' },
+        { who: 'vance', text: 'Down, never finished. On camera. Done.' },
       ],
     },
     {
-      id: 'leon',
+      id: 'calls',
       beat: 9,
-      chapter: 'Leon',
+      chapter: 'Recruiting',
       art: 'leon-flat',
       lines: [
-        { who: 'caption', text: 'That evening. Leon Thompson\'s flat, every surface buried in fifteen years of lawsuit against Evermore. He does not ask them to sit down.' },
+        { who: 'sunny', text: 'This is Dolly Albright, birthday parties and children\'s entertainment. If this is Marco, no.' },
+        { who: 'priya', text: 'I priced your Pilot, Marco. Three walls and a hospital wing. Do not call me again.' },
+        { who: 'caption', text: "Leon Thompson's flat, every surface buried in fifteen years of lawsuit against Evermore. He does not ask them to sit down." },
         { who: 'theo', text: 'Fifteen years I have been suing them, and now you work for them.' },
-        { who: 'sunny', text: 'We work for the kids, Leon.' },
-        { who: 'theo', text: 'Then let the kids pay you.' },
-        { who: 'caption', text: 'Dolly leaves a ticket stub on his table on the way out. Seat G3. Leon looks at it for a long time after the door closes.' },
+        { who: 'dex', text: 'We work for the sleepers, Leon.' },
+        { who: 'theo', text: 'Then let the sleepers pay you.' },
       ],
     },
     {
@@ -103,34 +100,46 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       ],
     },
     {
+      id: 'note',
+      beat: 10,
+      chapter: 'The note',
+      art: 'dark-city',
+      lines: [
+        { who: 'caption', text: 'Keisha\'s phone, after midnight. A message from R.: "The audience loves a finish. One, next week. You choose who."' },
+      ],
+    },
+    {
       id: 'next-time',
       beat: 10,
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Spectrum Five!: "Cliffhanger". Green wants his money. Pink wants something she will not say. And the ink is spreading.' },
+        { who: 'announcer', text: 'Next time on Spectrum Five!: "Cliffhanger". Dolly has a party to run, and the party has guests nobody invited.' },
       ],
     },
   ],
   order: [
-    { scene: 'party' },
-    { scene: 'previously' },
+    { scene: 'ward' },
+    { scene: 'airing' },
     {
       phase: 0,
       beat: 3,
-      chapter: 'The party crashers',
+      chapter: 'Ward 4 West',
       intro: [
-        { who: 'caption', text: 'Dolly\'s handbag, under a tray of fairy cakes: the old Yellow morpher. It has not worked since 2006. It is warm.' },
-        { who: 'sunny', text: 'Not at a birthday. Fine. Colorburst!' },
+        { who: 'dex', text: 'Not the patients. Down them gently. Colorburst!' },
+      ],
+      firstDown: [
+        { who: 'caption', text: 'The one on the floor wears a 2006 Evermore usher\'s vest. "Seats, please," she whispers. "The show is starting."' },
+        { who: 'bea', text: 'She is still working the show.' },
       ],
     },
-    { scene: 'live' },
+    { scene: 'carpark' },
     {
       phase: 1,
       beat: 4,
       chapter: 'Gargolem',
       intro: [
-        { who: 'caption', text: 'Every fourth round, Gargolem\'s stare turns the suits to stone and they crack off. Suit up after it, not before. Dolly breaks out as herself.' },
+        { who: 'caption', text: "Every fourth round, Gargolem's stare turns the suits to stone and they crack off. Suit up after it, not before." },
         { who: 'caption', text: 'Its stare keeps what it has already seen: show it fresh mixes and poses, or the broadcast loses its audience.' },
       ],
     },
@@ -140,13 +149,13 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       phase: 2,
       beat: 7,
       intro: [
-        { who: 'caption', text: 'The kids are still inside Funland. Watch where Gargolem looks before you swing.' },
-        { who: 'sunny', text: 'Mind the bouncy castle. It is a rental.' },
+        { who: 'caption', text: "St. Lumen's is right behind it, and Walt is on the fourth floor. Watch where Gargolem looks before you swing." },
       ],
     },
-    { scene: 'cake' },
-    { scene: 'leon' },
+    { scene: 'deal' },
+    { scene: 'calls' },
     { scene: 'trust' },
+    { scene: 'note' },
     { scene: 'next-time' },
   ],
   arrivals: {},

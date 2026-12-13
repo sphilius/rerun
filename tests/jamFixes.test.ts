@@ -99,7 +99,7 @@ describe('R35 jam feedback: no placeholders on screen', () => {
     const pilot = playableScript('pilot')!;
     const threat = pilot.scenes.find((s) => s.id === 'threat')!;
     expect(threat.lines.some((l) => l.who === 'guest')).toBe(true);
-    expect(castOf(threat)).toEqual(['dex']);
+    expect(castOf(threat)).toEqual(['bea']);
   });
 });
 

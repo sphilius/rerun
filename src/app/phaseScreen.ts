@@ -157,6 +157,9 @@ export class PhaseScreen {
     e.preventDefault();
   };
 
+  /** R50: the phases whose first downed Greyling has had its lines. */
+  private readonly firstDownSaid = new Set<number>();
+
   constructor(
     root: HTMLElement,
     private readonly ep: EpisodeDef,
@@ -335,6 +338,12 @@ export class PhaseScreen {
       this.stage.syncBattle(next.battle);
       this.render(next, -1);
       for (const c of arrived) await this.say(this.script.arrivals[c] ?? []);
+      // R50: the first Greyling down in a phase says who they were, once per screen.
+      if (!this.firstDownSaid.has(next.phase) && next.battle.events.some((e) => e.e === 'squad-hit' && e.fate === 'downed')) {
+        this.firstDownSaid.add(next.phase);
+        const step = this.script.order.find((s) => 'phase' in s && s.phase === next.phase);
+        if (step && 'firstDown' in step && step.firstDown) await this.say(step.firstDown);
+      }
     }
     this.render(next, -1);
   }

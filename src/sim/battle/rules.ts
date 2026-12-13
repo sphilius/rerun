@@ -5,7 +5,7 @@ import { SETS, angleOf, distance, facingToward, greylingStarts, neighbours, onBo
 import { mixFor, type MixDef } from './mixes';
 import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
+import { ACHROM, ASH, AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -83,14 +83,20 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
     for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
     if (fight.squads?.length) {
       // R49.3: every Greyling is its own unit: `squads` names their roster ids (0 to 212), one body each.
+      // R50: Achrom's ash soldiers stand after them, ids past the roster.
+      const ash = Math.max(0, Math.min(ASH.max, fight.ash ?? 0));
       const taken = new Set([...state.heroes.map((h) => h.tile!), ...(fight.shards ?? []), ...(fight.trapped ?? [])]);
-      const starts = greylingStarts(set, fight.squads.length, taken);
+      const starts = greylingStarts(set, fight.squads.length + ash, taken);
       state.squads = fight.squads.map((id, k) => ({
         unit: id,
         tile: starts[k]!,
         facing: 2,
         bodies: [{ id, hp: SQUAD.bodyHp, fate: 'standing' as const }],
       }));
+      for (let k = 0; k < ash && starts[fight.squads.length + k] !== undefined; k++) {
+        const id = ASH.firstId + k;
+        state.squads.push({ unit: id, tile: starts[fight.squads.length + k]!, facing: 2, bodies: [{ id, hp: ASH.hp, fate: 'standing', ash: true }] });
+      }
       state.grey = [];
     }
     if (fight.monster.id === 'laugh-track') state.wax = [];

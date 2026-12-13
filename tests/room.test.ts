@@ -19,7 +19,7 @@ describe('checking a code (R6.8)', () => {
     const r = checkCode(code);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r).toMatchObject({ number: 4, title: 'Series Finale, Part 1', won: true, score: run.score, ending: null, audience: 'Must-see TV', reel: ['Violet Lance', 'Lime Spark'] });
+    expect(r).toMatchObject({ number: 5, title: 'Rerun', won: true, score: run.score, ending: null, audience: 'Must-see TV', reel: ['Violet Lance', 'Lime Spark'] });
     expect(r.inputs).toEqual(run.inputs);
     expect(runLine(r)).toContain(`Score ${run.score}`);
     expect(runLine(r)).toContain("Loopwyrm's reel: Violet Lance, Lime Spark");
@@ -61,7 +61,7 @@ describe('the room (R6.8)', () => {
 
   it('ranks your best and the codes you opened per episode, best score first, in season order', () => {
     const shelves = roomShelves(save);
-    expect(shelves.map((s) => s.title)).toEqual(['Pilot', 'Series Finale, Part 1']);
+    expect(shelves.map((s) => s.title)).toEqual(['Pilot', 'Rerun']);
     const pilot = shelves[0]!.entries;
     expect(pilot).toHaveLength(2);
     expect(pilot[0]!.run.score).toBeGreaterThanOrEqual(pilot[1]!.run.score);

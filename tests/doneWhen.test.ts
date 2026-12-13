@@ -56,8 +56,9 @@ const variants: { name: string; ep: EpisodeDef }[] = SEASON.flatMap((s) => {
 
 describe('the season is full (R6.9)', () => {
   // R12 changed this test on purpose: the finale is two episodes, Loopwyrm in the first and the choice in the second.
-  it('airs five episodes, the finale in two parts: Loopwyrm, then the choice', () => {
-    expect(SEASON.map((s) => s.id)).toEqual(['pilot', 'previously-on', 'cliffhanger', 'finale-part-one', 'series-finale']);
+  // R50 (owner, 12 Dec): eight episodes; Loopwyrm's episode is now episode 5, "Rerun", the midpoint.
+  it('airs eight episodes: Loopwyrm at the midpoint, the choice last', () => {
+    expect(SEASON.map((s) => s.id)).toEqual(['pilot', 'previously-on', 'cliffhanger', 'terms-and-conditions', 'finale-part-one', 'the-notes', 'master-tape', 'series-finale']);
     expect(SEASON.every((s) => EPISODES[s.id])).toBe(true);
     expect(EPISODES['series-finale']!.choice).toBeTruthy();
     expect(EPISODES['finale-part-one']!.phases.some((p) => p.kind === 'battle' && p.fight.reel)).toBe(true);

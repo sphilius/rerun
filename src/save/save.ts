@@ -19,6 +19,8 @@ export interface EpisodeRecord {
   lastRatings?: number;
   /** R8.13: the Greylings the last won run destroyed (ids); they never come home. */
   lost?: number[];
+  /** R50: of those, the ones a hero finished on camera (Royce's notes count them; Achrom keeps their ash). */
+  finished?: number[];
   /** R6, the finale: the ending of the best run, and every ending a won run has taken. */
   ending?: 'end' | 'record';
   endings?: ('end' | 'record')[];
@@ -150,6 +152,11 @@ export function parseSave(text: string | null): SaveData {
         if (typeof rec.slot === 'string') save.episodes[id]!.slot = rec.slot;
         if (Number.isFinite(rec.lastRatings)) save.episodes[id]!.lastRatings = rec.lastRatings as number;
         if (Array.isArray(rec.lost)) save.episodes[id]!.lost = [...new Set(rec.lost.filter((x): x is number => Number.isInteger(x) && x >= 0 && x < GREYLINGS))];
+        if (Array.isArray(rec.finished)) {
+          const lost = save.episodes[id]!.lost ?? [];
+          const finished = [...new Set(rec.finished.filter((x): x is number => Number.isInteger(x) && lost.includes(x)))];
+          if (finished.length) save.episodes[id]!.finished = finished;
+        }
         if (rec.ending === 'end' || rec.ending === 'record') save.episodes[id]!.ending = rec.ending;
         if (Array.isArray(rec.endings)) {
           const seen = rec.endings.filter((x): x is 'end' | 'record' => x === 'end' || x === 'record');
@@ -192,10 +199,14 @@ export function noteRatings(save: SaveData, episode: string, ratings: number): S
 }
 
 /** R8.13: notes which Greylings the last won run destroyed. Needs the episode's record, so call it after recordRun. */
-export function noteLost(save: SaveData, episode: string, lost: readonly number[]): SaveData {
+export function noteLost(save: SaveData, episode: string, lost: readonly number[], finished: readonly number[] = []): SaveData {
   const rec = save.episodes[episode];
   if (!rec) return save;
-  return { ...save, episodes: { ...save.episodes, [episode]: { ...rec, lost: [...lost] } } };
+  const next: EpisodeRecord = { ...rec, lost: [...lost] };
+  delete next.finished;
+  const kept = finished.filter((id) => lost.includes(id));
+  if (kept.length) next.finished = kept;
+  return { ...save, episodes: { ...save.episodes, [episode]: next } };
 }
 
 /**

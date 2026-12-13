@@ -98,12 +98,12 @@ describe('suits carry from one fight to the next (R33)', () => {
   });
 
   it('a hero who runs in later arrives in the suit they kept, and a fight with nobody carried is the fight it always was', () => {
-    const fight = FIGHTS.pilot!; // Blue runs in at round 4.
+    const fight = FIGHTS.pilot!; // R50: Red and Pink start, Blue runs in at round 2.
     expect('arriveSuited' in initBattle(fight, 7)).toBe(false);
     expect(initBattle(fight, 7).heroes.every((h) => !h.morphed)).toBe(true);
     let s: BattleState = initBattle(fight, 7, ['blue']);
     expect(s.arriveSuited).toEqual(['blue']);
-    expect(s.heroes.map((h) => h.colour)).toEqual(['red']);
+    expect(s.heroes.map((h) => h.colour)).toEqual(['red', 'pink']);
     for (let n = 0; n < 60 && s.outcome === 'ongoing' && !s.heroes.some((h) => h.colour === 'blue'); n++) {
       const legal = legalInputs(s);
       s = battleRules(fight).step(s, legal.find((i) => i.act === 'play') ?? legal[0]!);

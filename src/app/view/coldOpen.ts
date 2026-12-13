@@ -13,7 +13,8 @@ import { episodeRules, type EpisodeDef, type EpisodeInput, type EpisodeState } f
  * played on the real rules, and it is not part of the episode: nothing is
  * scored, saved or shared.
  */
-export const COLD_OPEN_FIGHT: FightDef = { ...FIGHTS.pilot!, id: 'cold-open', arrivals: {} };
+/** R50: the Pilot's fight has all five since the 12 Dec season; the cold open keeps its two, Marco and Ingrid. */
+export const COLD_OPEN_FIGHT: FightDef = { ...FIGHTS.pilot!, id: 'cold-open', heroes: ['red', 'blue'], arrivals: {} };
 
 export const COLD_OPEN: EpisodeDef = { id: 'cold-open', phases: [{ kind: 'battle', fight: COLD_OPEN_FIGHT }], retries: 0 };
 

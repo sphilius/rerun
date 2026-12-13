@@ -269,6 +269,8 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
 /** R49.3: a Greyling on the board by its place in the fight: "Greyling 3, angry mask". */
 export function greylingName(state: BattleState, k: number): string {
   const q = state.squads?.[k];
+  // R50: Achrom's ash soldiers are named for what they are.
+  if (q?.bodies[0]?.ash) return `Ash soldier ${k + 1}`;
   return q ? `Greyling ${k + 1}, ${maskOf(q.unit)} mask` : `Greyling ${k + 1}`;
 }
 
@@ -707,8 +709,9 @@ export function describeGiantEvent(def: GiantDef, e: GiantEvent): string | null 
   }
 }
 
-/** The end card's report rows: popularity first, then how the mission went. */
-export function reportRows(report: import('../../sim/episode').ReportCard): [string, string][] {
+/** The end card's report rows: popularity first, then how the mission went. R50: `note` is the episode's Royce's note, the Greylings it asked to finish. */
+export function reportRows(report: import('../../sim/episode').ReportCard, note?: number): [string, string][] {
+  const finished = report.greylings?.finished?.length ?? 0;
   return [
     ['Ratings', String(report.ratings)],
     ['Rounds played', String(report.rounds)],
@@ -720,6 +723,7 @@ export function reportRows(report: import('../../sim/episode').ReportCard): [str
     ['City damage', String(report.cityDamage)],
     ['Buildings saved', `${report.buildingsSaved} saved, ${report.buildingsLost} lost`],
     ...(report.greylings ? [['Greylings', `${report.greylings.met.length} met, ${report.greylings.lost.length} destroyed (they will not come home)`] as [string, string]] : []),
+    ...(note ? [["Royce's note", `Finish ${note} on camera. You finished ${finished}: ${report.noteBonus ? `kept, +${report.noteBonus} ratings` : 'not kept'}`] as [string, string]] : []),
   ];
 }
 

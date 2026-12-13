@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 7;
+export const BATTLE_VERSION = 8;
 
 export const TUNING = {
   heroHp: 30,
@@ -134,6 +134,28 @@ export const RERUN = {
   reelMax: 5,
 } as const;
 
+/**
+ * Rustquill (episode 4, R50): a porcupine in a rusted helm. Every `every`
+ * rounds, at the end of the round, it bristles: each standing hero next to it
+ * takes `hit` (halved for one who braced). Fight it from range, or brace.
+ */
+export const RUSTQUILL = {
+  every: 2,
+  hit: [3, 5] as const,
+} as const;
+
+/**
+ * Spoolwick (episode 7, R50): a moth tailor with the 2006 master tape wound
+ * on the spools at its belt. Every `every` rounds, at the end of the round, it
+ * stitches itself back up: it wins back the damage taken since its last
+ * stitch, up to `cap`. Hit it hard between rewinds and the
+ * excess stays.
+ */
+export const SPOOL = {
+  every: 3,
+  cap: 12,
+} as const;
+
 /** R8, the grid battle: how far a hero walks and reaches. Placeholders until the bots tune them. */
 export const GRID = {
   /**
@@ -168,6 +190,14 @@ export const GRID = {
   finaleReach: 2,
   /** R8.4: when a strike lands, each ally next to the striker joins in this often (percent), for half its damage. */
   teamChance: 30,
+} as const;
+
+/** R50: Achrom's ash soldiers: at most `max` in a fight, each with `hp`. */
+export const ASH = {
+  max: 6,
+  hp: 10,
+  /** The first ash soldier's body id: past the 213 of the 2006 audience. */
+  firstId: 213,
 } as const;
 
 /** R8.5: Greyling squads. Placeholders until the bots tune them. */

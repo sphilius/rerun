@@ -56,6 +56,10 @@ function describe(e: BattleEvent): string {
       return 'Sunburst melts the wax off the floor.';
     case 'drain':
       return e.held ? `Lord Achrom reaches for ${name(e.hero)}'s colour, but ${name(e.hero)} braced and keeps the suit.` : `Lord Achrom drains ${name(e.hero)}'s colour. The suit comes off.`;
+    case 'quills':
+      return e.heroes.length ? `Rustquill bristles. Quills hit ${e.heroes.map(name).join(' and ')}.` : 'Rustquill bristles, but nobody is close enough.';
+    case 'rewind':
+      return e.hp > 0 ? `Spoolwick stitches its wounds shut: +${e.hp} HP.` : 'Spoolwick reaches for its needles, but there is nothing to stitch.';
     case 'recap':
       return `Gargolem stares. ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} turn to stone and crack off.` : 'Nobody was suited.'}${e.mixes ? ` It has seen ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}, and the cameras love it.` : ''}`;
     case 'clip':

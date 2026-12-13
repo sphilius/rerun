@@ -2,7 +2,7 @@ import { SCRIPTS } from './scripts';
 import type { EpisodeScript } from './types';
 
 /**
- * The mini-season as Evermore lists it: four episodes, each with its tile text.
+ * The season as Evermore lists it: eight episodes (R50, owner sign-off 12 Dec), each with its tile text.
  * An episode has aired once it has a script (and the sim has its phases);
  * until then its tile shows the teaser. Placeholder text for the owner to rewrite.
  */
@@ -27,9 +27,9 @@ export const SEASON: readonly SeasonEpisode[] = [
     par: 160,
     number: 1,
     title: 'Pilot',
-    synopsis: 'Twenty years after the cancellation, a monster walks out of a monitor on Stage 4. Marco Reyes still has the morpher.',
+    synopsis: 'Twenty years after the cancellation, the cast reunites on Stage 4. So does the audience that never went home.',
     monster: 'Solvent',
-    teaser: 'A stunt double, a laugh track, and a robot made of foam.',
+    teaser: 'A reunion, a broken knee, and a robot made of foam.',
     phaseSeconds: [23, 89, 20],
   },
   {
@@ -37,9 +37,9 @@ export const SEASON: readonly SeasonEpisode[] = [
     par: 295,
     number: 2,
     title: 'Previously On',
-    synopsis: 'Dolly Albright still plays Yellow at birthday parties. This Saturday, the party bites back.',
+    synopsis: 'Two rangers, one hospital ward full of sleepers, and an offer from Evermore that pays for everything.',
     monster: 'Gargolem',
-    teaser: 'Dolly Albright still plays Yellow at birthday parties every Saturday. This Saturday, the party bites back.',
+    teaser: 'Marco and Keisha are on their own. Royce Myers wants it on camera.',
     phaseSeconds: [23, 167, 20],
   },
   {
@@ -47,26 +47,56 @@ export const SEASON: readonly SeasonEpisode[] = [
     par: 290,
     number: 3,
     title: 'Cliffhanger',
-    synopsis: 'Leon Thompson will fight for a cut of the revenue. Someone at Evermore is caught on camera.',
+    synopsis: 'Dolly Albright still plays Yellow at birthday parties. This Saturday, the party bites back.',
     monster: 'Inklash',
-    teaser: 'The static is getting louder. Leon wants his cut. Someone at Evermore is caught on camera.',
+    teaser: 'Dolly has a mortgage, a party business and no plans to be brave.',
     phaseSeconds: [37, 172, 20],
+  },
+  {
+    id: 'terms-and-conditions',
+    par: 300,
+    number: 4,
+    title: 'Terms and Conditions',
+    synopsis: "Leon is suing Evermore with Ingrid's numbers. Filing day, Rustquill comes to court.",
+    monster: 'Rustquill',
+    teaser: 'Leon and Ingrid have terms. The monster has quills.',
+    phaseSeconds: [30, 170, 20],
   },
   {
     id: 'finale-part-one',
     par: 315,
-    number: 4,
-    title: 'Series Finale, Part 1',
-    synopsis: 'Keisha has to choose a side. Loopwyrm knows every move you made this season, and the broadcast mast is next.',
+    number: 5,
+    title: 'Rerun',
+    synopsis: 'Loopwyrm plays the 2006 finale taping over the city. Everyone gets to watch what they did that night.',
     monster: 'Loopwyrm',
-    teaser: 'All five suit up together for the first time. The monster has seen every episode.',
+    teaser: 'All five suit up together. The monster has seen every episode, including the last one.',
     phaseSeconds: [199, 19],
+  },
+  {
+    id: 'the-notes',
+    par: 300,
+    number: 6,
+    title: 'The Notes',
+    synopsis: 'Royce has been sending Keisha notes since the Pilot. Tonight he wants the morphers.',
+    monster: 'Inklash',
+    teaser: 'Somebody on the crew has been reporting to Evermore.',
+    phaseSeconds: [40, 170],
+  },
+  {
+    id: 'master-tape',
+    par: 320,
+    number: 7,
+    title: 'Master Tape',
+    synopsis: "The 2006 master tape keeps the audience grey, and it's in Evermore's vault. Spoolwick guards it.",
+    monster: 'Spoolwick',
+    teaser: 'Four rangers, one vault, and a tape that rewinds.',
+    phaseSeconds: [40, 175, 20],
   },
   {
     id: 'series-finale',
     par: 335,
-    number: 5,
-    title: 'Series Finale, Part 2',
+    number: 8,
+    title: 'Series Finale',
     synopsis: 'The mask is back on every screen in the city. The villain who never got his ending wants one tonight.',
     monster: 'Lord Achrom',
     teaser: 'The mask is back on every screen in the city. Somebody has been waiting twenty years for this.',
@@ -74,7 +104,7 @@ export const SEASON: readonly SeasonEpisode[] = [
   },
 ];
 
-/** R12: the two parts of the finale share its title card. */
+/** R12: an episode's title card; R50: Rerun (once the finale's first part) keeps sharing the finale's until it has its own. */
 export const cardOf = (id: string): string => (id === 'finale-part-one' ? 'series-finale' : id);
 
 export function scriptFor(id: string): EpisodeScript | undefined {

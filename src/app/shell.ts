@@ -9,6 +9,7 @@ import { codeFromHash } from '../director/link';
 import { applySettings, openSettings } from './settings';
 import { setTimingsEnabled } from './timings';
 import { audio, installAudio } from './audio';
+import { finishedSoFar } from './view/season';
 
 /**
  * The whole app: Evermore's home screen, then the chosen episode, then home
@@ -72,9 +73,10 @@ export async function startApp(root: HTMLElement): Promise<never> {
     const saved = loadSave().inProgress;
     const resumed: EpisodeStart | null = choice.resume && saved ? r.resumeFrom(r.episodeForSaved(base, saved), script, saved) : null;
     // A fresh run is built for the audience last week's ratings drew (the R4.4 dial), and Loopwyrm from your replays (R6).
+    // R50: in episodes 7 and 8, Achrom sends back the Greylings you finished, as ash.
     const ep: EpisodeDef = resumed
       ? r.episodeForSaved(base, saved!)
-      : e.withCrew(e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []), cr.crewFor(loadSave()));
+      : e.withAsh(e.withCrew(e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []), cr.crewFor(loadSave())), finishedSoFar(loadSave()));
     const start = resumed ?? r.freshStart(ep, f.freshSeed());
     setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);
     const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });

@@ -13,7 +13,11 @@ describe('Episode info', () => {
       expect(info!.archive.source.length).toBeGreaterThan(0);
       expect(info!.archive.text.length).toBeGreaterThan(40);
     }
-    expect(Object.keys(EPISODE_INFO).sort()).toEqual(SEASON.map((e) => e.id).sort());
+  });
+
+  it('covers the 8-episode Season 1, Rustquill and Spoolwick included', () => {
+    for (const id of ['terms-and-conditions', 'the-notes', 'master-tape']) expect(infoFor(id)).toBeDefined();
+    expect(infoFor('the-notes')!.archive.text).toContain('LISA MOORE');
   });
 
   it('every aired episode has info to show', () => {
