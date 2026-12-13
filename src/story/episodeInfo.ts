@@ -33,7 +33,7 @@ export const EPISODE_INFO: Readonly<Record<string, EpisodeInfo>> = {
     archive: { source: "Fan wiki, last edited 2019", text: "\"The Finale\" (season 1, episode 26). Live studio taping, June 2006, 213 seats, sold out. Never aired. The network blamed an electrical fire. The press kit lists five cast members, all of whom got out. It does not list the audience." },
   },
   "previously-on": {
-    listing: "The morning after Stage 4. The grey people the crew put down fill a ward at St. Lumen's, breathing, and nobody can wake them. Walt is two floors down with a wired knee. Of the five, only Marco and Keisha are still answering their phones, and Royce Myers has an offer: put the fights on Evermore, and Evermore pays for everything.",
+    listing: "The morning after Stage 4. The grey people the crew put down fill a ward at St. Lumen's, breathing, and nobody can wake them. Walt is down the hall with his knee in a frame. Of the five, only Marco and Keisha are still answering their phones, and Royce Myers has an offer: put the fights on Evermore, and Evermore pays for everything.",
     callSheet: {
       heading: "Call sheet: St. Lumen's Hospital, east wing. Evermore crew filming on spec",
       notes: [
@@ -44,7 +44,7 @@ export const EPISODE_INFO: Readonly<Record<string, EpisodeInfo>> = {
         "Downing takes longer than finishing. That is the price of the ward upstairs.",
       ],
     },
-    archive: { source: "St. Lumen's admissions log, 02:14", text: "\"Unidentified adults, unresponsive, skin grey. All wearing paper wristbands: EVERMORE STUDIO AUDIENCE, 17 JUNE 2006. Bed 12 wears a crew headset. Name tape on the headset: SAL.\"" },
+    archive: { source: "St. Lumen's admissions log, 02:14", text: "\"Unidentified adults, unresponsive, skin grey. All wearing paper wristbands: EVERMORE STUDIO AUDIENCE, 17 JUNE 2006. Bed 3 wears a crew headset. Name tape on the headset: SAL.\"" },
   },
   "cliffhanger": {
     listing: "Dolly Albright played Yellow for one season and has played her at birthday parties every Saturday since. This Saturday, something made of ink comes through the party hall wall and starts painting the kids grey. Marco and Keisha are on their way, live, with a camera crew. Dolly has a mortgage, a business and a bad knee, and her old morpher is in her handbag.",
@@ -52,7 +52,7 @@ export const EPISODE_INFO: Readonly<Record<string, EpisodeInfo>> = {
       heading: "Call sheet: Live remote, Funland party hall, Saturday 2 PM",
       notes: [
         "Evermore is live from tonight. Ratings pay for the robot's repairs in the Garage between episodes.",
-        "Inklash's brush swaps the suit of whoever it touches with the hero standing nearest them. Keep apart any two you do not want swapped, or stand a pair together to swap on purpose.",
+        "Every third round Inklash's brush swaps the suit of the hero nearest it with whoever stands nearest them. Keep apart any two you do not want swapped, or stand a pair together to swap on purpose.",
         "A performer on Guard next to a camera takes its hit. The crew is standing where the brushes reach.",
         "Downed kids are still kids. Nobody finishes anything at a birthday party.",
         "The kids are still inside Funland when it grows. Watch where Inklash looks before you swing.",
@@ -66,7 +66,7 @@ export const EPISODE_INFO: Readonly<Record<string, EpisodeInfo>> = {
       heading: "Call sheet: Live, County Courthouse steps, 9 AM filing deadline",
       notes: [
         "The camera crew is in the contract now. Lose both cameras and the network cuts the feed.",
-        "A performer who holds their fire shoots the first thing that moves into range.",
+        "Every other round Rustquill bristles, and every performer standing next to it takes quills. Fight it from range, or Guard that round to halve them.",
         "Anything solid on the steps is cover and halves a hit. A blaster shot stops at the first thing in its line.",
         "Downed is not done. Every one you finish has a seat number, and somebody once put a price on it.",
       ],
@@ -87,27 +87,27 @@ export const EPISODE_INFO: Readonly<Record<string, EpisodeInfo>> = {
     archive: { source: "Running order, \"The Finale\", 17 June 2006", text: "\"7:00 Doors. 7:20 Warm-up (Sal). 7:40 Kids' chant, led by D. Albright. 8:00 Tape rolls. Doors stay locked until wrap. No re-entry.\"" },
   },
   "the-notes": {
-    listing: "Inklash is back, and this time it knows the crew's colours by heart. Royce Myers has notes for tonight's episode, and he wants them followed to the letter. Somebody on the crew has been reading his notes all season, and tonight the colours are going to show who.",
+    listing: "Sunday at the diner on Fifth, all five of them in one booth, and for once nobody is filming. Then the Greylings walk in through the kitchen, too neatly, like extras who were told where to stand. Somebody booked this, and Inklash is back for a second episode. This time it knows the crew's colours by heart.",
     callSheet: {
-      heading: "Call sheet: Live, Evermore Tower atrium, prime time",
+      heading: "Call sheet: Not on the schedule. The diner on Fifth, Sunday, all five",
       notes: [
-        "Inklash's brush swaps the suit of whoever it touches with the hero standing nearest them. Keep apart any two you do not want swapped.",
+        "Every third round Inklash's brush swaps the suit of the hero nearest it with whoever stands nearest them. Keep apart any two you do not want swapped.",
         "A performer on Guard next to a camera takes its hit.",
-        "Anything solid on the floor is cover and halves a hit.",
-        "Watch where it looks before you swing. The night shift is still inside the tower.",
+        "Anything solid on the floor is cover and halves a hit. A blaster shot stops at the first thing in its line.",
+        "The cook is still behind the counter. Watch where it looks before you swing.",
       ],
     },
     archive: { source: "A 2006 audience ticket, kept in a wallet", text: "\"ADMIT ONE, CHILD. Spectrum Five! live taping, 17 June 2006. Seat A1.\" On the back, in a big sister's handwriting: \"LISA MOORE. If lost, return to Keisha.\"" },
   },
   "master-tape": {
-    listing: "The 2006 master tape is the only record of the night the audience went grey, and it sits in Evermore's vault under the tower. Something made of thread and candle wick is guarding it. Every Greyling the crew ever finished is down there too, standing in rows, waiting. No cameras tonight. Nobody is watching.",
+    listing: "Two in the morning. The 2006 master tape is still running in Evermore's vault, three floors under the tower, and while it plays the audience stays in their seats. Keisha knows where it is. She no longer has a morpher. Something with needle fingers has been mending that tape for twenty years, and the Greylings at the vault door leave ash where they step.",
     callSheet: {
-      heading: "Call sheet: None. Off-air raid, Evermore sub-basement 3",
+      heading: "Call sheet: Not booked. Evermore archive, sub-level three, 2 AM",
       notes: [
+        "Every third round Spoolwick stitches its wounds shut and wins back what it lost since the last stitch, up to a point. Hit it hard between stitches: damage past that point stays.",
+        "The grey ones that leave ash are ones already finished, put back together. They are harder to bring down, and nothing you do to them changes who comes home.",
         "Every performer gets two actions a turn: a move and an act, or one long dash.",
         "Anything solid in the vault is cover and halves a hit. A blaster shot stops at the first thing in its line.",
-        "A performer who holds their fire shoots the first thing that moves into range.",
-        "The ones you finished are down here. They were people once, and you made them this.",
       ],
     },
     archive: { source: "Evermore vault card, shelf 6", text: "\"Tape 2006-06-17-A. 'The Finale', master, one reel. Access: R. Myers only. Do not duplicate. Do not air. Do not destroy.\"" },
@@ -120,6 +120,7 @@ export const EPISODE_INFO: Readonly<Record<string, EpisodeInfo>> = {
         "The audience stands between the crew and Achrom. Down them; do not finish them. Every one you finish does not come home.",
         "Achrom's porcelain mask takes any blow from the front at half damage. Get round him: a hit on the crack from behind is what the cameras want.",
         "Every third round he drains the colour from the suited hero nearest him, and the suit comes off. Brace that round to keep it.",
+        "Some of the grey ones are ash, put back together. They are already gone; the count is of everyone else.",
         "There is one switch in the booth. Whatever it does cannot be undone.",
       ],
     },
