@@ -7,7 +7,7 @@ import { AUDIENCE_NAMES, EPISODE_VERSION, awaitingChoice, audienceLevel, episode
 import { needsFit, type FitInput, type GiantDef } from '../sim/giant';
 import { COLOURS, type Colour } from '../sim/battle';
 import { halcyonSlot, type SlotResult } from '../rank/slot';
-import { CAST, SEASON, SHOW, speakerName, voiceUse, type EpisodeScript, type Scene } from '../story';
+import { CAST, SEASON, SHOW, forSeason, speakerName, voiceUse, type EpisodeScript, type Scene, type SeasonFacts } from '../story';
 import { audio } from './audio';
 import { OUTRO } from './view/music';
 import { PhaseScreen } from './phaseScreen';
@@ -82,7 +82,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     saveQuietly((s) => {
       const done = side ? s : setInProgress(s, null);
       const best = (s.episodes[ep.id]?.bestScore ?? -1) < score;
-      const noted = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? []);
+      const noted = noteLost(noteRatings(recordRun(done, ep.id, score, code, slot.slot), ep.id, state.report.ratings), ep.id, state.report.greylings?.lost ?? [], state.report.greylings?.finished ?? []);
       // R42: everyone who fought earns job points.
       const paid = awardJp(noted, crewOf(ep), side ? sightingJp(state.report.ratings) : episodeJp(state.report.ratings));
       ranked = paid.ranked;
@@ -121,7 +121,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
         // R6: an ending's scenes play only after that ending was chosen.
         if (scene.ending && scene.ending !== state.report.ending) continue;
         void audio.playPlace({ kind: 'story', episode: ep.id });
-        await playScene(root, scene, session, script);
+        await playScene(root, forSeason(scene, seasonFacts(ep.id, state)), session, script);
         continue;
       }
       if ('choice' in step) {
@@ -273,6 +273,18 @@ const ART: Record<string, [string, string]> = {
   'next-time': ['Next time on Spectrum Five!', 'linear-gradient(90deg,#e6394655,#2f6fde55,#f4c43055,#2fa84f55,#ee6fb055)'],
 };
 
+/**
+ * R50: the season so far as the scenes see it (Royce's notes kept, and who comes
+ * home), counting this run's Greylings as if it were already saved.
+ */
+function seasonFacts(episode: string, state: EpisodeState): SeasonFacts {
+  const g = state.report.greylings;
+  const save = loadSave();
+  const withRun = g ? noteLost(save.episodes[episode] ? save : recordRun(save, episode, 0, ''), episode, g.lost, g.finished ?? []) : save;
+  const { notesKept, comingHome } = seasonSummary(withRun);
+  return { notesKept, comingHome };
+}
+
 /** A scene: a placeholder still with its lines one at a time. A click anywhere, Enter or Space moves on; S or the Skip button skips the scene; Esc pauses. */
 export function playScene(root: HTMLElement, scene: Scene, session?: Session, script?: EpisodeScript): Promise<void> {
   const [place, bg] = ART[scene.art] ?? [scene.art, '#0b0b12'];
@@ -402,7 +414,7 @@ function endCard(root: HTMLElement, ep: EpisodeDef, script: EpisodeScript, state
   }
   const table = document.createElement('table');
   table.className = 'rr-e-table';
-  for (const [k, v] of reportRows(state.report)) {
+  for (const [k, v] of reportRows(state.report, ep.note)) {
     const tr = document.createElement('tr');
     tr.append(cell('th', k), cell('td', v));
     table.appendChild(tr);

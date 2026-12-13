@@ -29,6 +29,14 @@ export interface EpisodeDef {
   reel?: readonly MixId[];
   /** R42: the crew's jobs and rank skills it was built with (`withCrew`); part of the rules id. Absent plays as written. */
   crew?: Crew;
+  /**
+   * R50, Royce's notes (episodes 2 to 5): how many Greylings Royce asks the crew
+   * to finish on camera. Win the episode with that many finished and Evermore
+   * pays NOTE_BONUS ratings; the season counts the notes kept.
+   */
+  note?: number;
+  /** R50: Achrom's ash soldiers it was built with (`withAsh`); part of the rules id. Absent plays as written. */
+  ash?: number;
 }
 
 /** After a lost phase: play it again from its start, with a fresh roll of the dice. */
@@ -84,7 +92,9 @@ export interface ReportCard {
    * in its won fights, and of those it destroyed (finished for the cameras).
    * Only the destroyed never come home. Absent in an episode with no squads.
    */
-  greylings?: { met: number[]; lost: number[] };
+  greylings?: { met: number[]; lost: number[]; finished?: number[] };
+  /** R50: Royce's note's bonus, already counted in `ratings`; absent when the episode has no note or it was not kept. */
+  noteBonus?: number;
   /** R6: the ending chosen in an episode that ends on a choice; absent otherwise, so earlier episodes hash as before. */
   ending?: Ending;
   /** R6: the record-ratings bonus, already counted in `ratings`. */

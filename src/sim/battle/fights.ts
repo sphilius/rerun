@@ -70,6 +70,30 @@ export const lordAchrom = (hp: number, attacks = 2): MonsterDef => ({
   shots: 1,
 });
 
+/** R50, episode 4: Rustquill, a porcupine brute in a rusted helm. Its quills punish anyone who stands next to it. */
+export const rustquill = (hp: number, attacks = 2): MonsterDef => ({
+  id: 'rustquill',
+  name: 'Rustquill',
+  hp,
+  hit: [4, 7],
+  attacks,
+  gimmick: 'quills',
+  pattern: 'cross',
+  shots: 1,
+});
+
+/** R50, episode 7: Spoolwick, a moth tailor guarding the 2006 master tape. It stitches back the damage you did unless you hit it hard between stitches. */
+export const spoolwick = (hp: number, attacks = 3): MonsterDef => ({
+  id: 'spoolwick',
+  name: 'Spoolwick',
+  hp,
+  hit: [4, 6],
+  attacks,
+  gimmick: 'rewind',
+  pattern: 'line',
+  shots: 1,
+});
+
 const fight = (
   id: string,
   heroes: FightDef['heroes'],
@@ -105,16 +129,24 @@ export const EXTRAS_HP = 12;
 
 /** The R1 test fights: the Pilot (Red alone, Blue runs in), the pair, the pair plus Yellow, and the whole team. */
 export const FIGHTS: Record<string, FightDef> = {
-  pilot: { ...fight('pilot', ['red', 'blue'], laughTrack(66, 1), MAX_ROUNDS, { blue: 4 }, { set: 'backlot', squads: greylings(3, 3), cameras: 2 }), cameraHp: 12 },
+  /** Episode 1 (R50): Marco and Keisha start; Ingrid, Dolly and Leon wake on rounds 2, 3 and 4, each on a step between. */
+  pilot: { ...fight('pilot', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(50, 1), MAX_ROUNDS, { blue: 2, yellow: 3, green: 4 }, { set: 'backlot', squads: greylings(3, 3), cameras: 2 }), cameraHp: 12 },
   duo: fight('duo', ['red', 'blue'], laughTrack(75, 1), MAX_ROUNDS, undefined, { set: 'stage4' }),
   trio: { ...fight('trio', ['red', 'blue', 'yellow'], laughTrack(116, 2), MAX_ROUNDS, undefined, { set: 'stage4' }), cameraHp: 22 },
-  recap: { ...fight('recap', ['red', 'blue', 'yellow'], theRecap(82, 2), MAX_ROUNDS, undefined, { set: 'garden', squads: greylings(10, 4), cameras: 2 }), cameraHp: 13 },
-  /** Episode 3: Marco, Ingrid and Dolly; Leon runs in at round 3, for his cut. */
-  static: { ...fight('static', ['red', 'blue', 'yellow', 'green'], staticMonster(124, 3), MAX_ROUNDS, { green: 3 }, { set: 'lobby', squads: greylings(21, 5), shards: [tileAt(1, 3)], cameras: 3 }), cameraHp: 12 },
+  /** Episode 2 (R50): Marco and Keisha alone. */
+  recap: { ...fight('recap', ['red', 'pink'], theRecap(64, 1), MAX_ROUNDS, undefined, { set: 'garden', squads: greylings(10, 4), cameras: 2 }), cameraHp: 13 },
+  /** Episode 3 (R50): Marco and Keisha; Dolly steps in at round 2. */
+  static: { ...fight('static', ['red', 'yellow', 'pink'], staticMonster(128, 2), MAX_ROUNDS, { yellow: 2 }, { set: 'lobby', squads: greylings(21, 5), shards: [tileAt(1, 3)], cameras: 3 }), cameraHp: 12 },
   full: { ...fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(200, 3), MAX_ROUNDS, undefined, { set: 'stage4' }), cameraHp: 22 },
-  /** Episode 4 (R6): all five for the first time; Keisha runs in at round 3, off-script. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
+  /** Episode 4 (R50): Marco, Dolly and Keisha; Ingrid and Leon join on rounds 3 and 4, on their own terms. */
+  rustquill: { ...fight('rustquill', ['red', 'blue', 'yellow', 'green', 'pink'], rustquill(100, 2), MAX_ROUNDS, { blue: 3, green: 4 }, { set: 'lobby', squads: greylings(120, 4), cameras: 3 }), cameraHp: 12 },
+  /** Episode 6 (R50): Inklash again, all five; its swap shows Keisha's violet core. */
+  'static-2': { ...fight('static-2', ['red', 'blue', 'yellow', 'green', 'pink'], staticMonster(250, 3), MAX_ROUNDS, undefined, { set: 'lobby', squads: greylings(130, 4), shards: [tileAt(1, 3)], cameras: 3 }), cameraHp: 12 },
+  /** Episode 7 (R50): four in Evermore's vault; Keisha steps in at round 3. */
+  spoolwick: { ...fight('spoolwick', ['red', 'blue', 'yellow', 'green', 'pink'], spoolwick(192, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: greylings(140, 4), shards: [tileAt(4, 2)], cameras: 3 }), cameraHp: 12 },
+  /** Episode 5 (R6, R50): all five. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
   rerun: {
-    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(176, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: greylings(26, 6), shards: [tileAt(4, 3)], cameras: 3 }),
+    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(196, 3), MAX_ROUNDS, undefined, { set: 'stage4', squads: greylings(26, 6), shards: [tileAt(4, 3)], cameras: 3 }),
     cameraHp: 12,
     reel: ['violet', 'sunburst', 'seafoam'],
   },
@@ -126,9 +158,17 @@ export const FIGHTS: Record<string, FightDef> = {
  */
 export const WAVES: Record<string, FightDef> = {
   'pilot-wave': fight('pilot-wave', ['red'], extras(EXTRAS_HP), WAVE_ROUNDS, undefined, { set: 'backlot', squads: greylings(0, 3), cameras: 1 }),
-  /** Episode 2: Dolly alone at a birthday party when the Greylings crash it. */
+  /** Episode 2 (R50): Marco and Keisha in St. Lumen's, where the downed wake badly. */
+  'ward-wave': fight('ward-wave', ['red', 'pink'], extras(EXTRAS_HP), WAVE_ROUNDS + 2, undefined, { set: 'lobby', squads: greylings(111, 4), cameras: 1 }),
+  /** Episode 3 (R50): Dolly alone at her birthday party when the Greylings crash it. */
   'party-wave': { ...fight('party-wave', ['yellow'], extras(EXTRAS_HP), WAVE_ROUNDS + 2, undefined, { set: 'garden', squads: greylings(6, 4), cameras: 2 }), cameraHp: 20 },
-  /** Episode 3: the three in Evermore's lobby, a bigger crowd of Greylings. */
+  /** Episode 4 (R50): Leon and Ingrid at the courthouse on filing day, on their own. */
+  'court-wave': fight('court-wave', ['blue', 'green'], extras(EXTRAS_HP), WAVE_ROUNDS + 1, undefined, { set: 'backlot', squads: greylings(115, 5), cameras: 1 }),
+  /** Episode 6 (R50): all five, the Greylings Royce sends to make the night look normal. */
+  'notes-wave': fight('notes-wave', ['red', 'blue', 'yellow', 'green', 'pink'], extras(18), WAVE_ROUNDS + 2, undefined, { set: 'garden', squads: greylings(124, 6), cameras: 2 }),
+  /** Episode 7 (R50): four at the vault door, without Keisha. */
+  'vault-wave': fight('vault-wave', ['red', 'blue', 'yellow', 'green'], extras(18), WAVE_ROUNDS + 2, undefined, { set: 'backlot', squads: greylings(134, 6), cameras: 2 }),
+  /** Episode 3 (old R4 wave): the three in Evermore's lobby, a bigger crowd of Greylings. Kept for sightings and tests. */
   'lobby-wave': fight('lobby-wave', ['red', 'blue', 'yellow'], extras(18), WAVE_ROUNDS + 1, undefined, { set: 'lobby', squads: greylings(14, 7), cameras: 2 }),
   /** Episode 5 (R12): all five on Stage 4, the Greylings between the crew and Lord Achrom. Five heroes take a round more, as in a sighting. */
   'mast-wave': fight('mast-wave', ['red', 'blue', 'yellow', 'green', 'pink'], extras(20), WAVE_ROUNDS + 2, undefined, { set: 'stage4', squads: greylings(32, 10), cameras: 4 }),

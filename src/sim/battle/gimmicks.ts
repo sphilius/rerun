@@ -1,6 +1,6 @@
 import { nextInt } from '../rng';
 import { addRatings } from './ratings';
-import { ACHROM, RECAP, RERUN, STATIC, TUNING } from './tuning';
+import { ACHROM, RECAP, RERUN, RUSTQUILL, SPOOL, STATIC, TUNING } from './tuning';
 import { distance } from './grid';
 import { COLOURS, type BattleState, type FightDef, type MixId } from './types';
 
@@ -13,6 +13,32 @@ export function roundEndGimmick(fight: FightDef, s: BattleState): void {
   if (fight.monster.gimmick === 'static' && s.round % STATIC.every === 0) retune(s);
   if (fight.monster.gimmick === 'rerun' && s.round % RERUN.every === 0) airClip(s);
   if (fight.monster.gimmick === 'achrom' && s.round % ACHROM.every === 0) drain(s);
+  if (fight.monster.gimmick === 'quills' && s.round % RUSTQUILL.every === 0) quills(s);
+  if (fight.monster.gimmick === 'rewind' && s.round % SPOOL.every === 0) rewind(fight, s);
+}
+
+/** Rustquill bristles: every standing hero on a tile next to it takes a quill hit, halved for one who braced. */
+function quills(s: BattleState): void {
+  if (s.monster.tile === undefined) return;
+  const hit: number[] = [];
+  for (const h of s.heroes) {
+    if (h.down || h.tile === undefined || distance(h.tile, s.monster.tile) !== 1) continue;
+    const [v, rng] = nextInt(s.rng, RUSTQUILL.hit[1] - RUSTQUILL.hit[0] + 1);
+    s.rng = rng;
+    const raw = RUSTQUILL.hit[0] + v;
+    hit.push(COLOURS.indexOf(h.colour));
+    hurtHero(s, h, h.guard === true ? Math.max(1, raw >> 1) : raw);
+  }
+  s.events.push({ e: 'quills', heroes: hit });
+}
+
+/** Spoolwick rewinds the tape: it wins back what it lost since its last rewind, up to the cap, never past its full HP. */
+function rewind(fight: FightDef, s: BattleState): void {
+  const mark = s.spoolMark ?? fight.monster.hp;
+  const back = Math.max(0, Math.min(SPOOL.cap, mark - s.monster.hp, fight.monster.hp - s.monster.hp));
+  if (s.monster.hp > 0) s.monster.hp += back;
+  s.spoolMark = s.monster.hp;
+  s.events.push({ e: 'rewind', hp: back });
 }
 
 /** Lord Achrom drains the colour of the suited hero nearest him (ties to the earlier colour); one who braced keeps the suit. */
@@ -107,7 +133,7 @@ function touchSwap(s: BattleState): void {
 /** Rounds until the gimmick next fires (1 means at the end of this round), or null for a monster without one. */
 export function roundsToGimmick(fight: FightDef, round: number): number | null {
   const g = fight.monster.gimmick;
-  const every = g === 'recap' ? RECAP.every : g === 'static' ? STATIC.every : g === 'rerun' ? RERUN.every : g === 'achrom' ? ACHROM.every : 0;
+  const every = g === 'recap' ? RECAP.every : g === 'static' ? STATIC.every : g === 'rerun' ? RERUN.every : g === 'achrom' ? ACHROM.every : g === 'quills' ? RUSTQUILL.every : g === 'rewind' ? SPOOL.every : 0;
   if (!every) return null;
   return every - ((round - 1) % every);
 }

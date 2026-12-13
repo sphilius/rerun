@@ -14,7 +14,7 @@ RERUN is a turn-based sentai RPG mini-season (4 episodes, 4 to 5 minutes each) f
 - Desktop browser, mouse and keyboard; static files only.
 - The first frame must draw with no network (OpenGame reviews offline) and within 30 s.
 - No login, account, email or key before play. Sharing (Director's Room) is optional and only after play.
-- Budgets checked in verify: build under 50 MB and 25,000 files.
+- Budgets checked in verify: build under 69 MB (owner, 12 Dec, for the 1080p films; the jam warns past 50 MB) and 25,000 files; shipped assets under 67 MB.
 - Original IP only: no Power Rangers names, suits, "Morphin" or "Zords"; no Netflix branding.
 
 ## Determinism

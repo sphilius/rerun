@@ -169,7 +169,10 @@ describe('grid fights', () => {
 
   it('gives a hero who runs in a tile of their own', () => {
     let s = battleRules(gridPilot).init(3);
-    while (s.round < 4) s = battleRules(gridPilot).step(s, { hero: 0, act: 'play' });
+    while (s.round < 4) {
+      const legal = legalInputs(s, gridPilot);
+      s = battleRules(gridPilot).step(s, legal.find((x) => x.act === 'play') ?? legal.find((x) => x.act !== 'move')!);
+    }
     const blue = s.heroes.find((h) => colourIndex(h) === 1)!;
     expect(blue.tile).toBeDefined();
     expect(blue.tile).not.toBe(s.heroes[0]!.tile);

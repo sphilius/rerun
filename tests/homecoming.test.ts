@@ -10,8 +10,8 @@ describe('who comes home (R8.13)', () => {
   it("puts the Greylings of an episode's won fights on its report card, met and destroyed", () => {
     const run = runEpisodeBot(EPISODES['previously-on']!, EPISODE_BOTS[2]!, 4);
     const g = run.state.report.greylings!;
-    // R49: each Greyling is its own unit; the episode's wave meets 6-9 and the recap fight 10-13.
-    expect(g.met).toEqual([6, 7, 8, 9, 10, 11, 12, 13]);
+    // R49: each Greyling is its own unit. R50: the episode's wave (the hospital ward) meets 111-114 and the recap fight 10-13.
+    expect(g.met).toEqual([10, 11, 12, 13, 111, 112, 113, 114]);
     for (const id of g.lost) expect(g.met).toContain(id);
     expect(reportRows(run.state.report).find((r) => r[0] === 'Greylings')![1]).toMatch(/^8 met, \d destroyed/);
   });

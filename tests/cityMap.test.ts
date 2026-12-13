@@ -12,7 +12,7 @@ describe('the City map (R11.3)', () => {
   it('shows every district, the episodes pinned where they happen, and nothing sighted before the Pilot is won', () => {
     const m = cityModel(emptySave());
     expect(m.districts).toHaveLength(6);
-    expect(m.districts.flatMap((d) => d.episodes.map((e) => e.ep.id))).toEqual(['pilot', 'previously-on', 'cliffhanger', 'finale-part-one', 'series-finale']);
+    expect(m.districts.flatMap((d) => d.episodes.map((e) => e.ep.id))).toEqual(['pilot', 'previously-on', 'the-notes', 'cliffhanger', 'terms-and-conditions', 'master-tape', 'finale-part-one', 'series-finale']);
     expect(m.sighted).toBe(0);
     expect(m.next).toBeNull();
     expect(m.districts.flatMap((d) => d.sightings).every((p) => p.state === 'unseen' && p.key === null)).toBe(true);

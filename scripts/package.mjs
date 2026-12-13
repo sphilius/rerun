@@ -1,5 +1,5 @@
 // Upload package (R3.11): zips dist/ for an OpenGame upload, index.html at the
-// zip's root, and prints its size against the 50 MB budget. No dependencies:
+// zip's root, and prints its size against the 69 MB budget. No dependencies:
 // a plain zip writer on node:zlib. Run after `npm run build`:
 // `npm run package` writes release/rerun-<short commit>.zip.
 import { execSync } from 'node:child_process';
@@ -92,4 +92,4 @@ mkdirSync('release', { recursive: true });
 const out = join('release', `rerun-${tag}.zip`);
 const zip = Buffer.concat([...locals, dir, end]);
 writeFileSync(out, zip);
-console.log(`package: ${out}, ${files.length} files, ${(zip.length / 1024 / 1024).toFixed(2)} MB (budget 50 MB)`);
+console.log(`package: ${out}, ${files.length} files, ${(zip.length / 1024 / 1024).toFixed(2)} MB (budget 69 MB)`);
