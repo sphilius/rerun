@@ -373,12 +373,12 @@
       "file": "models/hero-red.glb",
       "use": "model:hero-red",
       "provider": "meshy",
-      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
-      "prompt": "Spectrum Five! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. R50: built from a new clean A-pose front (arms about 40 degrees out with clear gaps) made by Gemini gemini-3.1-flash-image from the R23 front view meshy-inputs/r23/red-front.png (prompt in second-game/r50/inputs/apose-hero-red.json), which fixes the hand fused to the thigh in the R23 build.",
-      "date": "2026-12-10",
+      "model": "meshy website image-to-3D (Meshy 7.5 Flagship, Ultra 2K, Meshy 7 texture at 2K), free remesh to 30,000 triangles and free humanoid rig (MeshyRig) on meshy.ai (R53 toy-look rebuild, 2026-12-16); moves borrowed at load from clips:hero",
+      "prompt": "Spectrum Five! red suit in the look of the toy figure on the Pilot episode card (public/assets/cards/pilot.webp): glossy painted vinyl, silver shoulder pads and rounded chest shield with a raised flame emblem, silver belt and wrist cuffs, flame print on red. Input: a clean A-pose toy-figure sheet made by Gemini gemini-3-pro-image from a crop of the card (prompt in second-game/r53/toy/inputs/job-toy-red2.json).",
+      "date": "2026-12-16",
       "ownAccount": true,
-      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-red, hero-red-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "task": "meshy.ai workspace: Image to 3D, Remesh, Rig (Flame Ranger)",
+      "post": "walk and run clips dropped; scripts/match-rest.py gives the 22 shared bones the rest orientations of the R50 rig so the borrowed clips play the same (mesh and joint positions unchanged); scripts/shrink-glb.py @2048wq"
     },
     {
       "file": "models/hero-blue.glb",
