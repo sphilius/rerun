@@ -18,11 +18,32 @@ def worlds(gl):
     return W, par
 Wg, pg = worlds(g); Wr, _ = worlds(r)
 rrot = {r.nodes[i].name: Rot.from_matrix(Wr[i][:3,:3] / np.linalg.norm(Wr[i][:3,0])).as_matrix() for i in range(len(r.nodes))}
+rname = {n.name: k for k, n in enumerate(r.nodes)}; gname = {n.name: k for k, n in enumerate(g.nodes)}
+CHAIN = {'Hips': 'Spine02', 'Spine': 'neck'}
+def main_child(name):
+    if name in CHAIN: return CHAIN[name]
+    kids = [r.nodes[c].name for c in (r.nodes[rname[name]].children or []) if r.nodes[c].name in gname]
+    return kids[0] if len(kids) == 1 else None
+def minrot(a, b):
+    a = a / np.linalg.norm(a); b = b / np.linalg.norm(b); v = np.cross(a, b); c = float(np.dot(a, b))
+    if np.linalg.norm(v) < 1e-9: return np.eye(3)
+    return Rot.from_rotvec(v / np.linalg.norm(v) * np.arccos(np.clip(c, -1, 1))).as_matrix()
 joints = g.skins[0].joints
+align = {}
+def get_align(i):
+    if i in align: return align[i]
+    nm = g.nodes[i].name; ch = main_child(nm) if nm in rrot else None
+    if ch is not None:
+        d_old = rrot[nm] @ r.nodes[rname[ch]].translation
+        d_new = Wg[gname[ch]][:3,3] - Wg[i][:3,3]
+        A = minrot(d_old, d_new)
+    else:
+        A = get_align(pg[i]) if i in pg else np.eye(3)
+    align[i] = A; return A
 target = {}
 for i in range(len(g.nodes)):
     M = Wg[i].copy(); sc = np.linalg.norm(M[:3,0])
-    if i in joints and g.nodes[i].name in rrot: M[:3,:3] = rrot[g.nodes[i].name] * sc
+    if i in joints and g.nodes[i].name in rrot: M[:3,:3] = get_align(i) @ rrot[g.nodes[i].name] * sc
     target[i] = M
 # rebuild locals top-down from the target worlds
 for i in range(len(g.nodes)):
