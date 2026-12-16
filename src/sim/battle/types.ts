@@ -274,6 +274,12 @@ export type BattleEvent =
   | { e: 'push'; hero: number; from: number; to: number; slam: number }
   /** R40.3: a hero's blaster bolt flew from `from` along `dir` and stopped at `at`; `dmg` 0 is a miss. `what` is what it hit. */
   | { e: 'shoot'; hero: number; from: number; at: number; dir: number; what: 'monster' | 'squad' | 'shard'; dmg: number }
+  /** R62: the Kiln Torch's burn or the Encore Sparkler's arc reached `at` and did `dmg` to what stood there. */
+  | { e: 'splash'; hero: number; at: number; what: 'monster' | 'squad' | 'shard' | 'hero' | 'camera'; dmg: number }
+  /** R62: the Undertow Reel drew the monster from one tile to the next, toward the hero. */
+  | { e: 'pull'; hero: number; from: number; to: number }
+  /** R62: the Afterglow Lens passed through hero `target` and braced them. */
+  | { e: 'glow'; hero: number; target: number }
   /** R40.4: a hero went on overwatch. */
   | { e: 'watch'; hero: number }
   /** R40.4: an overwatch shot as the monster stepped to `at`; `dmg` 0 is a miss. */

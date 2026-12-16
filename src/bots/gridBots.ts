@@ -1,14 +1,17 @@
 import type { RngState } from '../sim/rng';
 import {
   GRID,
-  blasterRange,
   canRevive,
   healReach,
   actionsLeft,
   aimReach,
   blasterChance,
   BLASTER,
-  boltPath,
+  weaponBonus,
+  weaponOf,
+  weaponPath,
+  neighbours,
+  WEAPON,
   OVERWATCH,
   shotsFor,
   SQUAD_THROW,
@@ -234,12 +237,26 @@ export function danger(s: BattleState, fight: FightDef, me: HeroState, tile: num
   return me.morphed ? d / 2 : d;
 }
 
-/** R40.3: expected damage of a blaster shot along `dir` (0 when it would not hit the monster). */
+/** R40.3, R62: expected damage of a shot along `dir` with the hero's own weapon (0 when it would not hit the monster); the sparkler's arc onto allies and camera crews counts against it. */
 export function shootExpect(s: BattleState, fight: FightDef, me: HeroState, dir: number): number {
-  const b = boltPath(fight, s, me.tile!, dir as Facing, blasterRange(fight, me));
+  const b = weaponPath(fight, s, me, dir as Facing);
   if (b.what !== 'monster') return 0;
   const angle = angleFrom(s, me);
-  return (maskDamage(fight, flankDamage(panelStrike(s, me, avg(me.morphed ? BLASTER.morphed : BLASTER.unmorphed)), angle), angle) * blasterChance(fight, s, me, b.dist)) / 100;
+  const hit = (maskDamage(fight, flankDamage(panelStrike(s, me, Math.max(1, avg(me.morphed ? BLASTER.morphed : BLASTER.unmorphed) + weaponBonus(me))), angle), angle) * blasterChance(fight, s, me, b.dist, b.passed.length)) / 100;
+  if (weaponOf(me) !== 'sparkler') return hit;
+  const friends = neighbours(b.at).filter((t) => s.heroes.some((h) => !h.down && h.tile === t && h !== me) || (s.cameras ?? []).some((c, i) => c === t && (s.cameraHp?.[i] ?? 0) > 0)).length;
+  return hit - friends * WEAPON.arc * 2;
+}
+
+/** R62: the ratings a shot's weapon effect is likely to add: a shove or a reel-in, an arc onto each Greyling beside, a brace on each ally the lens passes. */
+export function weaponRatings(s: BattleState, fight: FightDef, me: HeroState, dir: number): number {
+  const w = weaponOf(me);
+  const b = weaponPath(fight, s, me, dir as Facing);
+  if (w === 'torch' || w === 'reel') return b.what === 'monster' ? PUSH.ratings * 0.7 : 0;
+  if (w === 'lens') return b.passed.length * WEAPON.glowRatings;
+  if (w === 'mortar') return b.what !== 'monster' && b.what !== 'none' && monsterUp(s) && neighbours(b.at).includes(s.monster.tile!) ? PUSH.ratings * 0.7 : 0;
+  if (w === 'sparkler') return neighbours(b.at).filter((t) => (s.squads ?? []).some((q) => q.tile === t && q.bodies.some((x) => x.fate === 'standing'))).length * WEAPON.arcRatings;
+  return 0;
 }
 
 /**
@@ -496,7 +513,7 @@ export const styleTaste: Taste = {
         if (e <= 0) return -1;
         const angle = angleFrom(s, me);
         const flair = angle === 'back' ? GRID_RATINGS.back : angle === 'side' ? GRID_RATINGS.side : 0;
-        return BLASTER.ratings + flair + w * e + PUSH.ratings * 0.7;
+        return BLASTER.ratings + flair + w * e + weaponRatings(s, fight, me, i.dir);
       }
       case 'watch': {
         const e = watchExpect(s, fight, me);

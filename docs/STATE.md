@@ -876,3 +876,10 @@ Owner direction 8 Dec: players learn in the Pilot that the Greylings are the 200
 | R50.9 | Episode info against the committed scripts: Rustquill quill tip (episode 4), Spoolwick stitch and ash-soldier tips (episode 7), ash note for the finale, Inklash's every-third-round swap; The Notes moved to the diner on Fifth; Walt down the hall and Sal in bed 3 as in episode 2 | Done |
 
 **R50 result (2026-12-13):** verify green, 1,146 tests, build 48.28 MB (release 48.18 MB, no dev tools), shipped assets 49.14 MB of the 67 MB cap. Main 2f74bb1 (R60 sets) merged in. Not pushed; merge waits on the owner's card.
+
+## Batch R62: a weapon for each ranger (branch `claude/project-thread-fdo8i7`, cut from `main` at 034e40c, started 2026-12-16)
+Owner 16 Dec: "each ranger should have their own custom weapon/blaster"; owner's card (05:27 UTC) picked option B: battle weapons, a Gemini concept sheet, code-built toy props, then Meshy props before the freeze. Design: https://claude.ai/artifact/DYi3V6PhonkiH42VdVeTkJ
+
+| Item | What | Status |
+| --- | --- | --- |
+| R62.1 | Five weapons replace the shared blaster's shot (Into the Breach shapes; reach, roll, chance and jobs unchanged): Red Kiln Torch burns through to the next foe for half and hits 1 harder at half HP; Blue Undertow Reel pulls the monster a tile toward her; Yellow Encore Sparkler arcs 2 to everything beside what it hits, allies too; Green Seedcase Mortar lobs over allies and shoves the monster off a tile beside where it lands; Pink Afterglow Lens passes through allies and braces each one. A shot past allies loses 50 hit chance per ally. New events splash, pull, glow; battle text, attack menu and bots know every weapon. BATTLE_VERSION 9. Test `tests/weapons.test.ts` (9). Tuning numbers and why in `tuning.ts` (WEAPON, WEAPONS) | Done |
