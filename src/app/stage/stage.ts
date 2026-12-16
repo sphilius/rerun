@@ -5,7 +5,7 @@ import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import { GRID_H, GRID_W, TILES } from '../../sim/battle/grid';
 import type { Cue } from '../view/model';
-import { holdWeapon } from './weaponProps';
+import { holdWeapon, loadWeaponModels } from './weaponProps';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { act, actTimed, firstMesh, modelCopy, modelReady, setDowned, stepWalks } from './models';
@@ -179,6 +179,7 @@ export class Stage {
       this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
+    void loadWeaponModels();
   }
 
   /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */

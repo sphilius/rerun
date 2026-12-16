@@ -1,5 +1,8 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import type { WeaponId } from '../../sim/battle';
+import { fetchAsset, hasAsset } from '../assets/assets';
 
 /**
  * R62: each ranger's weapon as a 2006 tie-in toy (owner, 16 Dec): glossy vinyl
@@ -15,9 +18,35 @@ const SILVER = new THREE.MeshStandardMaterial({ color: 0xd8dde4, metalness: 0.85
 const ORANGE = vinyl(0xff7a18);
 const loaded: Partial<Record<WeaponId, THREE.Object3D>> = {};
 
-/** Uses a loaded model (scaled so its longest side is LENGTH, pointing along +Z) for a weapon instead of its primitive build. */
+/** Uses a loaded model (its longest side LENGTH, pointing along +Z, grip where `grip` puts it) for a weapon instead of its primitive build. */
 export function setWeaponModel(id: WeaponId, model: THREE.Object3D): void {
   loaded[id] = model;
+}
+
+const IDS: readonly WeaponId[] = ['torch', 'reel', 'sparkler', 'mortar', 'lens'];
+let loading: Promise<void> | null = null;
+
+/**
+ * R62.4: fetches the Meshy props (`model:weapon-<id>`, already turned, sized and gripped by
+ * scripts/weapon-props.py) once and puts them in place of the code-built ones. A weapon whose file is
+ * missing or fails keeps its primitive build. Safe to call often; the first call starts the fetch.
+ */
+export function loadWeaponModels(): Promise<void> {
+  loading ??= Promise.all(
+    IDS.filter((id) => hasAsset(`model:weapon-${id}`)).map(async (id) => {
+      const bytes = await fetchAsset(`model:weapon-${id}`);
+      if (!bytes) return;
+      try {
+        const loader = new GLTFLoader();
+        loader.setMeshoptDecoder(MeshoptDecoder);
+        const gltf = await loader.parseAsync(bytes, './');
+        setWeaponModel(id, gltf.scene);
+      } catch {
+        return;
+      }
+    }),
+  ).then(() => undefined);
+  return loading;
 }
 
 function part(geo: THREE.BufferGeometry, mat: THREE.Material, pos: [number, number, number], rot: [number, number, number] = [0, 0, 0]): THREE.Mesh {
@@ -87,6 +116,7 @@ export function weaponProp(id: WeaponId): THREE.Group {
  * A rig without a RightHand bone holds it in front of the chest.
  */
 export function holdWeapon(rig: THREE.Object3D, id: WeaponId): () => void {
+  void loadWeaponModels();
   const prop = weaponProp(id);
   const hand = rig.getObjectByName('RightHand') ?? rig;
 
