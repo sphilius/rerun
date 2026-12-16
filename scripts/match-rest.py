@@ -1,5 +1,6 @@
 # Gives a newly rigged glb the bone rest orientations of a reference rig (same bone names), keeping every joint's
 # world position and the bound mesh unchanged (inverse bind matrices recomputed), so clips made for the reference play the same.
+# Feet keep the reference orientation exactly (their toe joint sits elsewhere on a new rig, and aligning to it tips the feet).
 # Usage: python3 -I match-rest.py new.glb reference.glb out.glb
 import sys, numpy as np, pygltflib
 from scipy.spatial.transform import Rotation as Rot
@@ -33,7 +34,9 @@ align = {}
 def get_align(i):
     if i in align: return align[i]
     nm = g.nodes[i].name; ch = main_child(nm) if nm in rrot else None
-    if ch is not None:
+    if nm.endswith('Foot') or nm.endswith('ToeBase'):
+        A = np.eye(3)
+    elif ch is not None:
         d_old = rrot[nm] @ r.nodes[rname[ch]].translation
         d_new = Wg[gname[ch]][:3,3] - Wg[i][:3,3]
         A = minrot(d_old, d_new)
