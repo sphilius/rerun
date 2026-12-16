@@ -119,7 +119,7 @@ export const MASTER_TAPE: EpisodeScript = {
       beat: 4,
       chapter: 'Spoolwick',
       intro: [
-        { who: 'caption', text: 'Every third round, Spoolwick stitches its wounds shut and wins back what it lost since the last stitch, up to a point. Hit it hard between stitches.' },
+        { who: 'priya', text: 'It stitches every third round. Hit it hard before the needle comes round.' },
       ],
     },
     { scene: 'grow' },
@@ -128,7 +128,8 @@ export const MASTER_TAPE: EpisodeScript = {
       phase: 2,
       beat: 7,
       intro: [
-        { who: 'caption', text: 'Evermore Tower is right behind it, and the night shift is still inside.' },
+        { who: 'caption', text: 'Evermore Tower is right behind it.' },
+        { who: 'sunny', text: 'Night shift is still in there.' },
       ],
     },
     { scene: 'tape' },

@@ -876,3 +876,11 @@ Owner direction 8 Dec: players learn in the Pilot that the Greylings are the 200
 | R50.9 | Episode info against the committed scripts: Rustquill quill tip (episode 4), Spoolwick stitch and ash-soldier tips (episode 7), ash note for the finale, Inklash's every-third-round swap; The Notes moved to the diner on Fifth; Walt down the hall and Sal in bed 3 as in episode 2 | Done |
 
 **R50 result (2026-12-13):** verify green, 1,146 tests, build 48.28 MB (release 48.18 MB, no dev tools), shipped assets 49.14 MB of the 67 MB cap. Main 2f74bb1 (R60 sets) merged in. Not pushed; merge waits on the owner's card.
+
+## Batch R63: Season 1 follow-ups (branch `claude/project-thread-wmnsv6`, restarted from `main` at 034e40c, started 2026-12-16)
+
+Owner, 16 Dec ("I want both done"): fix the Pilot's next-time tease and voice the lines the shot lists drafted to replace captions.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R63.1 | Script lines: the Pilot's next-time tease now points at episode 2 (the sleepers at St. Lumen's, the stare in the car park); fight tips and set-up captions become lines (Keisha on Gargolem's stare and Walt's floor; Royce in the earpiece for episodes 3 to 6; Ingrid on the mast and Spoolwick's stitch; Dolly on the night shift; Marco and Keisha in the finale); the Greylings speak for the first time (new speaker `greyling`), the boy's "Dad?" is a line. Rule-bearing captions that the line does not cover stay | Done |
