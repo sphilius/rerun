@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ASSET_INDEX } from '../src/app/assets/index.gen';
 import { EPISODES, episodeFromRulesId, episodeRulesId, withAudience, withFriendlyFire } from '../src/sim/episode';
 import {
   FIGHTS,
@@ -153,6 +155,14 @@ describe('a weapon per ranger (R62)', () => {
       const a = r.step(placed(7, tiles, tileAt(2, 2)), shoot(k, 0));
       const b = r.step(placed(7, tiles, tileAt(2, 2)), shoot(k, 0));
       expect(a).toEqual(b);
+    }
+  });
+
+  it('ships a Meshy prop for every ranger weapon, small enough for a hand prop', () => {
+    for (const id of new Set(WEAPON_OF)) {
+      const file = ASSET_INDEX[`model:weapon-${id}`];
+      expect(file, id).toBeDefined();
+      expect(readFileSync(`public/assets/${file}`).byteLength, id).toBeLessThan(400_000);
     }
   });
 });

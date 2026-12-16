@@ -1,4 +1,4 @@
-import { holdWeapon } from './stage/weaponProps';
+import { holdWeapon, loadWeaponModels } from './stage/weaponProps';
 import type { WeaponId } from '../sim/battle';
 import * as THREE from 'three';
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js';
@@ -741,6 +741,7 @@ async function buildStage(shot: Shot): Promise<Built> {
     p.position.set(...l.pos);
     root.add(p);
   }
+  if ((shot.actors ?? []).some((a) => a.weapon)) await loadWeaponModels();
   const actors = await Promise.all(
     (shot.actors ?? []).map(async (a) => {
       const g = (await modelCopy(a.use, a.height)) ?? new THREE.Group();

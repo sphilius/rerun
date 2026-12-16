@@ -3396,6 +3396,56 @@
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "fyFgcYQeooPRvh0AN2Ne",
       "post": "ffmpeg: gain +2.2 dB to match the theo takes (-23.7 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
+    },
+    {
+      "file": "models/weapon-torch.glb",
+      "use": "model:weapon-torch",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D (10 credits) + Meshy 6 Lite texture with PBR (10 credits), meshy.ai website; logo-like emblems painted out, simplified to 12,000 triangles, turned and sized by scripts/weapon-props.py, textures 1024 px WebP by scripts/shrink-glb.py @1024wq",
+      "prompt": "Built from the R62 toy concept of the Red Kiln Torch (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/red-kiln-torch-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+    },
+    {
+      "file": "models/weapon-reel.glb",
+      "use": "model:weapon-reel",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D (10 credits) + Meshy 6 Lite texture with PBR (10 credits), meshy.ai website; logo-like emblems painted out, simplified to 12,000 triangles, turned and sized by scripts/weapon-props.py, textures 1024 px WebP by scripts/shrink-glb.py @1024wq",
+      "prompt": "Built from the R62 toy concept of the Blue Undertow Reel (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/blue-undertow-reel-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+    },
+    {
+      "file": "models/weapon-sparkler.glb",
+      "use": "model:weapon-sparkler",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D (10 credits) + Meshy 6 Lite texture with PBR (10 credits), meshy.ai website; logo-like emblems painted out, simplified to 12,000 triangles, turned and sized by scripts/weapon-props.py, textures 1024 px WebP by scripts/shrink-glb.py @1024wq",
+      "prompt": "Built from the R62 toy concept of the Yellow Encore Sparkler (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/yellow-encore-sparkler-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+    },
+    {
+      "file": "models/weapon-mortar.glb",
+      "use": "model:weapon-mortar",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D (10 credits) + Meshy 6 Lite texture with PBR (10 credits), meshy.ai website; logo-like emblems painted out, simplified to 12,000 triangles, turned and sized by scripts/weapon-props.py, textures 1024 px WebP by scripts/shrink-glb.py @1024wq",
+      "prompt": "Built from the R62 toy concept of the Green Seedcase Mortar (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/green-seedcase-mortar-toy-clean.png), a 2006 tie-in toy blaster in the ranger's colour.",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+    },
+    {
+      "file": "models/weapon-lens.glb",
+      "use": "model:weapon-lens",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D (10 credits) + Meshy 6 Lite texture with PBR (10 credits), meshy.ai website; logo-like emblems painted out, simplified to 12,000 triangles, turned and sized by scripts/weapon-props.py, textures 1024 px WebP by scripts/shrink-glb.py @1024wq",
+      "prompt": "Built from the R62 toy concept of the Pink Afterglow Lens (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/pink-afterglow-lens-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
     }
   ]
 }
