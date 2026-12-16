@@ -37,6 +37,8 @@ export interface EpisodeDef {
   note?: number;
   /** R50: Achrom's ash soldiers it was built with (`withAsh`); part of the rules id. Absent plays as written. */
   ash?: number;
+  /** R62: built with friendly fire off (`withFriendlyFire`); part of the rules id. Absent: on. */
+  friendlyFire?: false;
 }
 
 /** After a lost phase: play it again from its start, with a fresh roll of the dice. */

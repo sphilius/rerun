@@ -29,7 +29,6 @@ import {
   OVERWATCH,
   blasterChance,
   gridFight,
-  boltPath,
   type Facing,
   type BattleEvent,
   type BattleInput,
@@ -38,7 +37,10 @@ import {
   knownFight,
   strikeBonus,
   shotBonus,
-  blasterRange,
+  weaponBonus,
+  weaponOf,
+  weaponPath,
+  WEAPONS,
   jobOf,
   JOB_TUNING,
   healReach,
@@ -59,6 +61,9 @@ import { LIMBS, finisherOpen, limbsOf, superAt, giantDefFor, giantInputs, isFit,
 import type { EpisodeInput } from '../../sim/episode';
 import { CAST, SHOW } from '../../story';
 import { HERO_HEX } from '../battleText';
+
+/** R62: what each weapon does past the hit, for the attack menu. */
+const WEAPON_DOES = { torch: 'burns the next thing behind for half and shoves', reel: 'reels the monster a tile toward you', sparkler: 'arcs 2 to everything beside it, allies too', mortar: 'lobs over allies; shoves the monster off a tile beside it', lens: 'passes through allies and braces them' } as const;
 
 /**
  * What the battle screen shows, worked out from the state alone. Pure, so it
@@ -196,19 +201,19 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
   };
   const weak = h.morphed ? 'Strike' : 'Strike (weak)';
   // R40.3: blaster shots sit with the strikes: one "Attack" entry, so the menu keeps to six.
-  const [blo, bhi] = (h.morphed ? BLASTER.morphed : BLASTER.unmorphed).map((n) => n + shotBonus(ff, h));
+  const [blo, bhi] = (h.morphed ? BLASTER.morphed : BLASTER.unmorphed).map((n) => Math.max(1, n + shotBonus(ff, h) + weaponBonus(h)));
   const shots = legal.filter((i) => i.act === 'shoot');
   const shotTarget = (input: BattleInput, k: number): TargetOption => {
     const dir = (input.act === 'shoot' ? input.dir : 0) as Facing;
     const f = fight ?? gridFight(state);
-    const b = boltPath(f, state, h.tile!, dir, blasterRange(f, h));
+    const b = weaponPath(f, state, h, dir);
     const what = b.what === 'monster' ? (state.monster.id === 'extras' ? 'the ringleader' : 'the monster') : b.what === 'squad' ? greylingName(state, b.k) : `violet shard ${b.k + 1}`;
     const detail =
       b.what === 'monster'
-        ? `${blasterChance(f, state, h, b.dist)} % to hit, ${blo} to ${bhi} damage, shoves it a tile; ${b.dist} tiles off`
-        : `Always lands, ${blo} to ${bhi} damage; ${b.dist} tiles off`;
+        ? `${blasterChance(f, state, h, b.dist, b.passed.length)} % to hit, ${blo} to ${bhi} damage, ${WEAPON_DOES[weaponOf(h)]}; ${b.dist} tiles off`
+        : `Always lands, ${blo} to ${bhi} damage, ${WEAPON_DOES[weaponOf(h)]}; ${b.dist} tiles off`;
     const n = strikes.length + k;
-    return { colour: -1, ...(n < 9 ? { key: String(n + 1) } : {}), label: `Blaster at ${what}`, detail, input };
+    return { colour: -1, ...(n < 9 ? { key: String(n + 1) } : {}), label: `${WEAPONS[weaponOf(h)].name} at ${what}`, detail, input };
   };
   const attacks = strikes.length + shots.length;
   if (attacks === 1 && strikes.length === 1) {
@@ -219,7 +224,7 @@ export function heroActions(state: BattleState, hero: number, fight?: FightDef):
     const one = shotTarget(shots[0]!, 0);
     add(one.label, one.detail, { input: shots[0]! });
   } else if (attacks > 1) {
-    add(strikes.length ? `${weak}...` : 'Blaster...', 'More than one target: pick which', { targets: [...strikes.map(strikeTarget), ...shots.map(shotTarget)] });
+    add(strikes.length ? `${weak}...` : `${WEAPONS[weaponOf(h)].name}...`, 'More than one target: pick which', { targets: [...strikes.map(strikeTarget), ...shots.map(shotTarget)] });
   }
   // R40.4: the stances (brace, overwatch, draw its eye; R49.2 cover the crew) share one entry.
   const stances: TargetOption[] = [];
@@ -475,7 +480,8 @@ export type Cue =
   | { kind: 'crew-heal'; hero: number; camera: number; amount: number }
   | { kind: 'cover-camera'; hero: number; camera: number; dmg: number }
   | { kind: 'caught'; squad: number; destroyed: number[] }
-  | { kind: 'push'; hero: number; from: number; to: number; slam: number }
+  | { kind: 'push'; hero: number; from: number; to: number; slam: number; pulled?: boolean }
+  | { kind: 'splash'; hero: number; at: number; what: 'monster' | 'squad' | 'shard' | 'hero' | 'camera'; dmg: number }
   | { kind: 'shoot'; hero: number; at: number; what: 'monster' | 'squad' | 'shard'; dmg: number }
   | { kind: 'watch'; hero: number }
   | { kind: 'overwatch'; hero: number; at: number; dmg: number }
@@ -567,6 +573,13 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
         return [{ kind: 'push', hero: e.hero, from: e.from, to: e.to, slam: e.slam }];
       case 'shoot':
         return [{ kind: 'shoot', hero: e.hero, at: e.at, what: e.what, dmg: e.dmg }];
+      // R62: the weapons' own effects.
+      case 'splash':
+        return [{ kind: 'splash', hero: e.hero, at: e.at, what: e.what, dmg: e.dmg }];
+      case 'pull':
+        return [{ kind: 'push', hero: e.hero, from: e.from, to: e.to, slam: 0, pulled: true }];
+      case 'glow':
+        return [{ kind: 'guard', hero: e.target }];
       case 'watch':
         return [{ kind: 'watch', hero: e.hero }];
       case 'overwatch':
