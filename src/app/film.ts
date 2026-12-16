@@ -1,3 +1,5 @@
+import { holdWeapon } from './stage/weaponProps';
+import type { WeaponId } from '../sim/battle';
 import * as THREE from 'three';
 import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js';
 import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js';
@@ -63,6 +65,8 @@ interface Actor {
   phase?: number;
   /** R32: its side of the shot's `forge`: 'in' is drawn only below the climbing ring, 'out' only above it. */
   forged?: 'in' | 'out';
+  /** R62: a ranger's toy weapon held in the right hand for the whole shot. */
+  weapon?: WeaponId;
 }
 /** R32: a combine played as action, not a swap behind a flash: a ring of light climbs from `y0` to `y1` over `ms`, and what stands above it gives way to what stands below it, as geometry, with no fade. */
 interface Forge {
@@ -741,6 +745,7 @@ async function buildStage(shot: Shot): Promise<Built> {
     (shot.actors ?? []).map(async (a) => {
       const g = (await modelCopy(a.use, a.height)) ?? new THREE.Group();
       if (a.bind) delete g.userData.rig;
+      if (a.weapon) holdWeapon(g, a.weapon);
       const holder = new THREE.Group();
       holder.add(g);
       root.add(holder);
@@ -866,7 +871,7 @@ function turnShot(q: URLSearchParams): Shot {
     sky: 0x9a9aa2,
     fog: [30, 60],
     lights: [WARM],
-    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
+    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', ...(q.get('weapon') ? { weapon: q.get('weapon') as WeaponId } : {}), acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
     cam: q.get('front') !== null
       ? [{ t: 0, pos: [Math.sin((Number(q.get('front')) * Math.PI) / 180) * h * 2.4, h * 0.6, Math.cos((Number(q.get('front')) * Math.PI) / 180) * h * 2.4] as V, look: [0, h * 0.5, 0] as V, fov: 40 }]
       : [0, 1, 2, 3, 4].map((i) => ({ t: i * 1000, pos: [Math.sin((i * Math.PI) / 2) * h * 2, h * 0.6, Math.cos((i * Math.PI) / 2) * h * 2] as V, look: [0, h * 0.5, 0] as V, fov: 40 })),
