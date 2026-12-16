@@ -38,6 +38,13 @@ export interface FightDef {
    * nothing they do counts toward who comes home. Absent: none.
    */
   ash?: number;
+  /**
+   * R62 (owner, 16 Dec): friendly fire, a difficulty setting, on by default
+   * (absent). On, a shot that passes or lobs over allies hurts each one for
+   * WEAPON.friendly, the torch's burn and the sparkler's arcs reach allies and
+   * camera crews too. `false` spares them. Part of the rules id (`-n`).
+   */
+  friendlyFire?: false;
   /** R9.2: the tiles of the violet shards on the board. A shard drains the colour of its own tile. */
   shards?: readonly number[];
   /** R18.3, a rescue: tiles where people are trapped. A hero who steps onto one brings them out; a Greyling squad next to one greys them first. */

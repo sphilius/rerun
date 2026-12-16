@@ -344,6 +344,12 @@ export const BLASTER = {
  * chance per ally, aiming around a teammate; without it safe play beat Lord
  * Achrom 83 % of the time against the 70 % cap. Arcs pay 1: at 2 the style bot
  * chased them and stalled the Yellow-only party wave.
+ * `friendly` (owner, 16 Dec): with friendly fire on (the default difficulty),
+ * each ally a shot passes or lobs over takes this, and the torch's burn and the
+ * sparkler's arcs reach allies and camera crews. Bots, 200 seeds, on / off:
+ * safe bot vs Achrom 62.5 % / 69.5 %, Spoolwick 58 % / 60 %; style 94.5-98.5 %
+ * both ways. `pastAlly` stays 50 so the off setting keeps the 70 % cap (at 20,
+ * safe play beat Achrom 78 % with it off).
  */
 export type WeaponId = 'torch' | 'reel' | 'sparkler' | 'mortar' | 'lens';
 export const WEAPON_OF: readonly WeaponId[] = ['torch', 'reel', 'sparkler', 'mortar', 'lens'];
@@ -354,7 +360,7 @@ export const WEAPONS: Record<WeaponId, { name: string; range: number; dmg: numbe
   mortar: { name: 'Seedcase Mortar', range: 4, dmg: 0 },
   lens: { name: 'Afterglow Lens', range: 4, dmg: 0 },
 };
-export const WEAPON = { low: 1, arc: 2, arcRatings: 1, glowRatings: 1, pastAlly: 50 } as const;
+export const WEAPON = { low: 1, arc: 2, arcRatings: 1, glowRatings: 1, pastAlly: 50, friendly: 3 } as const;
 
 /**
  * R40.4: overwatch (XCOM). A hero who watches gives up the rest of the turn;

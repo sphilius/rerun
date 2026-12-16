@@ -59,7 +59,7 @@ export function episodeRules(ep: EpisodeDef): Rules<EpisodeState, EpisodeInput> 
 
 /** `ep-<id>`, with `-a<level>` for an episode built for an audience above 0, and `-r<mixes>` for Loopwyrm's reel (R6). */
 export const episodeRulesId = (ep: EpisodeDef): string =>
-  `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}${ep.reel ? `-r${reelCode(ep.reel)}` : ''}${crewCode(ep.crew) ? `-c${crewCode(ep.crew)}` : ''}${ep.ash ? `-x${ep.ash}` : ''}`;
+  `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}${ep.reel ? `-r${reelCode(ep.reel)}` : ''}${crewCode(ep.crew) ? `-c${crewCode(ep.crew)}` : ''}${ep.ash ? `-x${ep.ash}` : ''}${ep.friendlyFire === false ? '-n' : ''}`;
 
 export function initEpisode(ep: EpisodeDef, seed: number): EpisodeState {
   let rng = seedRng(seed);

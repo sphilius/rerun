@@ -11,6 +11,7 @@ import {
   weaponOf,
   weaponPath,
   neighbours,
+  stepFrom,
   WEAPON,
   OVERWATCH,
   shotsFor,
@@ -243,9 +244,17 @@ export function shootExpect(s: BattleState, fight: FightDef, me: HeroState, dir:
   if (b.what !== 'monster') return 0;
   const angle = angleFrom(s, me);
   const hit = (maskDamage(fight, flankDamage(panelStrike(s, me, Math.max(1, avg(me.morphed ? BLASTER.morphed : BLASTER.unmorphed) + weaponBonus(me))), angle), angle) * blasterChance(fight, s, me, b.dist, b.passed.length)) / 100;
-  if (weaponOf(me) !== 'sparkler') return hit;
-  const friends = neighbours(b.at).filter((t) => s.heroes.some((h) => !h.down && h.tile === t && h !== me) || (s.cameras ?? []).some((c, i) => c === t && (s.cameraHp?.[i] ?? 0) > 0)).length;
-  return hit - friends * WEAPON.arc * 2;
+  // R62: with friendly fire on, a careful shooter counts what their own crew would take, at twice its weight.
+  if (fight.friendlyFire === false) return hit;
+  const ours = (t: number) => s.heroes.some((h) => !h.down && h.tile === t && h !== me) || (s.cameras ?? []).some((c, i) => c === t && (s.cameraHp?.[i] ?? 0) > 0);
+  const singed = b.passed.length * WEAPON.friendly;
+  const w = weaponOf(me);
+  if (w === 'sparkler') return hit - singed * 2 - neighbours(b.at).filter(ours).length * WEAPON.arc * 2;
+  if (w === 'torch') {
+    const behind = stepFrom(b.at, dir as Facing);
+    return hit - singed * 2 - (behind >= 0 && ours(behind) ? avg(me.morphed ? BLASTER.morphed : BLASTER.unmorphed) : 0);
+  }
+  return hit - singed * 2;
 }
 
 /** R62: the ratings a shot's weapon effect is likely to add: a shove or a reel-in, an arc onto each Greyling beside, a brace on each ally the lens passes. */

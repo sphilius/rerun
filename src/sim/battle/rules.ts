@@ -1270,6 +1270,7 @@ function overwatch(fight: FightDef, s: BattleState): void {
     const lined = (tileX(h.tile!) === tileX(at) || tileY(h.tile!) === tileY(at)) && line.what === 'monster';
     if (!close && !lined) continue;
     h.watch = false;
+    if (!close) singe(fight, s, h, line.passed);
     const penalty = hasSkill(fight, h, 'hair-trigger') ? 0 : OVERWATCH.penalty;
     const chance = (close ? hitChance(fight, s, h, 'strike') : blasterChance(fight, s, h, distance(h.tile!, at), line.passed.length)) - penalty;
     const [r, rng] = nextInt(s.rng, 100);
@@ -1388,9 +1389,11 @@ function shoot(fight: FightDef, s: BattleState, hero: HeroState, dir: Facing): v
   const b = weaponPath(fight, s, hero, dir);
   const [lo, hi] = hero.morphed ? BLASTER.morphed : BLASTER.unmorphed;
   const raw = Math.max(1, roll(s, lo, hi) + shotBonus(fight, hero) + weaponBonus(hero));
+  const ff = fight.friendlyFire !== false;
+  singe(fight, s, hero, b.passed);
   for (const k of b.passed) {
     const ally = s.heroes.find((x) => colourIndex(x) === k)!;
-    if (ally.guard) continue;
+    if (w !== 'lens' || ally.guard || ally.down) continue;
     ally.guard = true;
     s.events.push({ e: 'glow', hero: me, target: k });
     addRatings(s, WEAPON.glowRatings, 'team');
@@ -1425,16 +1428,28 @@ function shoot(fight: FightDef, s: BattleState, hero: HeroState, dir: Facing): v
   const half = Math.max(1, raw >> 1);
   if (w === 'torch') {
     const behind = stepFrom(b.at, dir);
-    if (behind >= 0) splash(fight, s, hero, behind, half, dir);
+    if (behind >= 0) splash(fight, s, hero, behind, half, dir, ff);
     if (b.what === 'monster' && s.monster.hp > 0) push(fight, s, hero, dir);
   } else if (w === 'reel') {
     if (b.what === 'monster') pull(fight, s, hero, dir);
   } else if (w === 'sparkler') {
-    for (const n of neighbours(b.at)) splash(fight, s, hero, n, WEAPON.arc, dir, true);
+    for (const n of neighbours(b.at)) splash(fight, s, hero, n, WEAPON.arc, dir, ff);
   } else if (w === 'mortar') {
     if (b.what !== 'monster' && monsterUp(s) && distance(b.at, s.monster.tile!) === 1) push(fight, s, hero, facingToward(b.at, s.monster.tile!) as Facing);
   } else if (b.what === 'monster') {
     push(fight, s, hero, dir);
+  }
+}
+
+/** R62 (owner, 16 Dec): with friendly fire on, each ally a shot passes or lobs over takes WEAPON.friendly (less when braced). */
+function singe(fight: FightDef, s: BattleState, hero: HeroState, passed: readonly number[]): void {
+  if (fight.friendlyFire === false) return;
+  for (const k of passed) {
+    const ally = s.heroes.find((x) => colourIndex(x) === k)!;
+    if (ally.down) continue;
+    const took = braced(fight, s, ally, WEAPON.friendly);
+    s.events.push({ e: 'splash', hero: colourIndex(hero), at: ally.tile!, what: 'hero', dmg: took });
+    hurt(fight, s, ally, took);
   }
 }
 
@@ -1455,7 +1470,7 @@ function hitSquad(s: BattleState, hero: HeroState, k: number, dmg: number, at: n
 /**
  * R62: the Kiln Torch's burn and the Encore Sparkler's arc reach tile `t` for
  * `dmg`: the monster, a squad's front body or a shard there takes it; with
- * `friends` (the arc) a hero or a camera crew there takes it too.
+ * `friends` (friendly fire on) a hero or a camera crew there takes it too.
  */
 function splash(fight: FightDef, s: BattleState, hero: HeroState, t: number, dmg: number, dir: Facing, friends = false): void {
   const me = colourIndex(hero);
@@ -1463,7 +1478,7 @@ function splash(fight: FightDef, s: BattleState, hero: HeroState, t: number, dmg
   if (monsterUp(s) && t === s.monster.tile) {
     const took = hitMonster(s, dmg);
     s.events.push({ e: 'splash', hero: me, at: t, what: 'monster', dmg: took });
-    if (friends) addRatings(s, WEAPON.arcRatings, 'chain');
+    if (weaponOf(hero) === 'sparkler') addRatings(s, WEAPON.arcRatings, 'chain');
     return;
   }
   const q = s.squads?.findIndex((x) => squadUp(x) && x.tile === t) ?? -1;
@@ -1476,7 +1491,7 @@ function splash(fight: FightDef, s: BattleState, hero: HeroState, t: number, dmg
     s.events.push({ e: 'splash', hero: me, at: t, what: 'squad', dmg: took });
     s.events.push({ e: 'squad-hit', hero: me, squad: q, body: body.id, dmg: took, fate: body.fate });
     if (body.fate === 'downed') addRatings(s, GRID_RATINGS.down, 'action');
-    if (friends) addRatings(s, WEAPON.arcRatings, 'chain');
+    if (weaponOf(hero) === 'sparkler') addRatings(s, WEAPON.arcRatings, 'chain');
     return;
   }
   const sh = s.shards?.findIndex((x) => x.hp > 0 && x.tile === t) ?? -1;
