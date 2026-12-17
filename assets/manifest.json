@@ -1605,7 +1605,7 @@
       "date": "2026-12-12",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a26ad0-4d31-7181-9dbd-507fed52766c, Tripo 01a26ad1-2e02-70e2-b019-d9cc49d4679b, rigging 01a26ad7-687d-79c3-8ca5-f967d75d3956",
-      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP; R64.7 (2026-12-17, owner's Part 3 pick) scripts/recolour-glb.py quill reds (hue 0-25) hue -3 s*1.3 v*0.85 (deeper rust), fur browns (25-45) hue -4 s*1.2 v*0.78 (toast brown), re-shrunk @2048wq and texture-diet.py 1024/512"
     },
     {
       "file": "models/spoolwick.glb",
@@ -1616,7 +1616,7 @@
       "date": "2026-12-12",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a26ad0-4d65-7fb2-be2c-23919d1431ae, Tripo 01a26ad1-2de3-78c0-b4a3-149a6d64a312, rigging 01a26ad7-6384-7031-8f83-bc7ec614f3e3",
-      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP; R64.7 (2026-12-17, owner's Part 3 pick) scripts/recolour-glb.py moth browns (hue 15-38) s*1.5 v*0.72 (richer, darker), ambers (38-60) hue -6 s*1.4 v*1.1 (warm spools), greys v*0.8, re-shrunk @2048wq and texture-diet.py 1024/512"
     },
     {
       "file": "voice/bea-2818f4ae.mp3",
