@@ -250,7 +250,7 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a283ac-8847-76c2-ae6d-f8bdeedbbdfb, Tripo 01a283ad-2a93-76a3-9446-250db677aa94, rigging 01a283b1-db03-71b2-86d1-cf5b85a788c5",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/greyling-head-scale.py 0.75 (owner, 17 Dec: heads in proportion to the body; the head pulled toward the top of the neck by its Head weight, skeleton unchanged), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-red.glb",
@@ -3653,7 +3653,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a25acf-a6e3-7ce3-b377-b8e0815b7822, Tripo 01a25ad2-0a5d-76c0-8ece-908f448632bc, rigging 01a25add-4c86-7da3-acfe-f7cc6a59afb6",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/greyling-head-scale.py 0.75 (owner, 17 Dec: heads in proportion to the body; the head pulled toward the top of the neck by its Head weight, skeleton unchanged), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/greyling-angry.glb",
@@ -3664,7 +3664,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a25ad0-2aca-7cc3-aeae-8a7f0076329f, Tripo 01a25ad2-0cf8-73b0-8c0a-293f0968947a, rigging 01a25add-4d62-7763-91dd-c8140b24fc83",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/greyling-head-scale.py 0.75 (owner, 17 Dec: heads in proportion to the body; the head pulled toward the top of the neck by its Head weight, skeleton unchanged), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/greyling-scared.glb",
@@ -3675,7 +3675,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a25acf-fcb6-7811-ab09-09ff376922ce, Tripo 01a25ad2-0ec8-71c1-a97a-4cdead7324ae, rigging 01a25add-43c2-7f03-93a6-22353bf10d28",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/greyling-head-scale.py 0.75 (owner, 17 Dec: heads in proportion to the body; the head pulled toward the top of the neck by its Head weight, skeleton unchanged), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/greyling-disgusted.glb",
@@ -3686,7 +3686,7 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a283ac-88f6-7c93-8547-27b4f8befb42, Tripo 01a283ad-2a71-7eb0-a6b1-1e7a4e09bef9, rigging 01a283b1-dea7-7903-91c7-8eef6d846a13",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/greyling-head-scale.py 0.75 (owner, 17 Dec: heads in proportion to the body; the head pulled toward the top of the neck by its Head weight, skeleton unchanged), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     }
   ]
 }
