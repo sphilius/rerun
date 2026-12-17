@@ -98,19 +98,20 @@ function sighting(district: DistrictId, n: number, after: string, units: readonl
  * and the other 69 of the 213 are
  * freed when Achrom's mask breaks (owner's card, 9 Dec).
  */
+// R64: pars re-pinned to the style bot's medians once the Greylings act out their masks.
 export const SIGHTINGS: readonly SightingDef[] = [
-  sighting('arcade', 1, 'pilot', greylings(48, 6), 13),
+  sighting('arcade', 1, 'pilot', greylings(48, 6), 17),
   sighting('depot', 1, 'pilot', greylings(54, 6), 10),
-  sighting('funland', 1, 'previously-on', greylings(60, 6), 17),
-  sighting('tower', 1, 'previously-on', greylings(66, 6), 13),
-  sighting('arcade', 2, 'cliffhanger', greylings(72, 6), 63),
-  sighting('depot', 2, 'terms-and-conditions', greylings(78, 6), 62),
-  sighting('backlot', 1, 'series-finale', greylings(84, 6), 62),
-  sighting('stage4', 1, 'finale-part-one', greylings(90, 6), 90),
+  sighting('funland', 1, 'previously-on', greylings(60, 6), 13),
+  sighting('tower', 1, 'previously-on', greylings(66, 6), 12),
+  sighting('arcade', 2, 'cliffhanger', greylings(72, 6), 46),
+  sighting('depot', 2, 'terms-and-conditions', greylings(78, 6), 75),
+  sighting('backlot', 1, 'series-finale', greylings(84, 6), 76),
+  sighting('stage4', 1, 'finale-part-one', greylings(90, 6), 48),
   // R18.4: an investigation and two rescues.
-  sighting('arcade', 3, 'previously-on', greylings(96, 5), 34, { kind: 'investigation' }),
-  sighting('funland', 2, 'master-tape', greylings(101, 5), 115, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
-  sighting('depot', 3, 'the-notes', greylings(106, 5), 56, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
+  sighting('arcade', 3, 'previously-on', greylings(96, 5), 29, { kind: 'investigation' }),
+  sighting('funland', 2, 'master-tape', greylings(101, 5), 75, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
+  sighting('depot', 3, 'the-notes', greylings(106, 5), 51, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
 ];
 
 /** R49.3: how many of the 213 the season puts on a board (the rest walk free in the finale). */

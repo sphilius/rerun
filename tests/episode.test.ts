@@ -147,7 +147,7 @@ describe('episodes', () => {
     expect({ hash: r.hash, applied: r.applied, score: r.score }).toMatchInlineSnapshot(`
       {
         "applied": 38,
-        "hash": "5ea0660a",
+        "hash": "4399e2ef",
         "score": 0,
       }
     `);
