@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { plateOf, platePaint, plateRepeats, setPiece } from '../src/app/stage/dressing';
 
 describe('toy-diorama set pieces and plates (R60)', () => {
@@ -38,5 +38,26 @@ describe('pieces that span tiles (R60)', () => {
     expect(pieceOf(garden, tileAt(5, 4))).toBe('garden-wall');
     expect(spanOf(garden, tileAt(5, 5))).toEqual([tileAt(5, 4), tileAt(5, 5)]);
     expect(spanOf(SETS.lobby!, tileAt(3, 2))).toEqual([tileAt(2, 2), tileAt(3, 2)]);
+  });
+});
+
+describe('the giant fight streetlamps (props swap)', () => {
+  it('stand the toy street-lamp model with a glow at its head instead of the code-drawn pole', async () => {
+    const { cityLamp } = await import('../src/app/stage/dressing');
+    const { hasAsset } = await import('../src/app/assets/assets');
+    expect(hasAsset('model:set-street-lamp')).toBe(true);
+    // No DOM here: a canvas whose 2D context answers every call, and a model load that never finishes.
+    const ctx = new Proxy({}, { get: () => () => ({ addColorStop: () => {} }) });
+    vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) });
+    const models = await import('../src/app/stage/models');
+    const load = vi.spyOn(models, 'modelCopy').mockReturnValue(new Promise(() => {}));
+    const world = new THREE.Group();
+    cityLamp(world, 8, -2.5, 3.6);
+    expect(load).toHaveBeenCalledWith('model:set-street-lamp', 3.6);
+    vi.unstubAllGlobals();
+    expect(world.children.filter((o) => o instanceof THREE.Mesh)).toHaveLength(0);
+    const glow = world.children.filter((o): o is THREE.Sprite => o instanceof THREE.Sprite);
+    expect(glow).toHaveLength(1);
+    expect(glow[0]!.position.y).toBeCloseTo(3.6 * 0.94);
   });
 });

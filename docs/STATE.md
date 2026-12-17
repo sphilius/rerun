@@ -896,3 +896,10 @@ Owner, 16 Dec ("I want both done"): fix the Pilot's next-time tease and voice th
 | R63.2 | Voice for the 16 new lines, one take each in the locked voices; the Greylings in a premade voice (Jessica) whispered, with a light echo. ElevenLabs 635 credits from the unassigned top-up, logged in the shared ledger. The replaced tease take is removed. 211 of 211 lines voiced | Done |
 
 **R63 result (2026-12-16):** verify green, 1,146 tests, build 48.65 MB (release 48.55 MB). Not pushed; merge waits on the owner's card.
+
+## Batch PS: Meshy props for code-built pieces (branch `claude/project-thread-n9brdc`, cut from `main` at 4899f2f, started 2026-12-17)
+Owner, 17 Dec 12:51 UTC: start the giant fight's streetlamps, the studio cameras and operators, the Pilot's truck and fire escape, and the Colossus's foam sword; push and merge once done; then the cutscene sets. List: project files `second-game/meshy-swap-audit/AUDIT.md`.
+
+| Item | What | Status |
+| --- | --- | --- |
+| PS.1 | Giant fight streetlamps: the backlot's toy street-lamp model (`model:set-street-lamp`, no new asset) with a warm glow at its head (`cityLamp` in `dressing.ts`); the code-drawn lamp stays as the fallback. Test in `tests/setPieces.test.ts` | Done |

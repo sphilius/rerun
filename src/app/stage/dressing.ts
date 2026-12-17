@@ -957,7 +957,12 @@ export function dressCity(world: THREE.Object3D): void {
     if (i % 3 !== 1) tower(world, -30 + i * 3.6, -15 - hash(i * 5) * 6, w, h, w, i, [0x2a2e3a, 0x343848, 0x2c2830][i % 3]);
   }
   for (let i = 0; i < 10; i++) tower(world, -36 + i * 8, -30, 5, 10 + hash(i * 9) * 12, 4, i + 20, 0x1e2230);
-  for (let x = -24; x <= 24; x += 8) streetlamp(world, x, -2.5, 3.6);
+  for (let x = -24; x <= 24; x += 8) cityLamp(world, x, -2.5, 3.6);
+}
+
+/** The giant fight's streetlamp: the backlot's toy street-lamp model with a warm glow at its head, or the code-drawn lamp when the model is missing. */
+export function cityLamp(world: THREE.Object3D, x: number, z: number, h: number): void {
+  if (setPiece(world, 'model:set-street-lamp', x, z, h, 0, () => streetlamp(world, x, z, h))) world.add(halo(x, h * 0.94, z, 0xffd27a, 1.6));
 }
 
 /** The board's frame: a dark raised rim round the 9 by 9 board with a lit strip in the set's colour, so the grid reads as a stage on the set. */
