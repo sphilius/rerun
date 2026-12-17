@@ -3641,6 +3641,56 @@
       "flow": "ieR44ZG2AATANBbi9sGs",
       "generation": "x5fBcPla1ahQxJUHVwP1",
       "post": "ffmpeg: gain -3.2 dB to match the bea takes (-19.95 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "models/clips-greyling-smiling.glb",
+      "use": "clips:greyling-smiling",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The smiling mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Happy Sway Standing, Skip Forward, Lunge Spin Kick, Hit Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-crying.glb",
+      "use": "clips:greyling-crying",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The crying mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Head Hold in Pain, Unsteady Walk, Grip and Throw Down, Hit Reaction to Waist) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-angry.glb",
+      "use": "clips:greyling-angry",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The angry mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Shouting Angrily, Slow Orc Walk, Punch Forward with Both Fists, Hit Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-scared.glb",
+      "use": "clips:greyling-scared",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The scared mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Short Breathe and Look Around, Cautious Crouch Walk Forward, Step Forward and Push, Face Punch Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-disgusted.glb",
+      "use": "clips:greyling-disgusted",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The disgusted mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Finger Wag No, Thoughtful Walk, Step Forward and Push, Face Punch Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
     }
   ]
 }

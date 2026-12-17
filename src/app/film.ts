@@ -50,6 +50,8 @@ interface Light {
 interface Actor {
   use: string;
   height: number;
+  /** R53.4: the clips file it borrows its moves from, as a Greyling takes its mask's (`modelCopy`'s `clipsFrom`). */
+  moves?: string;
   path: { t: number; pos: V }[];
   /** Where it faces while it stands; walking, it faces the way it goes. */
   look?: V;
@@ -775,7 +777,7 @@ async function buildStage(shot: Shot): Promise<Built> {
   if ((shot.actors ?? []).some((a) => a.weapon)) await loadWeaponModels();
   const actors = await Promise.all(
     (shot.actors ?? []).map(async (a) => {
-      const g = (await modelCopy(a.use, a.height)) ?? new THREE.Group();
+      const g = (await modelCopy(a.use, a.height, a.moves)) ?? new THREE.Group();
       if (a.bind) delete g.userData.rig;
       if (a.weapon) holdWeapon(g, a.weapon);
       const holder = new THREE.Group();
@@ -893,7 +895,7 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
   }
 }
 
-/** `?film=turn&model=<id>[&bind=1][&move=<move>[&clip=<name>][&secs=<n>]][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
+/** `?film=turn&model=<id>[&bind=1][&move=<move>[&clip=<name>][&secs=<n>]][&moves=<clips use>][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
 function turnShot(q: URLSearchParams): Shot {
   const use = `model:${q.get('model') ?? 'hero-red'}`;
   const h = Number(q.get('h') ?? 2);
@@ -903,7 +905,7 @@ function turnShot(q: URLSearchParams): Shot {
     sky: 0x9a9aa2,
     fog: [30, 60],
     lights: [WARM],
-    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', ...(q.get('weapon') ? { weapon: q.get('weapon') as WeaponId } : {}), acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
+    actors: [{ use, height: h, ...(q.get('moves') ? { moves: q.get('moves')! } : {}), path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', ...(q.get('weapon') ? { weapon: q.get('weapon') as WeaponId } : {}), acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
     cam: q.get('front') !== null
       ? [{ t: 0, pos: [Math.sin((Number(q.get('front')) * Math.PI) / 180) * h * 2.4, h * 0.6, Math.cos((Number(q.get('front')) * Math.PI) / 180) * h * 2.4] as V, look: [0, h * 0.5, 0] as V, fov: 40 }]
       : [0, 1, 2, 3, 4].map((i) => ({ t: i * 1000, pos: [Math.sin((i * Math.PI) / 2) * h * 2, h * 0.6, Math.cos((i * Math.PI) / 2) * h * 2] as V, look: [0, h * 0.5, 0] as V, fov: 40 })),
