@@ -1,5 +1,8 @@
 import { COLOURS, MIXES, mixOf, type BattleEvent, type BattleInput, type BattleState } from '../sim/battle';
-import { TUNING, MIX } from '../sim/battle';
+import { TUNING, MIX, WEAPONS, WEAPON_OF } from '../sim/battle';
+
+/** R62: the name of hero `k`'s own weapon. */
+export const weaponName = (k: number): string => WEAPONS[WEAPON_OF[k] ?? 'torch'].name;
 import { SHOW } from '../story';
 import { crewLabel, crewName } from './view/crew';
 
@@ -56,6 +59,10 @@ function describe(e: BattleEvent): string {
       return 'Sunburst melts the wax off the floor.';
     case 'drain':
       return e.held ? `Lord Achrom reaches for ${name(e.hero)}'s colour, but ${name(e.hero)} braced and keeps the suit.` : `Lord Achrom drains ${name(e.hero)}'s colour. The suit comes off.`;
+    case 'quills':
+      return e.heroes.length ? `Rustquill bristles. Quills hit ${e.heroes.map(name).join(' and ')}.` : 'Rustquill bristles, but nobody is close enough.';
+    case 'rewind':
+      return e.hp > 0 ? `Spoolwick stitches its wounds shut: +${e.hp} HP.` : 'Spoolwick reaches for its needles, but there is nothing to stitch.';
     case 'recap':
       return `Gargolem stares. ${e.unsuited ? `${e.unsuited} suit${e.unsuited === 1 ? '' : 's'} turn to stone and crack off.` : 'Nobody was suited.'}${e.mixes ? ` It has seen ${e.mixes} different mix${e.mixes === 1 ? '' : 'es'}, and the cameras love it.` : ''}`;
     case 'clip':
@@ -137,7 +144,13 @@ function describe(e: BattleEvent): string {
     case 'push':
       return e.to === e.from ? `${name(e.hero)} drives it into the scenery! It takes ${e.slam}.` : `${name(e.hero)} shoves ${FOE.toLowerCase().startsWith('the ') ? FOE.toLowerCase() : FOE} back a step, and its aim goes with it.`;
     case 'shoot':
-      return e.dmg === 0 ? `${name(e.hero)} fires the blaster and misses.` : e.what === 'monster' ? `${name(e.hero)} blasts ${FOE.toLowerCase().startsWith('the ') ? FOE.toLowerCase() : FOE} for ${e.dmg}.` : e.what === 'squad' ? `${name(e.hero)} blasts a Greyling for ${e.dmg}.` : `${name(e.hero)} blasts the crystal for ${e.dmg}.`;
+      return e.dmg === 0 ? `${name(e.hero)} fires the ${weaponName(e.hero)} and misses.` : e.what === 'monster' ? `${name(e.hero)} blasts ${FOE.toLowerCase().startsWith('the ') ? FOE.toLowerCase() : FOE} for ${e.dmg}.` : e.what === 'squad' ? `${name(e.hero)} blasts a Greyling for ${e.dmg}.` : `${name(e.hero)} blasts the crystal for ${e.dmg}.`;
+    case 'splash':
+      return e.what === 'hero' ? `${name(e.hero)}'s arc catches an ally: -${e.dmg} HP.` : e.what === 'camera' ? `The arc jumps to a camera operator: -${e.dmg}.` : e.what === 'monster' ? `The ${weaponName(e.hero)} catches ${FOE.toLowerCase().startsWith('the ') ? FOE.toLowerCase() : FOE} for ${e.dmg}.` : e.what === 'squad' ? `The ${weaponName(e.hero)} catches a Greyling for ${e.dmg}.` : `The ${weaponName(e.hero)} catches the crystal for ${e.dmg}.`;
+    case 'pull':
+      return `${name(e.hero)} reels ${FOE.toLowerCase().startsWith('the ') ? FOE.toLowerCase() : FOE} in a step, and its aim comes with it.`;
+    case 'glow':
+      return `The Afterglow Lens lights ${name(e.target)} up: braced for the next blow.`;
     case 'watch':
       return `${name(e.hero)} holds on overwatch.`;
     case 'overwatch':
@@ -182,7 +195,7 @@ export function describeInput(state: BattleState, input: BattleInput): string {
     case 'watch':
       return 'Overwatch (ends the turn: shoot it when it steps into reach)';
     case 'shoot':
-      return `Blaster ${['north', 'east', 'south', 'west'][input.dir]}`;
+      return `${weaponName(input.hero)} ${['north', 'east', 'south', 'west'][input.dir]}`;
     case 'throw':
       return input.who < 5 ? `Throw ${name(input.who)}` : `Throw Greyling ${input.who - 4}`;
   }

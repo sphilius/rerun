@@ -1,6 +1,6 @@
 import { GREYLINGS, type SaveData } from '../../save/save';
 import { SEASON, hasAired } from '../../story';
-import { SIGHTINGS } from '../../sim/episode';
+import { EPISODES, SIGHTINGS } from '../../sim/episode';
 import { sightingRecord } from './sightingRecord';
 
 /**
@@ -19,6 +19,8 @@ export interface SeasonSummary {
   ending: 'end' | 'record' | null;
   /** R8.13: of the 2006 audience, how many will come home: everyone but the Greylings destroyed in each episode's last won run, and (R11) in each sighting's. */
   comingHome: number;
+  /** R50, Royce's notes: episodes whose last won run finished as many Greylings as the note asked. */
+  notesKept: number;
 }
 
 export function seasonSummary(save: SaveData): SeasonSummary {
@@ -34,6 +36,10 @@ export function seasonSummary(save: SaveData): SeasonSummary {
     complete: episodes.length > 0 && watched === episodes.length,
     episodes,
     ending: SEASON.map((e) => save.episodes[e.id]?.ending).find((x) => x !== undefined) ?? null,
+    notesKept: SEASON.filter((e) => {
+      const note = EPISODES[e.id]?.note;
+      return note !== undefined && (save.episodes[e.id]?.finished?.length ?? 0) >= note;
+    }).length,
     comingHome: GREYLINGS - new Set([...SEASON.flatMap((e) => save.episodes[e.id]?.lost ?? []), ...SIGHTINGS.flatMap((s) => sightingRecord(save, s)?.lost ?? [])]).size,
   };
 }
@@ -55,3 +61,6 @@ export function endingLine(ending: 'end' | 'record', bonus: number, seen: number
       : `You went for record ratings: +${bonus}. Evermore renewed the show, and something is coming back.`;
   return `${which} ${seen >= 2 ? 'You have seen both endings.' : 'There is another ending.'}`;
 }
+
+/** R50: every Greyling a won episode finished on camera this season (each once): Achrom's ash. */
+export const finishedSoFar = (save: SaveData): number => new Set(SEASON.flatMap((e) => save.episodes[e.id]?.finished ?? [])).size;

@@ -1,6 +1,6 @@
 import { IllegalInput, type Rules } from '../core';
 import { COLOURS, battleRules, crewCode, initBattle, legalInputs as battleInputs, type BattleInput } from '../battle';
-import { giantInputs, giantRules, type GiantInput } from '../giant';
+import { giantInputs, giantRules, kitFromReport, type GiantInput } from '../giant';
 import { nextU32, seedRng } from '../rng';
 import { reelCode } from './reel';
 import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, PhaseDef, ReportCard, RetakeInput, RetryInput } from './types';
@@ -10,7 +10,7 @@ import type { ChoiceInput, EpisodeDef, EpisodeInput, EpisodeState, NextInput, Ph
  * an existing episode replay, once codes are out in the world (from the first
  * OpenGame upload in R3). The golden episode test fails first as a reminder.
  */
-export const EPISODE_VERSION = 10;
+export const EPISODE_VERSION = 12;
 
 const RETRY: RetryInput = { retry: true };
 const NEXT: NextInput = { next: true };
@@ -59,7 +59,7 @@ export function episodeRules(ep: EpisodeDef): Rules<EpisodeState, EpisodeInput> 
 
 /** `ep-<id>`, with `-a<level>` for an episode built for an audience above 0, and `-r<mixes>` for Loopwyrm's reel (R6). */
 export const episodeRulesId = (ep: EpisodeDef): string =>
-  `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}${ep.reel ? `-r${reelCode(ep.reel)}` : ''}${crewCode(ep.crew) ? `-c${crewCode(ep.crew)}` : ''}`;
+  `ep-${ep.id}${ep.audience ? `-a${ep.audience}` : ''}${ep.reel ? `-r${reelCode(ep.reel)}` : ''}${crewCode(ep.crew) ? `-c${crewCode(ep.crew)}` : ''}${ep.ash ? `-x${ep.ash}` : ''}${ep.friendlyFire === false ? '-n' : ''}`;
 
 export function initEpisode(ep: EpisodeDef, seed: number): EpisodeState {
   let rng = seedRng(seed);
@@ -97,7 +97,8 @@ function startPhase(ep: EpisodeDef, s: EpisodeState): void {
   const phase = phaseOf(ep, s);
   const seed = attemptSeed(s.seeds[s.phase]!, s.attempt);
   s.battle = phase.kind === 'battle' ? initBattle(phase.fight, seed, s.suited, s.hp ?? {}) : null;
-  s.giant = phase.kind === 'giant' ? giantRules(phase.giant).init(seed) : null;
+  // R59: the giant fight's cards and head start come from how the episode went so far.
+  s.giant = phase.kind === 'giant' ? giantRules(phase.giant, kitFromReport(phase.giant, s.report)).init(seed) : null;
   if (s.battle) s.roundStart = { battle: s.battle, inputs: 0 };
   else delete s.roundStart;
 }
@@ -125,6 +126,12 @@ export function awaitingChoice(state: EpisodeState): boolean {
 /** R6: the record-ratings bonus an episode's ratings would earn. */
 export const recordBonus = (ep: EpisodeDef, ratings: number): number => Math.floor((ratings * (ep.choice?.recordPct ?? 0)) / 100);
 
+/** R50, Royce's notes: the ratings Evermore pays when an episode is won with at least as many Greylings finished on camera as Royce's note asked for. */
+export const NOTE_BONUS = 30;
+
+/** R50: Royce's note's bonus for a won episode, from the Greylings its won fights finished; 0 when it has no note or the note was not kept. */
+export const noteBonus = (ep: EpisodeDef, r: ReportCard): number => (ep.note && (r.greylings?.finished?.length ?? 0) >= ep.note ? NOTE_BONUS : 0);
+
 /** Every input the player may make now. Bots, the screen and replays share this list. */
 export function episodeInputs(ep: EpisodeDef, state: EpisodeState): EpisodeInput[] {
   if (state.outcome !== 'ongoing') return [];
@@ -148,7 +155,9 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     report: {
       ...prev.report,
       mixesFound: [...prev.report.mixesFound],
-      ...(prev.report.greylings ? { greylings: { met: [...prev.report.greylings.met], lost: [...prev.report.greylings.lost] } } : {}),
+      ...(prev.report.greylings
+        ? { greylings: { met: [...prev.report.greylings.met], lost: [...prev.report.greylings.lost], ...(prev.report.greylings.finished ? { finished: [...prev.report.greylings.finished] } : {}) } }
+        : {}),
     },
   };
   if (isNext(input)) {
@@ -216,6 +225,14 @@ function stepEpisode(ep: EpisodeDef, prev: EpisodeState, input: EpisodeInput): E
     s.report.ratings += score;
     s.banked += score;
     s.phaseScores.push(score);
+    if (s.phase + 1 >= ep.phases.length) {
+      const bonus = noteBonus(ep, s.report);
+      if (bonus) {
+        s.report.noteBonus = bonus;
+        s.report.ratings += bonus;
+        s.banked += bonus;
+      }
+    }
     if (s.phase + 1 >= ep.phases.length && !ep.choice) s.outcome = 'won';
   } else if (outcome === 'lost' && s.attempt >= ep.retries) {
     s.outcome = 'lost';
@@ -241,15 +258,20 @@ export function emptyReport(): ReportCard {
 }
 
 /** R8.13: the fates of a won fight's Greylings, onto the report card (a retaken fight's are forgotten with it). */
-function noteGreylings(r: ReportCard, squads: readonly { bodies: readonly { id: number; fate: string }[] }[]): void {
+function noteGreylings(r: ReportCard, squads: readonly { bodies: readonly { id: number; fate: string; cause?: string; ash?: true }[] }[]): void {
   const g = (r.greylings ??= { met: [], lost: [] });
   for (const q of squads)
     for (const b of q.bodies) {
+      // R50: an ash soldier is already lost; it is not one of the people who can come home.
+      if (b.ash) continue;
       if (!g.met.includes(b.id)) g.met.push(b.id);
       if (b.fate === 'destroyed' && !g.lost.includes(b.id)) g.lost.push(b.id);
+      // R50: a hero finished it for the cameras (Royce's notes count these).
+      if (b.fate === 'destroyed' && b.cause === 'finish' && !g.finished?.includes(b.id)) (g.finished ??= []).push(b.id);
     }
   g.met.sort((a, b) => a - b);
   g.lost.sort((a, b) => a - b);
+  g.finished?.sort((a, b) => a - b);
 }
 
 /** Adds what the last input did to the report card, from the phase's events. */
@@ -263,6 +285,7 @@ function noteStep(s: EpisodeState): void {
     else if (e.e === 'monster-hit') r.damageTaken += e.dmg;
     else if (e.e === 'finale') r.finales += 1;
     else if (e.e === 'mix' && !r.mixesFound.includes(e.mix)) r.mixesFound.push(e.mix);
+    else if (e.e === 'camera-lost') r.camerasLost = (r.camerasLost ?? 0) + 1;
   }
   for (const e of s.giant?.events ?? []) {
     if (e.e === 'round') r.rounds += 1;

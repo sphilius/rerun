@@ -5,10 +5,13 @@ import type { EpisodeScript, Line, SpeakerId } from './types';
  * the guest change voice with the episode. Captions are read, not voiced.
  */
 const EPISODE_VOICES: Record<string, Partial<Record<SpeakerId, string>>> = {
-  pilot: { monster: 'laugh-track', guest: 'kid' },
-  'previously-on': { monster: 'recap', guest: 'kid' },
-  cliffhanger: { monster: 'static', guest: 'lawyer' },
+  pilot: { monster: 'laugh-track', guest: 'walt' },
+  'previously-on': { monster: 'recap', guest: 'walt' },
+  cliffhanger: { monster: 'static', guest: 'kid' },
+  'terms-and-conditions': { monster: 'rustquill' },
   'finale-part-one': { monster: 'rerun' },
+  'the-notes': { monster: 'static' },
+  'master-tape': { monster: 'spoolwick' },
   'series-finale': { monster: 'rerun' },
 };
 
@@ -37,7 +40,7 @@ export function voiceUse(episode: string, line: Line): string | null {
 export function spokenLines(script: EpisodeScript): { use: string; voice: string; line: Line }[] {
   const all: Line[] = [
     ...script.scenes.flatMap((s) => s.lines),
-    ...script.order.flatMap((s) => ('intro' in s ? s.intro : 'prompt' in s ? s.prompt : [])),
+    ...script.order.flatMap((s) => ('intro' in s ? [...s.intro, ...(s.firstDown ?? [])] : 'prompt' in s ? s.prompt : [])),
     ...Object.values(script.arrivals).flatMap((l) => l ?? []),
     ...script.retake,
   ];

@@ -11,9 +11,9 @@ describe("Solvent's wax on the board (R8.12)", () => {
   function slack(): BattleState {
     let s = rules.init(2);
     s.monster.hp -= 20;
-    for (let i = 0; i < 20 && !s.events.some((e) => e.e === 'wax'); i++) {
+    for (let i = 0; i < 80 && !s.events.some((e) => e.e === 'wax'); i++) {
       const legal = legalInputs(s);
-      s = rules.step(s, legal.find((x) => x.act === 'guard') ?? legal.find((x) => x.act !== 'move')!);
+      s = rules.step(s, legal.find((x) => x.act === 'guard') ?? legal.find((x) => x.act === 'move') ?? legal[0]!);
     }
     return s;
   }
@@ -74,7 +74,7 @@ describe("Inklash's touch swap on the board (R8.12)", () => {
     let s = rules.init(3);
     for (let i = 0; i < 40 && !s.events.some((e) => e.e === 'retune') && s.outcome === 'ongoing'; i++) {
       const legal = legalInputs(s);
-      s = rules.step(s, legal.find((x) => x.act === 'guard') ?? legal.find((x) => x.act !== 'move')!);
+      s = rules.step(s, legal.find((x) => x.act === 'guard') ?? legal.find((x) => x.act === 'move') ?? legal[0]!);
     }
     const ev = s.events.find((e) => e.e === 'retune') as { heroes: number[]; suits: number[] };
     expect(ev.heroes).toHaveLength(2);

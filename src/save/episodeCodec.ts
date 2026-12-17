@@ -7,7 +7,7 @@ import { BadShareCode, type InputCodec } from './shareCode';
 
 /**
  * Episode inputs as bytes. Battle inputs keep their battle bytes (0 to 119,
- * and moves 224 to 228 plus a tile byte, R8.6; throws 229 to 233 plus a unit-and-tile byte, R9.3; blaster shots 234 to 238 plus a direction byte, R40; a Greyling struck 208 to 212 plus its number, thrown 213 to 217 plus its number and a tile, R49.3); the Colossus's punch, guard, charge and finisher are 128 to 131; fitting the
+ * and moves 224 to 228 plus a tile byte, R8.6; throws 229 to 233 plus a unit-and-tile byte, R9.3; blaster shots 234 to 238 plus a direction byte, R40; a Greyling struck 208 to 212 plus its number, thrown 213 to 217 plus its number and a tile, R49.3); the Colossus's cards are 128 to 137 in GIANT_ACTIONS order (R59), a sloppy or perfect press led by 140 or 141; fitting the
  * Garage's parts is 144 to 170 (R5), and with a form (R10) two bytes, 176 plus the form, then the fit byte; a retry
  * after a lost phase is 240, going on after a won phase is 241, and the
  * finale's choice (R6) is 242 to end the broadcast and 243 for record ratings. Whether an input is legal is the
@@ -20,6 +20,8 @@ export const RECORD_BYTE = 0xf3;
 /** R43: the episode's one Retake (reshoot the round). */
 export const RETAKE_BYTE = 0xf4;
 export const GIANT_BASE = 0x80;
+/** R59: a card pressed off the beat (140) or at the heart of the timing ring (141) comes as this byte, then the card's byte; a clean press is the card's byte alone. */
+export const TIMING_BASE = 0x8c;
 /** R5: fitting the Garage's parts is 144 plus the loadout (0 to 26). */
 export const FIT_BASE = 0x90;
 /** R10: a fit with a form is 176 plus the form (0 to 6), then the fit byte. */
@@ -40,7 +42,10 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
     if (isGiantInput(input)) {
       const k = GIANT_ACTIONS.indexOf(input.titan);
       if (k < 0) throw new Error(`cannot encode ${JSON.stringify(input)}`);
-      return GIANT_BASE + k;
+      const t = input.timing ?? 1;
+      if (t === 1) return GIANT_BASE + k;
+      if (t !== 0 && t !== 2) throw new Error(`cannot encode ${JSON.stringify(input)}`);
+      return [TIMING_BASE + (t >> 1), GIANT_BASE + k];
     }
     return battleCodec.encode(input);
   },
@@ -51,6 +56,11 @@ export const episodeCodec: InputCodec<EpisodeInput> = {
     if (byte === END_BYTE) return { ending: 'end' };
     if (byte === RECORD_BYTE) return { ending: 'record' };
     if (byte >= GIANT_BASE && byte < GIANT_BASE + GIANT_ACTIONS.length) return { titan: GIANT_ACTIONS[byte - GIANT_BASE]! };
+    if (byte === TIMING_BASE || byte === TIMING_BASE + 1) {
+      const k = (take ? take() : -1) - GIANT_BASE;
+      if (k < 0 || k >= GIANT_ACTIONS.length) throw new BadShareCode(`timing ${byte - TIMING_BASE} without a card`);
+      return { titan: GIANT_ACTIONS[k]!, timing: byte === TIMING_BASE ? 0 : 2 };
+    }
     if (byte >= FIT_BASE && byte < FIT_BASE + LOADOUTS) return { titan: 'fit', loadout: byte - FIT_BASE };
     if (byte >= FORM_BASE && byte < FORM_BASE + FORMS.length) {
       const fit = (take ? take() : -1) - FIT_BASE;

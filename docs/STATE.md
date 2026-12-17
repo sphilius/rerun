@@ -814,6 +814,88 @@ Owner card 10 Dec ("Merge, publish, start other mechs"): the four single biped m
 | R50.23 | Ground Knight holds its sword again: the rebuild came from an A-pose picture with empty fists, so the blade is cut from the old model (406 triangles, its own colour map) and added with a plain guard, grip and pommel as two more primitives bound to RightHand alone (`scripts/ground-knight-sword/add-sword.py`); it moves with the hand in every clip. Its tip stands above the head, so the model is in `BODY_SHARE` too (tests/groundKnightSword.test.ts) | Done |
 
 **R50 tiers 2-3 result (2026-12-10):** verify green, 913 tests, 42.57 MB (release 42.46 MB), with the owner's two notes fixed (R50.22, R50.23). On the merge with main b6805b1 (R57, R46): verify green, 933 tests, 43.37 MB (release 43.28 MB). Merged and published on the owner's card (20:19 UTC); OpenGame not touched. Spend: Gemini $1.07, Meshy agent 248 credits, rigging free.
+
+## Batch R60: battle sets in the old toy cards' look (branch `r60-sets`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner, 11 Dec ("Go on the backgrounds and sets"), with his wish that the game look like the old toy cards: each battle set dressed as a collector toy diorama, a blurred toy-photo backdrop and miniature set pieces round the board. The board tiles and Stage 4's approved cover look stay.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R60.1 | `platePaint` lays a set's backdrop plate (`art:set-<id>-plate`) over the backlot and garden skies (mirrored once round) and the lobby's glass wall once loaded, after the first frame; `setPiece` stands a static set-piece model, lit the cheap way, and draws the code-built piece when the model is not shipped (tests/setPieces.test.ts) | Done |
+| R60.2 | A piece that spans tiles (the bouncy castle, the reception desk, the garden wall) can be one toy-diorama model fitted to its footprint and capped in height (`PIECE_MODELS`, `spanOf` in `pieces.ts`); the code-built piece stays when the model is not shipped (tests/setPieces.test.ts) | Done |
+| R60.3 | Three Gemini backdrop plates in the toy cards' look (backlot street, garden party, lobby glass), cropped clear of copied figures and pre-blurred by `scripts/set-plates.py` (WebP, 100 KB together); plates repeat round the sky by their aspect (`plateRepeats`) | Done |
+| R60.4 | A turned piece model (the garden wall) is fitted to its span after the turn, not before, so it runs the length of its two tiles instead of one | Done |
+| R60.5 | Eight toy-diorama set pieces from Meshy (6 Lite, 15 agent credits each, from the R60 Gemini concepts; 6,000 triangles, 512 px WebP, 1.2 MB together): bouncy castle, reception desk and garden wall on the board; street lamps on the backlot; trees round the garden; a fire escape and two water towers on the backlot's towers and two gallery balconies over the lobby glass (these sit above the battle camera's frame and show when it turns or in wide shots). The code-built pieces stay as the fallback | Done |
+
+**R60 merged (2026-12-12, owner's card 16:27 UTC):** with main 8aa9114 (R55 music, R59, usage log) brought in, verify green 952 tests, build 45.60 MB (release 45.50 MB). Pages and itch, not OpenGame. Shipped assets now leave about 2.8 MB under the 46 MiB asset budget, less than the unmerged R61 films need.
+
+## Batch R59: the timed-card kaiju fight (branch `claude/project-thread-un2m7m`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner, 11 Dec: "Real-time fighter after the jam, timed-card version during the jam." Design doc: https://claude.ai/artifact/RNKL8Qngm3MsYj9RGqkrvj (version C). The real-time fighter (R58) is parked on local branch `r58-realtime-fighter` and in project files at `second-game/r58/r58-realtime-fighter.bundle`.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R59.1 | The giant fight becomes a hand of limb cards pressed on a timing ring (GIANT_VERSION 3, EPISODE_VERSION 11). Each mech pilots a limb (Marco torso, Ingrid legs, Dolly left arm, Leon right arm, Keisha wings); a limb without its pilot is dead, so forms and episodes deal different hands. Cards: Punch and Grove Driver (right arm), Jab and Volt Flurry (left arm), Sweep and Step (legs), Block and Cover (torso), Hop and the Full Spectrum super (wings). A card rests its limb (cooldown). Timing: sloppy 75 %, clean 100 %, perfect 125 % plus ratings and meter. The kaiju telegraphs a lane (high, low, building). A perfect block parries (no damage, charges the next heavy); a perfect heavy stops a building blow and a perfect sweep a low one (both charge); a hop clears a low blow; an unblocked blow pushes the robot toward the building, and cornered, the building shakes. Owner's rule (9 Dec): Cover is not Block: the robot takes the building's blow in full, 125 % on a heavy roll, and a block never saves the building. The Spectrum meter (hits, perfect presses, varied limbs, parries, covers, close-ups) opens the super, which needs all five pilots. Economy (`src/sim/giant/kit.ts`): the ground fights' ratings against the giant's par set the gauge band (driver from Steady, flurry from Trending), colour mixes start the meter, downed heroes cost robot HP (floor 80 %), kept cameras give a close-up, spared Greylings a crowd lift. Parts retuned for the cards: foam body 36 HP, steel frame 54 HP, bounce core also charges on a cover and pays 4 more on a charged heavy, the spotlight opens the super at 85 and pays 2 more per perfect press. Share codes: a sloppy or perfect press is byte 140 or 141 then the card byte. Budgets: the owner raised the giant fight's time cap from 25 s to 36 s (card, 11 Dec 21:31 UTC); every other budget unchanged | Done |
+| R59.2 | The kaiju fight's screen: the whole hand in limb order (Dolly, Leon, Ingrid, Marco, Keisha; limb colour strip on each card), every card on its own key (1 Jab, 2 Volt Flurry, 3 Heavy, 4 Grove Driver, 5 Sweep, 6 Step up, 7 Block, 8 Cover, 9 Hop, 0 Full Spectrum); a card that cannot be played is greyed with why (pilot not aboard, not earned and which gauge band earns it, resting and for how many beats). Playing a card runs the timing bar (1.1 s at normal speed): Space, Enter, the card's key or a click stops it; gold is perfect, the band round it clean, the rest or a run-out sloppy; Esc goes back to the hand. Chips under the nameplate: the telegraphed lane, how far the robot is pushed back, charged, what opens Full Spectrum; the ratings card shows the Spectrum meter. The stage's aim tag names the lane. View model `src/app/view/giantHand.ts`, test `tests/giantHand.test.ts` | Done |
+
+**R59 result (2026-12-11):** verify green, 945 tests, release build 43.29 MB. Screenshots in project files `second-game/r59/`. Not pushed; merge waits on the owner's card.
+
+## Batch R55: title, menu and outro music (branch `r55-idle-music`, cut from `main` at 62165da, started 2026-12-11)
+
+Owner's picks (11 Dec) from the idle-music round 2 takes (project files `second-game/idle-music/r2`: prompts, references analysis, takes): grunge-title-take1 for the title, grunge-menu-take1 for the menus, anime-title-take2 for the end-of-episode outro.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R55.1 | Title and menu loops: `music:home` (Evermore's home screen, 32 bars, 49.6 s) and `music:menu` (a new `menu` place for settings, the Crew room and the Director's Room opened from home; falls back to the title loop, then the theme). Both are cut bar-exact and `seamless`, so they wrap on themselves with no crossfade and the beat never stumbles at the seam; `music:home` now repeats from 0 (the 4 s skip was for the theme's fanfare) | Done |
+| R55.2 | Outro: `music:outro` (68.5 s) plays once over a won episode's end card | Done |
+
+**R55 result (2026-12-11):** verify green, 938 tests, 44.33 MB (release 44.23 MB, no dev tools). Music adds 0.95 MB. Merged and published on the owner card (11 Dec 21:31 UTC): main 7fc7a22, gh-pages 39116a2, Pages and itch runs green; OpenGame not touched.
+
+**R59 merged (2026-12-11, owner's card 22:01 UTC):** with R55 music, main f314f86, verify green 947 tests, release 44.25 MB; gh-pages d869b82 (Pages index-CgfxEiM0.js); Pages and itch runs succeeded. OpenGame still held.
+
+## Tooling U1: cloud thread usage log (branch `usage-log`, merged into `main` after f703fee, started 2026-12-10)
+
+| Item | What | Status |
+| --- | --- | --- |
+| U1.1 | Cloud threads keep no transcript, so their usage was unmeasurable. `docs/USAGE_LOG.md` and a CLAUDE.md rule: before a thread ends, it calls `get_session` (claude-code-remote) and writes its cumulative model, effort, API-equivalent cost and token counts to the shared ledger's `usage` collection (id = session id), never to `log`. A daily sweep from the ledger reconcile is proposed there; it needs the owner's OK | Done |
+
+## Batch R50: Greyling reveal and Season v2 (branch `claude/project-thread-wmnsv6`, from `main` at 9b8e21d, started 2026-12-08)
+
+Owner direction 8 Dec: players learn in the Pilot that the Greylings are the 2006 audience; attacking, downing or avoiding them carries later consequences; the crew argues about what the victims know; a bystander is badly hurt early; Season v2 lineup (Marco and Keisha morph first, Keisha already works for Royce, Ingrid, Dolly and Leon get their powers back during Solvent and walk away after; Dolly back in episode 3, Leon and Ingrid in episode 4). Draft: https://claude.ai/artifact/7vgbSeRyfqFqu69CHCYZJZ
+
+| Item | What | Status |
+| --- | --- | --- |
+| R50.1 | Pilot on Season v2: Walt the night guard hurt in beat 2 and every mask turns to Camera 2's tally light; Keisha and Marco morph for the Greylings; a phase's `firstDown` lines play once, the first time a Greyling goes down (Sal, the 2006 warm-up man, and Marco saying the down-versus-finish rule); Leon serves Royce papers; Ingrid, Dolly and Leon arrive during Solvent (their run-in lines are written; the fight still brings in only Ingrid until the fight lineups change); five mechs in the combine text; a five-way debate on what the Greylings know, and three walk away; Royce's "The audience loves a finish". R15 budget held (8 lines before the first fight). Pilot guest voice is now `walt` (new takes pending) | Done, verify green (890 tests), not pushed |
+| R50.2 | Season 1 on the signed-off revision (owner, 12 Dec): eight episodes (Pilot, Previously On, Cliffhanger, Terms and Conditions, Rerun, The Notes, Master Tape, Series Finale) with the new lineups, two NEW monsters (Rustquill in episode 4, Spoolwick in episode 7) with gimmicks, models and giant forms, sightings moved to the new districts (111 of 213 fought becomes 144). Owner's card (12 Dec 16:27 UTC, "Bend both"): the Pilot may run to 3.5 minutes and episode 2's two-hero recap fight is exempt from the safe-bot caps (style still wins 80 %+). Every other budget unchanged; balance and garage suites green (338) | Done |
+| R50.3 | Scripts for episodes 4, 6 and 7 (`termsAndConditions.ts`, `theNotes.ts`, `masterTape.ts`) and rewrites of 2, 3, 5 and 8 on the revision: Keisha learns Royce is Achrom in episode 6, her sister is Lisa Moore, layered reveal; `forSeason` picks lines that depend on what the player did | Done |
+| R50.4 | Royce's notes: episodes 2 to 5 carry a note (finish N Greylings); keeping it pays 30 bonus ratings, ignoring it changes his lines later. The save keeps how many each episode finished; the home screen and the finale count who came home. EPISODE_VERSION 12. Test `tests/royceNotes.test.ts` | Done |
+| R50.5 | Ash soldiers: in Master Tape and the Series Finale, Achrom raises one ash soldier (10 HP, up to 6) for every Greyling the player finished earlier; charcoal bodies on the board. BATTLE_VERSION 8. Test `tests/ash.test.ts` | Done |
+| R50.6 | Voice for every new line (owner, 12 Dec: voiced before shipping): 136 takes in the locked voices (Achrom through his chain) plus four new premade voices (Walt, Rustquill, Spoolwick, two guests), gain matched; 196 of 196 lines voiced. ElevenLabs 4,291 credits, logged in the shared ledger | Done |
+| R50.7 | Fit the 46 MB asset budget without raising it: the 66 voice takes that no longer match any line (rewritten or cut scripts) are removed with their manifest entries, and the 136 new takes are encoded at 48 kbps from their masters (speech, mono). Shipped assets 47.83 MB of 48.23 MB | Done |
+| R50.8 | The films thread's cap change (R61.5, owner's card 12 Dec 16:27 UTC "1080p, cap to about 67 MiB"), applied here on the owner's card (13 Dec 09:42 UTC "Apply 67 MB cap on R50 now"): shipped assets 67 MB, build 69 MB, and `tests/assets.test.ts` reads ASSETS_BUDGET instead of a fixed number. R50's 49.14 MB of shipped assets sit under it with room for the films | Done |
+| R50.9 | Episode info against the committed scripts: Rustquill quill tip (episode 4), Spoolwick stitch and ash-soldier tips (episode 7), ash note for the finale, Inklash's every-third-round swap; The Notes moved to the diner on Fifth; Walt down the hall and Sal in bed 3 as in episode 2 | Done |
+
+**R50 result (2026-12-13):** verify green, 1,146 tests, build 48.28 MB (release 48.18 MB, no dev tools), shipped assets 49.14 MB of the 67 MB cap. Main 2f74bb1 (R60 sets) merged in. Not pushed; merge waits on the owner's card.
+
+## Batch R62: a weapon for each ranger (branch `claude/project-thread-fdo8i7`, cut from `main` at 034e40c, started 2026-12-16)
+Owner 16 Dec: "each ranger should have their own custom weapon/blaster"; owner's card (05:27 UTC) picked option B: battle weapons, a Gemini concept sheet, code-built toy props, then Meshy props before the freeze. Design: https://claude.ai/artifact/DYi3V6PhonkiH42VdVeTkJ
+
+| Item | What | Status |
+| --- | --- | --- |
+| R62.1 | Five weapons replace the shared blaster's shot (Into the Breach shapes; reach, roll, chance and jobs unchanged): Red Kiln Torch burns through to the next foe for half and hits 1 harder at half HP; Blue Undertow Reel pulls the monster a tile toward her; Yellow Encore Sparkler arcs 2 to everything beside what it hits, allies too; Green Seedcase Mortar lobs over allies and shoves the monster off a tile beside where it lands; Pink Afterglow Lens passes through allies and braces each one. A shot past allies loses 50 hit chance per ally. New events splash, pull, glow; battle text, attack menu and bots know every weapon. BATTLE_VERSION 9. Test `tests/weapons.test.ts` (9). Tuning numbers and why in `tuning.ts` (WEAPON, WEAPONS) | Done |
+| R62.2 | Code-built toy props (`src/app/stage/weaponProps.ts`: glossy vinyl, silver, orange safety tip) held in the right hand while a hero fires, a beam per weapon (the mortar's arcs), BURN/ARC floats and "REELED IN!"; film turnarounds take `&weapon=<id>`; `setWeaponModel` swaps in a Meshy prop later | Done |
+| R62.3 | Friendly fire (owner, 16 Dec 9:03 AM ET), a difficulty setting in Settings, on by default: a shot that passes or lobs over allies hurts each one for WEAPON.friendly (3), the torch's burn and the sparkler's arcs reach allies and camera crews; off spares them. Built into the episode (`withFriendlyFire`) and named in the rules id (`-n` when off), so share codes replay the same fight. Safe bot weighs friendly hits. Bots on / off (200 seeds): safe vs Achrom 62.5 / 69.5 %, Spoolwick 58 / 60 %, Static 2 60 / 59.5 %; style 94.5 to 99.5 % both ways. The ranked-crew check now samples 300 seeds like the rest of balance.test.ts (Rerun, picks 2: 83 % at 600 seeds, 86 % on the old 150-seed window; the 85 % budget is unchanged) | Done |
+| R62.4 | The five Meshy props (meshy.ai, Meshy 6 Lite image-to-3D + PBR texture from the approved toy concepts, 100 credits) replace the code-built ones in the hand (branch `r62b-weapon-models`, cut from `main` at ae1ea3a). `scripts/weapon-props.py` paints out logo-like emblems (Blue's crest read like a known franchise insignia; Red's gold badges become plain plates), simplifies to 12,000 triangles, turns the muzzle to +Z and puts the grip where the code-built props had it; `shrink-glb.py @1024wq` brings the five to 1.16 MB. `loadWeaponModels` fetches them after the first frame (stage start, film shots with a weapon); a missing file keeps the code-built prop. Test in `tests/weapons.test.ts` | Done |
+## Batch R63: Season 1 follow-ups (branch `claude/project-thread-wmnsv6`, restarted from `main` at 034e40c, started 2026-12-16)
+
+Owner, 16 Dec ("I want both done"): fix the Pilot's next-time tease and voice the lines the shot lists drafted to replace captions.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R63.1 | Script lines: the Pilot's next-time tease now points at episode 2 (the sleepers at St. Lumen's, the stare in the car park); fight tips and set-up captions become lines (Keisha on Gargolem's stare and Walt's floor; Royce in the earpiece for episodes 3 to 6; Ingrid on the mast and Spoolwick's stitch; Dolly on the night shift; Marco and Keisha in the finale); the Greylings speak for the first time (new speaker `greyling`), the boy's "Dad?" is a line. Rule-bearing captions that the line does not cover stay | Done |
+| R63.2 | Voice for the 16 new lines, one take each in the locked voices; the Greylings in a premade voice (Jessica) whispered, with a light echo. ElevenLabs 635 credits from the unassigned top-up, logged in the shared ledger. The replaced tease take is removed. 211 of 211 lines voiced | Done |
+
+**R63 result (2026-12-16):** verify green, 1,146 tests, build 48.65 MB (release 48.55 MB). Not pushed; merge waits on the owner's card.
 ## Batch R53: episode card art (branch `r53-episode-art`, cut from `main` at 9b8e21d, started 2026-12-09)
 
 | Item | What | Status |

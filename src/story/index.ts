@@ -12,3 +12,4 @@ export { spokenLines, voiceOf, voiceUse } from './voices';
 export { SIGHTING_SCRIPTS, playableScript } from './sightings';
 export { INVESTIGATIONS, investigationFor, callOutcome, type Investigation, type Clue } from './investigations';
 export { EPISODE_INFO, infoFor, type EpisodeInfo } from './episodeInfo';
+export { NOTES_KEPT_MANY, forSeason, type SeasonFacts } from './forSeason';

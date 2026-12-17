@@ -2,15 +2,15 @@ import type { EpisodeScript } from './types';
 import { COLOSSUS } from '../sim/names';
 
 /**
- * Episode 5, "Series Finale, Part 2" (R12): the second half of the R7/R8
- * finale, split in two on the owner's card (3 Dec). Achrom steps out of the
- * screens, the crew fights through the Greylings and then Achrom himself, and
- * he makes his offer before the choice.
+ * Episode 8, "Series Finale" (R12; R50, Season 1 on the owner's Story Grid,
+ * signed off 12 Dec: the climactic finale and the thematic resolution). Achrom
+ * goes live from Stage 4, the crew fights through the Greylings and then
+ * Achrom himself, and he makes his offer before the choice.
  */
 export const SERIES_FINALE: EpisodeScript = {
   episode: 'series-finale',
-  number: 5,
-  title: 'Series Finale, Part 2',
+  number: 8,
+  title: 'Series Finale',
   speakers: { monster: 'Lord Achrom' },
   scenes: [
     {
@@ -19,8 +19,8 @@ export const SERIES_FINALE: EpisodeScript = {
       chapter: 'Previously on',
       art: 'stage4-reruns',
       lines: [
-        { who: 'caption', text: `Previously on Spectrum Five!: Keisha put on the pink suit, and five seats in the real ${COLOSSUS} brought Loopwyrm down off the broadcast mast.` },
-        { who: 'caption', text: 'Then every screen in the city showed Royce Myers\'s face cracking like porcelain.' },
+        { who: 'caption', text: `Previously on Spectrum Five!: Keisha's morpher woke clean pink, five seats in the ${COLOSSUS} brought Spoolwick down, and the crew took the 2006 master tape out of Evermore's vault.` },
+        { who: 'caption', text: 'Then every screen in the city showed the mask, and an invitation: Stage 4, live at eight.' },
       ],
     },
     {
@@ -28,7 +28,7 @@ export const SERIES_FINALE: EpisodeScript = {
       beat: 9,
       art: 'mast',
       lines: [
-        { who: 'caption', text: 'Stage 4. The mask on every screen in the city closes, whole again, and Lord Achrom steps out of the monitors onto the stage.' },
+        { who: 'caption', text: 'Stage 4, eight o\'clock. Every seat in the bleachers is full of Greylings. Lisa Moore swings her feet in A1. Lord Achrom steps out of the monitors onto the stage.' },
         { who: 'achrom', text: 'Surprised? The villain always comes back for the finale. Two hundred and thirteen people, and you called it a fire.' },
         { who: 'achrom', text: 'Best house I ever had, fully seated, and I kept every last one. Including Royce\'s son. Royce wanted his boy back. I needed a face, and a body.' },
         { who: 'dex', text: 'Achrom. You never got your ending. That changes today!' },
@@ -54,7 +54,8 @@ export const SERIES_FINALE: EpisodeScript = {
       art: 'dark-city',
       lines: [
         { who: 'caption', text: 'Keisha pulls the feed. Every screen in the city goes dark at once. With no one watching, the mask starves, cracks, and falls apart for good.' },
-        { who: 'caption', text: 'Colour rolls back across the skyline. On Stage 4, the Greylings\' porcelain faces crack and fall away, and the people under them stand up, twenty years older.' },
+        { who: 'caption', text: 'Colour rolls back across the skyline. On Stage 4, the Greylings\' porcelain faces crack and fall away, and the people under them stand up, twenty years older. Out in the city, the ones nobody ever fought walk out of the dark and head for home.' },
+        { who: 'caption', text: '{home} of the 213 make it home tonight. The others went to ash, and no broken mask brings them back.' },
         { who: 'dex', text: 'Mom?' },
         { who: 'caption', text: 'A grown man in a nine-year-old\'s lanyard searches the crowd for his father. Royce Myers is not there to find.' },
       ],
@@ -66,7 +67,7 @@ export const SERIES_FINALE: EpisodeScript = {
       art: 'renewal',
       lines: [
         { who: 'caption', text: 'The broadcast stays on. The count passes fifty million, and Evermore\'s logo fills every screen: renewed. The Greylings bow to the camera, and do not get up.' },
-        { who: 'theo', text: 'So. About my twenty percent.' },
+        { who: 'theo', text: 'So much for clause two.' },
         { who: 'priya', text: 'Look at them, Leon. They are still bowing.' },
       ],
     },
@@ -76,7 +77,7 @@ export const SERIES_FINALE: EpisodeScript = {
       ending: 'end',
       art: 'dark-city',
       lines: [
-        { who: 'caption', text: 'Later. Five old actors sit on the Colossus\'s foot with Danny Myers and a flask of bad coffee. Keisha\'s sister, twenty-seven now, has her arm through Keisha\'s. No cameras.' },
+        { who: 'caption', text: 'Later. Five old actors sit on the Colossus\'s foot with Danny Myers and a flask of bad coffee. Walt is there on a cane. Lisa Moore, twenty-seven now and seven inside, has her arm through Keisha\'s. No cameras.' },
         { who: 'bea', text: 'Evermore called. They say I am fired.' },
         { who: 'dex', text: 'Welcome back to the show.' },
         { who: 'caption', text: 'Spectrum Five! (2006 to 2026). Cancelled, again. For good this time.' },
@@ -90,7 +91,7 @@ export const SERIES_FINALE: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'Royce Myers\'s office, after midnight. The overnight numbers glow on every screen on the wall. The face in the chair is Royce Myers\'s again, almost.' },
         { who: 'achrom', text: 'Season two.' },
-        { who: 'caption', text: 'In the dark behind the screens, three new shapes wait for their cue: a cat made of dusk, a thing of thread and wick, a rusted knight bristling with quills.' },
+        { who: 'caption', text: 'In the dark behind the screens, a new shape waits for its cue: a cat made of dusk.' },
         { who: 'achrom', text: 'All going as planned.' },
       ],
     },
@@ -104,7 +105,7 @@ export const SERIES_FINALE: EpisodeScript = {
       chapter: 'Stage 4',
       intro: [
         { who: 'caption', text: 'Achrom raises a hand. The bleachers empty, and the Greylings stand between the crew and their villain. Every one of them had a seat in 2006.' },
-        { who: 'caption', text: 'Down them, don\'t break them. Five suits this time.' },
+        { who: 'dex', text: 'Down them. Don\'t break them. Five suits this time.' },
       ],
     },
     {
@@ -114,6 +115,7 @@ export const SERIES_FINALE: EpisodeScript = {
       intro: [
         { who: 'caption', text: 'Lord Achrom steps down onto Stage 4, where the 2006 finale was never finished. His porcelain mask takes any blow from the front: half damage. Get round him.' },
         { who: 'caption', text: 'Every third round he drains the colour from the suited hero nearest him, and the suit comes off. Guard that round to keep it. Hit him from behind, on the crack, and the cameras love it.' },
+        { who: 'bea', text: 'Get behind him. The crack.' },
       ],
     },
     { scene: 'ultimatum' },

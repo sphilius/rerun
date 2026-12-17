@@ -8,7 +8,8 @@ import { AUTO_BOT, startWatching, stopWatching } from './autodrive';
 import { codeFromHash } from '../director/link';
 import { applySettings, openSettings } from './settings';
 import { setTimingsEnabled } from './timings';
-import { installAudio } from './audio';
+import { audio, installAudio } from './audio';
+import { finishedSoFar } from './view/season';
 
 /**
  * The whole app: Evermore's home screen, then the chosen episode, then home
@@ -26,15 +27,18 @@ export async function startApp(root: HTMLElement): Promise<never> {
     const choice: HomeChoice = queued ?? (await showHome(root));
     queued = null;
     if (choice.kind === 'settings') {
+      void audio.playPlace({ kind: 'menu' });
       await openSettings(root);
       continue;
     }
     if (choice.kind === 'room') {
+      void audio.playPlace({ kind: 'menu' });
       if (await directorsRoom(root, opened)) queued = { kind: 'room' };
       opened = undefined;
       continue;
     }
     if (choice.kind === 'crew') {
+      void audio.playPlace({ kind: 'menu' });
       const { openCrew } = await import('./crewRoom');
       await openCrew(root);
       continue;
@@ -69,9 +73,10 @@ export async function startApp(root: HTMLElement): Promise<never> {
     const saved = loadSave().inProgress;
     const resumed: EpisodeStart | null = choice.resume && saved ? r.resumeFrom(r.episodeForSaved(base, saved), script, saved) : null;
     // A fresh run is built for the audience last week's ratings drew (the R4.4 dial), and Loopwyrm from your replays (R6).
+    // R50: in episodes 7 and 8, Achrom sends back the Greylings you finished, as ash.
     const ep: EpisodeDef = resumed
       ? r.episodeForSaved(base, saved!)
-      : e.withCrew(e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []), cr.crewFor(loadSave()));
+      : e.withFriendlyFire(e.withAsh(e.withCrew(e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []), cr.crewFor(loadSave())), finishedSoFar(loadSave())), loadSave().settings.friendlyFire);
     const start = resumed ?? r.freshStart(ep, f.freshSeed());
     setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);
     const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });
@@ -97,7 +102,7 @@ async function playSighting(root: HTMLElement, id: string): Promise<'again' | 'm
   const [f, e, s, r, cr] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('../save/crew')]);
   // R42: a sighting is fought with the crew's jobs too.
   const found = e.sightingById(id)?.ep;
-  const ep = found && e.withCrew(found, cr.crewFor(loadSave()));
+  const ep = found && e.withFriendlyFire(e.withCrew(found, cr.crewFor(loadSave())), loadSave().settings.friendlyFire);
   const script = s.playableScript(id);
   if (!ep || !script) return 'map';
   setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);

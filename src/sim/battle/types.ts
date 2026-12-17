@@ -31,6 +31,20 @@ export interface FightDef {
    * the season's roster (0 to 70). Unit u is bodies 3u, 3u + 1 and 3u + 2.
    */
   squads?: readonly number[];
+  /**
+   * R50, Achrom's ash soldiers (episodes 7 and 8): this many Greylings the crew
+   * finished earlier in the season, put back together out of their ash. They
+   * stand beside the squads, harder to bring down, and they are already lost:
+   * nothing they do counts toward who comes home. Absent: none.
+   */
+  ash?: number;
+  /**
+   * R62 (owner, 16 Dec): friendly fire, a difficulty setting, on by default
+   * (absent). On, a shot that passes or lobs over allies hurts each one for
+   * WEAPON.friendly, the torch's burn and the sparkler's arcs reach allies and
+   * camera crews too. `false` spares them. Part of the rules id (`-n`).
+   */
+  friendlyFire?: false;
   /** R9.2: the tiles of the violet shards on the board. A shard drains the colour of its own tile. */
   shards?: readonly number[];
   /** R18.3, a rescue: tiles where people are trapped. A hero who steps onto one brings them out; a Greyling squad next to one greys them first. */
@@ -71,6 +85,8 @@ export interface BodyState {
   cause?: 'finish' | 'monster' | 'push' | 'friendly';
   /** R40: a hero's blow, shot, throw, slam or shard chain has hit this body; absent means none has ("avoided" when it still stands at the end). */
   touched?: boolean;
+  /** R50: one of Achrom's ash soldiers (FightDef.ash), not a person who can still come home; its id is past the 213. */
+  ash?: true;
 }
 
 /** R8.5: a squad of three Greylings on one tile, front body first. It moves and attacks as one. */
@@ -95,8 +111,10 @@ export interface MonsterDef {
    * `recap`: every few rounds "Previously on..." and every suit comes off.
    * `static`: every few rounds the suits are retuned to new colours.
    * `rerun` (R6): mixes on its reel are reruns, and every few rounds it airs one back at the team.
+   * `quills` (R50, Rustquill): every few rounds it hurts every hero next to it.
+   * `rewind` (R50, Spoolwick): every few rounds it wins back the damage taken since its last rewind, up to a cap.
    */
-  gimmick?: 'recap' | 'static' | 'rerun' | 'achrom';
+  gimmick?: 'recap' | 'static' | 'rerun' | 'achrom' | 'quills' | 'rewind';
   /**
    * R8, grid fights: the shape of tiles each attack marks around the hero it
    * aims at. `single` the hero's tile; `line` three along the monster's line
@@ -228,6 +246,8 @@ export type BattleEvent =
   | { e: 'melt'; tiles: number[] }
   /** R8.11: Lord Achrom drained a hero's colour and the suit came off (`held`: they braced, and kept it). */
   | { e: 'drain'; hero: number; held: boolean }
+  | { e: 'quills'; heroes: number[] }
+  | { e: 'rewind'; hp: number }
   /** R6: Loopwyrm airs a clip of `mix` from its reel; `booed` when a fresh mix since the last clip upstaged it, and then it `learned` those mixes. */
   | { e: 'clip'; mix: MixId; booed: boolean; learned: MixId[] }
   /** R9.2: a hero struck shard `shard`; `left` is its HP after. */
@@ -261,6 +281,12 @@ export type BattleEvent =
   | { e: 'push'; hero: number; from: number; to: number; slam: number }
   /** R40.3: a hero's blaster bolt flew from `from` along `dir` and stopped at `at`; `dmg` 0 is a miss. `what` is what it hit. */
   | { e: 'shoot'; hero: number; from: number; at: number; dir: number; what: 'monster' | 'squad' | 'shard'; dmg: number }
+  /** R62: the Kiln Torch's burn or the Encore Sparkler's arc reached `at` and did `dmg` to what stood there. */
+  | { e: 'splash'; hero: number; at: number; what: 'monster' | 'squad' | 'shard' | 'hero' | 'camera'; dmg: number }
+  /** R62: the Undertow Reel drew the monster from one tile to the next, toward the hero. */
+  | { e: 'pull'; hero: number; from: number; to: number }
+  /** R62: the Afterglow Lens passed through hero `target` and braced them. */
+  | { e: 'glow'; hero: number; target: number }
   /** R40.4: a hero went on overwatch. */
   | { e: 'watch'; hero: number }
   /** R40.4: an overwatch shot as the monster stepped to `at`; `dmg` 0 is a miss. */
@@ -304,6 +330,8 @@ export interface BattleState {
   freshMixes?: MixId[];
   /** R6: how many clips it has aired or tried to, which picks the next clip from the reel. */
   clips?: number;
+  /** R50, Spoolwick: its HP at its last rewind (absent until the first one). */
+  spoolMark?: number;
   heroes: HeroState[];
   monster: MonsterState;
   /** R8, grid fights only: the colour index of the hero who has moved and must act next, or -1. */

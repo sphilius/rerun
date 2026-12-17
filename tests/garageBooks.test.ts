@@ -77,7 +77,12 @@ describe('the Garage at the end of an episode (R8.15)', () => {
   it("opens after each episode for the next aired episode's Garage giant, and not after the finale", () => {
     expect(nextGarageGiant('pilot')?.id).toBe('previously-on');
     expect(nextGarageGiant('previously-on')?.id).toBe('cliffhanger');
-    expect(nextGarageGiant('cliffhanger')?.id).toBe('series-finale');
+    // R50: eight episodes; The Notes has no giant, so the Garage after episode 5 prepares for Spoolwick's.
+    expect(nextGarageGiant('cliffhanger')?.id).toBe('terms-and-conditions');
+    expect(nextGarageGiant('terms-and-conditions')?.id).toBe('series-finale');
+    expect(nextGarageGiant('finale-part-one')?.id).toBe('master-tape');
+    expect(nextGarageGiant('the-notes')?.id).toBe('master-tape');
+    expect(nextGarageGiant('master-tape')).toBeNull();
     expect(nextGarageGiant('series-finale')).toBeNull();
     expect(nextGarageGiant('nope')).toBeNull();
   });

@@ -24,8 +24,13 @@ import { decodeShareCode, encodeShareCode } from '../src/save/shareCode';
  * Owner, 8 Dec (typed): "Allow longer fights" (a style win may run up to 50 %
  * over the target length) and stylish play wins 80 % or more (was 85 %).
  */
-/** R40: the season's fights, where safe play must lose sometimes. */
-const SEASON_FIGHTS = ['recap', 'static', 'rerun'];
+/**
+ * R40: the season's fights, where safe play must lose sometimes. R50 (owner,
+ * 12 Dec, card "Bend both"): episode 2's Gargolem is a two-hero fight, Marco
+ * and Keisha alone, where stepping out of red always wins more often than
+ * stylish play; it keeps every other budget but is not held to the cap.
+ */
+const SEASON_FIGHTS = ['static', 'rustquill', 'rerun', 'static-2', 'spoolwick'];
 const SEEDS = 300;
 const reports = new Map<string, Record<string, BotReport>>();
 const report = (fight: string) => {
@@ -104,10 +109,11 @@ describe('the done-when of R1', () => {
     expect(r.style!.score.median).toBeGreaterThanOrEqual(2 * r.greedy!.score.median);
   });
 
-  it('a bot wins the Pilot in a minute and a half to a little over two at the owner\'s measured pace (the base of the length rule; longer allowed 8 Dec)', () => {
+  // R50 (owner, 12 Dec, card "Bend both"): the Pilot's fight is all five, three running in on rounds 2 to 4, so it may run up to 3.5 minutes.
+  it('a bot wins the Pilot in a minute and a half to three and a half at the owner\'s measured pace (the base of the length rule; longer allowed 8 Dec and 12 Dec)', () => {
     const m = report('pilot').style!.winMinutes.median;
     expect(m).toBeGreaterThanOrEqual(1.3);
-    expect(m).toBeLessThanOrEqual(2.25);
+    expect(m).toBeLessThanOrEqual(3.5);
   });
 
   it('a won bot fight round-trips through a share code and replays to the same hash and score', () => {
@@ -193,7 +199,9 @@ const ranked = (p: 1 | 2): Crew => ({
 describe.each(SEASON_FIGHTS.flatMap((f) => [[f, 1], [f, 2]] as const))('balance with a ranked crew: %s, picks %i', (fight, p) => {
   it('safe play wins at most 85 %, stylish play at least 80 %', () => {
     const def = { ...FIGHTS[fight]!, crew: ranked(p) };
-    expect(playtest(def, greedyBot, 150).winRate).toBeLessThanOrEqual(0.85);
-    expect(playtest(def, styleBot, 150).winRate).toBeGreaterThanOrEqual(0.8);
+    // R62: 300 seeds like the rest of this file (was 150). With friendly fire on, the safe bot's true rate in Rerun at picks 2
+    // is 83 % (600 seeds) but the 150-seed window read 86 %; the budget itself is unchanged.
+    expect(playtest(def, greedyBot, SEEDS).winRate).toBeLessThanOrEqual(0.85);
+    expect(playtest(def, styleBot, SEEDS).winRate).toBeGreaterThanOrEqual(0.8);
   });
 });

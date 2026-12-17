@@ -12,11 +12,12 @@ const partTwo = EPISODES['series-finale']!;
 const rerunFight = (ep: EpisodeDef) => ep.phases.flatMap((p) => (p.kind === 'battle' && p.fight.monster.gimmick === 'rerun' ? [p.fight] : []))[0]!;
 
 describe('the finale, in two parts (R6, split in R12)', () => {
-  it('part 1 is Loopwyrm with all five (Keisha at round 3) and a Garage giant; part 2 the Greylings, Lord Achrom (R8.11) and the choice; both on the dial', () => {
+  // R50 (owner, 12 Dec): Keisha is already on the team by episode 5, so all five start.
+  it('part 1 is Loopwyrm with all five from the start and a Garage giant; part 2 the Greylings, Lord Achrom (R8.11) and the choice; both on the dial', () => {
     expect(finale.phases.map((p) => (p.kind === 'battle' ? p.fight.id : `giant-${p.giant.id}`))).toEqual(['rerun', 'giant-series-finale']);
     expect(partTwo.phases.map((p) => (p.kind === 'battle' ? p.fight.id : `giant-${p.giant.id}`))).toEqual(['mast-wave', 'achrom']);
     expect(rerunFight(finale).heroes).toEqual(['red', 'blue', 'yellow', 'green', 'pink']);
-    expect(rerunFight(finale).arrivals).toEqual({ pink: 3 });
+    expect(rerunFight(finale).arrivals).toBeUndefined();
     expect(finale.phases[1]!.kind === 'giant' && finale.phases[1]!.giant.garage).toBe(true);
     expect(finale.dial).toBe(true);
     expect(partTwo.dial).toBe(true);

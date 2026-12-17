@@ -88,8 +88,11 @@ export const EPISODE_MONSTER: Record<string, string> = {
   pilot: 'laugh-track',
   'previously-on': 'recap',
   cliffhanger: 'static',
+  'terms-and-conditions': 'rustquill',
   'finale-part-one': 'rerun',
-  'series-finale': 'rerun',
+  'the-notes': 'static',
+  'master-tape': 'spoolwick',
+  'series-finale': 'achrom',
 };
 
 /** A figure on the set: who, and where they stand (x across, z toward the camera), facing (radians about y). */

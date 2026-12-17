@@ -2,15 +2,16 @@ import type { EpisodeScript } from './types';
 import { COLOSSUS } from '../sim/names';
 
 /**
- * Episode 4, "Series Finale, Part 1" (R12): the first half of the R7/R8
- * finale, split in two on the owner's card (3 Dec). Keisha turns, Loopwyrm
- * replays your best mixes with all five on Stage 4, it grows up the broadcast
- * mast, and the real Colossus brings it down. Then the mask comes back.
+ * Episode 5, "Rerun" (R50, Season 1 on the owner's Story Grid, signed off 12 Dec; the id stays
+ * `finale-part-one` so saves keep their place): the midpoint. All five on Stage 4. Loopwyrm replays the 2006
+ * finale taping, and each of them sees their own night: Marco runs; Keisha tells her sister Lisa to wait in
+ * the front row. They let it run one more round to see the audience turn grey, then break it: their best
+ * fight, a false high. Keisha sees Lisa in the bleachers and says nothing.
  */
 export const FINALE_PART_ONE: EpisodeScript = {
   episode: 'finale-part-one',
-  number: 4,
-  title: 'Series Finale, Part 1',
+  number: 5,
+  title: 'Rerun',
   speakers: { monster: 'Loopwyrm' },
   scenes: [
     {
@@ -18,11 +19,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 1,
       art: 'vance-office',
       lines: [
-        { who: 'caption', text: 'Evermore tower, the top floor. A clock on the wall counts down to the most-watched broadcast in Evermore\'s history. The glass dish on the desk holds every shard but one.' },
-        { who: 'vance', text: 'Stand next to me when the red light comes on, Keisha. Smile.' },
-        { who: 'bea', text: 'Show me my sister first.' },
-        { who: 'caption', text: 'He turns a monitor toward her. A Greyling in a child\'s party dress sits in a grey room, porcelain face set in a frozen laugh, swinging her feet.' },
-        { who: 'vance', text: 'Front row. She has the best seat in the house.' },
+        { who: 'caption', text: 'Evermore tower, the top floor. A clock on the wall counts down to the most-watched broadcast in Evermore\'s history. Royce Myers is alone with it.' },
         { who: 'achrom', text: 'The finale, at last. No cancellations this time. And when it ends, it ends in fire and ash. There\'s no escaping it.' },
       ],
     },
@@ -31,7 +28,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 2,
       art: 'stage4-reruns',
       lines: [
-        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot plays Spectrum Five! at once, over and over, and the colour is gone from everything outside. Greylings fill the bleachers, watching. Four heroes. A fifth suit hangs on the rail.' },
+        { who: 'caption', text: 'Stage 4, where it started. Every monitor on the lot plays the 2006 finale taping at once, over and over, and the colour is gone from everything outside. Greylings fill the bleachers, watching. Five heroes walk in.' },
       ],
     },
     {
@@ -39,17 +36,25 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 4,
       art: 'rerun',
       lines: [
-        { who: 'caption', text: 'The monitors pull together into a serpent-man with two trailing tails, stitched out of every frame the season ever aired. The last shard glows in his chest.' },
+        { who: 'caption', text: 'The monitors pull together into a serpent-man with two trailing tails, stitched out of every frame the season ever aired. A shard glows in his chest.' },
         { who: 'monster', text: 'Again. And again. And again.' },
         { who: 'dex', text: 'Then do something we have never done.' },
       ],
     },
     {
-      id: 'grow',
+      id: 'replay',
       beat: 5,
-      art: 'mast',
+      chapter: 'The replay',
+      art: 'stage4-reruns',
       lines: [
-        { who: 'caption', text: 'The violet pulse comes from the top of Evermore tower this time, and nobody misses it. Loopwyrm swells and climbs the broadcast mast, the one that sends the show to every screen in the city.' },
+        { who: 'caption', text: 'Loopwyrm\'s tails wrap the stage, and the 2006 taping plays out around them, life size. Smoke under the bleachers. A younger Marco shoulders the stage door and runs, the cast behind him.' },
+        { who: 'dex', text: 'I ran. Twenty years I told people I went back in. I ran.' },
+        { who: 'caption', text: 'An eighteen-year-old Keisha crouches by a seven-year-old in a pink lanyard in the front row, seat A1.' },
+        { who: 'bea', text: 'Wait right here, Lisa. I will be right back.' },
+        { who: 'caption', text: 'A younger Dolly leads the kids\' chant: "Stay in your seats!" The grey starts in the front row and climbs, seat by seat.' },
+        { who: 'theo', text: 'Break it. Marco, break it.' },
+        { who: 'dex', text: 'One more round. We need to see where they went.' },
+        { who: 'caption', text: 'The grey goes up through the lighting rig and out, toward a violet light high above the city. Then Loopwyrm swells and climbs the broadcast mast.' },
         { who: 'monster', text: 'I know how this one ends.' },
       ],
     },
@@ -58,17 +63,28 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 6,
       art: 'garage-five',
       lines: [
-        { who: 'theo', text: 'Keep the twenty percent. Put it in the robot. Those settlements were people.' },
-        { who: 'caption', text: `A pink moth unfolds over the lot. Mantis, Whirligig, Firefly, Weevil and Moth lock together into the real ${COLOSSUS} for the first time, five seats, five of them.` },
+        { who: 'theo', text: 'For Tamika Hollis. Seat C7.' },
+        { who: 'caption', text: `A pink moth unfolds over the lot. Mantis, Whirligig, Firefly, Weevil and Moth lock together into the real ${COLOSSUS}, five seats, five of them.` },
       ],
     },
     {
-      id: 'to-be-continued',
-      beat: 10,
-      chapter: 'To be continued',
-      art: 'mast',
+      id: 'front-row',
+      beat: 9,
+      chapter: 'Front row',
+      art: 'bleachers',
       lines: [
-        { who: 'caption', text: 'Loopwyrm is down. Its shard streaks straight to the top of Evermore tower. On every screen in the city, Royce Myers\'s face cracks like porcelain, and the mask underneath closes, whole again.' },
+        { who: 'caption', text: 'Loopwyrm is down, and the monitors are dark. In the front row of the bleachers, a Greyling in a child\'s pink lanyard swings her feet. Keisha looks at her for a long time.' },
+        { who: 'dex', text: 'Keisha?' },
+        { who: 'bea', text: 'Good show. That was a good show.' },
+      ],
+    },
+    {
+      id: 'hit',
+      beat: 10,
+      art: 'vance-office',
+      lines: [
+        { who: 'caption', text: 'Evermore tower. The overnight numbers fill the wall, the best of the season. In the dark window, Royce Myers\'s reflection is the mask.' },
+        { who: 'achrom', text: 'Finally. A hit.' },
       ],
     },
     {
@@ -76,7 +92,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       beat: 10,
       chapter: 'Next time on',
       art: 'next-time',
-      lines: [{ who: 'announcer', text: 'Next time on Spectrum Five!: "Series Finale, Part 2". The villain who never got his ending.' }],
+      lines: [{ who: 'announcer', text: 'Next time on Spectrum Five!: "The Notes". Somebody on the crew has been reporting to Evermore since the Pilot.' }],
     },
   ],
   order: [
@@ -89,27 +105,24 @@ export const FINALE_PART_ONE: EpisodeScript = {
       chapter: 'Loopwyrm',
       intro: [
         { who: 'dex', text: 'Colorburst!' },
-        { who: 'caption', text: 'Loopwyrm has your best mixes from episodes 1 to 3 on its reel: a rerun pays half. Every third round it plays one back at the team, unless you show it a mix it has not seen first.' },
+        { who: 'vance', text: 'It has seen all your best stuff. Show it something new.' },
+        { who: 'caption', text: 'Loopwyrm has your best mixes from episodes 1 to 4 on its reel: a rerun pays half. Every third round it plays one back at the team, unless you show it a mix it has not seen first.' },
       ],
     },
-    { scene: 'grow' },
+    { scene: 'replay' },
     { scene: 'combine' },
     {
       phase: 1,
       beat: 7,
       intro: [
-        { who: 'caption', text: 'The broadcast mast is right behind it. If it falls, it falls on the city.' },
+        { who: 'caption', text: 'The broadcast mast is right behind it.' },
+        { who: 'priya', text: 'If the mast falls, it falls on the city.' },
       ],
     },
-    { scene: 'to-be-continued' },
+    { scene: 'front-row' },
+    { scene: 'hit' },
     { scene: 'next-time' },
   ],
-  arrivals: {
-    4: [
-      { who: 'caption', text: 'The studio doors bang open. Keisha Moore, lanyard torn off, the pink morpher in her hand.' },
-      { who: 'bea', text: 'He has my sister, Marco. He has all of them.' },
-      { who: 'bea', text: 'Colorburst!' },
-    ],
-  },
+  arrivals: {},
   retake: [{ who: 'caption', text: 'Rewind. Take two.' }],
 };

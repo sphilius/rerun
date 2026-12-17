@@ -24,8 +24,8 @@ export interface DistrictDef {
 
 export const DISTRICTS: readonly DistrictDef[] = [
   { id: 'backlot', name: 'The Backlot', blurb: 'Where Spectrum Five! was shot, and where Solvent came back.', episodes: ['pilot'], at: [18, 64] },
-  { id: 'funland', name: 'Funland', blurb: 'Party halls, a car wash, and Dolly every Saturday.', episodes: ['previously-on'], at: [40, 80] },
-  { id: 'tower', name: 'Evermore Tower', blurb: "Royce Myers's glass tower, and its lobby.", episodes: ['cliffhanger'], at: [62, 30] },
+  { id: 'funland', name: 'Funland', blurb: 'Party halls, a car wash, an all-night diner, and Dolly every Saturday.', episodes: ['previously-on', 'the-notes'], at: [40, 80] },
+  { id: 'tower', name: 'Evermore Tower', blurb: "Royce Myers's glass tower, its lobby and its archive, and the county courthouse across the square.", episodes: ['cliffhanger', 'terms-and-conditions', 'master-tape'], at: [62, 30] },
   { id: 'stage4', name: 'Stage 4', blurb: 'The stage where it all went wrong in 2006.', episodes: ['finale-part-one', 'series-finale'], at: [82, 58] },
   { id: 'arcade', name: 'The Old Arcade', blurb: 'Shuttered since the year the show was cancelled.', at: [34, 26] },
   { id: 'depot', name: 'The Tram Depot', blurb: 'The last tram out of the studio district, 2006.', at: [12, 30] },
@@ -55,10 +55,13 @@ export const SIGHTING_ROUNDS = 8;
 export const SIGHTING_HP = 12;
 
 const CREW: Record<string, Colour[]> = {
-  pilot: ['red', 'blue'],
-  'previously-on': ['red', 'blue', 'yellow'],
-  cliffhanger: ['red', 'blue', 'yellow', 'green'],
+  pilot: ['red', 'pink'],
+  'previously-on': ['red', 'pink'],
+  cliffhanger: ['red', 'yellow', 'pink'],
+  'terms-and-conditions': ['red', 'blue', 'yellow', 'green', 'pink'],
   'finale-part-one': ['red', 'blue', 'yellow', 'green', 'pink'],
+  'the-notes': ['red', 'blue', 'yellow', 'green'],
+  'master-tape': ['red', 'blue', 'yellow', 'green', 'pink'],
   'series-finale': ['red', 'blue', 'yellow', 'green', 'pink'],
 };
 
@@ -89,27 +92,29 @@ function sighting(district: DistrictId, n: number, after: string, units: readonl
 
 /**
  * Two sightings after each of the first three episodes and one after each part
- * of the finale, in roster order. R49.3: each Greyling is its own unit; ids 0
- * to 47 fight in the episodes, 48 to 110 here, and the other 102 of the 213 are
+ * of the finale, in roster order. R50 (eight episodes): one sighting after
+ * every episode from episode 3 on, so the map opens up all season. R49.3: each Greyling is its own unit; ids 0
+ * to 47 fight in the episodes, 48 to 110 here, R50's new episodes 111 to 143,
+ * and the other 69 of the 213 are
  * freed when Achrom's mask breaks (owner's card, 9 Dec).
  */
 export const SIGHTINGS: readonly SightingDef[] = [
-  sighting('arcade', 1, 'pilot', greylings(48, 6), 28),
-  sighting('depot', 1, 'pilot', greylings(54, 6), 14),
-  sighting('funland', 1, 'previously-on', greylings(60, 6), 78),
-  sighting('tower', 1, 'previously-on', greylings(66, 6), 49),
-  sighting('arcade', 2, 'cliffhanger', greylings(72, 6), 41),
-  sighting('depot', 2, 'cliffhanger', greylings(78, 6), 47),
+  sighting('arcade', 1, 'pilot', greylings(48, 6), 13),
+  sighting('depot', 1, 'pilot', greylings(54, 6), 10),
+  sighting('funland', 1, 'previously-on', greylings(60, 6), 17),
+  sighting('tower', 1, 'previously-on', greylings(66, 6), 13),
+  sighting('arcade', 2, 'cliffhanger', greylings(72, 6), 63),
+  sighting('depot', 2, 'terms-and-conditions', greylings(78, 6), 62),
   sighting('backlot', 1, 'series-finale', greylings(84, 6), 62),
   sighting('stage4', 1, 'finale-part-one', greylings(90, 6), 90),
   // R18.4: an investigation and two rescues.
-  sighting('arcade', 3, 'previously-on', greylings(96, 5), 44, { kind: 'investigation' }),
-  sighting('funland', 2, 'cliffhanger', greylings(101, 5), 100, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
-  sighting('depot', 3, 'finale-part-one', greylings(106, 5), 108, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
+  sighting('arcade', 3, 'previously-on', greylings(96, 5), 34, { kind: 'investigation' }),
+  sighting('funland', 2, 'master-tape', greylings(101, 5), 115, { kind: 'rescue', trapped: [tileAt(0, 0), tileAt(5, 1), tileAt(2, 3)] }),
+  sighting('depot', 3, 'the-notes', greylings(106, 5), 56, { kind: 'rescue', trapped: [tileAt(1, 0), tileAt(5, 3), tileAt(3, 2)] }),
 ];
 
 /** R49.3: how many of the 213 the season puts on a board (the rest walk free in the finale). */
-export const GREYLINGS_FOUGHT = 111;
+export const GREYLINGS_FOUGHT = 144;
 
 /**
  * A sighting by the id of an episode it plays. An investigation's ambush id

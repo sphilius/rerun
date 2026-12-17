@@ -3,7 +3,9 @@ import { EPISODES } from './episodes';
 import { sightingById } from './sightings';
 import { reelOfRulesId, takesReel, withReel } from './reel';
 import { crewOfRulesId, withCrew } from './crew';
+import { ashOfRulesId, takesAsh, withAsh, withoutAsh } from './ash';
 import { episodeRulesId } from './rules';
+import { friendlyFireOfRulesId, withFriendlyFire, withoutFriendlyFire } from './friendlyFire';
 import type { EpisodeDef } from './types';
 
 /**
@@ -13,7 +15,12 @@ import type { EpisodeDef } from './types';
  * null for an id this build cannot make exactly (an unknown episode, a level or
  * reel it does not take), so a code never replays against the wrong monster.
  */
-export function episodeFromRulesId(rulesId: string): EpisodeDef | null {
+export function episodeFromRulesId(fullId: string): EpisodeDef | null {
+  // R50: the ash count rides last; the rest of the id reads as it always has.
+  // R62: the friendly-fire mark rides after it.
+  const ff = friendlyFireOfRulesId(fullId);
+  const ash = ashOfRulesId(withoutFriendlyFire(fullId));
+  const rulesId = withoutAsh(withoutFriendlyFire(fullId));
   const m = /^ep-([a-z0-9-]+?)(?:-a[0-9])?(?:-r[a-j]*)?(?:-c[0-9a-q]{10})?$/.exec(rulesId);
   if (!m) return null;
   const base = EPISODES[m[1]!] ?? sightingById(m[1]!)?.ep;
@@ -27,5 +34,7 @@ export function episodeFromRulesId(rulesId: string): EpisodeDef | null {
   const crew = crewOfRulesId(rulesId);
   if (crew === null) return null;
   if (crew) ep = withCrew(ep, crew);
-  return episodeRulesId(ep) === rulesId ? ep : null;
+  if (ash && !takesAsh(base)) return null;
+  ep = withFriendlyFire(withAsh(ep, ash), ff);
+  return episodeRulesId(ep) === fullId ? ep : null;
 }

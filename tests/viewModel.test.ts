@@ -21,8 +21,12 @@ describe('battle screen model', () => {
     const pilot = battleRules(FIGHTS.pilot!).init(1);
     const cards = heroCards(FIGHTS.pilot!, pilot);
     expect(cards.map((c) => [c.name, c.present, c.ready])).toEqual([
+      // R50: the Pilot is all five; Marco and Keisha start, the other three run in on rounds 2 to 4.
       ['Marco', true, true],
       ['Ingrid', false, false],
+      ['Dolly', false, false],
+      ['Leon', false, false],
+      ['Keisha', true, true],
     ]);
     expect(defaultHero(pilot)).toBe(0);
   });
@@ -58,12 +62,13 @@ describe('battle screen model', () => {
     expect(battleCues(s.events)).toContainEqual({ kind: 'hero-morph', hero: 0 });
   });
 
-  it("lists the Colossus's moves on keys 1 to 4 and cues the aim", () => {
+  it("lists the Colossus's hand, each card on its own fixed key, and cues the aim", () => {
     const def = GIANTS.pilot!;
     const g = giantRules(def).init(1);
     const menu = giantActions(def, g);
     expect(menu.map((o) => o.input)).toEqual(giantInputs(def, g));
-    expect(menu.map((o) => o.key)).toEqual(['1', '2', '3']);
+    expect(menu.map((o) => o.key)).toEqual(['3', '7', '4', '8']);
+    expect(menu.map((o) => o.label)).toHaveLength(4);
     expect(giantCues(g.events)).toContainEqual({ kind: 'aim', target: g.aim });
   });
 });

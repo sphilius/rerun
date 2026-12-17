@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
+import { ASH, COLOURS, SETS, THROW, WEAPON_OF, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
 import { BoardView, LAMP_CHAIN, LAMP_OPACITY, TILE, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import { GRID_H, GRID_W, TILES } from '../../sim/battle/grid';
 import type { Cue } from '../view/model';
+import { holdWeapon, loadWeaponModels } from './weaponProps';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { act, actTimed, firstMesh, modelCopy, modelReady, setDowned, stepWalks } from './models';
@@ -69,7 +70,7 @@ interface HeroRig {
 
 
 /** Each monster's placeholder colour (R4): Solvent purple, Gargolem grey-blue, Inklash white noise. */
-const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0, achrom: 0x4b2a6e };
+const MONSTER_HEX: Record<string, number> = { 'laugh-track': 0x7d3c98, recap: 0x7a8aa0, static: 0xc8ccd4, rerun: 0xd8c8a0, achrom: 0x4b2a6e, rustquill: 0x8a3b1e, spoolwick: 0x3a3a44 };
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -180,6 +181,7 @@ export class Stage {
       this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
+    void loadWeaponModels();
   }
 
   /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
@@ -630,7 +632,9 @@ export class Stage {
     const group = new THREE.Group();
     const bodies = new Map<number, THREE.Mesh>();
     ids.forEach((id) => {
-      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: 0x8b8b93, roughness: 0.9 }));
+      // R50: Achrom's ash soldiers (ids past the 213) are charcoal, not grey.
+      const ash = id >= ASH.firstId;
+      const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 4, 8), new THREE.MeshStandardMaterial({ color: ash ? 0x2e2a28 : 0x8b8b93, roughness: 0.9 }));
       m.position.set(0, 0.45, 0);
       group.add(m);
       bodies.set(id, m);
@@ -640,6 +644,12 @@ export class Stage {
       void this.track(use, modelCopy(use, 1.15)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
         model.position.set(0, -0.45, 0);
+        if (ash)
+          model.traverse((o) => {
+            const mesh = o as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            mesh.material = new THREE.MeshStandardMaterial({ color: 0x2e2a28, roughness: 1 });
+          });
         (m.material as THREE.Material).visible = false;
         m.add(model);
       });
@@ -1136,12 +1146,13 @@ export class Stage {
       const top = onBuilding ? (this.bricks?.top() ?? 8.6) : topOf(target, 7.5);
       placeAim(this.aimMarker, target.position, top, this.monster ? this.monster.position : null, this.monster ? topOf(this.monster, 6) : 6);
       if (this.aimTag) {
-        this.aimTag.textContent = `Next hit: ${onBuilding ? this.aimNames.building : this.aimNames.titan}`;
+        this.aimTag.textContent = onBuilding ? `Next hit: ${this.aimNames.building}` : `Next hit: ${state.lane === 'low' ? 'low' : 'high'} blow`;
         this.aimTag.classList.toggle('on', on);
         this.aimTag.classList.toggle('building', onBuilding);
       }
     }
-    if (this.sword) this.sword.visible = !state.finisherUsed && state.titan.hp * 100 <= state.titan.maxHp * 40;
+    // R59: the sword comes out as the Spectrum meter nears the super.
+    if (this.sword) this.sword.visible = !state.finisherUsed && state.meter >= 85;
     if (this.monster) this.monster.visible = state.monster.hp > 0;
     if (this.titan) this.titan.rotation.z = state.titan.hp <= 0 ? -1.2 : 0;
   }
@@ -1942,7 +1953,7 @@ export class Stage {
           await this.walk(this.monster, this.at(cue.to), 260);
           this.aims = this.aims.map((a) => a.map((t) => t + (cue.to - cue.from)));
           this.paintBoard();
-          this.float(this.monsterTop(), 'SHOVED!', '#ffd23a');
+          this.float(this.monsterTop(), cue.pulled ? 'REELED IN!' : 'SHOVED!', cue.pulled ? '#7fe8ff' : '#ffd23a');
         } else {
           this.hitStop(80);
           await this.shake(this.monster, 300);
@@ -1956,16 +1967,44 @@ export class Stage {
         const rig = hero(cue.hero);
         if (!rig || !this.board) return;
         act(rig.group, 'attack', 0.5);
+        // R62: the ranger's own toy weapon appears in the hand for the shot.
+        const drop = holdWeapon(rig.group, WEAPON_OF[cue.hero] ?? 'torch');
+        window.setTimeout(drop, 900);
         const from = rig.group.position.clone().add(new THREE.Vector3(0, 1.2, 0));
         const what = cue.kind === 'shoot' ? cue.what : 'monster';
         const to = what === 'monster' && this.monster ? this.monsterTop().add(new THREE.Vector3(0, -1, 0)) : this.at(cue.at).add(new THREE.Vector3(0, 0.9, 0));
         if (cue.kind === 'overwatch') this.float(from.clone().add(new THREE.Vector3(0, 1, 0)), 'OVERWATCH!', '#ffd23a');
-        await this.beam(from, to, new THREE.Color(HERO_HEX[cue.hero]!).getHex(), 420, 0.6, 0.7);
+        // R62: each ranger's weapon draws its own shot.
+        const colour = new THREE.Color(HERO_HEX[cue.hero]!).getHex();
+        const weapon = WEAPON_OF[cue.hero];
+        if (weapon === 'mortar') {
+          const top = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, 2.6, 0));
+          await this.beam(from, top, colour, 260, 0.9, 1.3);
+          await this.beam(top, to, colour, 260, 1.2, 1.3);
+        } else if (weapon === 'torch') {
+          await this.beam(from, to, 0xff7a1a, 380, 1.1, 1.6);
+        } else if (weapon === 'reel') {
+          await this.beam(from, to, 0x7fe8ff, 420, 0.4, 0.35);
+        } else if (weapon === 'sparkler') {
+          await this.beam(from, to, 0xfff27a, 300, 1.2, 0.5);
+        } else if (weapon === 'lens') {
+          await this.beam(from, to, colour, 520, 0.5, 2.2);
+        } else {
+          await this.beam(from, to, colour, 420, 0.6, 0.7);
+        }
         if (cue.dmg === 0) this.float(to.clone().add(new THREE.Vector3(0, 0.6, 0)), 'MISS', '#c8c8d0');
         else {
           if (what === 'monster' && this.monster) void this.shake(this.monster, 260, rig.group.position);
           this.float(to.clone().add(new THREE.Vector3(0, 0.6, 0)), `-${cue.dmg}`, '#ffffff');
         }
+        return;
+      }
+      case 'splash': {
+        // R62: the torch's burn-through and the sparkler's arc land on a tile.
+        const at = cue.what === 'monster' && this.monster ? this.monsterTop().add(new THREE.Vector3(0, -1, 0)) : this.at(cue.at).add(new THREE.Vector3(0, 0.9, 0));
+        const torch = WEAPON_OF[cue.hero] === 'torch';
+        this.float(at.clone().add(new THREE.Vector3(0, 0.6, 0)), `${torch ? 'BURN' : 'ARC'} -${cue.dmg}`, torch ? '#ff9a3a' : '#fff27a');
+        if (cue.what === 'monster' && this.monster) await this.shake(this.monster, 180);
         return;
       }
       case 'watch': {

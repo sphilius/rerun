@@ -5,7 +5,7 @@ import { SETS, angleOf, distance, facingToward, greylingStarts, neighbours, onBo
 import { mixFor, type MixDef } from './mixes';
 import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING } from './tuning';
+import { ACHROM, ASH, AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING, WEAPON, WEAPONS, WEAPON_OF, type WeaponId } from './tuning';
 import {
   COLOURS,
   type BattleEvent,
@@ -83,14 +83,20 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
     for (const h of state.heroes) h.tile = startTile(set, state, h.colour);
     if (fight.squads?.length) {
       // R49.3: every Greyling is its own unit: `squads` names their roster ids (0 to 212), one body each.
+      // R50: Achrom's ash soldiers stand after them, ids past the roster.
+      const ash = Math.max(0, Math.min(ASH.max, fight.ash ?? 0));
       const taken = new Set([...state.heroes.map((h) => h.tile!), ...(fight.shards ?? []), ...(fight.trapped ?? [])]);
-      const starts = greylingStarts(set, fight.squads.length, taken);
+      const starts = greylingStarts(set, fight.squads.length + ash, taken);
       state.squads = fight.squads.map((id, k) => ({
         unit: id,
         tile: starts[k]!,
         facing: 2,
         bodies: [{ id, hp: SQUAD.bodyHp, fate: 'standing' as const }],
       }));
+      for (let k = 0; k < ash && starts[fight.squads.length + k] !== undefined; k++) {
+        const id = ASH.firstId + k;
+        state.squads.push({ unit: id, tile: starts[fight.squads.length + k]!, facing: 2, bodies: [{ id, hp: ASH.hp, fate: 'standing', ash: true }] });
+      }
       state.grey = [];
     }
     if (fight.monster.id === 'laugh-track') state.wax = [];
@@ -1260,11 +1266,13 @@ function overwatch(fight: FightDef, s: BattleState): void {
     const at = s.monster.tile!;
     const close = canStrike(fight, s, h);
     const dir = facingToward(h.tile!, at);
-    const lined = (tileX(h.tile!) === tileX(at) || tileY(h.tile!) === tileY(at)) && boltPath(fight, s, h.tile!, dir, blasterRange(fight, h)).what === 'monster';
+    const line = weaponPath(fight, s, h, dir);
+    const lined = (tileX(h.tile!) === tileX(at) || tileY(h.tile!) === tileY(at)) && line.what === 'monster';
     if (!close && !lined) continue;
     h.watch = false;
+    if (!close) singe(fight, s, h, line.passed);
     const penalty = hasSkill(fight, h, 'hair-trigger') ? 0 : OVERWATCH.penalty;
-    const chance = (close ? hitChance(fight, s, h, 'strike') : blasterChance(fight, s, h, distance(h.tile!, at))) - penalty;
+    const chance = (close ? hitChance(fight, s, h, 'strike') : blasterChance(fight, s, h, distance(h.tile!, at), line.passed.length)) - penalty;
     const [r, rng] = nextInt(s.rng, 100);
     s.rng = rng;
     if (r >= chance) {
@@ -1273,8 +1281,8 @@ function overwatch(fight: FightDef, s: BattleState): void {
     }
     const [lo, hi] = close ? (h.morphed ? TUNING.strikeMorphed : TUNING.strikeUnmorphed) : h.morphed ? BLASTER.morphed : BLASTER.unmorphed;
     const angle = angleTo(s, h);
-    const extra = close ? strikeBonus(fight, s, h) : shotBonus(fight, h);
-    const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, h, roll(s, lo, hi) + extra), angle), angle));
+    const extra = close ? strikeBonus(fight, s, h) : shotBonus(fight, h) + weaponBonus(h);
+    const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, h, Math.max(1, roll(s, lo, hi) + extra)), angle), angle));
     s.events.push({ e: 'overwatch', hero: colourIndex(h), at, dmg });
     addRatings(s, OVERWATCH.ratings, 'overwatch');
   }
@@ -1289,7 +1297,7 @@ export interface BoltHit {
   k: number;
   dist: number;
 }
-export function boltPath(fight: FightDef, s: BattleState, from: number, dir: Facing, range: number, path?: readonly number[], skip?: HeroState): BoltHit {
+export function boltPath(fight: FightDef, s: BattleState, from: number, dir: Facing, range: number, path?: readonly number[], skip?: HeroState, skipHeroes?: ReadonlySet<number>): BoltHit {
   const h = setOf(fight)!.heights;
   let prev = from;
   let last = -1;
@@ -1299,7 +1307,7 @@ export function boltPath(fight: FightDef, s: BattleState, from: number, dir: Fac
     if (t < 0) break;
     const dist = n + 1;
     if (t === s.monster.tile && monsterUp(s)) return { at: t, what: 'monster', k: -1, dist };
-    const hero = s.heroes.find((x) => !x.down && x.tile === t && x.colour !== skip?.colour);
+    const hero = s.heroes.find((x) => !x.down && x.tile === t && x.colour !== skip?.colour && !skipHeroes?.has(colourIndex(x)));
     if (hero) return { at: t, what: 'hero', k: colourIndex(hero), dist };
     const q = s.squads?.findIndex((x) => squadUp(x) && x.tile === t) ?? -1;
     if (q >= 0) return { at: t, what: 'squad', k: q, dist };
@@ -1314,15 +1322,44 @@ export function boltPath(fight: FightDef, s: BattleState, from: number, dir: Fac
   return { at: last, what: 'none', k: -1, dist: 0 };
 }
 
-/** R40.3: a blaster's chance to hit the monster `dist` tiles off: a strike's chance, less BLASTER.fallOff a tile past the second. */
-export function blasterChance(fight: FightDef, s: BattleState, hero: HeroState, dist: number): number {
+/** R40.3: a blaster's chance to hit the monster `dist` tiles off: a strike's chance, less BLASTER.fallOff a tile past the second (R62: and WEAPON.pastAlly for each ally the shot passes). */
+export function blasterChance(fight: FightDef, s: BattleState, hero: HeroState, dist: number, passed = 0): number {
   const fall = hasSkill(fight, hero, 'deadeye') ? 0 : Math.max(0, dist - 2) * BLASTER.fallOff;
   const aim = hasSkill(fight, hero, 'steady-aim') ? JOB_TUNING.steadyAim : 0;
-  return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, hitChance(fight, s, hero, 'strike') - fall + aim));
+  return Math.max(GRID.chanceMin, Math.min(GRID.chanceMax, hitChance(fight, s, hero, 'strike') - fall + aim - passed * WEAPON.pastAlly));
 }
 
 /** R42: how far a hero's blaster reaches (a Sharpshooter's a tile further). */
-export const blasterRange = (fight: FightDef | undefined, hero: HeroState): number => BLASTER.range + (jobOf(fight, hero) === 'gunner' ? JOB_TUNING.gunnerRange : 0);
+export const blasterRange = (fight: FightDef | undefined, hero: HeroState): number => WEAPONS[weaponOf(hero)].range + (jobOf(fight, hero) === 'gunner' ? JOB_TUNING.gunnerRange : 0);
+
+/** R62: the weapon a hero carries: their own, by colour (a retuned suit does not change it). */
+export const weaponOf = (hero: HeroState): WeaponId => WEAPON_OF[colourIndex(hero)]!;
+
+/** R62: what a hero's weapon adds to the blaster's roll: its own `dmg`, and the Kiln Torch's `low` at half HP or less. */
+export function weaponBonus(hero: HeroState): number {
+  const w = weaponOf(hero);
+  return WEAPONS[w].dmg + (w === 'torch' && hero.hp * 2 <= hero.maxHp ? WEAPON.low : 0);
+}
+
+/**
+ * R62: where a hero's weapon shot goes along `dir`: like a bolt, except the
+ * Afterglow Lens and the Seedcase Mortar pass over heroes (listed in `passed`);
+ * cameras and crates still block them. Both stop at the first foe.
+ */
+export function weaponPath(fight: FightDef, s: BattleState, hero: HeroState, dir: Facing): BoltHit & { passed: number[] } {
+  const w = weaponOf(hero);
+  const range = blasterRange(fight, hero);
+  if (w !== 'lens' && w !== 'mortar') return { ...boltPath(fight, s, hero.tile!, dir, range), passed: [] };
+  const passed: number[] = [];
+  const skip = new Set<number>([colourIndex(hero)]);
+  for (let tries = 0; tries < 5; tries++) {
+    const b = boltPath(fight, s, hero.tile!, dir, range, undefined, undefined, skip);
+    if (b.what !== 'hero') return { ...b, passed };
+    skip.add(b.k);
+    passed.push(b.k);
+  }
+  return { at: -1, what: 'none', k: -1, dist: 0, passed };
+}
 
 /** R42: the nearest a blaster shot may be fired, in tiles (Point Blank: next to you). */
 export const blasterMin = (fight: FightDef | undefined, hero: HeroState): number => (hasSkill(fight, hero, 'point-blank') ? 1 : 2);
@@ -1331,54 +1368,175 @@ export const blasterMin = (fight: FightDef | undefined, hero: HeroState): number
 export function shotsFor(fight: FightDef, s: BattleState, hero: HeroState): BattleInput[] {
   const out: BattleInput[] = [];
   for (const dir of [0, 1, 2, 3] as const) {
-    const b = boltPath(fight, s, hero.tile!, dir, blasterRange(fight, hero));
+    const b = weaponPath(fight, s, hero, dir);
     if (b.dist < blasterMin(fight, hero)) continue;
     if (b.what === 'monster' || b.what === 'squad' || b.what === 'shard') out.push({ hero: colourIndex(hero), act: 'shoot', dir });
   }
   return out;
 }
 
-/** R40.3: fires a hero's blaster. On the monster it rolls to hit and shoves it a tile along the bolt; a squad's front body and a shard always take it. */
+/**
+ * R40.3, R62: fires a hero's weapon. On the monster it rolls to hit; a squad's
+ * front body and a shard always take it. Then the weapon's own effect: the
+ * Kiln Torch burns the next thing behind for half and shoves, the Undertow Reel
+ * pulls, the Encore Sparkler arcs to everything beside, the Seedcase Mortar
+ * shoves the monster away from where it lands beside it, the Afterglow Lens braces the
+ * heroes it passed; the others shove the monster along the line.
+ */
 function shoot(fight: FightDef, s: BattleState, hero: HeroState, dir: Facing): void {
   const me = colourIndex(hero);
-  const b = boltPath(fight, s, hero.tile!, dir, blasterRange(fight, hero));
+  const w = weaponOf(hero);
+  const b = weaponPath(fight, s, hero, dir);
   const [lo, hi] = hero.morphed ? BLASTER.morphed : BLASTER.unmorphed;
-  const raw = roll(s, lo, hi) + shotBonus(fight, hero);
-  if (b.what === 'squad') {
-    const q = s.squads![b.k]!;
-    const body = q.bodies.find((x) => x.fate === 'standing')!;
-    const dmg = Math.min(body.hp, panelDamage(s, hero, raw));
-    body.hp -= dmg;
-    body.touched = true;
-    if (body.hp <= 0) body.fate = 'downed';
-    s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'squad', dmg });
-    s.events.push({ e: 'squad-hit', hero: me, squad: b.k, body: body.id, dmg, fate: body.fate });
-    rateAction(s, hero, BLASTER.ratings);
-    if (body.fate === 'downed') addRatings(s, GRID_RATINGS.down, 'action');
-    return;
+  const raw = Math.max(1, roll(s, lo, hi) + shotBonus(fight, hero) + weaponBonus(hero));
+  const ff = fight.friendlyFire !== false;
+  singe(fight, s, hero, b.passed);
+  for (const k of b.passed) {
+    const ally = s.heroes.find((x) => colourIndex(x) === k)!;
+    if (w !== 'lens' || ally.guard || ally.down) continue;
+    ally.guard = true;
+    s.events.push({ e: 'glow', hero: me, target: k });
+    addRatings(s, WEAPON.glowRatings, 'team');
   }
-  if (b.what === 'shard') {
+  let hit = true;
+  if (b.what === 'squad') {
+    hitSquad(s, hero, b.k, panelDamage(s, hero, raw), b.at, dir);
+    rateAction(s, hero, BLASTER.ratings);
+  } else if (b.what === 'shard') {
     s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'shard', dmg: Math.min(raw, s.shards![b.k]!.hp) });
     strikeShard(fight, s, hero, b.k, raw);
+  } else {
+    const chance = blasterChance(fight, s, hero, b.dist, b.passed.length);
+    const [r, rng] = nextInt(s.rng, 100);
+    s.rng = rng;
+    if (r >= chance) {
+      s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'monster', dmg: 0 });
+      s.events.push({ e: 'miss', hero: me });
+      hit = false;
+    } else {
+      const angle = angleTo(s, hero);
+      const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, hero, raw), angle), angle));
+      s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'monster', dmg });
+      rateAction(s, hero, BLASTER.ratings);
+      if (s.monster.hp > 0 && hasSkill(fight, hero, 'pin')) {
+        s.monster.pinned = true;
+        s.events.push({ e: 'pinned', hero: me });
+      }
+    }
+  }
+  if (!hit || s.monster.hp <= 0) return;
+  const half = Math.max(1, raw >> 1);
+  if (w === 'torch') {
+    const behind = stepFrom(b.at, dir);
+    if (behind >= 0) splash(fight, s, hero, behind, half, dir, ff);
+    if (b.what === 'monster' && s.monster.hp > 0) push(fight, s, hero, dir);
+  } else if (w === 'reel') {
+    if (b.what === 'monster') pull(fight, s, hero, dir);
+  } else if (w === 'sparkler') {
+    for (const n of neighbours(b.at)) splash(fight, s, hero, n, WEAPON.arc, dir, ff);
+  } else if (w === 'mortar') {
+    if (b.what !== 'monster' && monsterUp(s) && distance(b.at, s.monster.tile!) === 1) push(fight, s, hero, facingToward(b.at, s.monster.tile!) as Facing);
+  } else if (b.what === 'monster') {
+    push(fight, s, hero, dir);
+  }
+}
+
+/** R62 (owner, 16 Dec): with friendly fire on, each ally a shot passes or lobs over takes WEAPON.friendly (less when braced). */
+function singe(fight: FightDef, s: BattleState, hero: HeroState, passed: readonly number[]): void {
+  if (fight.friendlyFire === false) return;
+  for (const k of passed) {
+    const ally = s.heroes.find((x) => colourIndex(x) === k)!;
+    if (ally.down) continue;
+    const took = braced(fight, s, ally, WEAPON.friendly);
+    s.events.push({ e: 'splash', hero: colourIndex(hero), at: ally.tile!, what: 'hero', dmg: took });
+    hurt(fight, s, ally, took);
+  }
+}
+
+/** R62: a squad's front body takes `dmg` from a hero's shot. */
+function hitSquad(s: BattleState, hero: HeroState, k: number, dmg: number, at: number, dir: Facing): void {
+  const me = colourIndex(hero);
+  const q = s.squads![k]!;
+  const body = q.bodies.find((x) => x.fate === 'standing')!;
+  const took = Math.min(body.hp, dmg);
+  body.hp -= took;
+  body.touched = true;
+  if (body.hp <= 0) body.fate = 'downed';
+  s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at, dir, what: 'squad', dmg: took });
+  s.events.push({ e: 'squad-hit', hero: me, squad: k, body: body.id, dmg: took, fate: body.fate });
+  if (body.fate === 'downed') addRatings(s, GRID_RATINGS.down, 'action');
+}
+
+/**
+ * R62: the Kiln Torch's burn and the Encore Sparkler's arc reach tile `t` for
+ * `dmg`: the monster, a squad's front body or a shard there takes it; with
+ * `friends` (friendly fire on) a hero or a camera crew there takes it too.
+ */
+function splash(fight: FightDef, s: BattleState, hero: HeroState, t: number, dmg: number, dir: Facing, friends = false): void {
+  const me = colourIndex(hero);
+  if (t === hero.tile) return;
+  if (monsterUp(s) && t === s.monster.tile) {
+    const took = hitMonster(s, dmg);
+    s.events.push({ e: 'splash', hero: me, at: t, what: 'monster', dmg: took });
+    if (weaponOf(hero) === 'sparkler') addRatings(s, WEAPON.arcRatings, 'chain');
     return;
   }
-  const chance = blasterChance(fight, s, hero, b.dist);
-  const [r, rng] = nextInt(s.rng, 100);
-  s.rng = rng;
-  if (r >= chance) {
-    s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'monster', dmg: 0 });
-    s.events.push({ e: 'miss', hero: me });
+  const q = s.squads?.findIndex((x) => squadUp(x) && x.tile === t) ?? -1;
+  if (q >= 0) {
+    const body = s.squads![q]!.bodies.find((x) => x.fate === 'standing')!;
+    const took = Math.min(body.hp, dmg);
+    body.hp -= took;
+    body.touched = true;
+    if (body.hp <= 0) body.fate = 'downed';
+    s.events.push({ e: 'splash', hero: me, at: t, what: 'squad', dmg: took });
+    s.events.push({ e: 'squad-hit', hero: me, squad: q, body: body.id, dmg: took, fate: body.fate });
+    if (body.fate === 'downed') addRatings(s, GRID_RATINGS.down, 'action');
+    if (weaponOf(hero) === 'sparkler') addRatings(s, WEAPON.arcRatings, 'chain');
     return;
   }
-  const angle = angleTo(s, hero);
-  const dmg = hitMonster(s, maskDamage(fight, flankDamage(panelDamage(s, hero, raw), angle), angle));
-  s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at: b.at, dir, what: 'monster', dmg });
-  rateAction(s, hero, BLASTER.ratings);
-  if (s.monster.hp > 0) push(fight, s, hero, dir);
-  if (s.monster.hp > 0 && hasSkill(fight, hero, 'pin')) {
-    s.monster.pinned = true;
-    s.events.push({ e: 'pinned', hero: me });
+  const sh = s.shards?.findIndex((x) => x.hp > 0 && x.tile === t) ?? -1;
+  if (sh >= 0) {
+    s.events.push({ e: 'splash', hero: me, at: t, what: 'shard', dmg: Math.min(dmg, s.shards![sh]!.hp) });
+    strikeShard(fight, s, hero, sh, dmg);
+    return;
   }
+  if (!friends) return;
+  const ally = s.heroes.find((x) => !x.down && x.tile === t && x !== hero);
+  if (ally) {
+    const took = braced(fight, s, ally, dmg);
+    s.events.push({ e: 'splash', hero: me, at: t, what: 'hero', dmg: took });
+    hurt(fight, s, ally, took);
+    return;
+  }
+  const cam = s.cameras?.findIndex((c, i) => c === t && (s.cameraHp?.[i] ?? 0) > 0) ?? -1;
+  if (cam >= 0) {
+    s.events.push({ e: 'splash', hero: me, at: t, what: 'camera', dmg });
+    hurtCrew(s, cam, dmg, -1);
+  }
+  void dir;
+}
+
+/** R62: the Undertow Reel draws the monster a tile back along the shot, toward the hero, when that tile is free and not a climb of more than one. */
+function pull(fight: FightDef, s: BattleState, hero: HeroState, dir: Facing): void {
+  const m = s.monster;
+  const from = m.tile!;
+  const back = ((dir + 2) % 4) as Facing;
+  const to = stepFrom(from, back);
+  const heights = setOf(fight)!.heights;
+  if (to < 0 || to === hero.tile || occupied(s).has(to) || heights[to]! - heights[from]! > 1) return;
+  m.tile = to;
+  const [sx, sy] = [tileX(to) - tileX(from), tileY(to) - tileY(from)];
+  if (m.aims) {
+    m.aims = m.aims.map((aim) =>
+      aim
+        .map((t) => [tileX(t) + sx, tileY(t) + sy] as const)
+        .filter(([ax, ay]) => onBoard(ax, ay))
+        .map(([ax, ay]) => tileAt(ax, ay))
+        .filter((t) => t !== to),
+    );
+  }
+  s.events.push({ e: 'pull', hero: colourIndex(hero), from, to });
+  addRatings(s, PUSH.ratings, 'push');
 }
 
 /** The monster marks the tiles its next attacks will hit, one aim per attack, each at a hero picked from the battle's generator. */
