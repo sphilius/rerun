@@ -12,6 +12,7 @@ import { act, actTimed, firstMesh, modelCopy, modelReady, setDowned, stepWalks }
 import { CURTAIN_MAX_MS, FALL_MS, MS_PER_METRE, ensureStandbyStyles, reachOf, runInEase, runInMs, strikeGap } from './standby';
 import { boil, heldFrame } from './stopMotion';
 import { FrameScale } from './resolution';
+import { dropStudioEnvironment, lightWithStudio } from './environment';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { hasAsset } from '../assets/assets';
@@ -171,6 +172,7 @@ export class Stage {
     const key = new THREE.DirectionalLight(0xffffff, 1.6);
     key.position.set(4, 8, 6);
     this.scene.add(key);
+    lightWithStudio(this.renderer, this.scene);
     window.addEventListener('resize', this.onResize);
     this.resize();
     const tick = (t: number) => {
@@ -429,6 +431,7 @@ export class Stage {
     cancelAnimationFrame(this.frame);
     window.removeEventListener('resize', this.onResize);
     this.clear();
+    dropStudioEnvironment(this.renderer);
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.curtain?.remove();
