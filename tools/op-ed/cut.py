@@ -28,11 +28,11 @@ OP = {
         # verse and first chorus: the R37 trailer cut
         ('t01-line', 0.00, 1.20, 6, None),
         ('t02-greylings', 1.20, 3.86, 40, None),
-        ('t03-marco', 3.86, 6.50, 50, None),
-        ('t04-ingrid', 6.50, 7.82, 60, None),
-        ('t05-dolly', 7.82, 8.72, 70, None),
-        ('t06-leon', 8.72, 9.52, 70, None),
-        ('t07-keisha', 9.52, 11.96, 3, None),
+        ('t03-marco', 3.86, 6.50, 50, None, 6.02),
+        ('t04-ingrid', 6.50, 7.82, 60, None, 7.40),
+        ('t05-dolly', 7.82, 8.72, 70, None, 8.36),
+        ('t06-leon', 8.72, 9.52, 70, None, 9.16),
+        ('t07-keisha', 9.52, 11.96, 3, None, 11.48),
         ('t08-morph', 11.96, 13.24, 0, None),
         ('t09-solvent', 13.24, 14.64, 20, None),
         ('t10-strike', 14.64, 15.95, None, (47, 15.06)),
@@ -60,12 +60,8 @@ OP = {
         ('t22-colossus', 43.09, 45.02, 0, None),
         # last chorus
         ('t23-finisher', 45.02, 47.55, 0, None),
-        ('t12-blow-red', 47.55, 47.92, None, (37, 47.70)),
-        ('t13-blow-blue', 47.92, 48.28, None, (29, 48.06)),
-        ('t14-blow-yellow', 48.28, 48.62, None, (32, 48.42)),
-        ('t15-blow-green', 48.62, 48.97, None, (33, 48.78)),
-        ('t16-blow-pink', 48.97, 49.30, None, (32, 49.14)),
-        ('t01-line', 49.30, 51.48, 20, None),
+        # sentai roll call: each hero's explosion on their sung name, then all five (op-boom: Red's at 1150 ms)
+        ('op-boom', 47.55, 51.48, None, (69, 47.70)),
         # the button, then the title for the last shout
         ('t24-achrom', 51.48, 54.42, 20, None),
         ('t23-finisher', 54.42, 60.00, 150, None),
@@ -78,6 +74,10 @@ OP = {
         ('DOLLY ALBRIGHT  /  YELLOW', 7.90, 8.70, 0.045, 'w*0.06', 'h*0.82'),
         ('LEON THOMPSON  /  GREEN', 8.78, 9.50, 0.045, 'w*0.06', 'h*0.82'),
         ('KEISHA MOORE  /  PINK', 9.70, 11.90, 0.045, 'w*0.06', 'h*0.82'),
+    ],
+    # name cards (sentai reference: a freeze frame per hero, a bar in their colour under the name): (colour, T in, T out)
+    'bands': [
+        ('0xff3b3b', 6.02, 6.50), ('0x3b7bff', 7.40, 7.82), ('0xffd23b', 8.36, 8.72), ('0x3bd16a', 9.16, 9.52), ('0xff6fb5', 11.48, 11.96),
         ('COLORBURST!', 12.30, 13.20, 0.10, '(w-text_w)/2', 'h*0.76'),
         ('FULL SPECTRUM', 43.20, 45.00, 0.07, '(w-text_w)/2', 'h*0.80'),
     ],
@@ -98,8 +98,8 @@ ED = {
         ('t02-greylings', 39.64, 45.28, 0, None),
         ('ed-robot', 45.28, 50.92, 120, None),
         ('t01-line', 50.92, 56.56, 0, None),
-        ('ed-walk', 56.56, 62.21, 240, None),
-        ('ed-back', 62.21, 69.00, 170, None),
+        # sentai ending dance, the last pose held as a freeze frame under the sign-off
+        ('ed-dance', 56.56, 69.00, 0, None, 66.30),
     ],
     'supers': [
         ('SPECTRUM FIVE!', 1.20, 5.40, 0.085, 'w*0.07', 'h*0.72'),
@@ -121,13 +121,13 @@ ED = {
         ('Executive Producer', 51.60, 56.10, 0.036, 'w*0.07', 'h*0.72'),
         ('ROYCE MYERS', 51.90, 56.10, 0.060, 'w*0.07', 'h*0.79'),
         ('Recorded at Evermore Studios, Stage 4', 57.20, 61.80, 0.036, 'w*0.07', 'h*0.82'),
-        ('SEE YOU NEXT EPISODE!', 63.20, 68.40, 0.075, '(w-text_w)/2', 'h*0.76'),
+        ('SEE YOU NEXT EPISODE!', 66.30, 68.70, 0.075, '(w-text_w)/2', 'h*0.76'),
     ],
 }
 
 
 def frames_for(kind, clip):
-    shot, t0, t1, start, hit = clip
+    shot, t0, t1, start, hit = clip[:5]
     n = round(t1 * FPS) - round(t0 * FPS)
     if kind == 'op':
         s60 = start if hit is None else hit[0] - round((hit[1] - t0) * 60)
@@ -154,8 +154,9 @@ def main():
     for clip in spec['clips']:
         shot, first, n = frames_for(kind, clip)
         have = len([f for f in os.listdir(os.path.join(takes, shot)) if f.endswith('.png')])
+        hold = round((clip[5] - clip[1]) * FPS) if len(clip) > 5 else n
         for k in range(n):
-            f = min(first + k, have - 1)
+            f = min(first + min(k, hold), have - 1)
             os.symlink(os.path.join(takes, shot, f'{f:05d}.png'), os.path.join(seq, f'{i:05d}.png'))
             i += 1
         short = first + n - have
@@ -172,7 +173,11 @@ def main():
             f":shadowy={max(1, round(height * 0.004))}:shadowcolor=#000000@0.6"
             f":alpha='{alpha}':enable='between(t,{a},{b})'"
         )
-    vf = ','.join([f'scale=-2:{height}:flags=lanczos'] + draws)
+    bars = [
+        f"drawbox=x=0:y=ih*0.795:w=iw:h=ih*0.115:color={c}@0.88:t=fill:enable='between(t,{a},{b})'"
+        for c, a, b in spec.get('bands', [])
+    ]
+    vf = ','.join([f'scale=-2:{height}:flags=lanczos'] + bars + draws)
     end = spec['end']
     af = f'afade=t=out:st={end - 1.2}:d=1.2' if kind == 'ed' else 'anull'
     subprocess.run([

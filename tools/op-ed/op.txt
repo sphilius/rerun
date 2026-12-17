@@ -27,3 +27,4 @@ ed-robot 2.3
 t22-colossus 2.2
 t23-finisher 8.3
 t24-achrom 3.6
+op-boom 5.3

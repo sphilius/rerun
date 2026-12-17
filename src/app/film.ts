@@ -681,6 +681,9 @@ const SHOTS: Record<string, Shot> = {
 const ED_LINE = [-2.4, -1.2, 0, 1.2, 2.4];
 /** Street order left to right as the lens sees it from the front: Leon, Ingrid, Marco, Dolly, Keisha. */
 const ED_ORDER = [3, 1, 0, 2, 4];
+/** op-boom: when each hero's explosion goes off (ms into the shot, Red on the sung word 1 s in) and its colour, by hero index. */
+const BOOM_AT = [1150, 1510, 1870, 2230, 2590];
+const BOOM_COLOUR = [0xff3b3b, 0x3b7bff, 0xffd23b, 0x3bd16a, 0xff6fb5];
 Object.assign(SHOTS, {
   /** OP: the instrumental after the first chorus: a glide down over the night city to meet the robot striding up the road. */
   'op-city': {
@@ -719,6 +722,47 @@ Object.assign(SHOTS, {
     cam: [
       { t: 0, pos: [0.3, 1.5, -2.5], look: [0, 1.4, -9], fov: 38 },
       { t: 7000, pos: [0.1, 1.6, 4.5], look: [0, 1.4, -1], fov: 38 },
+    ],
+  },
+  /** OP, last chorus (sentai reference: the roll call with a coloured explosion behind each hero): the five suited in a line on Stage 4, each striking a pose as an explosion in their colour goes off behind them on their sung name, then all five at once. One second of lead-in before Red. */
+  'op-boom': {
+    set: 'stage4-reruns',
+    sky: 0x14121c,
+    fog: [7, 26],
+    look: 'celpaint',
+    lights: [WARM, { pos: [0, 3, 3], colour: 0xb8c4ff, intensity: 14 }],
+    actors: ED_ORDER.map((c, i) => suit(c, [{ t: 0, pos: [ED_LINE[i]! * 0.95, 0, -Math.abs(i - 2) * 0.25] }], {
+      look: [ED_LINE[i]! * 0.3, 0, 6],
+      acts: [{ t: BOOM_AT[c]! - 650, move: 'cheer', seconds: 1.0, clip: 'Relax_arms_then_strike_battle_pose' }],
+    })),
+    bursts: [
+      ...ED_ORDER.map((c, i) => ({ t: BOOM_AT[c]!, at: [ED_LINE[i]! * 0.95, 1.5, -1.4 - Math.abs(i - 2) * 0.25] as V, colour: BOOM_COLOUR[c]!, size: 2.4, rise: 140, light: 90 })),
+      ...ED_ORDER.map((c, i) => ({ t: 2750, at: [ED_LINE[i]! * 1.1, 2.0, -2.2] as V, colour: BOOM_COLOUR[c]!, size: 4.4, rise: 180, light: 140 })),
+    ],
+    cam: [
+      { t: 0, pos: [0, 0.85, 5.6], look: [0, 1.35, -1], fov: 44 },
+      { t: 5200, pos: [0, 1.0, 3.9], look: [0, 1.45, -1], fov: 42 },
+    ],
+  },
+  /** ED (sentai reference: the ending dance): the five suited in a line, front on, move as one on the beat (fist pump, punch pose, cheer, then each one's battle stance), and the lens cranes slowly up. The last pose is held as a freeze frame in the cut. */
+  'ed-dance': {
+    set: 'city',
+    sky: 0x0b0b12,
+    fog: [14, 80],
+    look: 'celpaint',
+    lights: [{ pos: [0, 3.5, 4], colour: 0xffd9a8, intensity: 45 }, { pos: [-3, 4, -5], colour: 0xb8c4ff, intensity: 24 }],
+    actors: ED_ORDER.map((c, i) => suit(c, [{ t: 0, pos: [ED_LINE[i]!, 0, -Math.abs(i - 2) * 0.3] }], {
+      look: [ED_LINE[i]! * 0.3, 0, 8],
+      acts: [
+        { t: 100, move: 'cheer', seconds: 1.1, clip: 'Victory_Fist_Pump' },
+        { t: 1250, move: 'cheer', seconds: 1.0, clip: 'Punch_Pose' },
+        { t: 2350, move: 'cheer', seconds: 1.2, clip: 'Victory_Cheer' },
+        { t: 3650, move: 'cheer', seconds: 1.0, clip: 'Relax_arms_then_strike_battle_pose' },
+      ],
+    })),
+    cam: [
+      { t: 0, pos: [0, 1.2, 5.2], look: [0, 1.25, -1], fov: 42 },
+      { t: 6800, pos: [0, 1.9, 5.8], look: [0, 1.15, -1], fov: 40 },
     ],
   },
   /** ED 3: Full Spectrum strides down the road toward us, the camera low and crossing in front of it. */
