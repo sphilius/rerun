@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const RELEASE = 'dist-release';
 const FULL = 'dist';
-const BUDGET_BYTES = 69 * 1024 * 1024; // R61.5 (owner, 12 Dec): was 50, for the 1080p episode films
+const BUDGET_BYTES = 48_000_000; // R63 (owner, 17 Dec 11:11 UTC): 48 MB decimal; was 69 MiB (R61.5) for the 1080p films, which now stream from the Pages site (owner, 17 Dec)
 const MAX_FILES = 25000;
 
 const MARKS = [
@@ -43,7 +43,7 @@ const scripts = (dir) =>
 const problems = [];
 const files = walk(RELEASE);
 const bytes = files.reduce((n, p) => n + statSync(p).size, 0);
-if (bytes > BUDGET_BYTES) problems.push(`${(bytes / 1024 / 1024).toFixed(2)} MB is over the 69 MB budget`);
+if (bytes > BUDGET_BYTES) problems.push(`${(bytes / 1e6).toFixed(2)} MB is over the 48 MB budget`);
 if (files.length > MAX_FILES) problems.push(`${files.length} files is over ${MAX_FILES}`);
 for (const p of files) if (CHUNKS.test(p.split(/[\\/]/).pop())) problems.push(`a dev tool's chunk is in the build: ${p}`);
 // R63: files only the dev tools use (manifest `devOnly`) stay out of the release build.
@@ -62,4 +62,4 @@ if (problems.length) {
   for (const p of problems) console.error(`  ${p}`);
   process.exit(1);
 }
-console.log(`check-release: ${files.length} files, ${(bytes / 1024 / 1024).toFixed(2)} MB, no dev tools`);
+console.log(`check-release: ${files.length} files, ${(bytes / 1e6).toFixed(2)} MB, no dev tools`);
