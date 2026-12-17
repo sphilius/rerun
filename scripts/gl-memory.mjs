@@ -44,6 +44,7 @@ export function countGlMemory() {
       const tex = cur(this, t);
       if (!tex) return;
       tex.__gl = this;
+      tex.__mipped = levels > 1; // every level is already counted, so a later generateMipmap adds nothing
       let s = 0;
       for (let i = 0, x = w, y = h; i < levels; i++, x = Math.max(1, x >> 1), y = Math.max(1, y >> 1)) s += x * y * (BYTES[fmt] ?? 4);
       set(tex, s * (t === 0x8513 ? 6 : 1));
