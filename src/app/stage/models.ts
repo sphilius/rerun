@@ -221,7 +221,9 @@ export function borrowed(clip: THREE.AnimationClip, hipsScale = 1): THREE.Animat
  * inverse lender rest times the key). The rebuilt Solvent's spine, neck and head rest far off the lender's, which threw
  * his head over one shoulder in every move; his legs and tail keep the borrowed turns, which stand him well.
  */
-export const REST_MATCHED: Record<string, readonly string[]> = {};
+export const REST_MATCHED: Record<string, readonly string[]> = {
+  'model:laugh-track': ['Spine', 'Spine01', 'Spine02', 'neck', 'Head', 'headfront', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'],
+};
 
 /** R64: every named node's rest turn in a model (a clips file's skeleton has no skinned mesh, so its joints are plain nodes). */
 export function restOf(scene: THREE.Object3D): Map<string, THREE.Quaternion> {
