@@ -932,6 +932,7 @@ Owner 17 Dec: rebuild the smiling and disgusted masks ($1.32 of fal), recolour t
 | R64.5 | The Greyling head lift (`MODEL_TWEAKS`) applies only to moves borrowed by default (`clipsFor`). Moves lent on purpose (`modelCopy(use, h, clipsFrom)`, as the toy-look thread's per-mask clips made on the Greylings' own skeleton) set their own head pose, so the lift would have stacked on top | Done |
 | R64.6 | Solvent's left arm (owner, 17 Dec: "not under his chin"): `MODEL_TWEAKS['model:laugh-track']` turns the borrowed left upper arm down and out, so it hangs open at his side like the right | Done |
 | R64.7 | Rustquill and Spoolwick recoloured (owner approved the Part 3 picks, 17 Dec 12:21 UTC): Rustquill's quills a deeper rust red and his fur toast brown; Spoolwick's moth browns richer and darker, spools warm amber. Front, side and back against main: second-game/r45/r64-rustquill-spoolwick-before-after.jpg | Done |
+| R64.8 | Greyling heads about 25 % smaller (owner, 17 Dec 12:30 UTC: heads in proportion to the body). `scripts/greyling-head-scale.py` pulls every head vertex toward the top of the neck by its Head weight, so the neck blends in; the skeleton, bone names and rest are unchanged, so the Greyling clips still fit. All five masks rebuilt from their face-fixed files (glow, shrink, diet as before). Side and back: second-game/r45/r64-greyling-smaller-heads.jpg | Done |
 
 ## Batch R64 voices: monster voices (branch `claude/project-thread-wmnsv6`, restarted from `main` at 4899f2f, started 2026-12-17)
 
