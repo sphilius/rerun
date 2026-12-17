@@ -168,7 +168,7 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
   const lendUses = clipsFrom ? [clipsFrom] : Object.keys(movesOf(src.clips)).length ? [] : clipsFor(use);
   const lenders = (await Promise.all(lendUses.filter((u) => hasAsset(u)).map((u) => load(u)))).filter((l): l is Loaded => !!l && l.clips.length > 0);
   const key = use.startsWith('model:') ? use : `model:${use}`;
-  const fix = MODEL_TWEAKS[key];
+  const fix = clipsFrom ? undefined : MODEL_TWEAKS[key];
   const clips = lenders.length ? lenders.flatMap((l) => l.clips.map((c) => {
     let b = borrowed(c, hipsHeight(src.scene) / (hipsHeight(l.scene) || 1));
     const rebase = REST_MATCHED[key];
@@ -375,6 +375,7 @@ export const CLIP_HOLDS: Record<string, Record<string, readonly number[]>> = {
  * R45: turns laid over every move a model borrows, per model and bone, in the same form as CLIP_TWEAKS. A rebuilt body
  * whose head sits differently on its neck than the body the moves were made on keeps its face up through them. The
  * Greylings (each mask a model of its own; the smiling mask is the plain `model:extra`) hunch, so their heads lift.
+ * Moves lent on purpose (`clipsFrom`, such as clips made on the body's own skeleton) set their own head pose and skip these.
  */
 const GREYLING_LIFT: Record<string, readonly number[]> = { neck: [-35, 0, 0], Head: [-30, 0, 0] };
 export const MODEL_TWEAKS: Record<string, Record<string, readonly number[]>> = {
