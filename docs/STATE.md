@@ -930,3 +930,15 @@ Owner 17 Dec: rebuild the smiling and disgusted masks ($1.32 of fal), recolour t
 | R64.3 | Gargolem, Inklash, Loopwyrm and Lord Achrom recoloured (owner, 17 Dec, the doc's picks), and their R45 rebuilds come to main with it: Gargolem darker granite with deep moss in the cracks; Inklash deep navy ink, the forehead crystal still glowing; Loopwyrm deep purple with a gold-green belly; Achrom royal purple robes and a whiter mask. Achrom's staff crystal has no coloured pixels to light, so it still does not glow. Front, side and back against main: second-game/r45/r64-monsters-before-after.jpg. | Done |
 | R64.4 | The R63 texture diet (owner's size lines, 17 Dec: build 48 MB, assets 46 MB) on the ten R64 models: colour and glow maps at 1024 px, other maps at 512 px. 6.83 to 5.38 MB (1.45 MB smaller) | Done |
 | R64.5 | The Greyling head lift (`MODEL_TWEAKS`) applies only to moves borrowed by default (`clipsFor`). Moves lent on purpose (`modelCopy(use, h, clipsFrom)`, as the toy-look thread's per-mask clips made on the Greylings' own skeleton) set their own head pose, so the lift would have stacked on top | Done |
+
+## Batch R64 voices: monster voices (branch `claude/project-thread-wmnsv6`, restarted from `main` at 4899f2f, started 2026-12-17)
+
+Owner, 17 Dec (approved every starred pick in the enemy personalities doc): the new monsters get their catchphrases, voiced, and two monsters get the voice treatment the doc names.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R64.1 | Rustquill (episode 4) says "Back in my day, we took the hit." (George, gruff old stuntman; the pre-roll before the line is trimmed) and Spoolwick (episode 7) says "Hold still, darling. This hem is a disgrace." (Lily, a polite whisper). ElevenLabs 101 credits from the unassigned pool, logged in the shared ledger. 213 of 213 lines voiced | Done |
+| R64.2 | Voice treatments from the doc, made in ffmpeg on the shipped takes (no new generation): Inklash's two lines through a radio (band-limited 320 Hz to 3.2 kHz, light bit crush), Loopwyrm's two lines double-tracked like an echo (a copy 32 ms late and slightly lower, plus a short echo). Levels kept at each take's own loudness | Done |
+| R64.3 | All six R64 takes re-encoded at 48 kbps (the R50.7 rule for new takes) to leave asset room for the combined merge of 17 Dec. Batch renamed "R64 voices" so it is not confused with the enemy branch r64-enemy-polish | Done |
+
+**R64 voices result (2026-12-17):** verify green, 1,157 tests, 298 assets, build 49.79 MB (release 49.70 MB); +26,917 asset bytes over 4899f2f. Waiting for the owner to add it to the combined merge of 17 Dec.
