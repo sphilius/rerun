@@ -20,7 +20,6 @@ export const ASSET_INDEX: Record<string, string> = {
   "clips:monster": "models/clips-monster.glb",
   "clips:pose": "models/clips-pose.glb",
   "clips:stance": "models/clips-stance.glb",
-  "clips:suit-blows": "models/clips-suit-blows.glb",
   "clips:suit-moves": "models/clips-suit-moves.glb",
   "model:achrom": "models/achrom.glb",
   "model:civ-blue": "models/civ-blue.glb",

@@ -155,7 +155,7 @@ describe('R35 jam feedback: no gliding', () => {
 describe('R35 jam feedback: real knockdowns', () => {
   it('ships the fall in the fight pack and lends it to the Greylings', async () => {
     const fight = await loadClips('clips-fight.glb');
-    expect(POOLS.fall).toEqual(['Knock_Down']);
+    expect(POOLS.fall).toEqual(['Knock_Down', 'Shot_and_Fall_Backward']);
     expect(fight.some((c) => c.name === 'Knock_Down')).toBe(true);
     expect(clipsFor('model:extra')).toContain('clips:fight');
     expect(clipsFor('model:hero-red')).toContain('clips:fight');

@@ -3703,16 +3703,6 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "post": "scripts/retarget-clips.py onto model:hero-blue's skeleton (the R50 suits share its rest; Red's is matched to it), keys at 15 per second, then scripts/pack-clips.py"
-    },
-    {
-      "file": "models/clips-suit-blows.glb",
-      "use": "clips:suit-blows",
-      "provider": "meshy",
-      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
-      "prompt": "The suits' moves, the owner's picks from the 5-angle reel (17 Dec): blows (Boxing Guard Prep Straight Punch, Double Combo Attack, Lunge Roundhouse Kick, Punch Combo 2, Spartan Kick, Step in High Kick). Added as free presets to the rigged Red on meshy.ai.",
-      "date": "2026-12-17",
-      "ownAccount": true,
-      "post": "scripts/retarget-clips.py onto model:hero-blue's skeleton (the R50 suits share its rest; Red's is matched to it), keys at 15 per second, then scripts/pack-clips.py"
     }
   ]
 }

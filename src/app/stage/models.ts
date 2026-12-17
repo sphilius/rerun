@@ -84,7 +84,7 @@ export function sharpen(root: THREE.Object3D): void {
  */
 export function clipsFor(use: string): string[] {
   const id = use.replace(/^model:/, '');
-  if (/^hero-/.test(id)) return ['clips:suit-moves', 'clips:suit-blows'];
+  if (/^hero-/.test(id)) return ['clips:suit-moves', 'clips:fight'];
   if (/^combo-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
   if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
   if (id === 'laugh-track') return ['clips:monster', 'clips:stance'];
@@ -239,12 +239,13 @@ const MOVE_NAMES: Record<Move, RegExp> = {
  * R35 (jam feedback, "the red ranger moves like a limp noodle"): the board's blows are the four tight ones from
  * guard. The spinning roundhouse, the long combo and the kung-fu routine threw the limbs wide and read as floppy on
  * a small figure; a body with none of the four still falls back to the first clip that reads as a blow.
- * R53.5 (owner's picks, 17 Dec): the suits' own moves come first (`clips:suit-moves`, `clips:suit-blows`, free Meshy
- * presets converted onto the suits' skeleton); the street clothes and the combined forms keep the R22 to R35 ones.
+ * R53.5 (owner's picks, 17 Dec): the suits' own stance, walk, hits, falls and cheers come first (`clips:suit-moves`, free
+ * Meshy presets converted onto the suits' skeleton); the board's blows stay the four from guard (the picked blows turn
+ * the hips 75 to 136 degrees); the street clothes and the combined forms keep the R22 to R35 moves.
  */
 export const POOLS: Readonly<Partial<Record<Move, readonly string[]>>> = {
   walk: ['Walking', 'Walk_Fight_Forward'],
-  attack: ['Boxing_Guard_Prep_Straight_Punch', 'Punch_Combo_2', 'Spartan_Kick', 'Step_in_High_Kick', 'Double_Combo_Attack', 'Lunge_Roundhouse_Kick', 'Left_Jab_from_Guard', 'Right_Jab_from_Guard', 'Left_Hook_from_Guard', 'Right_Uppercut_from_Guard'],
+  attack: ['Left_Jab_from_Guard', 'Right_Jab_from_Guard', 'Left_Hook_from_Guard', 'Right_Uppercut_from_Guard'],
   hit: ['Hit_Reaction_1', 'Face_Punch_Reaction_1', 'Hit_Reaction_to_Waist', 'Hit_Reaction', 'Face_Punch_Reaction', 'Hit_Reaction_2'],
   cheer: ['Cheer_with_Both_Hands_Up', 'Motivational_Cheer', 'Show_Both_Arm_Muscles', 'happy_jump_m', 'Punch_Pose', 'Victory_Fist_Pump', 'Relax_arms_then_strike_battle_pose', 'Victory_Cheer', 'Victory'],
   fall: ['Knock_Down', 'Shot_and_Fall_Backward'],
@@ -439,12 +440,6 @@ export const SLICES: Record<string, readonly Slice[]> = {
   Victory: [{ from: 0, to: 2.6, hit: 0.9 }],
   Relax_arms_then_strike_battle_pose: [{ from: 2.4, to: 4.0, hit: 3.73 }],
   // R53.5: the suits' own moves (Meshy presets), the blow read the same way.
-  Boxing_Guard_Prep_Straight_Punch: [{ from: 0.6, to: 2.0, hit: 1.33 }],
-  Double_Combo_Attack: [{ from: 0.3, to: 2.2, hit: 1.28 }],
-  Lunge_Roundhouse_Kick: [{ from: 0.8, to: 3.0, hit: 2.2 }],
-  Punch_Combo_2: [{ from: 0.3, to: 2.0, hit: 1.07 }],
-  Spartan_Kick: [{ from: 0, to: 1.4, hit: 1.13 }],
-  Step_in_High_Kick: [{ from: 0, to: 1.3, hit: 0.51 }],
   Hit_Reaction_1: [{ from: 0, to: 1.2, hit: 0.25 }],
   Hit_Reaction_to_Waist: [{ from: 0, to: 1.63, hit: 0.25 }],
   Face_Punch_Reaction_1: [{ from: 0, to: 2.2, hit: 0.3 }],

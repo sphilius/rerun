@@ -17,7 +17,7 @@ describe('sharpen', () => {
 describe('clipsFor', () => {
   it('lends the suits their own moves (R53.5), street clothes and mech forms the hero moves, and the monsters, Achrom and Greylings the monster moves', async () => {
     const { clipsFor } = await import('../src/app/stage/models');
-    expect(clipsFor('model:hero-red')).toEqual(['clips:suit-moves', 'clips:suit-blows']);
+    expect(clipsFor('model:hero-red')).toEqual(['clips:suit-moves', 'clips:fight']);
     expect(clipsFor('model:combo-a-colossus')).toEqual(['clips:hero', 'clips:pose', 'clips:fight']);
     expect(clipsFor('model:civ-pink')).toEqual(['clips:civ', 'clips:hero', 'clips:fight']);
     expect(clipsFor('model:royce')).toEqual(['clips:civ', 'clips:hero', 'clips:fight']);
