@@ -93,8 +93,8 @@ describe('Meshy props that replace code-built ones (props swap)', () => {
 });
 
 describe('the cutscene studio camera (props swap)', () => {
-  it('aims the toy camera at the middle of the set with its operator behind it', async () => {
-    const { studioCamera } = await import('../src/app/stage/cutscene');
+  it('aims the toy camera at the middle of the set with its operator behind it, as tall as the cast', async () => {
+    const { studioCamera, CUT_CREW_SCALE } = await import('../src/app/stage/cutscene');
     const { PROPS } = await import('../src/app/stage/propModels');
     const models = await import('../src/app/stage/models');
     const placed: THREE.Object3D[] = [];
@@ -107,13 +107,16 @@ describe('the cutscene studio camera (props swap)', () => {
     studioCamera(world, -5, -1.6);
     await new Promise((r) => setTimeout(r, 0));
     const uses = load.mock.calls.map((c) => c[0]);
+    const heights = load.mock.calls.map((c) => c[1]);
     load.mockRestore();
     expect(uses).toEqual([PROPS.camera.use, PROPS.operator.use]);
+    expect(heights[1]).toBeCloseTo(1.75);
+    expect(heights[0]! / heights[1]!).toBeCloseTo(PROPS.camera.height / PROPS.operator.height);
     const [cam, op] = placed as [THREE.Object3D, THREE.Object3D];
     const lens = new THREE.Vector3(0, 0, 1).applyEuler(cam.rotation);
     const toCentre = new THREE.Vector3(5, 0, 1.6).normalize();
     expect(lens.dot(toCentre)).toBeCloseTo(1);
-    expect(op.position.distanceTo(cam.position)).toBeCloseTo(0.95);
+    expect(op.position.distanceTo(cam.position)).toBeCloseTo(0.95 * CUT_CREW_SCALE);
     expect(op.position.clone().sub(cam.position).normalize().dot(toCentre)).toBeCloseTo(-1);
   });
 });

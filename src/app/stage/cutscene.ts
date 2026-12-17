@@ -211,7 +211,7 @@ export class CutsceneStage {
     if (!use) return standIn();
     const gen = this.generation;
     const late = setTimeout(() => gen === this.generation && standIn(), STAND_IN_MS);
-    void modelCopy(use.id, use.height).then((model) => {
+    void modelCopy(use.id, use.height, undefined, true).then((model) => {
       clearTimeout(late);
       if (gen !== this.generation || !fig.parent) return;
       if (!model) return standIn();
@@ -403,12 +403,20 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
       break;
     case 'flat':
       setPiece(world, SET_PROPS.sofa.use, -3.6, -2.6, SET_PROPS.sofa.height, 0.25, () => box(2.6, 0.7, 0.9, 0x5a4a3a, -3.6, -2.6));
+      box(7.5, 0.02, 3.6, 0x6b3b2e, 0.4, -1.6, 0.01, { roughness: 1 });
+      box(7.1, 0.022, 3.2, 0x8a5a3c, 0.4, -1.6, 0.012, { roughness: 1 });
+      box(1.3, 0.08, 0.7, 0x3a2a1e, -3.4, -1.5, 0.42);
+      for (const [dx, dz] of [[-0.55, -0.28], [0.55, -0.28], [-0.55, 0.28], [0.55, 0.28]] as const) box(0.06, 0.4, 0.06, 0x3a2a1e, -3.4 + dx, -1.5 + dz, 0.2);
+      box(0.32, 0.12, 0.24, 0xc9b28a, -3.6, -1.45, 0.52);
+      cyl(0.03, 1.5, 0x2a2a2a, 5.6, -3.6);
+      cyl(0.22, 0.32, 0xf2d9a6, 5.6, -3.6, 1.62);
+      world.add(halo(5.6, 1.62, -3.6, 0xffc27a, 2.2));
       if (!painted) {
         box(1.4, 1.4, 0.06, 0x2a2a22, 1.5, -5.9, 2.6);
         glow(1.2, 1.2, 0x8fa8d8, 1.5, 2.6, -5.85);
       }
       for (let i = 0; i < 14; i++) {
-        const paper = box(0.42, 0.01, 0.3, 0xf3efe2, -2 + ((i * 37) % 50) / 10, 0.6 - ((i * 53) % 30) / 10, 0.01);
+        const paper = box(0.42, 0.01, 0.3, 0xf3efe2, -2 + ((i * 37) % 50) / 10, 0.6 - ((i * 53) % 30) / 10, 0.03);
         paper.rotation.y = (i * 0.7) % 3;
       }
       break;
@@ -527,11 +535,15 @@ export function fadedPiece(world: THREE.Object3D, use: string, x: number, z: num
   });
 }
 
+/** CS.6 (owner, 17 Dec): the board's crew are sized to its little code figures; in a cutscene the operator stands as tall as the cast (1.75 m), and his camera grows with him. */
+export const CUT_CREW_SCALE = 1.75 / PROPS.operator.height;
+
 /** Props swap: a studio camera on its tripod with its operator behind it, aimed at the middle of the set. Only the Meshy models: with no models it adds nothing. */
 export function studioCamera(world: THREE.Object3D, x: number, z: number): void {
   const yaw = Math.atan2(-x, -z);
-  setPiece(world, PROPS.camera.use, x, z, PROPS.camera.height, yaw, () => {});
-  setPiece(world, PROPS.operator.use, x - Math.sin(yaw) * 0.95, z - Math.cos(yaw) * 0.95, PROPS.operator.height, yaw, () => {});
+  const k = CUT_CREW_SCALE;
+  setPiece(world, PROPS.camera.use, x, z, PROPS.camera.height * k, yaw, () => {});
+  setPiece(world, PROPS.operator.use, x - Math.sin(yaw) * 0.95 * k, z - Math.cos(yaw) * 0.95 * k, PROPS.operator.height * k, yaw, () => {});
 }
 
 /** How wide a cutscene backdrop hangs on the back wall: about what the dialogue cameras see there, so the painting's upper two thirds stay in frame. */

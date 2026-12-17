@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { describe, expect, it } from 'vitest';
-import { CIV_IDLES, POOLS, SLICES, SUIT_IDLES, actTimed, idlesFor, poolsOf, puppetOf, seedOf, type Puppet } from '../src/app/stage/models';
+import { CIV_IDLES, POOLS, SLICES, SUIT_IDLES, TALK_OF, actTimed, idlesFor, poolsOf, puppetOf, seedOf, talkIdleOf, type Puppet } from '../src/app/stage/models';
 
 /** A skeleton of one bone with clips of the given names, each a second long. */
 function body(names: string[]): { root: THREE.Object3D; clips: THREE.AnimationClip[] } {
@@ -104,5 +104,25 @@ describe('R22 cast idles', () => {
     const civs = ['red', 'blue', 'yellow', 'green', 'pink'].map((c) => CIV_IDLES[IDLE_OF[`model:civ-${c}`]! % CIV_IDLES.length]);
     expect(new Set(suits).size).toBe(5);
     expect(new Set(civs).size).toBe(5);
+  });
+});
+
+describe('cutscene talking idles (CS.6)', () => {
+  const civClips = (() => {
+    const b = readFileSync('public/assets/models/clips-civ.glb');
+    const j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()) as { animations?: { name: string }[] };
+    return (j.animations ?? []).map((a) => a.name);
+  })();
+
+  it('every talking idle is a clip the street-clothes moves carry, and the five suits each take their own', () => {
+    Object.values(TALK_OF).forEach((n) => expect(civClips).toContain(n));
+    const suits = ['red', 'blue', 'yellow', 'green', 'pink'].map((c) => talkIdleOf(`hero-${c}`));
+    expect(new Set(suits).size).toBe(5);
+  });
+
+  it('leaves the owner-flagged poses out: no Look_Around_Dumbfounded or Idle_02 hunch in a conversation', () => {
+    expect(Object.values(TALK_OF)).not.toContain('Look_Around_Dumbfounded');
+    expect(Object.values(TALK_OF)).not.toContain('Idle_02');
+    expect(talkIdleOf('model:laugh-track')).toBeNull();
   });
 });

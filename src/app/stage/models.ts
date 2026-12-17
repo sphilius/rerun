@@ -111,6 +111,31 @@ export const STANCE_OF: Readonly<Record<string, string>> = {
   'model:laugh-track': 'Stance_Solvent',
 };
 
+/**
+ * CS.6 (owner, 17 Dec): in a cutscene the cast are in a conversation, so each stands in an everyday talking idle
+ * from `clips:civ` (the suits borrow it too) instead of the battle stance: picked one by one against the owner's
+ * notes (no forward head, no loose wrists, each its own).
+ */
+export const TALK_OF: Readonly<Record<string, string>> = {
+  'model:civ-red': 'Idle_3',
+  'model:civ-blue': 'Talk_with_Left_Hand_on_Hip',
+  'model:civ-yellow': 'Talk_Passionately',
+  'model:civ-green': 'Talk_with_Hands_Open',
+  'model:civ-pink': 'Idle_3',
+  'model:royce': 'Talk_with_Hands_Open',
+  'model:hero-red': 'Idle_3',
+  'model:hero-blue': 'Talk_with_Left_Hand_on_Hip',
+  'model:hero-yellow': 'Talk_Passionately',
+  'model:hero-green': 'Talk_with_Hands_Open',
+  'model:hero-pink': 'Stand_and_Chat',
+};
+
+/** CS.6: the idle a model takes in a cutscene, or null where it keeps its own. */
+export function talkIdleOf(use: string): string | null {
+  const key = use.startsWith('model:') ? use : `model:${use}`;
+  return TALK_OF[key] ?? null;
+}
+
 /** R22: which idles a model takes. R23: a suit with a stance stands in it. */
 export function idlesFor(use: string): readonly string[] {
   const stance = STANCE_OF[use.startsWith('model:') ? use : `model:${use}`];
@@ -165,11 +190,13 @@ export function fitScale(use: string, boxHeight: number, height: number): number
  * R16: `clipsFrom` lends a model its moves from another on the same Meshy skeleton (every Meshy rig
  * names its 24 bones alike): the street clothes move like the suits, Lord Achrom like the monsters.
  */
-export async function modelCopy(use: string, height: number, clipsFrom?: string): Promise<THREE.Group | null> {
+export async function modelCopy(use: string, height: number, clipsFrom?: string, talk = false): Promise<THREE.Group | null> {
   if (!hasAsset(use)) return null;
   const src = await load(use);
   if (!src) return null;
-  const lendUses = clipsFrom ? [clipsFrom] : Object.keys(movesOf(src.clips)).length ? [] : clipsFor(use);
+  const talking = talk ? talkIdleOf(use) : null;
+  const own = clipsFrom ? [clipsFrom] : Object.keys(movesOf(src.clips)).length ? [] : clipsFor(use);
+  const lendUses = talking && !own.includes('clips:civ') && own.length ? [...own, 'clips:civ'] : own;
   const lenders = (await Promise.all(lendUses.filter((u) => hasAsset(u)).map((u) => load(u)))).filter((l): l is Loaded => !!l && l.clips.length > 0);
   const key = use.startsWith('model:') ? use : `model:${use}`;
   const fix = clipsFrom ? undefined : MODEL_TWEAKS[key];
@@ -188,7 +215,7 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
       o.material = Array.isArray(o.material) ? o.material.map((m: THREE.Material) => m.clone()) : (o.material as THREE.Material).clone();
     }
   });
-  const rig = clips.length ? puppetOf(copy, clips, { idles: idlesFor(use), seed: (IDLE_OF[use] ?? seedOf(use)) + n * 7, stride: STRIDE_PER_HEIGHT * height }) : null;
+  const rig = clips.length ? puppetOf(copy, clips, { idles: talking ? [talking] : idlesFor(use), seed: (IDLE_OF[use] ?? seedOf(use)) + n * 7, stride: STRIDE_PER_HEIGHT * height }) : null;
   copy.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(copy, true);
   const size = box.getSize(new THREE.Vector3());
