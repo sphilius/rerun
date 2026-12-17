@@ -110,8 +110,20 @@ function describe(e: BattleEvent): string {
         ? `${name(e.hero)} finishes a downed Greyling for the cameras. That one is not coming home.`
         : `${name(e.hero)} hits a Greyling for ${e.dmg}${e.fate === 'downed' ? '. It goes down.' : '.'}`;
     case 'squad-attack':
+      // R64: each mask acts out its frozen feeling.
+      if (e.held) return `The crying Greyling clings to ${name(e.target)}. They cannot move next round.`;
+      if (e.shove !== undefined) return `The disgusted Greyling shoves ${name(e.target)} back a tile.`;
+      if (e.mood === 'disgusted') return `The disgusted Greyling backhands ${name(e.target)} for ${e.dmg}${e.boo ? ` and boos: -${e.boo} ratings` : ''}.`;
+      if (e.mood === 'angry') return `The angry Greyling goes for ${name(e.target)} first: ${e.dmg}.`;
+      if (e.mood === 'scared') return `Cornered, the scared Greyling flails at ${name(e.target)} for ${e.dmg}.`;
+      if (e.mood === 'smiling') return `The smiling Greyling lunges at ${name(e.target)} for ${e.dmg}.`;
       return `A Greyling hits ${name(e.target)} for ${e.dmg}.`;
     case 'squad-move':
+      if (e.mood === 'scared') return 'The scared Greyling scurries away to hide.';
+      if (e.mood === 'smiling') return 'The smiling Greyling skips toward a camera. It wants to be on TV.';
+      if (e.mood === 'crying') return 'The crying Greyling shuffles toward a fallen one.';
+      if (e.mood === 'angry') return 'The angry Greyling stomps after whoever hit it.';
+      if (e.mood === 'disgusted') return 'The disgusted Greyling strolls toward the show-off.';
       return 'A Greyling shuffles closer, draining the floor to grey.';
     case 'team':
       return `${name(e.hero)} jumps in for ${e.dmg}!`;

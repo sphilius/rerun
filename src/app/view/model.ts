@@ -494,7 +494,10 @@ export type Cue =
   | { kind: 'team'; hero: number; dmg: number }
   | { kind: 'guard'; hero: number }
   | { kind: 'squad-hit'; hero: number; squad: number; body: number; dmg: number; fate: 'standing' | 'downed' | 'destroyed' }
-  | { kind: 'squad-attack'; squad: number; target: number; dmg: number }
+  | { kind: 'squad-attack'; squad: number; target: number; dmg: number; boo?: number }
+  /** R64: the Crying mask's grab (the hero cannot walk next round) and the Disgusted mask's shove. */
+  | { kind: 'squad-grab'; squad: number; target: number }
+  | { kind: 'squad-shove'; squad: number; target: number; to: number }
   | { kind: 'squad-move'; squad: number; from: number; to: number }
   | { kind: 'shard-hit'; hero: number; shard: number; left: number }
   | { kind: 'shatter'; shard: number; colour: number; tiles: number[]; monster: number }
@@ -610,7 +613,9 @@ export function battleCues(events: readonly BattleEvent[]): Cue[] {
       case 'squad-hit':
         return [{ kind: 'squad-hit', hero: e.hero, squad: e.squad, body: e.body, dmg: e.dmg, fate: e.fate }];
       case 'squad-attack':
-        return [{ kind: 'squad-attack', squad: e.squad, target: e.target, dmg: e.dmg }];
+        if (e.held) return [{ kind: 'squad-grab', squad: e.squad, target: e.target }];
+        if (e.shove !== undefined) return [{ kind: 'squad-shove', squad: e.squad, target: e.target, to: e.shove }];
+        return [{ kind: 'squad-attack', squad: e.squad, target: e.target, dmg: e.dmg, ...(e.boo ? { boo: e.boo } : {}) }];
       case 'squad-move':
         return [{ kind: 'squad-move', squad: e.squad, from: e.from, to: e.to }];
       case 'shard-hit':

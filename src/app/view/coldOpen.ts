@@ -37,6 +37,8 @@ export function coldOpenStart(): EpisodeState {
   // R40.2: Solvent's blow is aimed across Marco, Ingrid and the camera beside her.
   b.monster.aims = [[COLD_OPEN_TILES.blue - 1, COLD_OPEN_TILES.blue, COLD_OPEN_TILES.red]];
   b.meter = 60;
+  // R64: Solvent backs off after a hit to play for the laugh track; in the guided turns it holds its ground so Violet Lance still reaches it.
+  b.monster.pinned = true;
   return s;
 }
 
