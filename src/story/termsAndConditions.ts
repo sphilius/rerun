@@ -42,6 +42,7 @@ export const TERMS_AND_CONDITIONS: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'The courthouse railings rust, bend and knit into a crouched porcupine brute in a rusted knight\'s helm, barbed quills fanned across its back, a violet shard at its belt.' },
         { who: 'monster', text: 'Read me my rights. I dare you.' },
+        { who: 'monster', text: 'Back in my day, we took the hit.' },
         { who: 'caption', text: 'Marco, Dolly and Keisha come up the steps with an Evermore camera crew.' },
         { who: 'dex', text: 'Need a hand?' },
         { who: 'theo', text: 'I need a judge.' },

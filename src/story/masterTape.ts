@@ -46,6 +46,7 @@ export const MASTER_TAPE: EpisodeScript = {
       lines: [
         { who: 'caption', text: 'The vault opens on twenty years of shelves eaten to lace. A tall moth tailor unfolds from them, needle fingers clicking, the master tape wound on the spools at its belt, a violet shard at its throat.' },
         { who: 'monster', text: 'Mind the hem. I have been mending this show for twenty years.' },
+        { who: 'monster', text: 'Hold still, darling. This hem is a disgrace.' },
       ],
     },
     {

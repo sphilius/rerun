@@ -3641,6 +3641,32 @@
       "flow": "ieR44ZG2AATANBbi9sGs",
       "generation": "x5fBcPla1ahQxJUHVwP1",
       "post": "ffmpeg: gain -3.2 dB to match the bea takes (-19.95 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/rustquill-12484cba.mp3",
+      "use": "voice:rustquill-12484cba",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[gruff, wheezing old stuntman, grunts, proud] Back in my day, we took the hit.",
+      "voice": "George (JBFqnCBsd6RMkjVDRZzb)",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "4G6uKBo462Y9Pvamhgec",
+      "post": "ffmpeg: trimmed the first 1.62 s (pre-roll before the line), loudnorm -20 LUFS, alimiter 0.95, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/spoolwick-44de1616.mp3",
+      "use": "voice:spoolwick-44de1616",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[soft, precise, polite whisper, like a wardrobe mistress with pins in her mouth] Hold still, darling. This hem is a disgrace.",
+      "voice": "Lily (pFZP5JQG7iQjIQuC4Bku)",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "mX5R1L5LLyQaIwEf7wfN",
+      "post": "ffmpeg: loudnorm -20 LUFS, alimiter 0.95, mono 44.1 kHz 64 kbps"
     }
   ]
 }

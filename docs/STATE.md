@@ -896,3 +896,11 @@ Owner, 16 Dec ("I want both done"): fix the Pilot's next-time tease and voice th
 | R63.2 | Voice for the 16 new lines, one take each in the locked voices; the Greylings in a premade voice (Jessica) whispered, with a light echo. ElevenLabs 635 credits from the unassigned top-up, logged in the shared ledger. The replaced tease take is removed. 211 of 211 lines voiced | Done |
 
 **R63 result (2026-12-16):** verify green, 1,146 tests, build 48.65 MB (release 48.55 MB). Not pushed; merge waits on the owner's card.
+
+## Batch R64: monster voices (branch `claude/project-thread-wmnsv6`, restarted from `main` at 4899f2f, started 2026-12-17)
+
+Owner, 17 Dec (approved every starred pick in the enemy personalities doc): the new monsters get their catchphrases, voiced, and two monsters get the voice treatment the doc names.
+
+| Item | What | Status |
+| --- | --- | --- |
+| R64.1 | Rustquill (episode 4) says "Back in my day, we took the hit." (George, gruff old stuntman; the pre-roll before the line is trimmed) and Spoolwick (episode 7) says "Hold still, darling. This hem is a disgrace." (Lily, a polite whisper). ElevenLabs 101 credits from the unassigned pool, logged in the shared ledger. 213 of 213 lines voiced | Done |
