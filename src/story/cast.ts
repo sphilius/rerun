@@ -25,6 +25,7 @@ export const SPEAKERS: Record<SpeakerId, string> = {
   monster: 'Solvent',
   announcer: 'Announcer',
   guest: 'Guest',
+  greyling: 'A Greyling',
 };
 
 /** The name over a line: the episode's own name for the speaker when it has one (its monster, its guest), else the default. */

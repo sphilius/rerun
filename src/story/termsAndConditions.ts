@@ -125,7 +125,7 @@ export const TERMS_AND_CONDITIONS: EpisodeScript = {
       beat: 4,
       chapter: 'Rustquill',
       intro: [
-        { who: 'caption', text: 'Every other round, Rustquill bristles: everyone standing next to it takes quills. Hit it from range, or brace.' },
+        { who: 'vance', text: 'Every other round it bristles. Stay off its sides, or brace.' },
         { who: 'caption', text: 'Ingrid and Leon are still arguing on the steps.' },
       ],
     },

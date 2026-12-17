@@ -108,6 +108,7 @@ export const THE_NOTES: EpisodeScript = {
       beat: 4,
       chapter: 'Inklash',
       intro: [
+        { who: 'vance', text: 'Every third round. You know the drill.' },
         { who: 'caption', text: 'Inklash again. Every third round its brushes swap two suits\' colours, and for a second you see each suit\'s core.' },
       ],
     },

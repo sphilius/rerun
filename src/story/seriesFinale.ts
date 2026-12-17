@@ -105,7 +105,7 @@ export const SERIES_FINALE: EpisodeScript = {
       chapter: 'Stage 4',
       intro: [
         { who: 'caption', text: 'Achrom raises a hand. The bleachers empty, and the Greylings stand between the crew and their villain. Every one of them had a seat in 2006.' },
-        { who: 'caption', text: 'Down them, don\'t break them. Five suits this time.' },
+        { who: 'dex', text: 'Down them. Don\'t break them. Five suits this time.' },
       ],
     },
     {
@@ -115,6 +115,7 @@ export const SERIES_FINALE: EpisodeScript = {
       intro: [
         { who: 'caption', text: 'Lord Achrom steps down onto Stage 4, where the 2006 finale was never finished. His porcelain mask takes any blow from the front: half damage. Get round him.' },
         { who: 'caption', text: 'Every third round he drains the colour from the suited hero nearest him, and the suit comes off. Guard that round to keep it. Hit him from behind, on the crack, and the cameras love it.' },
+        { who: 'bea', text: 'Get behind him. The crack.' },
       ],
     },
     { scene: 'ultimatum' },
