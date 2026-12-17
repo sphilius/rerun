@@ -9,7 +9,8 @@
       "prompt": "Cartoon kids' TV punch impact, foam glove hitting a rubber monster costume, short punchy whump with a tiny slap, dry studio",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/morph.mp3",
@@ -19,7 +20,8 @@
       "prompt": "Retro 2000s kids' superhero transformation sound: rising shimmering synth sweep, crystal chime sparkle, ending in a bright whoosh and a short power chord sting, about 1.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/pose.mp3",
@@ -29,7 +31,8 @@
       "prompt": "Small TV studio audience going \"ooooh!\" impressed, with a couple of camera flash pops, short, about 1.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/mix.mp3",
@@ -39,7 +42,8 @@
       "prompt": "Two-colour combo special attack for a kids' sentai show: two rising synth tones merge into a sparkling chord, then a big bright energy blast, about 2 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/monster-hit.mp3",
@@ -49,7 +53,8 @@
       "prompt": "Rubber-suit monster swipes and hits a hero: heavy whoosh into a meaty thud and a grunt-free body fall onto a stage floor, short",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/cheer.mp3",
@@ -59,7 +64,8 @@
       "prompt": "Studio audience cheering and applauding with whistles, enthusiastic, about 2 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/titan-punch.mp3",
@@ -69,7 +75,8 @@
       "prompt": "Giant robot punch made of foam and steel hitting a giant monster: huge hollow whump, creaking servo, deep boom with a city rumble tail, about 2 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/guard.mp3",
@@ -79,7 +86,8 @@
       "prompt": "Giant robot blocking a blow with its forearm: heavy metallic clang with a deep thud and a hydraulic hiss, short",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/collapse.mp3",
@@ -89,7 +97,8 @@
       "prompt": "A miniature model building collapsing on a toy city set: cracking plaster, tumbling small bricks, glass tinkle and a dust rumble, about 2.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/finisher.mp3",
@@ -99,7 +108,8 @@
       "prompt": "Giant robot finishing move: sword energy charging up with a rising electric whine, a heroic brass stab, then a massive slash and explosion, about 3 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/ko.mp3",
@@ -109,7 +119,8 @@
       "prompt": "Old CRT television switching off: a burst of white-noise static that collapses into a thin high whine and a click, about 1.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "sfx/ui.mp3",
@@ -119,7 +130,8 @@
       "prompt": "Soft friendly user interface select blip, a short rounded synth tick for a streaming app menu, very short",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
+      "post": ""
     },
     {
       "file": "music/theme.mp3",
@@ -261,7 +273,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-red, hero-red-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-blue.glb",
@@ -272,7 +284,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-blue, hero-blue-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-yellow.glb",
@@ -283,7 +295,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-yellow, hero-yellow-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-green.glb",
@@ -294,7 +306,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-green, hero-green-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-pink.glb",
@@ -305,7 +317,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-pink-v2, hero-pink-v2-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then the waist widened toward the other suits' proportions (second-game/r50/widen.py, up to 22 % at the waist, arms untouched; owner 10 Dec), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then the waist widened toward the other suits' proportions (second-game/r50/widen.py, up to 22 % at the waist, arms untouched; owner 10 Dec), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "cards/pilot.webp",
@@ -373,7 +385,7 @@
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a240f6-eac5-72b2-ba81-ee13f60fb5b3",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/mech-tide-whirligig.glb",
@@ -384,7 +396,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-tide-whirligig)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/mech-volt-firefly.glb",
@@ -395,7 +407,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-volt-firefly)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/mech-grove-weevil.glb",
@@ -406,7 +418,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-grove-weevil)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/mech-aurora-moth.glb",
@@ -417,7 +429,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (mech-aurora-moth)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris; faces the lens already), scripts/recentre-glb.py (box centred on the origin, largest side as the model it replaces, since the mechs are placed by their centre), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/combo-no-pink.glb",
@@ -428,7 +440,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-no-pink, combo-no-pink-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/combo-a-colossus.glb",
@@ -439,7 +451,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-a-colossus, combo-a-colossus-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/combo-b-guardian.glb",
@@ -450,7 +462,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-b-guardian, combo-b-guardian-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/combo-c-skyform.glb",
@@ -461,7 +473,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-c-skyform, combo-c-skyform-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "voice/director-ef3411e2.mp3",
@@ -1070,7 +1082,7 @@
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a240f8-5c02-7207-8b48-1a078a7dbcac, rigging 01a240fa-4cf7-7584-9c1c-349155b16a52",
-      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/shrink-glb.py @1536wq: colour map at 1536 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/combo-ground-knight.glb",
@@ -1081,7 +1093,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-ground-knight, combo-ground-knight-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/ground-knight-sword/add-sword.py (the sword back in the right hand: the blade cut from the R7 Ground Knight with its colour map, a plain guard, grip and pommel, all bound to RightHand), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/ground-knight-sword/add-sword.py (the sword back in the right hand: the blade cut from the R7 Ground Knight with its colour map, a plain guard, grip and pommel, all bound to RightHand), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/combo-sky-trio.glb",
@@ -1092,7 +1104,7 @@
       "date": "2026-12-10",
       "ownAccount": true,
       "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (combo-sky-trio, combo-sky-trio-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.75 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @1536wq: colour map at 1536 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/civ-red.glb",
@@ -1103,7 +1115,7 @@
       "date": "2026-12-08",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a25559-3242-7783-adb3-8aa90a7c22be, Tripo 01a2555a-7596-7463-b609-74dcd46ef7c4, rigging 01a25560-1659-7841-ba56-03214f95a105",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/civ-blue.glb",
@@ -1114,7 +1126,7 @@
       "date": "2026-12-08",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a2555b-bcc0-79b0-9ad6-f56e3f6f61ed, Tripo 01a25560-04b6-78c1-a74b-69c9706f360e, rigging 01a25568-19bb-79f0-98b8-42e93a1760ad",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/civ-yellow.glb",
@@ -1125,7 +1137,7 @@
       "date": "2026-12-08",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a25559-a4cc-7f01-b1be-47fe6a5f4db9, Tripo 01a25560-02b1-7d60-94f6-bda9129d2c14, rigging 01a25568-2d7a-7a12-8ef9-56c5a70099f0",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/civ-green.glb",
@@ -1136,7 +1148,7 @@
       "date": "2026-12-08",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a2555b-f74c-7db2-a579-8d47e1726954, Tripo 01a25560-0701-7d83-8ab3-13e4a26cbb55, rigging 01a25568-2a79-70e2-ad1f-98992c40e5f4",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/civ-pink.glb",
@@ -1147,7 +1159,7 @@
       "date": "2026-12-08",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a2555c-35eb-7642-92d8-6eff52187a6c, Tripo 01a25560-05e9-7a21-b474-fc203a662647, rigging 01a25568-2de6-7862-a076-20fc58e25d14",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/achrom.glb",
@@ -1276,7 +1288,7 @@
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a24100-9e9b-7247-825e-aa3431031f02, rigging 01a24102-2e7d-7213-b596-a86f91ab8758",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/clips-stance.glb",
@@ -1314,26 +1326,15 @@
     {
       "file": "models/laugh-track-cover.glb",
       "use": "model:laugh-track-cover",
+      "devOnly": true,
+      "devOnlyWhy": "R63: only the trailer film build (src/app/film.ts COVER_MODELS) uses it, so the release build (itch, OpenGame) leaves it out",
       "provider": "meshy",
       "model": "meshy multi-image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R25 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
       "prompt": "Solvent back to the owner's original look: a bulky, muscular upright gecko collectible vinyl figure with toy joint seams, glossy scales, deep green back and yellow-green belly, big yellow eyes, open toothy jaw, black claws, translucent lime slime drips, tail ending in a glowing violet crystal. Built from front, side and back views cut from the owner-picked turnaround 2 (tail straight back), made from the owner's original street-scene image (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T, generation yTRZh7MW8axF0mkMf2cz).",
       "date": "2026-12-04",
       "ownAccount": true,
       "task": "01a24273-9038-752c-9dc8-6049a672e398, rigging 01a24275-496e-7678-a066-b7238b38a1f4",
-      "post": "COVER VARIANT, film build only (R28): the same Meshy model and rig as models/laugh-track.glb; scripts/curl-tail.py 0.12 0.18 5 9 9 with TAIL_FAT=2.8, TAIL_RIGID=4.5, TAIL_GEM=1.75, TAIL_SMOOTH=12, TAIL_PATH [[0.15,0.5,0.08],[0.5,0.42,0.07],[0.95,0.28,0.07],[1.35,0.15,0.08],[1.55,0.08,0.13],[1.66,0.04,0.28],[1.72,0.02,0.5]], TAIL_DRIPS [[1.62,0.06,0.2,0.04],[1.54,0.09,0.1,0.025]] and four TAIL_PUDDLES pools: the tail swept long across the floor to the heroes' side as the cover target draws it, its slime stretched 2.6 times, fattened and smoothed into one wet rope, the crystal kept rigid at 1.75 times its size on a raised tip with two drips into a pool; then scripts/shrink-glb.py @2048wq"
-    },
-    {
-      "file": "voice/announcer-3552d676.mp3",
-      "use": "voice:announcer-3552d676",
-      "provider": "elevenlabs",
-      "model": "eleven_v4",
-      "prompt": "Next time on Spectrum Five!: Yellow has been working birthday parties for twenty years. This Saturday, the party turns to stone.",
-      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
-      "date": "2026-12-05",
-      "ownAccount": true,
-      "flow": "eDUiW7vuZLk4j8GQ7GoA",
-      "generation": "woj8TVZ9SsMtKz542hit",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+      "post": "COVER VARIANT, film build only (R28): the same Meshy model and rig as models/laugh-track.glb; scripts/curl-tail.py 0.12 0.18 5 9 9 with TAIL_FAT=2.8, TAIL_RIGID=4.5, TAIL_GEM=1.75, TAIL_SMOOTH=12, TAIL_PATH [[0.15,0.5,0.08],[0.5,0.42,0.07],[0.95,0.28,0.07],[1.35,0.15,0.08],[1.55,0.08,0.13],[1.66,0.04,0.28],[1.72,0.02,0.5]], TAIL_DRIPS [[1.62,0.06,0.2,0.04],[1.54,0.09,0.1,0.025]] and four TAIL_PUDDLES pools: the tail swept long across the floor to the heroes' side as the cover target draws it, its slime stretched 2.6 times, fattened and smoothed into one wet rope, the crystal kept rigid at 1.75 times its size on a raised tip with two drips into a pool; then scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "voice/sunny-0fbf2a11.mp3",
@@ -1505,7 +1506,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a rusted black fire escape on a brick wall. Built from the R60 Gemini concept second-game/r60/out piece-fire-escape.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-fire-escape.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/set-water-tower.glb",
@@ -1515,7 +1517,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a wooden rooftop water tower on steel legs. Built from the R60 Gemini concept second-game/r60/out piece-water-tower.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-water-tower.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/set-street-lamp.glb",
@@ -1525,7 +1528,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a cast-iron street lamp. Built from the R60 Gemini concept second-game/r60/out piece-street-lamp.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-street-lamp.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/set-tree.glb",
@@ -1535,7 +1539,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a flocked round-crowned garden tree. Built from the R60 Gemini concept second-game/r60/out piece-tree.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-tree.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/set-reception-desk.glb",
@@ -1545,7 +1550,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a curved reception desk. Built from the R60 Gemini concept second-game/r60/out piece-reception-desk.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-reception-desk.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/set-mezzanine.glb",
@@ -1555,7 +1561,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a glass-railed mezzanine balcony. Built from the R60 Gemini concept second-game/r60/out piece-mezzanine.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-mezzanine.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/set-bouncy-castle.glb",
@@ -1565,7 +1572,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a bouncy castle. Built from the R60 Gemini concept second-game/r60/out piece-bouncy-castle.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-bouncy-castle.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/set-garden-wall.glb",
@@ -1575,7 +1583,8 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a low brick garden wall with a coping. Built from the R60 Gemini concept second-game/r60/out piece-garden-wall.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-garden-wall.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
+      "post": ""
     },
     {
       "file": "music/home.mp3",
@@ -1616,7 +1625,7 @@
       "date": "2026-12-12",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a26ad0-4d31-7181-9dbd-507fed52766c, Tripo 01a26ad1-2e02-70e2-b019-d9cc49d4679b, rigging 01a26ad7-687d-79c3-8ca5-f967d75d3956",
-      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq"
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/spoolwick.glb",
@@ -1627,7 +1636,7 @@
       "date": "2026-12-12",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a26ad0-4d65-7fb2-be2c-23919d1431ae, Tripo 01a26ad1-2de3-78c0-b4a3-149a6d64a312, rigging 01a26ad7-6384-7031-8f83-bc7ec614f3e3",
-      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq"
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.35 (colour map saturation x1.35), then scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "voice/bea-2818f4ae.mp3",
@@ -3405,7 +3414,8 @@
       "prompt": "Built from the R62 toy concept of the Red Kiln Torch (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/red-kiln-torch-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/weapon-reel.glb",
@@ -3415,7 +3425,8 @@
       "prompt": "Built from the R62 toy concept of the Blue Undertow Reel (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/blue-undertow-reel-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/weapon-sparkler.glb",
@@ -3425,7 +3436,8 @@
       "prompt": "Built from the R62 toy concept of the Yellow Encore Sparkler (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/yellow-encore-sparkler-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/weapon-mortar.glb",
@@ -3435,7 +3447,8 @@
       "prompt": "Built from the R62 toy concept of the Green Seedcase Mortar (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/green-seedcase-mortar-toy-clean.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
+      "post": ""
     },
     {
       "file": "models/weapon-lens.glb",
@@ -3445,7 +3458,216 @@
       "prompt": "Built from the R62 toy concept of the Pink Afterglow Lens (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/pink-afterglow-lens-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
+      "post": ""
+    },
+    {
+      "file": "voice/announcer-2920aaa5.mp3",
+      "use": "voice:announcer-2920aaa5",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[dramatic trailer announcer] Next time on Spectrum Five!: fourteen sleepers at St. Lumen's, and something in the car park that turns whatever it sees to stone.",
+      "voice": "announcer (UII4xWDUviYCKDpBl5jC)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "K2MAfAlDV5a8Kj1f7A1g",
+      "post": "ffmpeg: gain +0.4 dB to match the announcer takes (-23.1 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/greyling-ec3f9861.mp3",
+      "use": "voice:greyling-ec3f9861",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[whispering, flat and polite, like an usher on autopilot] Seats, please. The show is starting.",
+      "voice": "greyling (cgSgspJ2msm6clMCkdW9)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "ozdQua8O88vX6g1qROBg",
+      "post": "ffmpeg: light echo (60/120 ms) and highpass for the Greylings, gain +11.6 dB to match the greyling takes (-22.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-c8e77774.mp3",
+      "use": "voice:bea-c8e77774",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[quiet, too sure of herself] It looks every fourth round. Suit up after it looks.",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "VvdbFXqrZYWvi9JtmzNS",
+      "post": "ffmpeg: gain +1.9 dB to match the bea takes (-19.95 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-c2b82faa.mp3",
+      "use": "voice:bea-c2b82faa",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[urgent, low] Walt is on the fourth floor. Watch where it looks.",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "t0F2XPWPAd54cDOeeRjy",
+      "post": "ffmpeg: gain +1.8 dB to match the bea takes (-19.95 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/kid-917a0a4b.mp3",
+      "use": "voice:kid-917a0a4b",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[small child, hopeful and unsure, calling out] Dad?",
+      "voice": "kid (CRDdl3uCAJtQAqRpVaRe)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "zcrnw7C8GsbviGTq7QaC",
+      "post": "ffmpeg: gain +3.1 dB to match the kid takes (-21.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/greyling-f554e67f.mp3",
+      "use": "voice:greyling-f554e67f",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[whispering, sing-song chant, eerie] Stay in your seats! Stay in your seats!",
+      "voice": "greyling (cgSgspJ2msm6clMCkdW9)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "I0fOR3Pon4YFPLcY38OX",
+      "post": "ffmpeg: light echo (60/120 ms) and highpass for the Greylings, gain +12.1 dB to match the greyling takes (-22.0 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/vance-671026f4.mp3",
+      "use": "voice:vance-671026f4",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[smooth, in an earpiece, producer voice] Good evening, talent. Faces to camera one.",
+      "voice": "vance (cjVigY5qzO86Huf0OWal)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "fdXZzEZYq1uA3Q38dMUO",
+      "post": "ffmpeg: gain +2.7 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/vance-d314625a.mp3",
+      "use": "voice:vance-d314625a",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[smooth, in an earpiece, coaching] Every third round it swaps two of you. Read your cards.",
+      "voice": "vance (cjVigY5qzO86Huf0OWal)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "UQxI7fHpZh5NMANZD6Sg",
+      "post": "ffmpeg: gain +6.4 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/vance-e4deee8f.mp3",
+      "use": "voice:vance-e4deee8f",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[smooth, in an earpiece, coaching] Every other round it bristles. Stay off its sides, or brace.",
+      "voice": "vance (cjVigY5qzO86Huf0OWal)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "EncaHsdqnL1TUOQyQRaM",
+      "post": "ffmpeg: gain +5.1 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/vance-4d8fcae1.mp3",
+      "use": "voice:vance-4d8fcae1",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[smooth, amused, in an earpiece] It has seen all your best stuff. Show it something new.",
+      "voice": "vance (cjVigY5qzO86Huf0OWal)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "5htFqieZ7bMBcKJuwb90",
+      "post": "ffmpeg: gain +7.6 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/priya-67f64840.mp3",
+      "use": "voice:priya-67f64840",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[tense, practical] If the mast falls, it falls on the city.",
+      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "zNDUH2j05jhCCEXYD9un",
+      "post": "ffmpeg: gain -1.7 dB to match the priya takes (-19.35 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/vance-8a60c4ff.mp3",
+      "use": "voice:vance-8a60c4ff",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[smooth, knowing, in an earpiece] Every third round. You know the drill.",
+      "voice": "vance (cjVigY5qzO86Huf0OWal)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "8fvUamuJvNFLASrOvbT0",
+      "post": "ffmpeg: gain +4.6 dB to match the vance takes (-19.5 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/priya-f38afecc.mp3",
+      "use": "voice:priya-f38afecc",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[focused, quick] It stitches every third round. Hit it hard before the needle comes round.",
+      "voice": "priya (54Cze5LrTSyLgbO6Fhlc)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "ho5x3drTWq6x9hEiNOak",
+      "post": "ffmpeg: gain -1.5 dB to match the priya takes (-19.35 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/sunny-d00fc12c.mp3",
+      "use": "voice:sunny-d00fc12c",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[worried, pointing up] Night shift is still in there.",
+      "voice": "sunny (XescS24CsOySAkKrLAO3)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "I8wdSQFmBcLMR46vChQz",
+      "post": "ffmpeg: gain -3.9 dB to match the sunny takes (-21.65 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/dex-f764681b.mp3",
+      "use": "voice:dex-f764681b",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[gruff, steady, giving orders] Down them. Don't break them. Five suits this time.",
+      "voice": "dex (OhisAd2u8Q6qSA4xXAAT)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "TKkw4to6phFfuXU6w3Zz",
+      "post": "ffmpeg: gain -5.9 dB to match the dex takes (-25.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "voice/bea-dbf520d8.mp3",
+      "use": "voice:bea-dbf520d8",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "prompt": "[sharp, certain] Get behind him. The crack.",
+      "voice": "bea (EXAVITQu4vr4xnSDxMaL)",
+      "date": "2026-12-16",
+      "ownAccount": true,
+      "flow": "ieR44ZG2AATANBbi9sGs",
+      "generation": "x5fBcPla1ahQxJUHVwP1",
+      "post": "ffmpeg: gain -3.2 dB to match the bea takes (-19.95 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
     },
     {
       "file": "models/greyling-crying.glb",

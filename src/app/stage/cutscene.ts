@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lightWithStudio } from './environment';
 import { COLOURS } from '../../sim/battle';
 import { HERO_HEX } from '../battleText';
 import { hasAsset } from '../assets/assets';
@@ -47,6 +48,7 @@ export class CutsceneStage {
     this.canvas.className = 'rr-cut-canvas';
     this.scene.add(this.world, this.hemi, this.key, this.key.target);
     this.key.position.set(2.5, 7, 5);
+    lightWithStudio(this.renderer, this.scene);
   }
 
   /** The stage, or null where WebGL is not available (the card is drawn instead). */

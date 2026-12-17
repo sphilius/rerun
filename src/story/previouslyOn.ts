@@ -129,7 +129,8 @@ export const PREVIOUSLY_ON: EpisodeScript = {
         { who: 'dex', text: 'Not the patients. Down them gently. Colorburst!' },
       ],
       firstDown: [
-        { who: 'caption', text: 'The one on the floor wears a 2006 Evermore usher\'s vest. "Seats, please," she whispers. "The show is starting."' },
+        { who: 'caption', text: 'The one on the floor wears a 2006 Evermore usher\'s vest.' },
+        { who: 'greyling', text: 'Seats, please. The show is starting.' },
         { who: 'bea', text: 'She is still working the show.' },
       ],
     },
@@ -139,7 +140,7 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       beat: 4,
       chapter: 'Gargolem',
       intro: [
-        { who: 'caption', text: "Every fourth round, Gargolem's stare turns the suits to stone and they crack off. Suit up after it, not before." },
+        { who: 'bea', text: 'It looks every fourth round. Suit up after it looks.' },
         { who: 'caption', text: 'Its stare keeps what it has already seen: show it fresh mixes and poses, or the broadcast loses its audience.' },
       ],
     },
@@ -149,7 +150,8 @@ export const PREVIOUSLY_ON: EpisodeScript = {
       phase: 2,
       beat: 7,
       intro: [
-        { who: 'caption', text: "St. Lumen's is right behind it, and Walt is on the fourth floor. Watch where Gargolem looks before you swing." },
+        { who: 'caption', text: "St. Lumen's is right behind it." },
+        { who: 'bea', text: 'Walt is on the fourth floor. Watch where it looks.' },
       ],
     },
     { scene: 'deal' },
