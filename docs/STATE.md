@@ -897,7 +897,7 @@ Owner, 16 Dec ("I want both done"): fix the Pilot's next-time tease and voice th
 
 **R63 result (2026-12-16):** verify green, 1,146 tests, build 48.65 MB (release 48.55 MB). Not pushed; merge waits on the owner's card.
 
-## Batch R64: monster voices (branch `claude/project-thread-wmnsv6`, restarted from `main` at 4899f2f, started 2026-12-17)
+## Batch R64 voices: monster voices (branch `claude/project-thread-wmnsv6`, restarted from `main` at 4899f2f, started 2026-12-17)
 
 Owner, 17 Dec (approved every starred pick in the enemy personalities doc): the new monsters get their catchphrases, voiced, and two monsters get the voice treatment the doc names.
 
@@ -905,5 +905,6 @@ Owner, 17 Dec (approved every starred pick in the enemy personalities doc): the 
 | --- | --- | --- |
 | R64.1 | Rustquill (episode 4) says "Back in my day, we took the hit." (George, gruff old stuntman; the pre-roll before the line is trimmed) and Spoolwick (episode 7) says "Hold still, darling. This hem is a disgrace." (Lily, a polite whisper). ElevenLabs 101 credits from the unassigned pool, logged in the shared ledger. 213 of 213 lines voiced | Done |
 | R64.2 | Voice treatments from the doc, made in ffmpeg on the shipped takes (no new generation): Inklash's two lines through a radio (band-limited 320 Hz to 3.2 kHz, light bit crush), Loopwyrm's two lines double-tracked like an echo (a copy 32 ms late and slightly lower, plus a short echo). Levels kept at each take's own loudness | Done |
+| R64.3 | All six R64 takes re-encoded at 48 kbps (the R50.7 rule for new takes) to leave asset room for the combined merge of 17 Dec. Batch renamed "R64 voices" so it is not confused with the enemy branch r64-enemy-polish | Done |
 
-**R64 result (2026-12-17):** verify green, 1,157 tests, 298 assets, build 49.83 MB (release 49.74 MB). Waiting for the owner to add it to the combined merge of 17 Dec.
+**R64 voices result (2026-12-17):** after R64.3, see the line below.
