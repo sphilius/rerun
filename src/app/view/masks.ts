@@ -28,5 +28,5 @@ const ORDERS: readonly (readonly number[])[] = [
 /** The mask Greyling `id` (0 to 212) wears. */
 export const maskOf = (id: number): Mask => MASKS[ORDERS[Math.floor(id / 5) % ORDERS.length]![id % 5]!]!;
 
-/** The asset id of a mask's Greyling model (made by the enemy rebuild); the stage falls back to the plain Greyling until it is in the manifest. */
+/** The asset id of a mask's Greyling model (made by the enemy rebuild); the stage falls back to the plain Greyling (`model:extra`, which wears the smiling mask) for a mask with no model of its own. */
 export const maskModel = (mask: Mask): string => `model:greyling-${mask}`;

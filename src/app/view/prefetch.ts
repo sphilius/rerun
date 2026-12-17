@@ -16,6 +16,10 @@ export const OPENING_ASSETS: readonly string[] = [
   'model:civ-blue',
   'clips:civ',
   'model:extra',
+  'model:greyling-crying',
+  'model:greyling-angry',
+  'model:greyling-disgusted',
+  'model:greyling-scared',
 ];
 
 /** R35: how long after the home screen draws the prefetch starts, so the screen's own pictures load first. */

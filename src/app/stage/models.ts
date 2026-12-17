@@ -88,7 +88,7 @@ export function clipsFor(use: string): string[] {
   if (/^combo-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
   if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
   if (id === 'laugh-track') return ['clips:monster', 'clips:stance'];
-  if (id === 'extra') return ['clips:monster', 'clips:fight'];
+  if (id === 'extra' || /^greyling-/.test(id)) return ['clips:monster', 'clips:fight'];
   if (/^(recap|static|rerun|achrom|rustquill|spoolwick)$/.test(id)) return ['clips:monster'];
   return [];
 }
@@ -167,7 +167,14 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
   if (!src) return null;
   const lendUses = clipsFrom ? [clipsFrom] : Object.keys(movesOf(src.clips)).length ? [] : clipsFor(use);
   const lenders = (await Promise.all(lendUses.filter((u) => hasAsset(u)).map((u) => load(u)))).filter((l): l is Loaded => !!l && l.clips.length > 0);
-  const clips = lenders.length ? lenders.flatMap((l) => l.clips.map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(l.scene) || 1)))) : src.clips;
+  const key = use.startsWith('model:') ? use : `model:${use}`;
+  const fix = MODEL_TWEAKS[key];
+  const clips = lenders.length ? lenders.flatMap((l) => l.clips.map((c) => {
+    let b = borrowed(c, hipsHeight(src.scene) / (hipsHeight(l.scene) || 1));
+    const rebase = REST_MATCHED[key];
+    if (rebase) b = restMatched(b, restOf(l.scene), restOf(src.scene), rebase);
+    return fix ? tweakClip(b, fix, {}) : b;
+  })) : src.clips;
   const n = copies.get(use) ?? 0;
   copies.set(use, n + 1);
   const copy = cloneSkinned(src.scene);
@@ -205,6 +212,38 @@ export function borrowed(clip: THREE.AnimationClip, hipsScale = 1): THREE.Animat
       c.values = c.values.map((v) => v * hipsScale);
       return c;
     });
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+}
+
+/**
+ * R64: bones whose rest turn on a model's own rig differs from the rig its moves were made on, per model. A borrowed
+ * turn is the lender's rest times the move, so on these bones it is re-based onto the body's own rest (own rest times
+ * inverse lender rest times the key). The rebuilt Solvent's spine, neck and head rest far off the lender's, which threw
+ * his head over one shoulder in every move; his legs and tail keep the borrowed turns, which stand him well.
+ */
+export const REST_MATCHED: Record<string, readonly string[]> = {};
+
+/** R64: every named node's rest turn in a model (a clips file's skeleton has no skinned mesh, so its joints are plain nodes). */
+export function restOf(scene: THREE.Object3D): Map<string, THREE.Quaternion> {
+  const rest = new Map<string, THREE.Quaternion>();
+  scene.traverse((o) => {
+    if (o.name && !rest.has(o.name)) rest.set(o.name, o.quaternion.clone());
+  });
+  return rest;
+}
+
+/** R64: a borrowed clip's turns on `bones` re-based from the lender's rest to the body's own: own rest x inverse lender rest x key. */
+export function restMatched(clip: THREE.AnimationClip, from: Map<string, THREE.Quaternion>, to: Map<string, THREE.Quaternion>, bones: readonly string[]): THREE.AnimationClip {
+  const k = new THREE.Quaternion();
+  const tracks = clip.tracks.map((t) => {
+    const bone = t.name.slice(0, t.name.lastIndexOf('.'));
+    const [a, b] = [from.get(bone), to.get(bone)];
+    if (!t.name.endsWith('.quaternion') || !bones.includes(bone) || !a || !b || a.angleTo(b) < 1e-4) return t;
+    const r = b.clone().multiply(a.clone().invert());
+    const c = t.clone();
+    for (let i = 0; i < c.values.length; i += 4) r.clone().multiply(k.fromArray(c.values, i)).normalize().toArray(c.values, i);
+    return c;
+  });
   return new THREE.AnimationClip(clip.name, clip.duration, tracks);
 }
 
@@ -328,6 +367,20 @@ export const CLIP_HOLDS: Record<string, Record<string, readonly number[]>> = {
     RightForeArm: [0.34424, 0.31007, 0.50102, 0.73098],
     RightHand: [-0.19817, 0.20651, 0.40559, 0.86809],
   },
+};
+
+/**
+ * R45: turns laid over every move a model borrows, per model and bone, in the same form as CLIP_TWEAKS. A rebuilt body
+ * whose head sits differently on its neck than the body the moves were made on keeps its face up through them. The
+ * Greylings (each mask a model of its own; the smiling mask is the plain `model:extra`) hunch, so their heads lift.
+ */
+const GREYLING_LIFT: Record<string, readonly number[]> = { neck: [-35, 0, 0], Head: [-30, 0, 0] };
+export const MODEL_TWEAKS: Record<string, Record<string, readonly number[]>> = {
+  'model:extra': GREYLING_LIFT,
+  'model:greyling-crying': GREYLING_LIFT,
+  'model:greyling-angry': GREYLING_LIFT,
+  'model:greyling-disgusted': GREYLING_LIFT,
+  'model:greyling-scared': GREYLING_LIFT,
 };
 
 /** R23: a clip with its CLIP_TWEAKS laid over every key. R50: its CLIP_HOLDS first. */

@@ -244,13 +244,13 @@
     {
       "file": "models/extra.glb",
       "use": "model:extra",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "A Greyling: hooded grey imp with a white porcelain mask and violet eyes. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation mQhrp8AQN2mX12tUfj4C, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-17), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'smiling', rebuilt 17 Dec on the owner's OK (the 9 Dec build looked malformed). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask. It stays a smooth, symmetrical, clean white porcelain theatre mask with a thin crack and glowing violet eyes, with simple bold readable shapes, the same face shape and proportions as the original mask, no extra wrinkles, no lumps, no snout. New expression: a classic comedy theatre mask, a wide upturned crescent smile with the corners raised high, closed in a clean curve (no open jaw, no dropped chin), round raised cheeks, and happy upturned crescent eye holes.",
+      "date": "2026-12-17",
       "ownAccount": true,
-      "task": "01a240f6-e28c-732d-a38e-679dbb06cfa2, rigging 01a240f7-dda4-716d-ad5e-2000db4caff5",
-      "post": "scripts/shrink-glb.py @1024wq: colour map at 1024 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: mask edit 01a283ac-8847-76c2-ae6d-f8bdeedbbdfb, Tripo 01a283ad-2a93-76a3-9446-250db677aa94, rigging 01a283b1-db03-71b2-86d1-cf5b85a788c5",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
     },
     {
       "file": "models/hero-red.glb",
@@ -3446,6 +3446,50 @@
       "date": "2026-12-16",
       "ownAccount": true,
       "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
+    },
+    {
+      "file": "models/greyling-crying.glb",
+      "use": "model:greyling-crying",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'cry' (owner, 9 Dec: smiling, crying, angry, disgusted and scared masks). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask to a sorrowful crying face: upturned brows, downturned trembling mouth and violet painted tear streaks running from the eye holes down the cheeks. It is still a smooth white porcelain mask with a thin crack and glowing violet eyes, a fixed expression like a theatre mask, clearly readable from a distance.",
+      "date": "2026-12-09",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a25acf-a6e3-7ce3-b377-b8e0815b7822, Tripo 01a25ad2-0a5d-76c0-8ece-908f448632bc, rigging 01a25add-4c86-7da3-acfe-f7cc6a59afb6",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+    },
+    {
+      "file": "models/greyling-angry.glb",
+      "use": "model:greyling-angry",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'angry' (owner, 9 Dec: smiling, crying, angry, disgusted and scared masks). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask to a furious snarl: brows sharply down in a V, bared clenched teeth, flared nostrils. It is still a smooth white porcelain mask with a thin crack and glowing violet eyes, a fixed expression like a theatre mask, clearly readable from a distance.",
+      "date": "2026-12-09",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a25ad0-2aca-7cc3-aeae-8a7f0076329f, Tripo 01a25ad2-0cf8-73b0-8c0a-293f0968947a, rigging 01a25add-4d62-7763-91dd-c8140b24fc83",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+    },
+    {
+      "file": "models/greyling-scared.glb",
+      "use": "model:greyling-scared",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'scared' (owner, 9 Dec: smiling, crying, angry, disgusted and scared masks). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask to a terrified face: brows raised high, eye holes wide open, mouth hanging open in a small round O. It is still a smooth white porcelain mask with a thin crack and glowing violet eyes, a fixed expression like a theatre mask, clearly readable from a distance.",
+      "date": "2026-12-09",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a25acf-fcb6-7811-ab09-09ff376922ce, Tripo 01a25ad2-0ec8-71c1-a97a-4cdead7324ae, rigging 01a25add-43c2-7f03-93a6-22353bf10d28",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+    },
+    {
+      "file": "models/greyling-disgusted.glb",
+      "use": "model:greyling-disgusted",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-17), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'disgusted', rebuilt 17 Dec on the owner's OK (the 9 Dec build looked malformed). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask. It stays a smooth, symmetrical, clean white porcelain theatre mask with a thin crack and glowing violet eyes, with simple bold readable shapes, the same face shape and proportions as the original mask, no extra wrinkles, no lumps, no snout. New expression: disgust, shown with one eyebrow sharply lowered and the other raised, eyes narrowed in a sneer, the upper lip curled up on one side in a lopsided grimace with the mouth closed, and a small flat nose exactly like the original mask's nose (no pig nose, no snout, no flared nostrils).",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a283ac-88f6-7c93-8547-27b4f8befb42, Tripo 01a283ad-2a71-7eb0-a6b1-1e7a4e09bef9, rigging 01a283b1-dea7-7903-91c7-8eef6d846a13",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
     }
   ]
 }
