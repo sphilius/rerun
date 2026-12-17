@@ -16,6 +16,7 @@ import { dropStudioEnvironment, lightWithStudio } from './environment';
 import { wear, type Wardrobe } from './wardrobe';
 import { cueSound } from '../view/sounds';
 import { hasAsset } from '../assets/assets';
+import { DEV_TOOLS } from '../devtools';
 import { maskModel, maskOf } from '../view/masks';
 import { crewName } from '../view/crew';
 import { buildCrewBar, buildOperator, operatorDown, setCrewBar, waxLegs, waxPuddle } from './crewProps';
@@ -173,6 +174,12 @@ export class Stage {
     key.position.set(4, 8, 6);
     this.scene.add(key);
     lightWithStudio(this.renderer, this.scene);
+    if (DEV_TOOLS) {
+      // R63 stress run (dev tools only): ?rez=1 holds full resolution, ?sm=0 draws every frame instead of the stop-motion 12.
+      const q = new URLSearchParams(location.search);
+      if (q.get('rez') === '1') this.pixels.tick = () => null;
+      if (q.get('sm') === '0') queueMicrotask(() => (this.stopMotion = false));
+    }
     window.addEventListener('resize', this.onResize);
     this.resize();
     const tick = (t: number) => {
@@ -554,8 +561,52 @@ export class Stage {
     this.shards = (state.shards ?? []).map((sh) => this.buildShard(sh.tile));
     this.boardCams = (state.cameras ?? []).map((t, k) => this.buildBoardCam(t, k));
     this.trapped = (state.trapped ?? []).map((t, k) => this.buildTrapped(t.tile, k));
+    if (DEV_TOOLS) this.stress(set, state);
     this.syncBattle(state);
     this.endCast();
+  }
+
+  /**
+   * R63 stress run (dev tools only): ?stress=K shows every enemy model and set piece K times over;
+   * ?extra=N adds N more Greylings and N more set pieces. Copies stand on the board's tiles, in view, idling.
+   */
+  private stress(set: StageSet, state: BattleState): void {
+    const q = new URLSearchParams(location.search);
+    const k = Math.max(1, Math.floor(Number(q.get('stress') ?? 1)) || 1);
+    const extra = Math.max(0, Math.floor(Number(q.get('extra') ?? 0)) || 0);
+    if (k === 1 && extra === 0) return;
+    const tiles = set.heights.length;
+    let n = 0;
+    const spot = (): THREE.Vector3 => {
+      const j = n++;
+      const at = tileWorld(set, (j * 37 + 11) % tiles);
+      at.x += (((j * 0.37) % 1) - 0.5) * TILE * 0.6;
+      at.z += (((j * 0.61) % 1) - 0.5) * TILE * 0.6;
+      return at;
+    };
+    const body = (use: string, height: number): void => {
+      const g = new THREE.Group();
+      g.position.copy(spot());
+      g.rotation.y = n * 0.9;
+      this.world.add(g);
+      void this.track(use, modelCopy(use, height)).then((m) => m && g.add(m));
+    };
+    const pieces = this.board ? this.board.tops.flatMap((b) => b.children.filter((c) => !(c instanceof THREE.LineSegments))) : [];
+    const prop = (src: THREE.Object3D): void => {
+      const c = src.clone();
+      c.position.copy(spot());
+      this.world.add(c);
+    };
+    const greylings = (state.squads ?? []).reduce((a, sq) => a + sq.bodies.length, 0);
+    for (let r = 1; r < k; r++) {
+      for (let i = 0; i < greylings; i++) body('model:extra', 1.15);
+      if (state.monster.id !== 'extras' && hasAsset(`model:${state.monster.id}`)) body(`model:${state.monster.id}`, 2.8);
+      pieces.forEach(prop);
+    }
+    for (let i = 0; i < extra; i++) {
+      body('model:extra', 1.15);
+      if (pieces.length) prop(pieces[i % pieces.length]!);
+    }
   }
 
   /** R18.3: a trapped bystander, crouched on their tile inside a pulsing gold ring, so it reads as someone to reach. */
