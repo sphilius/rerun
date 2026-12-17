@@ -122,7 +122,7 @@ export function idlesFor(use: string): readonly string[] {
 }
 
 /**
- * R22: the cast's own idles, by their place in SUIT_IDLES or CIV_IDLES (CS.4, owner 17 Dec: Marco out of the suit upright in Idle_3): Marco ready, Ingrid composed, Dolly
+ * R22: the cast's own idles, by their place in SUIT_IDLES or CIV_IDLES (CS.4, owner 17 Dec: Marco out of the suit upright in Idle_3, so Ingrid moves to the hand on her hip): Marco ready, Ingrid composed, Dolly
  * catching her breath, Leon in his old stance, Keisha restless; out of the suit, much the same people.
  */
 export const IDLE_OF: Readonly<Record<string, number>> = {
@@ -132,7 +132,7 @@ export const IDLE_OF: Readonly<Record<string, number>> = {
   'model:hero-green': 4,
   'model:hero-pink': 3,
   'model:civ-red': 3,
-  'model:civ-blue': 3,
+  'model:civ-blue': 4,
   'model:civ-yellow': 2,
   'model:civ-green': 1,
   'model:civ-pink': 5,
