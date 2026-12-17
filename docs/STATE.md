@@ -907,4 +907,4 @@ Owner, 17 Dec (approved every starred pick in the enemy personalities doc): the 
 | R64.2 | Voice treatments from the doc, made in ffmpeg on the shipped takes (no new generation): Inklash's two lines through a radio (band-limited 320 Hz to 3.2 kHz, light bit crush), Loopwyrm's two lines double-tracked like an echo (a copy 32 ms late and slightly lower, plus a short echo). Levels kept at each take's own loudness | Done |
 | R64.3 | All six R64 takes re-encoded at 48 kbps (the R50.7 rule for new takes) to leave asset room for the combined merge of 17 Dec. Batch renamed "R64 voices" so it is not confused with the enemy branch r64-enemy-polish | Done |
 
-**R64 voices result (2026-12-17):** after R64.3, see the line below.
+**R64 voices result (2026-12-17):** verify green, 1,157 tests, 298 assets, build 49.79 MB (release 49.70 MB); +26,917 asset bytes over 4899f2f. Waiting for the owner to add it to the combined merge of 17 Dec.
