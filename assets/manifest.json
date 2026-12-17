@@ -211,35 +211,35 @@
     {
       "file": "models/recap.glb",
       "use": "model:recap",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Gargolem: mossy stone golem man, violet crystal in the chest. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation SIcnbMH6b1k2s4zsbyLT, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Gargolem, from the owner-locked board concepts-v7/monsters-locked-2.png (second-game/r45/inputs/gargolem-src.png). R45 edit prompt: This is Gargolem, a hulking mossy green stone golem with a gargoyle face, small horns, cracked rock plates and a glowing violet crystal set in the middle of his chest. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. Keep his bulk, but the huge stone arms must hang clear of the body with visible gaps.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f6-05a8-71b2-a551-4c82c196ac4c, rigging 01a240f7-0130-7348-b658-ef5ca0199eeb",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: A-pose edit 01a25acb-fb32-7e53-b2b1-98ed60dff037, Tripo 01a25acd-a9b2-7592-b616-1384b61e3d0a, rigging 01a25ad7-30f5-7610-8ab0-78f381286230",
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.8 (saturation x1.6, brightness x0.8: the build came out pale grey-white against the old mossy olive stone), then 17 Dec (R64): scripts/recolour-glb.py all v*0.72, greys s*0.4 (dark granite), greens s*1.5 v*0.85 hue +12 (deep moss), then scripts/shrink-glb.py @2048wq"
     },
     {
       "file": "models/static.glb",
       "use": "model:static",
-      "provider": "meshy",
-      "model": "meshy multi-image-to-3d (front, side, back) (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Inklash: navy squid-headed man, violet crystal on the forehead. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation xLExRCMEB0mSjTci1W2B, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Inklash, from the owner-locked board concepts-v7/monsters-locked-2.png (second-game/r45/inputs/inklash-src.png). R45 edit prompt: This is Inklash, a dark navy squid-headed humanoid monster: a squid head with a pointed mantle, a small glowing violet crystal in the middle of the forehead, white eyes, a beard of short tentacles over the mouth, a smooth muscular rubber-suit body and webbed feet. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. The face tentacles hang straight down over the chest and do not touch the arms.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f6-53c2-71de-8deb-2e46bfe935c4, rigging 01a240f7-a3ad-71dc-9d2d-d70750bd1102",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: A-pose edit 01a25acc-311f-7af2-8954-9a7a86d8d03a, Tripo 01a25acd-a8c7-7761-9d59-325a6079febf, rigging 01a25ad7-2872-7442-8be0-18ba3ca5dec7",
+      "post": "scripts/glow-glb.py (violet forehead crystal glow), then 17 Dec (R64): scripts/recolour-glb.py every hue under 250 degrees to hue 222, saturation 0.55, value x0.85 (deep navy ink; the violet crystal kept), then scripts/shrink-glb.py @2048wq"
     },
     {
       "file": "models/rerun.glb",
       "use": "model:rerun",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Loopwyrm: cobra-headed serpent-man with two trailing tails, violet chest crystal. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation p2h8TQNNE4QHZaIYL0p1, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Loopwyrm, from the owner-locked board concepts-v7/monsters-locked-2.png (second-game/r45/inputs/loopwyrm-src.png). R45 edit prompt: This is Loopwyrm, a cobra-headed serpent-man: cobra hood, green and purple scales, pale ridged belly, a small violet crystal on the chest, and two long snake tails trailing from his lower back. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. The two tails lie on the floor behind him, curving out to the left and to the right, clear of both legs and both hands.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f6-b6fd-7776-8973-19dc1f74e03b, rigging 01a240f7-b345-7219-8b7d-5f9d22d55dbb",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: A-pose edit 01a25acc-5a66-7763-9fe3-4eba0a79caff, Tripo 01a25acd-aae6-7513-ba1a-23e7dc044e78, rigging 01a25ad7-36d1-7540-94ce-7b776c80e69f",
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.92 (saturation x1.6: the build came out lilac against the old deep purple), then 17 Dec (R64): scripts/recolour-glb.py purples s*1.3 v*1.05 hue -4, belly yellow-greens hue -12 s*1.35 (gold-green), teal stripes hue -30, then scripts/shrink-glb.py @2048wq"
     },
     {
       "file": "models/extra.glb",
@@ -1152,13 +1152,13 @@
     {
       "file": "models/achrom.glb",
       "use": "model:achrom",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Lord Achrom, the owner-locked villain (concepts-v6/villain-locked.png, front view cropped), turned into a collector toy render with fal-ai/flux-pro/kontext on the owner's fal account: cracked white porcelain mask with glowing violet eyes, spiky horn-like silver headpiece, purple hood and robes, ornate silver chest and shoulder armour, one hooked staff with a dark violet crystal, plain light grey background.",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Lord Achrom, the owner-locked villain (concepts-v6/villain-locked.png with the 30 Nov locks; second-game/r45/inputs/achrom-src.png). R45 edit prompt: This is Lord Achrom, a regal dark sorcerer villain: a cracked white porcelain mask with glowing violet eyes, a horned silver crown, ornate silver armour on the chest and shoulders, a deep purple high-collared cape, dark purple robes and armoured boots. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. He holds his tall hooked crystal staff upright in his right hand at the end of the spread arm, the staff well away from his leg. The cape is short, fitted to the shoulders and hangs straight down behind his back, never touching the arms; the robe stops above the knees over armoured trousers so both legs are clearly separate.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f5-f4d7-7626-ba73-9c133e80bc67, rigging 01a240f6-f07c-701c-bfbb-56cb682c501f",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: A-pose edit 01a25acc-9273-7141-896c-c5ae1cd586ff, Tripo 01a25acd-a826-71c1-bf56-94fe71c311a6, rigging 01a25ad7-36ca-7731-84e9-d806d9733ce2",
+      "post": "staff made rigid in Blender (r45 stafffix: the staff's vertices weighted 1.0 to RightHand, so it no longer bends like a whip when the arms rise), then 17 Dec (R64): scripts/recolour-glb.py robes (hue 290-360) to royal purple 280 s*1.9 v*1.15, greys s*0.3 v*1.12 (a whiter mask), then scripts/shrink-glb.py @2048wq (no glow pass: the mask's eyes hold too little violet to pick out)"
     },
     {
       "file": "voice/priya-bdd3f2bf.mp3",
