@@ -200,57 +200,57 @@
     {
       "file": "models/laugh-track.glb",
       "use": "model:laugh-track",
-      "provider": "meshy",
-      "model": "meshy multi-image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R25 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Solvent back to the owner's original look: a bulky, muscular upright gecko collectible vinyl figure with toy joint seams, glossy scales, deep green back and yellow-green belly, big yellow eyes, open toothy jaw, black claws, translucent lime slime drips, tail ending in a glowing violet crystal. Built from front, side and back views cut from the owner-picked turnaround 2 (tail straight back), made from the owner's original street-scene image (ElevenLabs gemini-3.1-flash-image, flow YrYhCbU85O8iaQIMOx8T, generation yTRZh7MW8axF0mkMf2cz).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Solvent, the R26 vinyl gecko (project files second-game/r45/inputs/solvent-src.png, the shipped R26 look). R45 edit prompt: This is Solvent, a slimy green gecko-man monster: big gecko head with yellow eyes and a toothy grin, green scales with a pale yellow-green belly, lime green slime dripping all over, clawed hands and feet, a long tail with a glowing violet crystal at its tip. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. The tail curves out behind him and round to his left side, lying on the floor clear of both legs, with the violet crystal tip visible on the floor beside his left foot.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a24273-9038-752c-9dc8-6049a672e398, rigging 01a24275-496e-7678-a066-b7238b38a1f4",
-      "post": "scripts/curl-tail.py 0.12 0.18 5 2.5 9 with TAIL_FAT=1.3 and TAIL_PATH [[0.18,0.38,0.06],[0.4,0.28,0.05],[0.55,0.05,0.05],[0.56,-0.1,0.08],[0.57,-0.17,0.27]] (R28.4: the sweep round his left side to the floor, crystal upright, in a lime slime puddle skinned to the floor bone, as in the approved cover target; first curled in R26.2, owner: curl it): tail bent from its fifth joint down to the floor and round to his left front so the crystal rests in front of him, on its own floor bone, weight eased from the hips over nine joints, torn drip triangles dropped; then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "task": "fal requests: A-pose edit 01a25acb-c33c-77d2-bd7a-44a055970c0f, Tripo 01a25acd-a74c-7733-a70c-4f4375a18373, rigging 01a25ad7-3d14-7f82-bb2b-cc90e3f3bb74",
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.3 (colour map saturation x1.3: the build came out paler than the R26 figure), then 17 Dec (R64): scripts/recolour-glb.py greens s*1.35 v*1.08 hue -6 (punchier lime), yellow wax s*1.4 v*1.15; scripts/solvent-tail.py 105 0.10 (tail swept round his left side to the front, crystal by his foot, the swept part on the Hips bone), then scripts/shrink-glb.py @2048wq. Stands as built: MODEL_TWEAKS drops the R23 Stance_Solvent turns. Tail hangs behind (no curl-tail pass: the old R26 parameters tore this mesh).; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/recap.glb",
       "use": "model:recap",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Gargolem: mossy stone golem man, violet crystal in the chest. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation SIcnbMH6b1k2s4zsbyLT, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Gargolem, from the owner-locked board concepts-v7/monsters-locked-2.png (second-game/r45/inputs/gargolem-src.png). R45 edit prompt: This is Gargolem, a hulking mossy green stone golem with a gargoyle face, small horns, cracked rock plates and a glowing violet crystal set in the middle of his chest. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. Keep his bulk, but the huge stone arms must hang clear of the body with visible gaps.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f6-05a8-71b2-a551-4c82c196ac4c, rigging 01a240f7-0130-7348-b658-ef5ca0199eeb",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "task": "fal requests: A-pose edit 01a25acb-fb32-7e53-b2b1-98ed60dff037, Tripo 01a25acd-a9b2-7592-b616-1384b61e3d0a, rigging 01a25ad7-30f5-7610-8ab0-78f381286230",
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.8 (saturation x1.6, brightness x0.8: the build came out pale grey-white against the old mossy olive stone), then 17 Dec (R64): scripts/recolour-glb.py all v*0.72, greys s*0.4 (dark granite), greens s*1.5 v*0.85 hue +12 (deep moss), then scripts/shrink-glb.py @2048wq; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/static.glb",
       "use": "model:static",
-      "provider": "meshy",
-      "model": "meshy multi-image-to-3d (front, side, back) (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Inklash: navy squid-headed man, violet crystal on the forehead. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation xLExRCMEB0mSjTci1W2B, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Inklash, from the owner-locked board concepts-v7/monsters-locked-2.png (second-game/r45/inputs/inklash-src.png). R45 edit prompt: This is Inklash, a dark navy squid-headed humanoid monster: a squid head with a pointed mantle, a small glowing violet crystal in the middle of the forehead, white eyes, a beard of short tentacles over the mouth, a smooth muscular rubber-suit body and webbed feet. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. The face tentacles hang straight down over the chest and do not touch the arms.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f6-53c2-71de-8deb-2e46bfe935c4, rigging 01a240f7-a3ad-71dc-9d2d-d70750bd1102",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "task": "fal requests: A-pose edit 01a25acc-311f-7af2-8954-9a7a86d8d03a, Tripo 01a25acd-a8c7-7761-9d59-325a6079febf, rigging 01a25ad7-2872-7442-8be0-18ba3ca5dec7",
+      "post": "scripts/glow-glb.py (violet forehead crystal glow), then 17 Dec (R64): scripts/recolour-glb.py every hue under 250 degrees to hue 222, saturation 0.55, value x0.85 (deep navy ink; the violet crystal kept), then scripts/shrink-glb.py @2048wq; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/rerun.glb",
       "use": "model:rerun",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Loopwyrm: cobra-headed serpent-man with two trailing tails, violet chest crystal. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation p2h8TQNNE4QHZaIYL0p1, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Loopwyrm, from the owner-locked board concepts-v7/monsters-locked-2.png (second-game/r45/inputs/loopwyrm-src.png). R45 edit prompt: This is Loopwyrm, a cobra-headed serpent-man: cobra hood, green and purple scales, pale ridged belly, a small violet crystal on the chest, and two long snake tails trailing from his lower back. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. The two tails lie on the floor behind him, curving out to the left and to the right, clear of both legs and both hands.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f6-b6fd-7776-8973-19dc1f74e03b, rigging 01a240f7-b345-7219-8b7d-5f9d22d55dbb",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "task": "fal requests: A-pose edit 01a25acc-5a66-7763-9fe3-4eba0a79caff, Tripo 01a25acd-aae6-7513-ba1a-23e7dc044e78, rigging 01a25ad7-36d1-7540-94ce-7b776c80e69f",
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.92 (saturation x1.6: the build came out lilac against the old deep purple), then 17 Dec (R64): scripts/recolour-glb.py purples s*1.3 v*1.05 hue -4, belly yellow-greens hue -12 s*1.35 (gold-green), teal stripes hue -30, then scripts/shrink-glb.py @2048wq; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/extra.glb",
       "use": "model:extra",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "A Greyling: hooded grey imp with a white porcelain mask and violet eyes. Built from an owner-approved collector-toy-render front view (ElevenLabs gemini-3.1-flash-image, generation mQhrp8AQN2mX12tUfj4C, flow D8SNx1ppGJdv7goDOdrO).",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-17), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'smiling', rebuilt 17 Dec on the owner's OK (the 9 Dec build looked malformed). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask. It stays a smooth, symmetrical, clean white porcelain theatre mask with a thin crack and glowing violet eyes, with simple bold readable shapes, the same face shape and proportions as the original mask, no extra wrinkles, no lumps, no snout. New expression: a classic comedy theatre mask, a wide upturned crescent smile with the corners raised high, closed in a clean curve (no open jaw, no dropped chin), round raised cheeks, and happy upturned crescent eye holes.",
+      "date": "2026-12-17",
       "ownAccount": true,
-      "task": "01a240f6-e28c-732d-a38e-679dbb06cfa2, rigging 01a240f7-dda4-716d-ad5e-2000db4caff5",
-      "post": "scripts/shrink-glb.py @1024wq: colour map at 1024 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped"
+      "task": "fal requests: mask edit 01a283ac-8847-76c2-ae6d-f8bdeedbbdfb, Tripo 01a283ad-2a93-76a3-9446-250db677aa94, rigging 01a283b1-db03-71b2-86d1-cf5b85a788c5",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-red.glb",
@@ -1152,13 +1152,13 @@
     {
       "file": "models/achrom.glb",
       "use": "model:achrom",
-      "provider": "meshy",
-      "model": "meshy image-to-3d (ai_model latest, textured with PBR maps, 40000 triangles) + meshy rigging (R18 rebuild, 2026-12-04); moves borrowed at load from clips:monster",
-      "prompt": "Lord Achrom, the owner-locked villain (concepts-v6/villain-locked.png, front view cropped), turned into a collector toy render with fal-ai/flux-pro/kontext on the owner's fal account: cracked white porcelain mask with glowing violet eyes, spiky horn-like silver headpiece, purple hood and robes, ornate silver chest and shoulder armour, one hooked staff with a dark violet crystal, plain light grey background.",
-      "date": "2026-12-04",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the concept into an A-pose toy render, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut in Blender (scripts/civ-normalise.py, scripts/civ-turn.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load as before",
+      "prompt": "Lord Achrom, the owner-locked villain (concepts-v6/villain-locked.png with the 30 Nov locks; second-game/r45/inputs/achrom-src.png). R45 edit prompt: This is Lord Achrom, a regal dark sorcerer villain: a cracked white porcelain mask with glowing violet eyes, a horned silver crown, ornate silver armour on the chest and shoulders, a deep purple high-collared cape, dark purple robes and armoured boots. Keep exactly the same character design, colours, materials, glossy painted vinyl collector toy-figure render style and plain light grey background. Make it a single full-body 3D toy render. Change only the pose into a clean A-pose for 3D rigging: standing straight facing the camera, both arms straight and spread out to the sides about 40 degrees down from horizontal, with a clear gap of empty background between each arm and the torso and between each hand and the hips and thighs, fingers relaxed, legs a little apart, both feet fully visible, nothing touching the arms. He holds his tall hooked crystal staff upright in his right hand at the end of the spread arm, the staff well away from his leg. The cape is short, fitted to the shoulders and hangs straight down behind his back, never touching the arms; the robe stops above the knees over armoured trousers so both legs are clearly separate.",
+      "date": "2026-12-09",
       "ownAccount": true,
-      "task": "01a240f5-f4d7-7626-ba73-9c133e80bc67, rigging 01a240f6-f07c-701c-bfbb-56cb682c501f",
-      "post": "scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal and metallic-roughness maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "task": "fal requests: A-pose edit 01a25acc-9273-7141-896c-c5ae1cd586ff, Tripo 01a25acd-a826-71c1-bf56-94fe71c311a6, rigging 01a25ad7-36ca-7731-84e9-d806d9733ce2",
+      "post": "staff made rigid in Blender (r45 stafffix: the staff's vertices weighted 1.0 to RightHand, so it no longer bends like a whip when the arms rise), then 17 Dec (R64): scripts/recolour-glb.py robes (hue 290-360) to royal purple 280 s*1.9 v*1.15, greys s*0.3 v*1.12 (a whiter mask), then scripts/shrink-glb.py @2048wq (no glow pass: the mask's eyes hold too little violet to pick out); R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "voice/priya-bdd3f2bf.mp3",
@@ -3643,6 +3643,50 @@
       "flow": "ieR44ZG2AATANBbi9sGs",
       "generation": "x5fBcPla1ahQxJUHVwP1",
       "post": "ffmpeg: gain -3.2 dB to match the bea takes (-19.95 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 64 kbps"
+    },
+    {
+      "file": "models/greyling-crying.glb",
+      "use": "model:greyling-crying",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'cry' (owner, 9 Dec: smiling, crying, angry, disgusted and scared masks). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask to a sorrowful crying face: upturned brows, downturned trembling mouth and violet painted tear streaks running from the eye holes down the cheeks. It is still a smooth white porcelain mask with a thin crack and glowing violet eyes, a fixed expression like a theatre mask, clearly readable from a distance.",
+      "date": "2026-12-09",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a25acf-a6e3-7ce3-b377-b8e0815b7822, Tripo 01a25ad2-0a5d-76c0-8ece-908f448632bc, rigging 01a25add-4c86-7da3-acfe-f7cc6a59afb6",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+    },
+    {
+      "file": "models/greyling-angry.glb",
+      "use": "model:greyling-angry",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'angry' (owner, 9 Dec: smiling, crying, angry, disgusted and scared masks). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask to a furious snarl: brows sharply down in a V, bared clenched teeth, flared nostrils. It is still a smooth white porcelain mask with a thin crack and glowing violet eyes, a fixed expression like a theatre mask, clearly readable from a distance.",
+      "date": "2026-12-09",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a25ad0-2aca-7cc3-aeae-8a7f0076329f, Tripo 01a25ad2-0cf8-73b0-8c0a-293f0968947a, rigging 01a25add-4d62-7763-91dd-c8140b24fc83",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+    },
+    {
+      "file": "models/greyling-scared.glb",
+      "use": "model:greyling-scared",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-09), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'scared' (owner, 9 Dec: smiling, crying, angry, disgusted and scared masks). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask to a terrified face: brows raised high, eye holes wide open, mouth hanging open in a small round O. It is still a smooth white porcelain mask with a thin crack and glowing violet eyes, a fixed expression like a theatre mask, clearly readable from a distance.",
+      "date": "2026-12-09",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a25acf-fcb6-7811-ab09-09ff376922ce, Tripo 01a25ad2-0ec8-71c1-a97a-4cdead7324ae, rigging 01a25add-43c2-7f03-93a6-22353bf10d28",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+    },
+    {
+      "file": "models/greyling-disgusted.glb",
+      "use": "model:greyling-disgusted",
+      "provider": "fal",
+      "model": "R45 rebuild (2026-12-17), the R39 route: nano-banana edit of the R45 Greyling A-pose render (itself from the locked concept r7 soldiers-imps-3) changing only the mask, then Tripo H3.1 image-to-3d (standard texture, PBR), cleaned and cut to 30,000 triangles in Blender (scripts/civ-normalise.py), then Meshy rigging (meshyrig, 24 bones); moves borrowed at load from clips:monster and clips:fight",
+      "prompt": "R45 Greyling mask 'disgusted', rebuilt 17 Dec on the owner's OK (the 9 Dec build looked malformed). Edit prompt on the R45 Greyling A-pose render: Edit this image. Keep exactly the same goblin foot soldier, body, pose, A-pose arms, claws, hood, ears, clothes, colours, materials, 3D collector toy render style, lighting, framing and plain light grey background. Change only the expression sculpted into the white porcelain mask. It stays a smooth, symmetrical, clean white porcelain theatre mask with a thin crack and glowing violet eyes, with simple bold readable shapes, the same face shape and proportions as the original mask, no extra wrinkles, no lumps, no snout. New expression: disgust, shown with one eyebrow sharply lowered and the other raised, eyes narrowed in a sneer, the upper lip curled up on one side in a lopsided grimace with the mouth closed, and a small flat nose exactly like the original mask's nose (no pig nose, no snout, no flared nostrils).",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "fal requests: mask edit 01a283ac-88f6-7c93-8547-27b4f8befb42, Tripo 01a283ad-2a71-7eb0-a6b1-1e7a4e09bef9, rigging 01a283b1-dea7-7903-91c7-8eef6d846a13",
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     }
   ]
 }
