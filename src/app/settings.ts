@@ -50,6 +50,7 @@ export function openSettings(root: HTMLElement): Promise<void> {
         }),
         toggle('Reduce motion', 'No camera kicks, flashes or slow-motion finishers in fights, and fewer sparks.', s.reducedMotion, (v) => commit(setSetting(save, 'reducedMotion', v))),
         toggle('Stop-motion look', 'Fights drawn on held frames, like puppets set by hand. Off is smooth.', s.stopMotion, (v) => commit(setSetting(save, 'stopMotion', v))),
+        toggle('Friendly fire', 'Difficulty. Shots that pass or land near your crew hurt them too: the Lens and the Mortar over allies, the Torch burn and the Sparkler arcs beside. Applies from the next fight you start.', s.friendlyFire, (v) => commit(setSetting(save, 'friendlyFire', v))),
         choice('Text size', '', [['normal', 'Normal'], ['large', 'Large']], s.textSize, (v) => commit(setSetting(save, 'textSize', v === 'large' ? 'large' : 'normal'))),
       );
       // R34: a mixer. Master and mute-all over everything, then each sound on its own, with its own mute.

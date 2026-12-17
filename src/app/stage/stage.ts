@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { ASH, COLOURS, SETS, THROW, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
+import { ASH, COLOURS, SETS, THROW, WEAPON_OF, drainedColours, panelOf, type BattleState, type FightDef, type StageSet } from '../../sim/battle';
 import { BoardView, LAMP_CHAIN, LAMP_OPACITY, TILE, approach, heroGlow, facingAngle, lookAngle, litPanels, tileMarks, tileWorld } from './board';
 import type { GiantDef, GiantState } from '../../sim/giant';
 import { HERO_HEX } from '../battleText';
 import { GRID_H, GRID_W, TILES } from '../../sim/battle/grid';
 import type { Cue } from '../view/model';
+import { holdWeapon, loadWeaponModels } from './weaponProps';
 import { partsOf } from '../../sim/garage';
 import { BrickBuilding } from './bricks';
 import { act, actTimed, firstMesh, modelCopy, modelReady, setDowned, stepWalks } from './models';
@@ -178,6 +179,7 @@ export class Stage {
       this.frame = requestAnimationFrame(tick);
     };
     this.frame = requestAnimationFrame(tick);
+    void loadWeaponModels();
   }
 
   /** Draws the scene: every frame, or with the stop-motion look only on a new held frame, each puppet nudged for that picture alone. */
@@ -1948,7 +1950,7 @@ export class Stage {
           await this.walk(this.monster, this.at(cue.to), 260);
           this.aims = this.aims.map((a) => a.map((t) => t + (cue.to - cue.from)));
           this.paintBoard();
-          this.float(this.monsterTop(), 'SHOVED!', '#ffd23a');
+          this.float(this.monsterTop(), cue.pulled ? 'REELED IN!' : 'SHOVED!', cue.pulled ? '#7fe8ff' : '#ffd23a');
         } else {
           this.hitStop(80);
           await this.shake(this.monster, 300);
@@ -1962,16 +1964,44 @@ export class Stage {
         const rig = hero(cue.hero);
         if (!rig || !this.board) return;
         act(rig.group, 'attack', 0.5);
+        // R62: the ranger's own toy weapon appears in the hand for the shot.
+        const drop = holdWeapon(rig.group, WEAPON_OF[cue.hero] ?? 'torch');
+        window.setTimeout(drop, 900);
         const from = rig.group.position.clone().add(new THREE.Vector3(0, 1.2, 0));
         const what = cue.kind === 'shoot' ? cue.what : 'monster';
         const to = what === 'monster' && this.monster ? this.monsterTop().add(new THREE.Vector3(0, -1, 0)) : this.at(cue.at).add(new THREE.Vector3(0, 0.9, 0));
         if (cue.kind === 'overwatch') this.float(from.clone().add(new THREE.Vector3(0, 1, 0)), 'OVERWATCH!', '#ffd23a');
-        await this.beam(from, to, new THREE.Color(HERO_HEX[cue.hero]!).getHex(), 420, 0.6, 0.7);
+        // R62: each ranger's weapon draws its own shot.
+        const colour = new THREE.Color(HERO_HEX[cue.hero]!).getHex();
+        const weapon = WEAPON_OF[cue.hero];
+        if (weapon === 'mortar') {
+          const top = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, 2.6, 0));
+          await this.beam(from, top, colour, 260, 0.9, 1.3);
+          await this.beam(top, to, colour, 260, 1.2, 1.3);
+        } else if (weapon === 'torch') {
+          await this.beam(from, to, 0xff7a1a, 380, 1.1, 1.6);
+        } else if (weapon === 'reel') {
+          await this.beam(from, to, 0x7fe8ff, 420, 0.4, 0.35);
+        } else if (weapon === 'sparkler') {
+          await this.beam(from, to, 0xfff27a, 300, 1.2, 0.5);
+        } else if (weapon === 'lens') {
+          await this.beam(from, to, colour, 520, 0.5, 2.2);
+        } else {
+          await this.beam(from, to, colour, 420, 0.6, 0.7);
+        }
         if (cue.dmg === 0) this.float(to.clone().add(new THREE.Vector3(0, 0.6, 0)), 'MISS', '#c8c8d0');
         else {
           if (what === 'monster' && this.monster) void this.shake(this.monster, 260, rig.group.position);
           this.float(to.clone().add(new THREE.Vector3(0, 0.6, 0)), `-${cue.dmg}`, '#ffffff');
         }
+        return;
+      }
+      case 'splash': {
+        // R62: the torch's burn-through and the sparkler's arc land on a tile.
+        const at = cue.what === 'monster' && this.monster ? this.monsterTop().add(new THREE.Vector3(0, -1, 0)) : this.at(cue.at).add(new THREE.Vector3(0, 0.9, 0));
+        const torch = WEAPON_OF[cue.hero] === 'torch';
+        this.float(at.clone().add(new THREE.Vector3(0, 0.6, 0)), `${torch ? 'BURN' : 'ARC'} -${cue.dmg}`, torch ? '#ff9a3a' : '#fff27a');
+        if (cue.what === 'monster' && this.monster) await this.shake(this.monster, 180);
         return;
       }
       case 'watch': {

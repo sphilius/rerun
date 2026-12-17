@@ -76,7 +76,7 @@ export async function startApp(root: HTMLElement): Promise<never> {
     // R50: in episodes 7 and 8, Achrom sends back the Greylings you finished, as ash.
     const ep: EpisodeDef = resumed
       ? r.episodeForSaved(base, saved!)
-      : e.withAsh(e.withCrew(e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []), cr.crewFor(loadSave())), finishedSoFar(loadSave()));
+      : e.withFriendlyFire(e.withAsh(e.withCrew(e.withReel(e.withAudience(base, d.dialFor(base, loadSave())?.level ?? 0), rl.reelFor(base, loadSave())?.reel ?? []), cr.crewFor(loadSave())), finishedSoFar(loadSave())), loadSave().settings.friendlyFire);
     const start = resumed ?? r.freshStart(ep, f.freshSeed());
     setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);
     const session = startSession(root, { show: SHOW.name, settings: () => openSettings(root) });
@@ -102,7 +102,7 @@ async function playSighting(root: HTMLElement, id: string): Promise<'again' | 'm
   const [f, e, s, r, cr] = await Promise.all([import('./episodeFlow'), import('../sim/episode'), import('../story'), import('./resume'), import('../save/crew')]);
   // R42: a sighting is fought with the crew's jobs too.
   const found = e.sightingById(id)?.ep;
-  const ep = found && e.withCrew(found, cr.crewFor(loadSave()));
+  const ep = found && e.withFriendlyFire(e.withCrew(found, cr.crewFor(loadSave())), loadSave().settings.friendlyFire);
   const script = s.playableScript(id);
   if (!ep || !script) return 'map';
   setTimingsEnabled(loadSave().settings.timings && AUTO_BOT === null);

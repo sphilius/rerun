@@ -38,6 +38,13 @@ export interface FightDef {
    * nothing they do counts toward who comes home. Absent: none.
    */
   ash?: number;
+  /**
+   * R62 (owner, 16 Dec): friendly fire, a difficulty setting, on by default
+   * (absent). On, a shot that passes or lobs over allies hurts each one for
+   * WEAPON.friendly, the torch's burn and the sparkler's arcs reach allies and
+   * camera crews too. `false` spares them. Part of the rules id (`-n`).
+   */
+  friendlyFire?: false;
   /** R9.2: the tiles of the violet shards on the board. A shard drains the colour of its own tile. */
   shards?: readonly number[];
   /** R18.3, a rescue: tiles where people are trapped. A hero who steps onto one brings them out; a Greyling squad next to one greys them first. */
@@ -274,6 +281,12 @@ export type BattleEvent =
   | { e: 'push'; hero: number; from: number; to: number; slam: number }
   /** R40.3: a hero's blaster bolt flew from `from` along `dir` and stopped at `at`; `dmg` 0 is a miss. `what` is what it hit. */
   | { e: 'shoot'; hero: number; from: number; at: number; dir: number; what: 'monster' | 'squad' | 'shard'; dmg: number }
+  /** R62: the Kiln Torch's burn or the Encore Sparkler's arc reached `at` and did `dmg` to what stood there. */
+  | { e: 'splash'; hero: number; at: number; what: 'monster' | 'squad' | 'shard' | 'hero' | 'camera'; dmg: number }
+  /** R62: the Undertow Reel drew the monster from one tile to the next, toward the hero. */
+  | { e: 'pull'; hero: number; from: number; to: number }
+  /** R62: the Afterglow Lens passed through hero `target` and braced them. */
+  | { e: 'glow'; hero: number; target: number }
   /** R40.4: a hero went on overwatch. */
   | { e: 'watch'; hero: number }
   /** R40.4: an overwatch shot as the monster stepped to `at`; `dmg` 0 is a miss. */

@@ -15,6 +15,6 @@ export function withCrew(ep: EpisodeDef, crew: Crew | undefined): EpisodeDef {
 
 /** The crew a rules id names: undefined when it names none, null when its code is not a crew. */
 export function crewOfRulesId(rulesId: string): Crew | undefined | null {
-  const m = /-c([0-9a-q]{10})(?:-x[0-9])?$/.exec(rulesId);
+  const m = /-c([0-9a-q]{10})(?:-x[0-9])?(?:-n)?$/.exec(rulesId);
   return m ? crewOfCode(m[1]!) : undefined;
 }
