@@ -99,7 +99,8 @@ export const CAPS = { voice: 300_000, sfx: 200_000, music: 3_000_000, model: 3_0
 // R61.5 (owner, 12 Dec): 67 MB, so the intro and outro films ship at 1080p, with room for the Season 1 voices and models;
 // the build then passes the jam's 50 MB warning line (a warning, not a rule).
 // R63 (owner's typed OK, 17 Dec 11:11 UTC): 46 MB decimal, after the texture diet; the 1080p films stream from the Pages site, outside the build (owner, 17 Dec).
-export const ASSETS_BUDGET = 46_000_000;
+// Batch 17 Dec (owner, 14:02 UTC: "New props, raise line to 48.5 MB"): 48.5 MB decimal, for the new cutscene props; the build line rises to 50 MB with it (owner's card, 14:03 UTC).
+export const ASSETS_BUDGET = 48_500_000;
 
 /** Problems with file sizes: a use over its kind's cap, or all shipped assets over the budget. `sizes` maps file -> bytes. */
 export function sizeProblems(assets, sizes) {

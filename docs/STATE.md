@@ -979,3 +979,9 @@ Owner, 17 Dec 12:51 UTC: start the giant fight's streetlamps, the studio cameras
 | PS.2 | Board studio cameras, their operators and the Colossus's foam sword become Meshy toy props (`src/app/stage/propModels.ts`, `Stage.swapIn`: the code-built parts give way once the model loads, a camera dark at load is darkened again, the sword's grip stays where the slab's top was). Meshy Agent on meshy.ai: reference image (9) + Meshy 6 Lite image-to-3D with texture (15) each, agent credits; `scripts/prop-models.py` simplifies (3,000 to 8,000 triangles) and turns them, `shrink-glb.py` (512 px, sword 1024 px) | Done |
 | PS.3 | The Pilot backlot's flatbed (one model over its two tiles) and fire escape (one landing model per tile of the L, turned by `tileTurns` to put its rails on the board edge, the brick wall kept) become Meshy toy props; `deck` says where a model's walking surface lies so it meets the tile top. Same route and cost as PS.2. All five new models add 0.60 MB. Tests in `tests/setPieces.test.ts` | Done |
 | PS.4 | Fit the 46 MB asset line for the combined merge: the five props cut to 900 to 2,200 triangles, 256 px WebP and meshopt-compressed with gltfpack (`-cc`, the loader already decodes it): 0.60 MB down to 0.13 MB. Checked on the board | Done |
+
+## Batch 17 Dec: combined merge (integrator thread "Batch-merge today's RERUN work before freeze")
+
+| Item | What | Status |
+| --- | --- | --- |
+| B17.1 | Size lines raised for the new cutscene props (owner, 17 Dec 14:02 UTC: "New props, raise line to 48.5 MB"; build line on his card, 14:03 UTC): shipped assets at most 48.5 MB (`ASSETS_BUDGET`, scripts/manifest-lib.mjs) and build at most 50 MB (check-size, check-release, package), decimal MB. The jam's 50 MB warning is the ceiling. CLAUDE.md updated | Done |

@@ -8,7 +8,7 @@ import { readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = 'dist';
-const BUDGET_BYTES = 48_000_000;
+const BUDGET_BYTES = 50_000_000; // Batch 17 Dec (owner's card, 14:03 UTC): 50 MB, to hold the 48.5 MB assets line plus the code
 const MAX_FILES = 25000;
 
 if (!existsSync(DIST)) {
@@ -32,7 +32,7 @@ const walk = (dir) => {
 walk(DIST);
 
 const mb = (bytes / 1e6).toFixed(2);
-console.log(`check-size: ${files} files, ${mb} MB (budget 48 MB, ${MAX_FILES} files)`);
+console.log(`check-size: ${files} files, ${mb} MB (budget 50 MB, ${MAX_FILES} files)`);
 if (bytes > BUDGET_BYTES || files > MAX_FILES) {
   console.error('check-size: FAIL, build is over budget');
   process.exit(1);
