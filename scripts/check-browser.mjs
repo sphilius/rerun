@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { countGlMemory, GPU_TEXTURE_BUDGET } from './gl-memory.mjs';
 
 const DIST = 'dist';
 const SIZES = [
@@ -90,6 +91,8 @@ for (const [w, h] of SIZES) {
   // R4.10: the style bot plays the season so far in a row, from Halcyon, going on from each end card to the next episode.
   const [w, h] = [1920, 1080];
   const { p, errors } = await page(w, h);
+  // R63: the owner's GPU texture line (17 Dec): the most texture memory alive at once over the season run.
+  await p.addInitScript(countGlMemory);
   // R5.8: count every time the Garage opens.
   await p.addInitScript(() => {
     window.__garages = 0;
@@ -120,6 +123,9 @@ for (const [w, h] of SIZES) {
     await p.click('.rr-e-main');
     await p.waitForSelector('.rr-end', { state: 'detached', timeout: 10_000 }).catch(() => null);
   }
+  const gpu = await p.evaluate(() => window.__glMemory?.peak ?? 0);
+  console.log(`GPU textures at their peak over the season: ${(gpu / 1e6).toFixed(0)} MB (line ${GPU_TEXTURE_BUDGET / 1e6} MB)`);
+  if (!gpu || gpu > GPU_TEXTURE_BUDGET) failures.push('GPU texture line');
   const season = await p.waitForSelector('.hc-season', { timeout: 10_000 }).then((e) => e.textContent()).catch(() => null);
   console.log(`Back on Halcyon: ${season ?? 'NO SEASON LINE'}`);
   if (!season || !season.includes(`${names.length} of ${names.length}`)) failures.push('season line');

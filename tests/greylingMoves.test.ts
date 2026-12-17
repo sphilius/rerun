@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { ASSET_INDEX } from '../src/app/assets/index.gen';
-import { poolsOf } from '../src/app/stage/models';
+import { ownClips, poolsOf } from '../src/app/stage/models';
 import { MASKS } from '../src/app/view/masks';
 
 /** The clip names inside a GLB, read from its JSON chunk. */
@@ -13,15 +13,18 @@ const clipNames = (file: string): string[] => {
 };
 
 describe('R53.4 Greyling moves by mask', () => {
+  const all = clipNames(ASSET_INDEX['clips:greylings']!).map((n) => new THREE.AnimationClip(n, 1, []));
+
   it.each(MASKS)('the %s mask has its own idle, walk, attack, hit and fall', (mask) => {
-    const file = ASSET_INDEX[`clips:greyling-${mask}`];
-    expect(file).toBeTruthy();
-    const pools = poolsOf(clipNames(file!).map((n) => new THREE.AnimationClip(n, 1, [])));
+    const pools = poolsOf(ownClips(all, mask));
     (['idle', 'walk', 'attack', 'hit', 'fall'] as const).forEach((m) => expect(pools[m]?.length, m).toBeGreaterThan(0));
   });
 
-  it('gives each mask its own clips file', () => {
-    const sets = MASKS.map((m) => readFileSync(`public/assets/${ASSET_INDEX[`clips:greyling-${m}`]!}`).length);
-    expect(new Set(sets).size).toBe(MASKS.length);
+  it('gives no mask another mask\'s moves', () => {
+    MASKS.forEach((mask) => expect(ownClips(all, mask).map((c) => c.name).sort()).toEqual(['Attack', 'Hit_Reaction', 'Idle', 'Knock_Down', 'Walking']));
+  });
+
+  it('keeps every clip when no body is named', () => {
+    expect(ownClips(all)).toHaveLength(all.length);
   });
 });
