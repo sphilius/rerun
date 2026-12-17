@@ -699,7 +699,8 @@ export class Stage {
       group.userData.mask = mask;
       const use = hasAsset(maskModel(mask)) ? maskModel(mask) : 'model:extra';
       // R53.4: each mask moves as its own audience member (the owner's picks): its own idle, walk, attack and hit.
-      void this.track(use, modelCopy(use, 1.15, hasAsset('clips:greylings') ? `clips:greylings#${mask}` : undefined)).then((model) => {
+      const moves = `clips:greyling-${mask}`;
+      void this.track(use, modelCopy(use, 1.15, hasAsset(moves) ? moves : undefined)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
         model.position.set(0, -0.45, 0);
         if (ash)

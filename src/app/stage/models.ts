@@ -158,19 +158,16 @@ export function fitScale(use: string, boxHeight: number, height: number): number
 
 /**
  * A copy of the model for `use`, standing on y = 0, centred, `height` tall; null when there is none.
- * R16: `clipsFrom` (R53.4: `<use>#<who>` for one body's share of a file, see `ownClips`) lends a model its moves from another on the same Meshy skeleton (every Meshy rig
+ * R16: `clipsFrom` lends a model its moves from another on the same Meshy skeleton (every Meshy rig
  * names its 24 bones alike): the street clothes move like the suits, Lord Achrom like the monsters.
  */
 export async function modelCopy(use: string, height: number, clipsFrom?: string): Promise<THREE.Group | null> {
   if (!hasAsset(use)) return null;
   const src = await load(use);
   if (!src) return null;
-  const [lendUse, only] = clipsFrom ? clipsFrom.split('#') : [];
-  const lendUses = lendUse ? [lendUse] : Object.keys(movesOf(src.clips)).length ? [] : clipsFor(use);
+  const lendUses = clipsFrom ? [clipsFrom] : Object.keys(movesOf(src.clips)).length ? [] : clipsFor(use);
   const lenders = (await Promise.all(lendUses.filter((u) => hasAsset(u)).map((u) => load(u)))).filter((l): l is Loaded => !!l && l.clips.length > 0);
-  const clips = lenders.length
-    ? lenders.flatMap((l) => ownClips(l.clips, only).map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(l.scene) || 1))))
-    : src.clips;
+  const clips = lenders.length ? lenders.flatMap((l) => l.clips.map((c) => borrowed(c, hipsHeight(src.scene) / (hipsHeight(l.scene) || 1)))) : src.clips;
   const n = copies.get(use) ?? 0;
   copies.set(use, n + 1);
   const copy = cloneSkinned(src.scene);
@@ -192,23 +189,6 @@ export async function modelCopy(use: string, height: number, clipsFrom?: string)
   g.add(copy);
   if (rig) g.userData.rig = rig;
   return g;
-}
-
-/**
- * R53.4: a clips file shared by several bodies names each body's clips `<who>.<Clip>`: `clipsFrom` = `<use>#<who>`
- * takes only those, without the prefix, so one file holds every Greyling mask's moves. A clip without a prefix is
- * shared by all of them.
- */
-export function ownClips(clips: readonly THREE.AnimationClip[], who?: string): THREE.AnimationClip[] {
-  if (!who) return [...clips];
-  return clips.flatMap((c) => {
-    const dot = c.name.indexOf('.');
-    if (dot < 0) return [c];
-    if (c.name.slice(0, dot) !== who) return [];
-    const own = c.clone();
-    own.name = c.name.slice(dot + 1);
-    return [own];
-  });
 }
 
 /**
