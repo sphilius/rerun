@@ -375,6 +375,7 @@ export const CLIP_HOLDS: Record<string, Record<string, readonly number[]>> = {
  * R45: turns laid over every move a model borrows, per model and bone, in the same form as CLIP_TWEAKS. A rebuilt body
  * whose head sits differently on its neck than the body the moves were made on keeps its face up through them. The
  * Greylings (each mask a model of its own; the smiling mask is the plain `model:extra`) hunch, so their heads lift.
+ * R64.6 (owner, 17 Dec): Solvent's left arm hangs open at his side like the right, not under his chin.
  * Moves lent on purpose (`clipsFrom`, such as clips made on the body's own skeleton) set their own head pose and skip these.
  */
 const GREYLING_LIFT: Record<string, readonly number[]> = { neck: [-35, 0, 0], Head: [-30, 0, 0] };
@@ -384,6 +385,7 @@ export const MODEL_TWEAKS: Record<string, Record<string, readonly number[]>> = {
   'model:greyling-angry': GREYLING_LIFT,
   'model:greyling-disgusted': GREYLING_LIFT,
   'model:greyling-scared': GREYLING_LIFT,
+  'model:laugh-track': { LeftArm: [-30, 0, 40] },
 };
 
 /** R23: a clip with its CLIP_TWEAKS laid over every key. R50: its CLIP_HOLDS first. */
