@@ -321,19 +321,20 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
   if (OUTDOORS.has(look.kind)) {
     backdrop(world, look.light, 22, 18, -1, look.kind.length);
     for (let i = 0; i < 7; i++) tower(world, -12 + i * 4, -11 - (i % 2) * 2, 2.6, 5 + ((i * 5) % 6), 2.2, i + look.kind.length, look.wall);
-  } else {
+  }
+  const painted = !OUTDOORS.has(look.kind) && !!CUT_PLATES[look.kind] && hasAsset(CUT_PLATES[look.kind]!);
+  if (!OUTDOORS.has(look.kind)) {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), mat(0xffffff, { map: floorOf(WALLS[look.kind] ?? 'studio', look.wall, 6) }));
     wall.position.set(0, 7, -6);
     world.add(wall);
-    const plate = CUT_PLATES[look.kind];
-    if (plate && hasAsset(plate)) {
+    if (painted) {
       const paint = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false });
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), paint);
-      back.position.set(0, 7, -5.97);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(PLATE_W, PLATE_W / 2.36), paint);
+      back.position.set(0, PLATE_W / 2.36 / 2 - 0.4, -5.97);
       world.add(back);
-      platePaint(paint, plate, 40 / 14);
+      platePaint(paint, CUT_PLATES[look.kind]!);
     }
-    if (WINDOWED.has(look.kind)) {
+    if (!painted && WINDOWED.has(look.kind)) {
       const view = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshBasicMaterial({ map: skyline(look.light, 7), fog: false }));
       view.position.set(-1.5, 3.4, -5.95);
       world.add(view);
@@ -402,15 +403,17 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
       break;
     case 'flat':
       setPiece(world, SET_PROPS.sofa.use, -3.6, -2.6, SET_PROPS.sofa.height, 0.25, () => box(2.6, 0.7, 0.9, 0x5a4a3a, -3.6, -2.6));
-      box(1.4, 1.4, 0.06, 0x2a2a22, 1.5, -5.9, 2.6);
-      glow(1.2, 1.2, 0x8fa8d8, 1.5, 2.6, -5.85);
+      if (!painted) {
+        box(1.4, 1.4, 0.06, 0x2a2a22, 1.5, -5.9, 2.6);
+        glow(1.2, 1.2, 0x8fa8d8, 1.5, 2.6, -5.85);
+      }
       for (let i = 0; i < 14; i++) {
         const paper = box(0.42, 0.01, 0.3, 0xf3efe2, -2 + ((i * 37) % 50) / 10, 0.6 - ((i * 53) % 30) / 10, 0.01);
         paper.rotation.y = (i * 0.7) % 3;
       }
       break;
     case 'office':
-      for (let i = -5; i <= 5; i++) {
+      for (let i = -5; i <= 5 && !painted; i++) {
         box(0.08, 8, 0.08, 0x0e1420, i * 1.3, -5.8, 4);
         for (let j = 0; j < 6; j++) if ((i * 7 + j * 3) % 4 === 0) glow(0.12, 0.08, 0xffd27a, i * 1.3 + 0.5, 1 + j * 1.1, -5.9);
       }
@@ -530,6 +533,9 @@ export function studioCamera(world: THREE.Object3D, x: number, z: number): void 
   setPiece(world, PROPS.camera.use, x, z, PROPS.camera.height, yaw, () => {});
   setPiece(world, PROPS.operator.use, x - Math.sin(yaw) * 0.95, z - Math.cos(yaw) * 0.95, PROPS.operator.height, yaw, () => {});
 }
+
+/** How wide a cutscene backdrop hangs on the back wall: about what the dialogue cameras see there, so the painting's upper two thirds stay in frame. */
+const PLATE_W = 18;
 
 /** Cutscene backdrops: a painted toy-diorama plate over a room's back wall, by set kind (the code wall shows until it loads, and when it is not shipped). */
 export const CUT_PLATES: Partial<Record<import('../view/shots').SetKind, string>> = {

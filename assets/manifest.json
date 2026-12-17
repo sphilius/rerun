@@ -3873,6 +3873,94 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "post": "scripts/retarget-clips.py onto model:hero-blue's skeleton (the R50 suits share its rest; Red's is matched to it), keys at 15 per second, then scripts/pack-clips.py"
+    },
+    {
+      "file": "sets/cut-studio-plate.webp",
+      "use": "art:cut-studio-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-pilot.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back wall of a 1990s children's TV soundstage: black curtains, a lighting grid with hanging spotlights and coloured gels in red, blue, yellow, green and pink, a painted cardboard city skyline flat, scaffolding and cables, warm tungsten glow. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-studio",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
+    },
+    {
+      "file": "sets/cut-office-plate.webp",
+      "use": "art:cut-office-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-previously-on.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back of a streaming company executive's corner office at night: floor-to-ceiling windows onto a city skyline with many lit windows, a shelf of awards and framed show posters without words, cool blue night light with one warm desk lamp glow. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no toys, no robots, no monsters, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-office",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
+    },
+    {
+      "file": "sets/cut-flat-plate.webp",
+      "use": "art:cut-flat-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-previously-on.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back wall of a small cluttered city apartment at night: a window with blinds and neon city light behind, a bookshelf, old framed photos without faces, a hanging jacket, a fridge, warm lamp light against cool blue window light. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-flat",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
+    },
+    {
+      "file": "sets/cut-storage-plate.webp",
+      "use": "art:cut-storage-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-previously-on.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back of a dusty TV studio prop storage warehouse: tall metal shelving packed with old costume boxes, rolled backdrops, faded foam props and a giant toy robot hand, one bare hanging bulb, dust in shafts of light from a high window. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-storage",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
+    },
+    {
+      "file": "sets/cut-garage-plate.webp",
+      "use": "art:cut-garage-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-pilot.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back wall of a secret mecha garage under a TV studio: huge steel bulkheads, gantry cranes, hanging cables, toolboards, warning stripes, five coloured bay lights in red, blue, yellow, green and pink, sparks of welding glow. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-garage",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
+    },
+    {
+      "file": "sets/cut-arcade-plate.webp",
+      "use": "art:cut-arcade-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-cliffhanger.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back of a retro 1990s video arcade: a dark room with rows of glowing cabinet screens, purple and blue neon tubes on the walls, a prize counter glow, carpet with a cosmic pattern, smoky haze. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-arcade",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
+    },
+    {
+      "file": "sets/cut-bleachers-plate.webp",
+      "use": "art:cut-bleachers-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-cliffhanger.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back of a TV studio audience stand: tall empty bleachers rising into the dark, rows of grey seats, a few exit lights, a lighting truss above, faded colour, eerie quiet grey haze. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-bleachers",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
+    },
+    {
+      "file": "sets/cut-party-plate.webp",
+      "use": "art:cut-party-plate",
+      "provider": "other",
+      "model": "gemini-3.1-flash-image (Gemini API, 2K, 21:9)",
+      "prompt": "Image edit with the old episode card card-cliffhanger.png as the style reference: Collector toy render: premium glossy vinyl and painted resin miniatures photographed as a tabletop diorama, soft studio key light with a gentle coloured rim light, crisp sculpted detail, faint sculpt seams, the same look as the attached reference photo. The back of a cast wrap party in a studio canteen at night: strings of fairy lights, coloured balloons in red, blue, yellow, green and pink, a long snack table, a banner without words, warm festive glow. A wide painted backdrop for the back of a tabletop toy diorama, seen straight on at eye level, as a photo with a very shallow depth of field: everything soft and out of focus with round bokeh from the lights, like the background of the attached reference photo. The lower third is a calm dark blur with no objects. No figures, no toys, no robots, no monsters, no people, no text, no logos.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "weapons/gemini-weapons2.py cutplates job-party",
+      "post": "scripts/cut-plates.py: blurred, WebP quality 78"
     }
   ]
 }
