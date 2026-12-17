@@ -46,6 +46,9 @@ const bytes = files.reduce((n, p) => n + statSync(p).size, 0);
 if (bytes > BUDGET_BYTES) problems.push(`${(bytes / 1024 / 1024).toFixed(2)} MB is over the 69 MB budget`);
 if (files.length > MAX_FILES) problems.push(`${files.length} files is over ${MAX_FILES}`);
 for (const p of files) if (CHUNKS.test(p.split(/[\\/]/).pop())) problems.push(`a dev tool's chunk is in the build: ${p}`);
+// R63: files only the dev tools use (manifest `devOnly`) stay out of the release build.
+const { assets } = JSON.parse(readFileSync('assets/manifest.json', 'utf8'));
+for (const a of assets) if (a.devOnly && existsSync(join(RELEASE, 'assets', a.file))) problems.push(`a dev-only asset is in the build: ${a.file}`);
 const release = scripts(RELEASE);
 for (const [what, mark] of MARKS) for (const { p, text } of release) if (mark.test(text)) problems.push(`${what} is in ${p}`);
 
