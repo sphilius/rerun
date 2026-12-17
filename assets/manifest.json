@@ -838,7 +838,7 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "xBuUnqjaGuqlkUBsWdd7",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps; then R64 radio treatment (ffmpeg on the shipped take): highpass 320 Hz, lowpass 3.2 kHz, acrusher 8-bit log mix 0.35, +4 dB at 1.8 kHz, loudnorm back to the take level, alimiter 0.95; mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/vance-8b1f26d2.mp3",
@@ -890,7 +890,7 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "mtmwPf4MuZStpx8HdNOG",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps; then R64 double-track (ffmpeg on the shipped take): copy delayed 32 ms and pitched -0.8% at 0.75 mixed in, aecho 140 ms 0.22, loudnorm back to the take level, alimiter 0.95; mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/dex-e8fbdb1d.mp3",
@@ -916,7 +916,7 @@
       "ownAccount": true,
       "flow": "eDUiW7vuZLk4j8GQ7GoA",
       "generation": "MIGqws4UlF2Di0nNdLfD",
-      "post": "ffmpeg: mono 44.1 kHz 64 kbps"
+      "post": "ffmpeg: mono 44.1 kHz 64 kbps; then R64 double-track (ffmpeg on the shipped take): copy delayed 32 ms and pitched -0.8% at 0.75 mixed in, aecho 140 ms 0.22, loudnorm back to the take level, alimiter 0.95; mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/achrom-9056ad77.mp3",
@@ -2901,7 +2901,7 @@
       "ownAccount": true,
       "flow": "GfA9YSs0839ng7mMLhmk",
       "generation": "FGcgU9tFbmo7ejseFcPR",
-      "post": "ffmpeg: gain -3.3 dB to match the static takes (-24.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps"
+      "post": "ffmpeg: gain -3.3 dB to match the static takes (-24.2 LUFS), limiter -0.4 dBFS, mono 44.1 kHz 48 kbps; then R64 radio treatment (ffmpeg on the shipped take): highpass 320 Hz, lowpass 3.2 kHz, acrusher 8-bit log mix 0.35, +4 dB at 1.8 kHz, loudnorm back to the take level, alimiter 0.95; mono 44.1 kHz 64 kbps"
     },
     {
       "file": "voice/theo-43b05366.mp3",

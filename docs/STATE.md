@@ -904,3 +904,4 @@ Owner, 17 Dec (approved every starred pick in the enemy personalities doc): the 
 | Item | What | Status |
 | --- | --- | --- |
 | R64.1 | Rustquill (episode 4) says "Back in my day, we took the hit." (George, gruff old stuntman; the pre-roll before the line is trimmed) and Spoolwick (episode 7) says "Hold still, darling. This hem is a disgrace." (Lily, a polite whisper). ElevenLabs 101 credits from the unassigned pool, logged in the shared ledger. 213 of 213 lines voiced | Done |
+| R64.2 | Voice treatments from the doc, made in ffmpeg on the shipped takes (no new generation): Inklash's two lines through a radio (band-limited 320 Hz to 3.2 kHz, light bit crush), Loopwyrm's two lines double-tracked like an echo (a copy 32 ms late and slightly lower, plus a short echo). Levels kept at each take's own loudness | Done |
