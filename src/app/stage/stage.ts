@@ -440,6 +440,9 @@ export class Stage {
     this.clear();
     dropStudioEnvironment(this.renderer);
     this.renderer.dispose();
+    // R63: give the GPU memory back now. dispose() frees geometry and materials but not the models' textures, so each
+    // finished fight's context kept a full copy of every texture it had drawn (1.46 GB over the season run).
+    this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
     this.curtain?.remove();
   }
