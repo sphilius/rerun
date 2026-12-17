@@ -135,7 +135,7 @@ export const PILOT: EpisodeScript = {
       chapter: 'Next time on',
       art: 'next-time',
       lines: [
-        { who: 'announcer', text: 'Next time on Spectrum Five!: Yellow has been working birthday parties for twenty years. This Saturday, the party turns to stone.' },
+        { who: 'announcer', text: 'Next time on Spectrum Five!: fourteen sleepers at St. Lumen\'s, and something in the car park that turns whatever it sees to stone.' },
       ],
     },
   ],
