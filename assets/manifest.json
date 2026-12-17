@@ -9,8 +9,7 @@
       "prompt": "Cartoon kids' TV punch impact, foam glove hitting a rubber monster costume, short punchy whump with a tiny slap, dry studio",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/morph.mp3",
@@ -20,8 +19,7 @@
       "prompt": "Retro 2000s kids' superhero transformation sound: rising shimmering synth sweep, crystal chime sparkle, ending in a bright whoosh and a short power chord sting, about 1.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/pose.mp3",
@@ -31,8 +29,7 @@
       "prompt": "Small TV studio audience going \"ooooh!\" impressed, with a couple of camera flash pops, short, about 1.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/mix.mp3",
@@ -42,8 +39,7 @@
       "prompt": "Two-colour combo special attack for a kids' sentai show: two rising synth tones merge into a sparkling chord, then a big bright energy blast, about 2 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/monster-hit.mp3",
@@ -53,8 +49,7 @@
       "prompt": "Rubber-suit monster swipes and hits a hero: heavy whoosh into a meaty thud and a grunt-free body fall onto a stage floor, short",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/cheer.mp3",
@@ -64,8 +59,7 @@
       "prompt": "Studio audience cheering and applauding with whistles, enthusiastic, about 2 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/titan-punch.mp3",
@@ -75,8 +69,7 @@
       "prompt": "Giant robot punch made of foam and steel hitting a giant monster: huge hollow whump, creaking servo, deep boom with a city rumble tail, about 2 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/guard.mp3",
@@ -86,8 +79,7 @@
       "prompt": "Giant robot blocking a blow with its forearm: heavy metallic clang with a deep thud and a hydraulic hiss, short",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/collapse.mp3",
@@ -97,8 +89,7 @@
       "prompt": "A miniature model building collapsing on a toy city set: cracking plaster, tumbling small bricks, glass tinkle and a dust rumble, about 2.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/finisher.mp3",
@@ -108,8 +99,7 @@
       "prompt": "Giant robot finishing move: sword energy charging up with a rising electric whine, a heroic brass stab, then a massive slash and explosion, about 3 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/ko.mp3",
@@ -119,8 +109,7 @@
       "prompt": "Old CRT television switching off: a burst of white-noise static that collapses into a thin high whine and a click, about 1.5 seconds",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "sfx/ui.mp3",
@@ -130,8 +119,7 @@
       "prompt": "Soft friendly user interface select blip, a short rounded synth tick for a streaming app menu, very short",
       "date": "2026-11-30",
       "ownAccount": true,
-      "flow": "ep5IIMq9qHuQ1vO3Ymf4",
-      "post": ""
+      "flow": "ep5IIMq9qHuQ1vO3Ymf4"
     },
     {
       "file": "music/theme.mp3",
@@ -218,7 +206,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a25acb-c33c-77d2-bd7a-44a055970c0f, Tripo 01a25acd-a74c-7733-a70c-4f4375a18373, rigging 01a25ad7-3d14-7f82-bb2b-cc90e3f3bb74",
-      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.3 (colour map saturation x1.3: the build came out paler than the R26 figure), then 17 Dec (R64): scripts/recolour-glb.py greens s*1.35 v*1.08 hue -6 (punchier lime), yellow wax s*1.4 v*1.15; scripts/solvent-tail.py 105 0.10 (tail swept round his left side to the front, crystal by his foot, the swept part on the Hips bone), then scripts/shrink-glb.py @2048wq. Stands as built: MODEL_TWEAKS drops the R23 Stance_Solvent turns. Tail hangs behind (no curl-tail pass: the old R26 parameters tore this mesh)."
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.3 (colour map saturation x1.3: the build came out paler than the R26 figure), then 17 Dec (R64): scripts/recolour-glb.py greens s*1.35 v*1.08 hue -6 (punchier lime), yellow wax s*1.4 v*1.15; scripts/solvent-tail.py 105 0.10 (tail swept round his left side to the front, crystal by his foot, the swept part on the Hips bone), then scripts/shrink-glb.py @2048wq. Stands as built: MODEL_TWEAKS drops the R23 Stance_Solvent turns. Tail hangs behind (no curl-tail pass: the old R26 parameters tore this mesh).; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/recap.glb",
@@ -229,7 +217,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a25acb-fb32-7e53-b2b1-98ed60dff037, Tripo 01a25acd-a9b2-7592-b616-1384b61e3d0a, rigging 01a25ad7-30f5-7610-8ab0-78f381286230",
-      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.8 (saturation x1.6, brightness x0.8: the build came out pale grey-white against the old mossy olive stone), then 17 Dec (R64): scripts/recolour-glb.py all v*0.72, greys s*0.4 (dark granite), greens s*1.5 v*0.85 hue +12 (deep moss), then scripts/shrink-glb.py @2048wq"
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.8 (saturation x1.6, brightness x0.8: the build came out pale grey-white against the old mossy olive stone), then 17 Dec (R64): scripts/recolour-glb.py all v*0.72, greys s*0.4 (dark granite), greens s*1.5 v*0.85 hue +12 (deep moss), then scripts/shrink-glb.py @2048wq; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/static.glb",
@@ -240,7 +228,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a25acc-311f-7af2-8954-9a7a86d8d03a, Tripo 01a25acd-a8c7-7761-9d59-325a6079febf, rigging 01a25ad7-2872-7442-8be0-18ba3ca5dec7",
-      "post": "scripts/glow-glb.py (violet forehead crystal glow), then 17 Dec (R64): scripts/recolour-glb.py every hue under 250 degrees to hue 222, saturation 0.55, value x0.85 (deep navy ink; the violet crystal kept), then scripts/shrink-glb.py @2048wq"
+      "post": "scripts/glow-glb.py (violet forehead crystal glow), then 17 Dec (R64): scripts/recolour-glb.py every hue under 250 degrees to hue 222, saturation 0.55, value x0.85 (deep navy ink; the violet crystal kept), then scripts/shrink-glb.py @2048wq; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/rerun.glb",
@@ -251,7 +239,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a25acc-5a66-7763-9fe3-4eba0a79caff, Tripo 01a25acd-aae6-7513-ba1a-23e7dc044e78, rigging 01a25ad7-36d1-7540-94ce-7b776c80e69f",
-      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.92 (saturation x1.6: the build came out lilac against the old deep purple), then 17 Dec (R64): scripts/recolour-glb.py purples s*1.3 v*1.05 hue -4, belly yellow-greens hue -12 s*1.35 (gold-green), teal stripes hue -30, then scripts/shrink-glb.py @2048wq"
+      "post": "scripts/glow-glb.py (violet crystal glow), then scripts/bold-glb.py 1.6 0.92 (saturation x1.6: the build came out lilac against the old deep purple), then 17 Dec (R64): scripts/recolour-glb.py purples s*1.3 v*1.05 hue -4, belly yellow-greens hue -12 s*1.35 (gold-green), teal stripes hue -30, then scripts/shrink-glb.py @2048wq; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/extra.glb",
@@ -262,7 +250,7 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a283ac-8847-76c2-ae6d-f8bdeedbbdfb, Tripo 01a283ad-2a93-76a3-9446-250db677aa94, rigging 01a283b1-db03-71b2-86d1-cf5b85a788c5",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-red.glb",
@@ -1170,7 +1158,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: A-pose edit 01a25acc-9273-7141-896c-c5ae1cd586ff, Tripo 01a25acd-a826-71c1-bf56-94fe71c311a6, rigging 01a25ad7-36ca-7731-84e9-d806d9733ce2",
-      "post": "staff made rigid in Blender (r45 stafffix: the staff's vertices weighted 1.0 to RightHand, so it no longer bends like a whip when the arms rise), then 17 Dec (R64): scripts/recolour-glb.py robes (hue 290-360) to royal purple 280 s*1.9 v*1.15, greys s*0.3 v*1.12 (a whiter mask), then scripts/shrink-glb.py @2048wq (no glow pass: the mask's eyes hold too little violet to pick out)"
+      "post": "staff made rigid in Blender (r45 stafffix: the staff's vertices weighted 1.0 to RightHand, so it no longer bends like a whip when the arms rise), then 17 Dec (R64): scripts/recolour-glb.py robes (hue 290-360) to royal purple 280 s*1.9 v*1.15, greys s*0.3 v*1.12 (a whiter mask), then scripts/shrink-glb.py @2048wq (no glow pass: the mask's eyes hold too little violet to pick out); R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "voice/priya-bdd3f2bf.mp3",
@@ -1506,8 +1494,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a rusted black fire escape on a brick wall. Built from the R60 Gemini concept second-game/r60/out piece-fire-escape.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-fire-escape.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "models/set-water-tower.glb",
@@ -1517,8 +1504,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a wooden rooftop water tower on steel legs. Built from the R60 Gemini concept second-game/r60/out piece-water-tower.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-water-tower.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "models/set-street-lamp.glb",
@@ -1528,8 +1514,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a cast-iron street lamp. Built from the R60 Gemini concept second-game/r60/out piece-street-lamp.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-street-lamp.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "models/set-tree.glb",
@@ -1539,8 +1524,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a flocked round-crowned garden tree. Built from the R60 Gemini concept second-game/r60/out piece-tree.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-tree.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "models/set-reception-desk.glb",
@@ -1550,8 +1534,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a curved reception desk. Built from the R60 Gemini concept second-game/r60/out piece-reception-desk.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-reception-desk.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "models/set-mezzanine.glb",
@@ -1561,8 +1544,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a glass-railed mezzanine balcony. Built from the R60 Gemini concept second-game/r60/out piece-mezzanine.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-mezzanine.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "models/set-bouncy-castle.glb",
@@ -1572,8 +1554,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a bouncy castle. Built from the R60 Gemini concept second-game/r60/out piece-bouncy-castle.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-bouncy-castle.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "models/set-garden-wall.glb",
@@ -1583,8 +1564,7 @@
       "prompt": "Static miniature diorama set piece with the painted toy look of its picture: a low brick garden wall with a coping. Built from the R60 Gemini concept second-game/r60/out piece-garden-wall.png (gemini-3.1-flash-image, job second-game/r60/inputs/piece-garden-wall.json, made against the old episode cards).",
       "date": "2026-12-12",
       "ownAccount": true,
-      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026",
-      "post": ""
+      "task": "Meshy chat 'Four Textured Diorama Models', 12 Dec 2026"
     },
     {
       "file": "music/home.mp3",
@@ -3414,8 +3394,7 @@
       "prompt": "Built from the R62 toy concept of the Red Kiln Torch (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/red-kiln-torch-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
-      "post": ""
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
     },
     {
       "file": "models/weapon-reel.glb",
@@ -3425,8 +3404,7 @@
       "prompt": "Built from the R62 toy concept of the Blue Undertow Reel (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/blue-undertow-reel-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
-      "post": ""
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
     },
     {
       "file": "models/weapon-sparkler.glb",
@@ -3436,8 +3414,7 @@
       "prompt": "Built from the R62 toy concept of the Yellow Encore Sparkler (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/yellow-encore-sparkler-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
-      "post": ""
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
     },
     {
       "file": "models/weapon-mortar.glb",
@@ -3447,8 +3424,7 @@
       "prompt": "Built from the R62 toy concept of the Green Seedcase Mortar (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/green-seedcase-mortar-toy-clean.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
-      "post": ""
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
     },
     {
       "file": "models/weapon-lens.glb",
@@ -3458,8 +3434,7 @@
       "prompt": "Built from the R62 toy concept of the Pink Afterglow Lens (gemini-3-pro-image edit of the approved sentai-prop concept; project files second-game/weapons/toys/pink-afterglow-lens-toy.png), a 2006 tie-in toy blaster in the ranger's colour.",
       "date": "2026-12-16",
       "ownAccount": true,
-      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026",
-      "post": ""
+      "task": "meshy.ai workspace, image to 3D (Red single, then batch of four), 16 Dec 2026"
     },
     {
       "file": "voice/announcer-2920aaa5.mp3",
@@ -3678,7 +3653,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a25acf-a6e3-7ce3-b377-b8e0815b7822, Tripo 01a25ad2-0a5d-76c0-8ece-908f448632bc, rigging 01a25add-4c86-7da3-acfe-f7cc6a59afb6",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/greyling-angry.glb",
@@ -3689,7 +3664,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a25ad0-2aca-7cc3-aeae-8a7f0076329f, Tripo 01a25ad2-0cf8-73b0-8c0a-293f0968947a, rigging 01a25add-4d62-7763-91dd-c8140b24fc83",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/greyling-scared.glb",
@@ -3700,7 +3675,7 @@
       "date": "2026-12-09",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a25acf-fcb6-7811-ab09-09ff376922ce, Tripo 01a25ad2-0ec8-71c1-a97a-4cdead7324ae, rigging 01a25add-43c2-7f03-93a6-22353bf10d28",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/greyling-disgusted.glb",
@@ -3711,7 +3686,7 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "task": "fal requests: mask edit 01a283ac-88f6-7c93-8547-27b4f8befb42, Tripo 01a283ad-2a71-7eb0-a6b1-1e7a4e09bef9, rigging 01a283b1-dea7-7903-91c7-8eef6d846a13",
-      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped"
+      "post": "scripts/greyling-face-weights.py (17 Dec: the mask, ears and hood follow the Head bone alone; the rigger had tied the lower mask to the shoulders), then scripts/glow-glb.py (the violet eyes glow: an emissive map from the colour map's saturated violet, strength 2), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the normal, metallic-roughness and glow maps at half that, as WebP; normals, UVs and indices quantised; vertices and indices meshopt-compressed; the rigger's own clip dropped; R64 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     }
   ]
 }
