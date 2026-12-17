@@ -1,12 +1,13 @@
 # Props swap (17 Dec): turns the Meshy toy props (meshy.ai Meshy Agent, Meshy 6 Lite image-to-3D + texture) into game
 # props: simplifies each to TRIS triangles, turns it to the axes the game expects (see TURN) and puts its base centre
-# at the origin. Scale is left to the game (modelCopy fits a model to the height asked). Then run scripts/shrink-glb.py.
+# at the origin. Scale is left to the game (modelCopy fits a model to the height asked). Then run scripts/shrink-glb.py
+# (@256w) and gltfpack -cc (npm package gltfpack; -si 0.65 -sa for camera, operator and flatbed, -si 0.45 -sa for the fire escape).
 # Usage: python3 -I scripts/prop-models.py <folder with <name>-raw.glb> <out folder> [name ...]
 import importlib.util, json, os, struct, sys
 import numpy as np
 import meshoptimizer
 
-TRIS = {'prop-studio-camera': 6000, 'prop-camera-operator': 8000, 'set-flatbed': 5000, 'set-fire-escape-landing': 5000, 'prop-foam-sword': 3000}
+TRIS = {'prop-studio-camera': 1800, 'prop-camera-operator': 2200, 'set-flatbed': 1400, 'set-fire-escape-landing': 1800, 'prop-foam-sword': 900}
 # Rotations (degrees about x, then y, then z) taking Meshy's export (+y up, front to +z) to the game's axes:
 # camera lens to +z (the board camera's lens side); operator facing +z (toward the camera behind which he stands);
 # flatbed long side along z; fire-escape rails on its -z (north) and +x (east) sides, ladder on +z (south);
@@ -42,7 +43,7 @@ def build(name, src, dst):
     if 'rotation' in node or 'scale' in node or ('matrix' in node and node['matrix'] != [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]):
         raise SystemExit(f'{name}: node transform not handled: {node}')
     out = np.zeros(idx.size, np.uint32)
-    n = meshoptimizer.simplify(out, idx, pos, target_index_count=min(idx.size, TRIS[name] * 3), target_error=0.02)
+    n = meshoptimizer.simplify(out, idx, pos, target_index_count=min(idx.size, TRIS[name] * 3), target_error=0.05)
     idx = out[:n]
     used = np.unique(idx)
     remap = np.zeros(pos.shape[0], np.uint32)
