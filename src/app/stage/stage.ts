@@ -25,6 +25,7 @@ import { audio } from '../audio';
 import { Sparks, finisherPace, sparkCount } from './juice';
 import { cutAway, dressBattle, dressCity, halo, hazeBeam, STAGE4_LAMPS, surface } from './dressing';
 import { buildPiece } from './pieces';
+import { PROPS } from './propModels';
 import { blocksBoard, boardDir, gridView, nearestYaw, wrapTurn, yawOf } from './orbit';
 
 /**
@@ -86,7 +87,7 @@ export class Stage {
   private extras: THREE.Mesh[] = [];
   private titan: THREE.Group | null = null;
   private titanParts: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[] = [];
-  private sword: THREE.Mesh | null = null;
+  private sword: THREE.Object3D | null = null;
   private building: THREE.Group | null = null;
   private buildingBody: THREE.Mesh | null = null;
   /** R48: the giant monster's aim, plain to see: a reticle on the ground, a beam, an arrow over the target and an arc from the monster; and its tag. */
@@ -669,7 +670,10 @@ export class Stage {
     const tally = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
     tally.position.set(0, 1.3, 0.22);
     g.add(body, stripe, lens, tally);
+    // Props swap: the Meshy studio camera and operator stand in for the code-built ones once they load.
+    this.swapIn(g, g, [...g.children], PROPS.camera.use, PROPS.camera.height);
     const op = buildOperator(k);
+    this.swapIn(g, op, [...op.children], PROPS.operator.use, PROPS.operator.height);
     op.position.z = -0.62;
     const bar = buildCrewBar();
     bar.position.set(0, 1.5, -0.62);
@@ -794,6 +798,7 @@ export class Stage {
 
   /** R49.1: a camera and its operator at `hp`: the bar, and at 0 the camera dark and the operator down. */
   private showCrew(g: THREE.Group, hp: number): void {
+    g.userData.dark = hp <= 0;
     camDark(g, hp <= 0);
     setCrewBar(g.userData.bar as THREE.Group, hp, this.crewMax);
     operatorDown(g.userData.op as THREE.Object3D, hp <= 0);
@@ -1261,10 +1266,14 @@ export class Stage {
       this.lamp = lamp;
     }
     part(new THREE.BoxGeometry(1.0, 0.3, 0.2), { colour: 0x222233, metal: 0, seam: 0x222233 }, 0, 6.95, 0.62);
-    const sword = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.2, 0.12), new THREE.MeshStandardMaterial({ color: 0xf1f1f1, emissive: 0x333333 }));
+    const sword = new THREE.Group();
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.2, 0.12), new THREE.MeshStandardMaterial({ color: 0xf1f1f1, emissive: 0x333333 }));
+    sword.add(slab);
     sword.position.set(0, -2.2, 0.3);
     arm.add(sword);
     this.sword = sword;
+    // Props swap: the Meshy foam sword (pommel up), its middle where the slab's was.
+    this.swapIn(group, sword, [slab], PROPS.sword.use, PROPS.sword.height, (m) => (m.position.y = -PROPS.sword.height / 2));
     group.position.copy(at);
     group.rotation.y = 0.45;
     group.userData.puppet = true;
@@ -1334,6 +1343,25 @@ export class Stage {
   }
 
   private braceNextBuilding = false;
+
+  /**
+   * Props swap: `parts` of the code-built prop `g` give way to the Meshy model `use`, fitted to `height` (base on
+   * g's floor), once it loads; a missing model keeps the code-built parts. A camera that went dark while its model
+   * loaded is darkened again (`root.userData.dark`).
+   */
+  private swapIn(root: THREE.Object3D, g: THREE.Object3D, parts: readonly THREE.Object3D[], use: string, height: number, place?: (m: THREE.Group) => void): void {
+    if (!hasAsset(use)) return;
+    void this.track(use, modelCopy(use, height)).then((m) => {
+      if (!m || !root.parent) return;
+      for (const p of parts) {
+        g.remove(p);
+        disposeTree(p);
+      }
+      place?.(m);
+      g.add(m);
+      if (root.userData.dark) camDark(root as THREE.Group, true);
+    });
+  }
 
   /** The building in the way, in bricks (R5.6), with its sign; scaffolding round it when the Colossus has the scaffold brace. */
   private buildBuilding(def: GiantDef, at: THREE.Vector3): void {

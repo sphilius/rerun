@@ -3713,6 +3713,56 @@
       "flow": "ieR44ZG2AATANBbi9sGs",
       "generation": "mX5R1L5LLyQaIwEf7wfN",
       "post": "ffmpeg: loudnorm -20 LUFS, alimiter 0.95, mono 44.1 kHz 48 kbps"
+    },
+    {
+      "file": "models/prop-studio-camera.glb",
+      "use": "model:prop-studio-camera",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 agent credits), Meshy Agent on the meshy.ai website, from a Meshy Agent reference image (default image model, 9 agent credits); simplified and turned by scripts/prop-models.py, textures WebP by scripts/shrink-glb.py @256w, then gltfpack -cc (meshopt compression; -si 0.65 camera/operator/flatbed, 0.45 fire escape) to fit the 46 MB asset line",
+      "prompt": "Chunky toy playset piece, like a 1990s action-figure playset, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no text or logos. A 1990s TV studio camera on a three-leg tripod: cream-white boxy body with one red stripe, black lens hood at the front, small red tally light on top, two handles at the back.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', 17 Dec 2026"
+    },
+    {
+      "file": "models/prop-camera-operator.glb",
+      "use": "model:prop-camera-operator",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 agent credits), Meshy Agent on the meshy.ai website, from a Meshy Agent reference image (default image model, 9 agent credits); simplified and turned by scripts/prop-models.py, textures WebP by scripts/shrink-glb.py @256w, then gltfpack -cc (meshopt compression; -si 0.65 camera/operator/flatbed, 0.45 fire escape) to fit the 46 MB asset line",
+      "prompt": "Chunky toy playset piece, like a 1990s action-figure playset, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no text or logos. A camera operator man standing upright, dark blue work jacket, jeans, over-ear headset with mic, both hands held forward at waist height as if gripping camera handles, feet apart, toy action-figure look.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', 17 Dec 2026"
+    },
+    {
+      "file": "models/set-flatbed.glb",
+      "use": "model:set-flatbed",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 agent credits), Meshy Agent on the meshy.ai website, from a Meshy Agent reference image (default image model, 9 agent credits); simplified and turned by scripts/prop-models.py, textures WebP by scripts/shrink-glb.py @256w, then gltfpack -cc (meshopt compression; -si 0.65 camera/operator/flatbed, 0.45 fire escape) to fit the 46 MB asset line",
+      "prompt": "Chunky toy playset piece, like a 1990s action-figure playset, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no text or logos. A low grip-equipment flatbed trailer, no cab, flat empty diamond-plate steel deck, yellow and black hazard-striped side skirts, four fat black tyres, red tail lights, about twice as long as wide.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', 17 Dec 2026"
+    },
+    {
+      "file": "models/set-fire-escape-landing.glb",
+      "use": "model:set-fire-escape-landing",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 agent credits), Meshy Agent on the meshy.ai website, from a Meshy Agent reference image (default image model, 9 agent credits); simplified and turned by scripts/prop-models.py, textures WebP by scripts/shrink-glb.py @256w, then gltfpack -cc (meshopt compression; -si 0.65 camera/operator/flatbed, 0.45 fire escape) to fit the 46 MB asset line",
+      "prompt": "Chunky toy playset piece, like a 1990s action-figure playset, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no text or logos. One square fire-escape landing module: a dark steel grated square platform on four thin posts, railing on two adjacent sides only, a short ladder down one open side, square footprint.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', 17 Dec 2026"
+    },
+    {
+      "file": "models/prop-foam-sword.glb",
+      "use": "model:prop-foam-sword",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 agent credits), Meshy Agent on the meshy.ai website, from a Meshy Agent reference image (default image model, 9 agent credits); simplified and turned by scripts/prop-models.py, textures WebP by scripts/shrink-glb.py @256w, then gltfpack -cc (meshopt compression; -si 0.65 camera/operator/flatbed, 0.45 fire escape) to fit the 46 MB asset line",
+      "prompt": "Chunky toy playset piece, like a 1990s action-figure playset, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no text or logos. A giant oversized foam prop sword from a 2006 kids' TV show: wide white foam blade with soft rounded edges and grey seam lines, chunky blue crossguard, red wrapped grip, round gold pommel.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', 17 Dec 2026"
     }
   ]
 }

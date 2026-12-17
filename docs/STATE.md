@@ -969,3 +969,13 @@ Owner's ask (11 Dec): reusable episode intro and outro films in a painted or cel
 **R61 at 1080p (2026-12-12):** main 2f74bb1 (R60 sets) merged in; verify green in parts after one fix: typecheck, 956 tests (the asset budget test now checks `ASSETS_BUDGET`, not a fixed 47 MiB), check:assets, build 64.11 MB, release 64.00 MB, no dev tools. The intro plays in the game in a browser, in time with the song, and S skips it. Not pushed: held for the owner's picks from the sentai references.
 
 **R61 on main 034e40c (2026-12-13):** R50 (Season 1, with the R61.5 caps as R50.8) merged in, taking main's cap lines. Verify green, 1,150 tests, build 66.78 MB of 69 (release 66.68 MB, no dev tools). Not pushed: held for the owner's picks from the sentai references.
+
+## Batch PS: Meshy props for code-built pieces (branch `claude/project-thread-n9brdc`, cut from `main` at 4899f2f, started 2026-12-17)
+Owner, 17 Dec 12:51 UTC: start the giant fight's streetlamps, the studio cameras and operators, the Pilot's truck and fire escape, and the Colossus's foam sword; push and merge once done; then the cutscene sets. List: project files `second-game/meshy-swap-audit/AUDIT.md`.
+
+| Item | What | Status |
+| --- | --- | --- |
+| PS.1 | Giant fight streetlamps: the backlot's toy street-lamp model (`model:set-street-lamp`, no new asset) with a warm glow at its head (`cityLamp` in `dressing.ts`); the code-drawn lamp stays as the fallback. Test in `tests/setPieces.test.ts` | Done |
+| PS.2 | Board studio cameras, their operators and the Colossus's foam sword become Meshy toy props (`src/app/stage/propModels.ts`, `Stage.swapIn`: the code-built parts give way once the model loads, a camera dark at load is darkened again, the sword's grip stays where the slab's top was). Meshy Agent on meshy.ai: reference image (9) + Meshy 6 Lite image-to-3D with texture (15) each, agent credits; `scripts/prop-models.py` simplifies (3,000 to 8,000 triangles) and turns them, `shrink-glb.py` (512 px, sword 1024 px) | Done |
+| PS.3 | The Pilot backlot's flatbed (one model over its two tiles) and fire escape (one landing model per tile of the L, turned by `tileTurns` to put its rails on the board edge, the brick wall kept) become Meshy toy props; `deck` says where a model's walking surface lies so it meets the tile top. Same route and cost as PS.2. All five new models add 0.60 MB. Tests in `tests/setPieces.test.ts` | Done |
+| PS.4 | Fit the 46 MB asset line for the combined merge: the five props cut to 900 to 2,200 triangles, 256 px WebP and meshopt-compressed with gltfpack (`-cc`, the loader already decodes it): 0.60 MB down to 0.13 MB. Checked on the board | Done |
