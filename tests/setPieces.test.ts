@@ -83,6 +83,13 @@ describe('Meshy props that replace code-built ones (props swap)', () => {
     expect(uses).toEqual(['model:prop-studio-camera', 'model:prop-camera-operator', 'model:prop-foam-sword', 'model:set-flatbed', 'model:set-fire-escape-landing']);
     for (const u of uses) expect(hasAsset(u)).toBe(true);
   });
+
+  it('ships every model the cutscene sets ask for (light stand, desk, sofa, arcade cabinet, crates)', async () => {
+    const { hasAsset } = await import('../src/app/assets/assets');
+    const { SET_PROPS } = await import('../src/app/stage/propModels');
+    expect(Object.keys(SET_PROPS)).toEqual(['light', 'desk', 'sofa', 'arcade', 'crates']);
+    for (const p of Object.values(SET_PROPS)) expect(hasAsset(p.use)).toBe(true);
+  });
 });
 
 describe('the cutscene studio camera (props swap)', () => {

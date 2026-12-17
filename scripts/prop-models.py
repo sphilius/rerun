@@ -7,14 +7,16 @@ import importlib.util, json, os, struct, sys
 import numpy as np
 import meshoptimizer
 
-TRIS = {'prop-studio-camera': 1800, 'prop-camera-operator': 2200, 'set-flatbed': 1400, 'set-fire-escape-landing': 1800, 'prop-foam-sword': 900}
+TRIS = {'prop-studio-camera': 1800, 'prop-camera-operator': 2200, 'set-flatbed': 1400, 'set-fire-escape-landing': 1800, 'prop-foam-sword': 900,
+        'prop-studio-light': 1600, 'set-exec-desk': 1800, 'set-sofa': 1800, 'set-arcade-cabinet': 1600, 'set-crates': 1200}
 # Rotations (degrees about x, then y, then z) taking Meshy's export (+y up, front to +z) to the game's axes:
 # camera lens to +z (the board camera's lens side); operator facing +z (toward the camera behind which he stands);
 # flatbed long side along z; fire-escape rails on its -z (north) and +x (east) sides, ladder on +z (south);
 # foam sword along y, pommel up.
 # Meshy gave: camera lens +z, operator facing +z, fire-escape rails -z and +x with its ladder +z (all as wanted);
 # flatbed long along x; sword lying flat along x (pommel +x, flat side up), so its axes are permuted: y <- x, x <- z, z <- y.
-TURN = {'prop-studio-camera': (0, 0, 0), 'prop-camera-operator': (0, 0, 0), 'set-flatbed': (0, 90, 0), 'set-fire-escape-landing': (0, 0, 0), 'prop-foam-sword': [[0, 0, 1], [1, 0, 0], [0, 1, 0]]}
+TURN = {'prop-studio-camera': (0, 0, 0), 'prop-camera-operator': (0, 0, 0), 'set-flatbed': (0, 90, 0), 'set-fire-escape-landing': (0, 0, 0), 'prop-foam-sword': [[0, 0, 1], [1, 0, 0], [0, 1, 0]],
+        'prop-studio-light': (0, 0, 0), 'set-exec-desk': (0, 0, 0), 'set-sofa': (0, 0, 0), 'set-arcade-cabinet': (0, 0, 0), 'set-crates': (0, 0, 0)}
 
 spec = importlib.util.spec_from_file_location('wp', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'weapon-props.py'))
 wp = importlib.util.module_from_spec(spec)

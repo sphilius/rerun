@@ -3693,6 +3693,56 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', 17 Dec 2026"
+    },
+    {
+      "file": "models/prop-studio-light.glb",
+      "use": "model:prop-studio-light",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 general credits), Meshy Agent reference image (9 general credits); scripts/prop-models.py, shrink-glb.py @512w, gltfpack -cc (meshopt)",
+      "prompt": "chunky 1990s action-figure playset piece, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no people, no text or logos. A tall TV studio light stand: black three-leg stand, telescoping pole, one big boxy black Fresnel spotlight head with yellow barn-door flaps at the top.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', batch 2 (cutscene sets), 17 Dec 2026"
+    },
+    {
+      "file": "models/set-exec-desk.glb",
+      "use": "model:set-exec-desk",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 general credits), Meshy Agent reference image (9 general credits); scripts/prop-models.py, shrink-glb.py @512w, gltfpack -cc (meshopt)",
+      "prompt": "chunky 1990s action-figure playset piece, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no people, no text or logos. A TV executive's office desk: wide dark wood desk with chrome trim, a small desk lamp and a closed laptop on top, solid front panel.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', batch 2 (cutscene sets), 17 Dec 2026"
+    },
+    {
+      "file": "models/set-sofa.glb",
+      "use": "model:set-sofa",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 general credits), Meshy Agent reference image (9 general credits); scripts/prop-models.py, shrink-glb.py @512w, gltfpack -cc (meshopt)",
+      "prompt": "chunky 1990s action-figure playset piece, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no people, no text or logos. A worn three-seat living-room sofa in mustard-brown fabric with two cushions.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', batch 2 (cutscene sets), 17 Dec 2026"
+    },
+    {
+      "file": "models/set-arcade-cabinet.glb",
+      "use": "model:set-arcade-cabinet",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 general credits), Meshy Agent reference image (9 general credits); scripts/prop-models.py, shrink-glb.py @512w, gltfpack -cc (meshopt)",
+      "prompt": "chunky 1990s action-figure playset piece, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no people, no text or logos. A 1990s arcade cabinet: purple cabinet with blue side art stripes, glowing screen, joystick and buttons panel.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', batch 2 (cutscene sets), 17 Dec 2026"
+    },
+    {
+      "file": "models/set-crates.glb",
+      "use": "model:set-crates",
+      "provider": "meshy",
+      "model": "Meshy 6 Lite image-to-3D with texture (15 general credits), Meshy Agent reference image (9 general credits); scripts/prop-models.py, shrink-glb.py @512w, gltfpack -cc (meshopt)",
+      "prompt": "chunky 1990s action-figure playset piece, painted plastic, bright saturated colours, simple clean readable shapes, single object centred on a plain white background, three-quarter view, whole object in frame, no people, no text or logos. A stack of three cardboard and wooden storage crates, tape and stencil marks only (no text).",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', batch 2 (cutscene sets), 17 Dec 2026"
     }
   ]
 }
