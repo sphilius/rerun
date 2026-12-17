@@ -74,12 +74,12 @@ OP = {
         ('DOLLY ALBRIGHT  /  YELLOW', 7.90, 8.70, 0.045, 'w*0.06', 'h*0.82'),
         ('LEON THOMPSON  /  GREEN', 8.78, 9.50, 0.045, 'w*0.06', 'h*0.82'),
         ('KEISHA MOORE  /  PINK', 9.70, 11.90, 0.045, 'w*0.06', 'h*0.82'),
+        ('COLORBURST!', 12.30, 13.20, 0.10, '(w-text_w)/2', 'h*0.76'),
+        ('FULL SPECTRUM', 43.20, 45.00, 0.07, '(w-text_w)/2', 'h*0.80'),
     ],
     # name cards (sentai reference: a freeze frame per hero, a bar in their colour under the name): (colour, T in, T out)
     'bands': [
         ('0xff3b3b', 6.02, 6.50), ('0x3b7bff', 7.40, 7.82), ('0xffd23b', 8.36, 8.72), ('0x3bd16a', 9.16, 9.52), ('0xff6fb5', 11.48, 11.96),
-        ('COLORBURST!', 12.30, 13.20, 0.10, '(w-text_w)/2', 'h*0.76'),
-        ('FULL SPECTRUM', 43.20, 45.00, 0.07, '(w-text_w)/2', 'h*0.80'),
     ],
 }
 
@@ -159,7 +159,7 @@ def main():
             f = min(first + min(k, hold), have - 1)
             os.symlink(os.path.join(takes, shot, f'{f:05d}.png'), os.path.join(seq, f'{i:05d}.png'))
             i += 1
-        short = first + n - have
+        short = first + min(n - 1, hold) + 1 - have
         report.append(f'{clip[1]:6.2f}-{clip[2]:6.2f} {shot:18s} take {first}..{first + n - 1} of {have}' + (f'  HELD {short}' if short > 0 else ''))
     print('\n'.join(report))
     fade = 0.25
