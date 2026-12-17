@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 8;
+export const BATTLE_VERSION = 9;
 
 export const TUNING = {
   heroHp: 30,
@@ -319,6 +319,48 @@ export const BLASTER = {
   fallOff: 10,
   ratings: 2,
 } as const;
+
+/**
+ * R62: each ranger's own weapon (owner, 16 Dec: "each ranger should have their
+ * own custom weapon/blaster"). Every weapon keeps the blaster's roll, chance
+ * and jobs; it changes the shot's shape (Into the Breach).
+ * - torch (Red, Kiln Torch): burns through to the next foe behind what it
+ *   hits, for half; `low` more at half HP or less; shoves.
+ * - reel (Blue, Undertow Reel): pulls the monster a tile toward her, never shoves.
+ * - sparkler (Yellow, Encore Sparkler): arcs `arc` to everything next to what it
+ *   hits, heroes and camera crews included; no shove; `arcRatings` a foe arced.
+ * - mortar (Green, Seedcase Mortar): lobs over heroes (crates and cameras still
+ *   block it) to the first foe; no shove on the monster it hits; shoves the
+ *   monster away when it lands beside it.
+ * - lens (Pink, Afterglow Lens): passes through heroes and braces each one it
+ *   passes (`glowRatings` each, the show loves a save); stops at the first foe.
+ * `dmg` is added to the blaster's roll (never below 1). Tuning (bots, 16 Dec):
+ * a 3-tile torch or a point off the others' roll dropped the safe bot from 56 %
+ * to 3 % against Spoolwick, so every weapon keeps the blaster's reach and roll;
+ * a mortar that also cleared crates and cameras cut the style bot's edge in The
+ * Notes below the 2x budget, so cover still stops it; glow pays 1, since safe
+ * play braces allies by chance.
+ * `pastAlly`: a shot that passes allies (lens, mortar) loses that much hit
+ * chance per ally, aiming around a teammate; without it safe play beat Lord
+ * Achrom 83 % of the time against the 70 % cap. Arcs pay 1: at 2 the style bot
+ * chased them and stalled the Yellow-only party wave.
+ * `friendly` (owner, 16 Dec): with friendly fire on (the default difficulty),
+ * each ally a shot passes or lobs over takes this, and the torch's burn and the
+ * sparkler's arcs reach allies and camera crews. Bots, 200 seeds, on / off:
+ * safe bot vs Achrom 62.5 % / 69.5 %, Spoolwick 58 % / 60 %; style 94.5-98.5 %
+ * both ways. `pastAlly` stays 50 so the off setting keeps the 70 % cap (at 20,
+ * safe play beat Achrom 78 % with it off).
+ */
+export type WeaponId = 'torch' | 'reel' | 'sparkler' | 'mortar' | 'lens';
+export const WEAPON_OF: readonly WeaponId[] = ['torch', 'reel', 'sparkler', 'mortar', 'lens'];
+export const WEAPONS: Record<WeaponId, { name: string; range: number; dmg: number }> = {
+  torch: { name: 'Kiln Torch', range: 4, dmg: 0 },
+  reel: { name: 'Undertow Reel', range: 4, dmg: 0 },
+  sparkler: { name: 'Encore Sparkler', range: 4, dmg: 0 },
+  mortar: { name: 'Seedcase Mortar', range: 4, dmg: 0 },
+  lens: { name: 'Afterglow Lens', range: 4, dmg: 0 },
+};
+export const WEAPON = { low: 1, arc: 2, arcRatings: 1, glowRatings: 1, pastAlly: 50, friendly: 3 } as const;
 
 /**
  * R40.4: overwatch (XCOM). A hero who watches gives up the rest of the turn;

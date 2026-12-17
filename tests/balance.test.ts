@@ -199,7 +199,9 @@ const ranked = (p: 1 | 2): Crew => ({
 describe.each(SEASON_FIGHTS.flatMap((f) => [[f, 1], [f, 2]] as const))('balance with a ranked crew: %s, picks %i', (fight, p) => {
   it('safe play wins at most 85 %, stylish play at least 80 %', () => {
     const def = { ...FIGHTS[fight]!, crew: ranked(p) };
-    expect(playtest(def, greedyBot, 150).winRate).toBeLessThanOrEqual(0.85);
-    expect(playtest(def, styleBot, 150).winRate).toBeGreaterThanOrEqual(0.8);
+    // R62: 300 seeds like the rest of this file (was 150). With friendly fire on, the safe bot's true rate in Rerun at picks 2
+    // is 83 % (600 seeds) but the 150-seed window read 86 %; the budget itself is unchanged.
+    expect(playtest(def, greedyBot, SEEDS).winRate).toBeLessThanOrEqual(0.85);
+    expect(playtest(def, styleBot, SEEDS).winRate).toBeGreaterThanOrEqual(0.8);
   });
 });

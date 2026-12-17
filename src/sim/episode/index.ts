@@ -7,3 +7,4 @@ export { episodeFromRulesId } from './fromRulesId';
 export { crewOfRulesId, withCrew } from './crew';
 export { DISTRICTS, SIGHTINGS, SIGHTING_HP, SIGHTING_ROUNDS, ambushId, openSightings, sightingById, sightingIds, type DistrictDef, type DistrictId, type SightingDef, type SightingKind } from './sightings';
 export { ASH_EPISODES, ashFor, ashOfRulesId, takesAsh, withAsh } from './ash';
+export { friendlyFireOfRulesId, withFriendlyFire, withoutFriendlyFire } from './friendlyFire';

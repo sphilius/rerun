@@ -25,6 +25,7 @@ export function cueSound(cue: Cue): { use: string; delayMs: number } | null {
       return s('monster-hit', 200);
     // R40: the board's new moves reuse the existing sounds.
     case 'shoot':
+    case 'splash':
     case 'overwatch':
       return s('strike', 120);
     case 'push':
