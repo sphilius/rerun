@@ -117,3 +117,25 @@ describe('the cutscene studio camera (props swap)', () => {
     expect(op.position.clone().sub(cam.position).normalize().dot(toCentre)).toBeCloseTo(-1);
   });
 });
+
+describe('the old Colossus prop in Storage C (props swap)', () => {
+  it('stands the shipped Colossus model washed out toward the foam tint, keeping its texture', async () => {
+    const { fadedPiece } = await import('../src/app/stage/cutscene');
+    const models = await import('../src/app/stage/models');
+    const map = new THREE.Texture();
+    const load = vi.spyOn(models, 'modelCopy').mockImplementation(async () => {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map })));
+      return g;
+    });
+    const world = new THREE.Group();
+    fadedPiece(world, 'model:combo-a-colossus', -0.1, -5, 3.8, 0, 0xf0d2cc, () => {});
+    await new Promise((r) => setTimeout(r, 0));
+    load.mockRestore();
+    const mesh = world.children[0]!.children[0] as THREE.Mesh;
+    const m = mesh.material as THREE.MeshLambertMaterial;
+    expect(m.map).toBe(map);
+    expect(m.color.getHex()).toBe(0xf0d2cc);
+    expect(world.children[0]!.position.z).toBe(-5);
+  });
+});

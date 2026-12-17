@@ -406,7 +406,7 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
         box(0.08, 8, 0.08, 0x0e1420, i * 1.3, -5.8, 4);
         for (let j = 0; j < 6; j++) if ((i * 7 + j * 3) % 4 === 0) glow(0.12, 0.08, 0xffd27a, i * 1.3 + 0.5, 1 + j * 1.1, -5.9);
       }
-      setPiece(world, SET_PROPS.desk.use, 2.6, -1.8, SET_PROPS.desk.height, -0.2, () => {
+      setPiece(world, SET_PROPS.desk.use, 2.6, -1.8, SET_PROPS.desk.height, Math.PI - 0.2, () => {
         box(3.4, 0.12, 1.2, 0x2a2020, 2.6, -1.8, 0.95);
         box(0.12, 0.9, 1, 0x2a2020, 1.1, -1.8, 0.45);
         box(0.12, 0.9, 1, 0x2a2020, 4.1, -1.8, 0.45);
@@ -434,7 +434,7 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
     case 'storage':
       for (const [x, z, s] of [[-4, -3, 1.2], [-2.6, -4.2, 0.9], [3.8, -3.4, 1.4], [4.6, -1.6, 0.8]] as const)
         setPiece(world, SET_PROPS.crates.use, x, z, SET_PROPS.crates.height * s, x * 0.4, () => box(s, s, s, 0x5a4a32, x, z));
-      box(1.6, 2.6, 1, 0xf3b3b3, 2.2, -4.6);
+      fadedPiece(world, 'model:combo-a-colossus', -0.1, -5, 3.8, 0, 0xf0d2cc, () => box(1.6, 2.6, 1, 0xf3b3b3, 2.2, -4.6));
       break;
     case 'garage':
       [0xe63946, 0x2f6fde, 0xf4c430, 0x2fa84f, 0xee6fb0].forEach((c, i) => box(1.4, 2.4, 1.2, c, -5.6 + i * 2.8, -4.4, 1.2, { roughness: 0.5, metalness: 0.4 }));
@@ -494,6 +494,23 @@ function greyPiece(world: THREE.Object3D, use: string, x: number, z: number, hei
     const grey = new THREE.MeshLambertMaterial({ color: 0x7c8086 });
     g.traverse((o) => {
       if (o instanceof THREE.Mesh) o.material = grey;
+    });
+    world.add(g);
+  });
+}
+
+/** Props swap: a shipped model kept painted but washed out toward `tint`, for the old 2006 foam Colossus prop standing in Storage C before it wakes. */
+export function fadedPiece(world: THREE.Object3D, use: string, x: number, z: number, height: number, yaw: number, tint: number, fallback: () => void): void {
+  if (!hasAsset(use)) return fallback();
+  void modelCopy(use, height).then((g) => {
+    if (!g) return fallback();
+    g.position.set(x, 0, z);
+    g.rotation.y = yaw;
+    g.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        const m = o.material as THREE.MeshStandardMaterial;
+        o.material = new THREE.MeshLambertMaterial({ map: m.map ?? null, color: new THREE.Color(tint) });
+      }
     });
     world.add(g);
   });
