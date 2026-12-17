@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lightWithStudio } from './environment';
 import { modelCopy } from './models';
 
 /**
@@ -29,6 +30,7 @@ async function draw(renderer: THREE.WebGLRenderer, use: string): Promise<string 
   const scene = new THREE.Scene();
   scene.add(model);
   scene.add(new THREE.HemisphereLight(0xfff4ee, 0x3a2550, 1.6));
+  lightWithStudio(renderer, scene);
   const key = new THREE.DirectionalLight(0xffffff, 2.4);
   key.position.set(-1.2, 2.6, 2.4);
   scene.add(key);
