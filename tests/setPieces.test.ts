@@ -83,4 +83,37 @@ describe('Meshy props that replace code-built ones (props swap)', () => {
     expect(uses).toEqual(['model:prop-studio-camera', 'model:prop-camera-operator', 'model:prop-foam-sword', 'model:set-flatbed', 'model:set-fire-escape-landing']);
     for (const u of uses) expect(hasAsset(u)).toBe(true);
   });
+
+  it('ships every model the cutscene sets ask for (light stand, desk, sofa, arcade cabinet, crates)', async () => {
+    const { hasAsset } = await import('../src/app/assets/assets');
+    const { SET_PROPS } = await import('../src/app/stage/propModels');
+    expect(Object.keys(SET_PROPS)).toEqual(['light', 'desk', 'sofa', 'arcade', 'crates']);
+    for (const p of Object.values(SET_PROPS)) expect(hasAsset(p.use)).toBe(true);
+  });
+});
+
+describe('the cutscene studio camera (props swap)', () => {
+  it('aims the toy camera at the middle of the set with its operator behind it', async () => {
+    const { studioCamera } = await import('../src/app/stage/cutscene');
+    const { PROPS } = await import('../src/app/stage/propModels');
+    const models = await import('../src/app/stage/models');
+    const placed: THREE.Object3D[] = [];
+    const load = vi.spyOn(models, 'modelCopy').mockImplementation(async () => {
+      const g = new THREE.Group();
+      placed.push(g);
+      return g;
+    });
+    const world = new THREE.Group();
+    studioCamera(world, -5, -1.6);
+    await new Promise((r) => setTimeout(r, 0));
+    const uses = load.mock.calls.map((c) => c[0]);
+    load.mockRestore();
+    expect(uses).toEqual([PROPS.camera.use, PROPS.operator.use]);
+    const [cam, op] = placed as [THREE.Object3D, THREE.Object3D];
+    const lens = new THREE.Vector3(0, 0, 1).applyEuler(cam.rotation);
+    const toCentre = new THREE.Vector3(5, 0, 1.6).normalize();
+    expect(lens.dot(toCentre)).toBeCloseTo(1);
+    expect(op.position.distanceTo(cam.position)).toBeCloseTo(0.62);
+    expect(op.position.clone().sub(cam.position).normalize().dot(toCentre)).toBeCloseTo(-1);
+  });
 });

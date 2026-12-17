@@ -985,3 +985,11 @@ Owner, 17 Dec 12:51 UTC: start the giant fight's streetlamps, the studio cameras
 | Item | What | Status |
 | --- | --- | --- |
 | B17.1 | Size lines raised for the new cutscene props (owner, 17 Dec 14:02 UTC: "New props, raise line to 48.5 MB"; build line on his card, 14:03 UTC): shipped assets at most 48.5 MB (`ASSETS_BUDGET`, scripts/manifest-lib.mjs) and build at most 50 MB (check-size, check-release, package), decimal MB. The jam's 50 MB warning is the ceiling. CLAUDE.md updated | Done |
+
+## Batch CS: cutscene sets with toy models (cut from PS at 05d5dc8, started 2026-12-17)
+Owner, 17 Dec 12:51 UTC: after the props, begin on the cutscene sets (`buildSet` in `src/app/stage/cutscene.ts`, all primitives before).
+
+| Item | What | Status |
+| --- | --- | --- |
+| CS.1 | Free reuse, no new assets: the park's trees become the toy tree model painted flat grey (Achrom has drained the park), its lamps and the car park's and tram stop's lamps the toy street lamp, the lobby gets the reception desk, the party hall the bouncy castle, the studio a toy camera with its operator aimed at the set (`studioCamera`). Code shapes stay as fallbacks. Test in `tests/setPieces.test.ts` | Done |
+| CS.2 | Five new Meshy toy props for the sets the free models don't cover (owner, 17 Dec 14:02 UTC, card "New props", line raised to 48.5 MB): studio light stands (studio), the executive desk (Royce's office), the mustard sofa (Leon's flat), the arcade cabinets (the old arcade), crate stacks (Storage C), in `SET_PROPS` (`propModels.ts`), code shapes kept as fallbacks. Meshy Agent on meshy.ai, general credits: 5 reference images (45) + Meshy 6 Lite image-to-3D with texture (75). `prop-models.py` (1,200 to 1,800 triangles), `shrink-glb.py` @512w, gltfpack -cc: 0.22 MB for all five. Test in `tests/setPieces.test.ts` | Done |

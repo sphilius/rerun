@@ -9,3 +9,12 @@ export const PROPS = {
   operator: { use: 'model:prop-camera-operator', height: 1.22 },
   sword: { use: 'model:prop-foam-sword', height: 4.6 },
 } as const;
+
+/** Cutscene set props (17 Dec, owner): heights in set units (the cast stands about 1.8). Each faces +z, toward the camera. */
+export const SET_PROPS = {
+  light: { use: 'model:prop-studio-light', height: 4.2 },
+  desk: { use: 'model:set-exec-desk', height: 1.25 },
+  sofa: { use: 'model:set-sofa', height: 0.95 },
+  arcade: { use: 'model:set-arcade-cabinet', height: 1.95 },
+  crates: { use: 'model:set-crates', height: 1.6 },
+} as const;
