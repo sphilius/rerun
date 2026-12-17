@@ -6,7 +6,7 @@ import { hasAsset } from '../assets/assets';
 import type { Scene, SpeakerId } from '../../story/types';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { act, modelCopy, stepWalks } from './models';
-import { backdrop, floorOf, halo, lightCone, setPiece, skyline, streetlamp, tower, type Surface } from './dressing';
+import { backdrop, floorOf, halo, lightCone, platePaint, setPiece, skyline, streetlamp, tower, type Surface } from './dressing';
 import { PROPS, SET_PROPS } from './propModels';
 import { EPISODE_MONSTER, HERO_SPEAKERS, between, castOf, drifted, marksOf, setLook, shotsOf, type Camera, type Mark, type Shot } from '../view/shots';
 
@@ -325,6 +325,14 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), mat(0xffffff, { map: floorOf(WALLS[look.kind] ?? 'studio', look.wall, 6) }));
     wall.position.set(0, 7, -6);
     world.add(wall);
+    const plate = CUT_PLATES[look.kind];
+    if (plate && hasAsset(plate)) {
+      const paint = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false });
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), paint);
+      back.position.set(0, 7, -5.97);
+      world.add(back);
+      platePaint(paint, plate, 40 / 14);
+    }
     if (WINDOWED.has(look.kind)) {
       const view = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshBasicMaterial({ map: skyline(look.light, 7), fog: false }));
       view.position.set(-1.5, 3.4, -5.95);
@@ -360,7 +368,7 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
         });
       box(6, 3, 0.2, 0x1d2a4a, -2.5, -5.4, 2.2);
       glow(5.4, 0.08, look.light, -2.5, 0.75, -5.25);
-      box(1.2, 0.9, 0.8, 0x3a3326, 4.2, -2.6);
+      setPiece(world, SET_PROPS.crates.use, 4.2, -2.6, 1.3, -0.5, () => box(1.2, 0.9, 0.8, 0x3a3326, 4.2, -2.6));
       studioCamera(world, -3.9, -2.3);
       lightCone(world, new THREE.Vector3(-5, 5.1, -4.3), new THREE.Vector3(-4, 0, -3.6), look.light, 1);
       lightCone(world, new THREE.Vector3(5, 5.1, -4.3), new THREE.Vector3(4, 0, -3.6), look.light, 1);
@@ -520,8 +528,21 @@ export function fadedPiece(world: THREE.Object3D, use: string, x: number, z: num
 export function studioCamera(world: THREE.Object3D, x: number, z: number): void {
   const yaw = Math.atan2(-x, -z);
   setPiece(world, PROPS.camera.use, x, z, PROPS.camera.height, yaw, () => {});
-  setPiece(world, PROPS.operator.use, x - Math.sin(yaw) * 0.62, z - Math.cos(yaw) * 0.62, PROPS.operator.height, yaw, () => {});
+  setPiece(world, PROPS.operator.use, x - Math.sin(yaw) * 0.95, z - Math.cos(yaw) * 0.95, PROPS.operator.height, yaw, () => {});
 }
+
+/** Cutscene backdrops: a painted toy-diorama plate over a room's back wall, by set kind (the code wall shows until it loads, and when it is not shipped). */
+export const CUT_PLATES: Partial<Record<import('../view/shots').SetKind, string>> = {
+  lobby: 'art:set-lobby-plate',
+  studio: 'art:cut-studio-plate',
+  office: 'art:cut-office-plate',
+  flat: 'art:cut-flat-plate',
+  storage: 'art:cut-storage-plate',
+  garage: 'art:cut-garage-plate',
+  arcade: 'art:cut-arcade-plate',
+  bleachers: 'art:cut-bleachers-plate',
+  party: 'art:cut-party-plate',
+};
 
 /** R20.5: what each set's floor and back wall are made of, and which sets are out of doors or have a window on the city. */
 const FLOORS: Partial<Record<import('../view/shots').SetKind, Surface>> = {

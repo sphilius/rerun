@@ -113,7 +113,7 @@ describe('the cutscene studio camera (props swap)', () => {
     const lens = new THREE.Vector3(0, 0, 1).applyEuler(cam.rotation);
     const toCentre = new THREE.Vector3(5, 0, 1.6).normalize();
     expect(lens.dot(toCentre)).toBeCloseTo(1);
-    expect(op.position.distanceTo(cam.position)).toBeCloseTo(0.62);
+    expect(op.position.distanceTo(cam.position)).toBeCloseTo(0.95);
     expect(op.position.clone().sub(cam.position).normalize().dot(toCentre)).toBeCloseTo(-1);
   });
 });

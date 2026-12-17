@@ -677,9 +677,9 @@ export class Stage {
     this.swapIn(g, g, [...g.children], PROPS.camera.use, PROPS.camera.height);
     const op = buildOperator(k);
     this.swapIn(g, op, [...op.children], PROPS.operator.use, PROPS.operator.height);
-    op.position.z = -0.62;
+    op.position.z = -0.95;
     const bar = buildCrewBar();
-    bar.position.set(0, 1.5, -0.62);
+    bar.position.set(0, 1.5, -0.95);
     g.add(op, bar);
     g.userData.op = op;
     g.userData.bar = bar;
