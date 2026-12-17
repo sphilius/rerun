@@ -84,7 +84,7 @@ export function sharpen(root: THREE.Object3D): void {
  */
 export function clipsFor(use: string): string[] {
   const id = use.replace(/^model:/, '');
-  if (/^hero-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight', 'clips:stance'];
+  if (/^hero-/.test(id)) return ['clips:suit-moves', 'clips:fight'];
   if (/^combo-/.test(id)) return ['clips:hero', 'clips:pose', 'clips:fight'];
   if (/^civ-/.test(id) || id === 'royce') return ['clips:civ', 'clips:hero', 'clips:fight'];
   if (id === 'laugh-track') return ['clips:monster', 'clips:stance'];
@@ -97,13 +97,17 @@ export function clipsFor(use: string): string[] {
 export const SUIT_IDLES: readonly string[] = ['Combat_Idle', 'Idle', 'Long_Breathe_and_Look_Around', 'Idle_03', 'Combat_Stance'];
 export const CIV_IDLES: readonly string[] = ['Idle_02', 'Stand_and_Chat', 'Happy_Sway_Standing', 'Idle_3', 'Talk_with_Left_Hand_on_Hip', 'Look_Around_Dumbfounded'];
 
-/** R23: each suit's own stance, the owner's approved pose for who they are; a suit without one keeps the R22 idles. */
+/**
+ * R23: each suit's own stance, the owner's approved pose for who they are; a suit without one keeps the R22 idles.
+ * R53.5 (owner, 17 Dec): the suits stand in Meshy's Combat Stance, a breathing idle, where the R23 stances held Red's
+ * arm behind his back; the R23 stances stay in `clips:stance` for Solvent and the old cover tweaks.
+ */
 export const STANCE_OF: Readonly<Record<string, string>> = {
-  'model:hero-red': 'Stance_Red',
-  'model:hero-blue': 'Stance_Blue',
-  'model:hero-green': 'Stance_Green',
-  'model:hero-pink': 'Stance_Pink',
-  'model:hero-yellow': 'Stance_Yellow',
+  'model:hero-red': 'Combat_Stance',
+  'model:hero-blue': 'Combat_Stance',
+  'model:hero-green': 'Combat_Stance',
+  'model:hero-pink': 'Combat_Stance',
+  'model:hero-yellow': 'Combat_Stance',
   'model:laugh-track': 'Stance_Solvent',
 };
 
@@ -276,13 +280,16 @@ const MOVE_NAMES: Record<Move, RegExp> = {
  * R35 (jam feedback, "the red ranger moves like a limp noodle"): the board's blows are the four tight ones from
  * guard. The spinning roundhouse, the long combo and the kung-fu routine threw the limbs wide and read as floppy on
  * a small figure; a body with none of the four still falls back to the first clip that reads as a blow.
+ * R53.5 (owner's picks, 17 Dec): the suits' own stance, walk, hits, falls and cheers come first (`clips:suit-moves`, free
+ * Meshy presets converted onto the suits' skeleton); the board's blows stay the four from guard (the picked blows turn
+ * the hips 75 to 136 degrees); the street clothes and the combined forms keep the R22 to R35 moves.
  */
 export const POOLS: Readonly<Partial<Record<Move, readonly string[]>>> = {
   walk: ['Walking', 'Walk_Fight_Forward'],
   attack: ['Left_Jab_from_Guard', 'Right_Jab_from_Guard', 'Left_Hook_from_Guard', 'Right_Uppercut_from_Guard'],
-  hit: ['Hit_Reaction', 'Face_Punch_Reaction', 'Hit_Reaction_2'],
-  cheer: ['Punch_Pose', 'Victory_Fist_Pump', 'Relax_arms_then_strike_battle_pose', 'Victory_Cheer', 'Victory'],
-  fall: ['Knock_Down'],
+  hit: ['Hit_Reaction_1', 'Face_Punch_Reaction_1', 'Hit_Reaction_to_Waist', 'Hit_Reaction', 'Face_Punch_Reaction', 'Hit_Reaction_2'],
+  cheer: ['Cheer_with_Both_Hands_Up', 'Motivational_Cheer', 'Show_Both_Arm_Muscles', 'happy_jump_m', 'Punch_Pose', 'Victory_Fist_Pump', 'Relax_arms_then_strike_battle_pose', 'Victory_Cheer', 'Victory'],
+  fall: ['Knock_Down', 'Shot_and_Fall_Backward'],
 };
 
 /**
@@ -490,6 +497,14 @@ export const SLICES: Record<string, readonly Slice[]> = {
   Punch_Pose: [{ from: 0.8, to: 3.2, hit: 2.2 }],
   Victory: [{ from: 0, to: 2.6, hit: 0.9 }],
   Relax_arms_then_strike_battle_pose: [{ from: 2.4, to: 4.0, hit: 3.73 }],
+  // R53.5: the suits' own moves (Meshy presets), the blow read the same way.
+  Hit_Reaction_1: [{ from: 0, to: 1.2, hit: 0.25 }],
+  Hit_Reaction_to_Waist: [{ from: 0, to: 1.63, hit: 0.25 }],
+  Face_Punch_Reaction_1: [{ from: 0, to: 2.2, hit: 0.3 }],
+  Cheer_with_Both_Hands_Up: [{ from: 0, to: 1.87, hit: 0.67 }],
+  Motivational_Cheer: [{ from: 0, to: 3.0, hit: 1.93 }],
+  Show_Both_Arm_Muscles: [{ from: 0, to: 1.87, hit: 1.0 }],
+  happy_jump_m: [{ from: 3.5, to: 6.5, hit: 5.02 }],
 };
 
 /** The slice a clip plays the `n`th time, or the whole clip with its middle as the blow. */

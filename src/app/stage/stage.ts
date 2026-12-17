@@ -40,6 +40,8 @@ export interface FilmHook {
   frame(camera: THREE.PerspectiveCamera, scene: THREE.Scene, t: number): void;
   /** R61: draws the frame itself (a drawn look); without it the stage renders plainly. */
   draw?(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
+  /** R53: draws the frame itself (the toy look's depth of field); the stage's plain render otherwise. */
+  render?(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera): void;
 }
 let film: FilmHook | null = null;
 export function setFilmHook(hook: FilmHook | null): void {
@@ -200,6 +202,7 @@ export class Stage {
       if (this.occluders.length) this.standBack();
       film.frame(this.camera, this.scene, t);
       if (film.draw) film.draw(this.renderer, this.scene, this.camera);
+      else if (film.render) film.render(this.renderer, this.scene, this.camera);
       else this.renderer.render(this.scene, this.camera);
       return;
     }
@@ -702,7 +705,9 @@ export class Stage {
       const mask = maskOf(id);
       group.userData.mask = mask;
       const use = hasAsset(maskModel(mask)) ? maskModel(mask) : 'model:extra';
-      void this.track(use, modelCopy(use, 1.15)).then((model) => {
+      // R53.4: each mask moves as its own audience member (the owner's picks): its own idle, walk, attack and hit.
+      const moves = `clips:greyling-${mask}`;
+      void this.track(use, modelCopy(use, 1.15, hasAsset(moves) ? moves : undefined)).then((model) => {
         if (!model || !this.squads.some((q) => q.group === group)) return;
         model.position.set(0, -0.45, 0);
         if (ash)

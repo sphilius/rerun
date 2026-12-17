@@ -12,6 +12,7 @@ import { PhaseScreen } from './phaseScreen';
 import { filmStage, setFilmBuild, setFilmHook } from './stage/stage';
 import { act, CLIP_HOLDS, CLIP_TWEAKS, FILM_MODELS, MODEL_TWEAKS, REST_MATCHED, modelCopy, stepWalks, type Move, type Puppet } from './stage/models';
 import { buildSet } from './stage/cutscene';
+import { toyLook } from './stage/toyLook';
 import { dressCity, halo } from './stage/dressing';
 import { assetUrl } from './assets/assets';
 import { setLook } from './view/shots';
@@ -50,6 +51,8 @@ interface Light {
 interface Actor {
   use: string;
   height: number;
+  /** R53.4: the clips file it borrows its moves from, as a Greyling takes its mask's (`modelCopy`'s `clipsFrom`). */
+  moves?: string;
   path: { t: number; pos: V }[];
   /** Where it faces while it stands; walking, it faces the way it goes. */
   look?: V;
@@ -146,6 +149,8 @@ interface Shot {
   props?: readonly { at: V; size: V; side: number; top: number }[];
   /** R61: the drawn look the shot is filmed in (`?look=` overrides it). */
   look?: FilmLook;
+  /** R53: the episode cards' collector-toy look: glossy vinyl on the cast and a shallow depth of field. */
+  toy?: boolean;
 }
 
 /** R23: the cover's facings: everyone toward the camera, Marco a touch to his right with his left arm out at Solvent, Dolly and Keisha turned toward the monster. */
@@ -334,6 +339,28 @@ const TITLE_AT: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.2), [0, 18.
 const TITLE_LOOK: P = (m) => add(mid(v(m, 'titan'), v(m, 'monster'), 1.1), [0, 18.0, -12]);
 const WARM: Light = { pos: [1.5, 3, 2.5], colour: 0xffd9a8, intensity: 30 };
 
+/** R53: an episode card: some heroes (by colour index) suited, turned by `turns` from the lens and caught mid-blow, the monster at rest turned `mf`, the set's pieces cleared, seen side on with the heroes at the left and the monster at the right, the pair framed in the right 60 % (the home banner writes over the left) and lit plain and dark so any menu palette sits on it. */
+const card = (fight: FightDef, keep: readonly number[], at: Record<number, number>, monster: number, turns: Record<number, number>, mf: number, o: { d?: number; k?: number; big?: number; fov?: number; h?: number } = {}): Shot => {
+  const crew = keep.map((c) => `hero:${c}`).join('+');
+  return {
+    ep: castEp({ ...fight, squads: undefined }, keep),
+    seed: 2,
+    setup: placeBare(at, true, monster),
+    face: turns,
+    faceLens: true,
+    monsterFace: mf,
+    monsterRest: true,
+    clear: ALL_TILES,
+    scale: [1.15, o.big ?? 1.1],
+    acts: [{ t: 0, move: 'attack', seconds: 1.6 }],
+    lights: [
+      { pos: [-2, 4, 4], colour: 0xf4f1ea, intensity: 30 },
+      { pos: [3, 3, -4], colour: 0xb8c6d8, intensity: 22 },
+    ],
+    cam: [{ t: 0, pos: side(crew, 'monster', o.d ?? 5.2, 0.85, 1, 0.5), look: aimHome(crew, o.h ?? 1.6, 'monster', o.k ?? 0.05), fov: o.fov ?? 42 }],
+  };
+};
+
 const SHOTS: Record<string, Shot> = {
   /** The itch cover and banner: all five suited, facing us over Solvent's shoulder. */
   cover: {
@@ -391,6 +418,10 @@ const SHOTS: Record<string, Shot> = {
     props: COVER_PROPS,
     cam: [{ t: 0, pos: COVER_EYE, look: [0.265, 1.3, 3.75], fov: 76 }],
   },
+  /** R53: the Pilot's episode card from the game's own models: Marco and Ingrid suited on the backlot, squaring up to Solvent. */
+  'card-pilot': card(FIGHTS.pilot!, [0, 1], { 0: 13, 1: 7 }, 9, { 0: 0.6, 1: 0.5 }, 0.7, { d: 6.2, k: 0.05, big: 1.15, fov: 50, h: 2.1 }),
+  /** R53: Previously On's card: Ingrid and Dolly square up to the Gargolem in the garden. */
+  'card-previously-on': card(FIGHTS.recap!, [1, 2], { 1: 13, 2: 7 }, 9, { 1: 0.6, 2: 0.5 }, 0.7, { big: 1.3, k: 0.12, fov: 46, h: 1.8 }),
   /** R22: all five side by side, each with their own idle, then two rounds of blows, a hit and a pose. */
   moves: {
     ep: battleEp(FIGHTS.full!),
@@ -796,7 +827,9 @@ function camAt(keys: Key[], t: number, cam: THREE.PerspectiveCamera, home: Marks
     cam.fov = fov;
     cam.updateProjectionMatrix();
   }
-  cam.lookAt(lerp(resolve(a.look, home, live), resolve(b.look, home, live)));
+  const target = lerp(resolve(a.look, home, live), resolve(b.look, home, live));
+  cam.lookAt(target);
+  cam.userData.focus = cam.position.distanceTo(target);
 }
 
 /** Where an actor is at `t`: straight lines between its path's points, at an even pace. */
@@ -854,7 +887,7 @@ async function buildStage(shot: Shot): Promise<Built> {
   if ((shot.actors ?? []).some((a) => a.weapon)) await loadWeaponModels();
   const actors = await Promise.all(
     (shot.actors ?? []).map(async (a) => {
-      const g = (await modelCopy(a.use, a.height)) ?? new THREE.Group();
+      const g = (await modelCopy(a.use, a.height, a.moves)) ?? new THREE.Group();
       if (a.bind) delete g.userData.rig;
       if (a.weapon) holdWeapon(g, a.weapon);
       const holder = new THREE.Group();
@@ -972,7 +1005,7 @@ function stepBuilt(built: Built, ms: number, dt: number, live: boolean, done: Se
   }
 }
 
-/** `?film=turn&model=<id>[&bind=1][&move=<move>[&clip=<name>][&secs=<n>]][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
+/** `?film=turn&model=<id>[&bind=1][&move=<move>[&clip=<name>][&secs=<n>]][&moves=<clips use>][&front=<degrees>][&tw=<clip>;<bone>:x,y,z;...]`: a turn round one model on a bare set, to check it (`front` holds the camera at that angle round the front, `tw` tries turns on a clip, on any shot). */
 function turnShot(q: URLSearchParams): Shot {
   const use = `model:${q.get('model') ?? 'hero-red'}`;
   const h = Number(q.get('h') ?? 2);
@@ -982,7 +1015,7 @@ function turnShot(q: URLSearchParams): Shot {
     sky: 0x9a9aa2,
     fog: [30, 60],
     lights: [WARM],
-    actors: [{ use, height: h, path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', ...(q.get('weapon') ? { weapon: q.get('weapon') as WeaponId } : {}), acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
+    actors: [{ use, height: h, ...(q.get('moves') ? { moves: q.get('moves')! } : {}), path: [{ t: 0, pos: [0, 0, 0] }], look: [0, 0, 5], bind: q.get('bind') === '1', ...(q.get('weapon') ? { weapon: q.get('weapon') as WeaponId } : {}), acts: move ? [{ t: 100, move, seconds: Number(q.get('secs') ?? 2), clip: q.get('clip') ?? undefined }] : [] }],
     cam: q.get('front') !== null
       ? [{ t: 0, pos: [Math.sin((Number(q.get('front')) * Math.PI) / 180) * h * 2.4, h * 0.6, Math.cos((Number(q.get('front')) * Math.PI) / 180) * h * 2.4] as V, look: [0, h * 0.5, 0] as V, fov: 40 }]
       : [0, 1, 2, 3, 4].map((i) => ({ t: i * 1000, pos: [Math.sin((i * Math.PI) / 2) * h * 2, h * 0.6, Math.cos((i * Math.PI) / 2) * h * 2] as V, look: [0, h * 0.5, 0] as V, fov: 40 })),
@@ -1058,6 +1091,7 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   const done = new Set<object>();
   const lookName = (q.get('look') ?? shot.look) as FilmLook | undefined;
   let drawLook: ((scene: THREE.Scene, cam: THREE.Camera) => void) | null = null;
+  const toy = shot.toy || q.get('toy') === '1' ? toyLook(filmStage!.renderer, Number(q.get('ap') ?? 0.0025)) : null;
   setFilmHook({
     draw: lookName && FILM_LOOKS.includes(lookName)
       ? (renderer, scene, cam) => {
@@ -1149,7 +1183,9 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
         title.rotation.y = (shot.title.rotY ?? 0) + (1 - k) * 0.5;
       }
       last = t;
+      toy?.dress(scene);
     },
+    ...(toy ? { render: (r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera) => toy.render(r, scene, cam, (cam.userData.focus as number | undefined) ?? 5) } : {}),
   });
   const w = window as unknown as { __filmReady?: boolean; __filmGo?: () => void };
   await new Promise<void>((go) => {

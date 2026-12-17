@@ -256,12 +256,12 @@
       "file": "models/hero-red.glb",
       "use": "model:hero-red",
       "provider": "meshy",
-      "model": "meshy 3D Agent image-to-3D (Meshy 7.5 Standard, PBR texture) + meshy auto-rigging in the Meshy app on a 40,000-triangle copy (R50 rebuild, 2026-12-10); moves borrowed at load from clips:hero",
-      "prompt": "Spectrum Five! red suit: the owner-locked hero suit (Blend A body, Blend C visor) in red. R50: built from a new clean A-pose front (arms about 40 degrees out with clear gaps) made by Gemini gemini-3.1-flash-image from the R23 front view meshy-inputs/r23/red-front.png (prompt in second-game/r50/inputs/apose-hero-red.json), which fixes the hand fused to the thigh in the R23 build.",
-      "date": "2026-12-10",
+      "model": "meshy website image-to-3D (Meshy 7.5 Flagship, Ultra 2K, Meshy 7 texture at 2K), free remesh to 30,000 triangles and free humanoid rig (MeshyRig) on meshy.ai (R53 toy-look rebuild, 2026-12-16); moves borrowed at load from clips:hero",
+      "prompt": "Spectrum Five! red suit in the look of the toy figure on the Pilot episode card (public/assets/cards/pilot.webp): glossy painted vinyl, silver shoulder pads and rounded chest shield with a raised flame emblem, silver belt and wrist cuffs, flame print on red. Input: a clean A-pose toy-figure sheet made by Gemini gemini-3-pro-image from a crop of the card (prompt in second-game/r53/toy/inputs/job-toy-red2.json).",
+      "date": "2026-12-16",
       "ownAccount": true,
-      "task": "Meshy Agent chat \"Image-to-3D Character with Rigged GLB\" (hero-red, hero-red-rigged)",
-      "post": "scripts/civ-normalise.py (weld, 39,200 tris, 1.78 m, feet at origin; faces the lens already), then the Meshy app's free humanoid auto-rig (same 24 bones), then scripts/shrink-glb.py @2048wq: colour map at 2048 px and the other maps at half that, as WebP; quantised and meshopt-compressed; the rest-pose clip dropped; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
+      "task": "meshy.ai workspace: Image to 3D, Remesh, Rig (Flame Ranger)",
+      "post": "walk and run clips dropped; scripts/match-rest.py gives the 22 shared bones the rest orientations of the R50 rig so the borrowed clips play the same (mesh and joint positions unchanged); scripts/shrink-glb.py @2048wq; R63 (2026-12-17) scripts/texture-diet.py: colour and emissive maps capped at 1024 px, other maps at 512 px, WebP"
     },
     {
       "file": "models/hero-blue.glb",
@@ -3813,6 +3813,66 @@
       "date": "2026-12-17",
       "ownAccount": true,
       "task": "meshy.ai Meshy Agent chat 'Sentai TV Studio Game Props', batch 2 (cutscene sets), 17 Dec 2026"
+    },
+    {
+      "file": "models/clips-greyling-smiling.glb",
+      "use": "clips:greyling-smiling",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The smiling mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Happy Sway Standing, Skip Forward, Lunge Spin Kick, Hit Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-crying.glb",
+      "use": "clips:greyling-crying",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The crying mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Head Hold in Pain, Unsteady Walk, Grip and Throw Down, Hit Reaction to Waist) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-angry.glb",
+      "use": "clips:greyling-angry",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The angry mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Shouting Angrily, Slow Orc Walk, Punch Forward with Both Fists, Hit Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-scared.glb",
+      "use": "clips:greyling-scared",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The scared mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Short Breathe and Look Around, Cautious Crouch Walk Forward, Step Forward and Push, Face Punch Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-greyling-disgusted.glb",
+      "use": "clips:greyling-disgusted",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The disgusted mask's moves (owner's picks in the enemy personalities doc): idle, walk, attack, hit (Finger Wag No, Thoughtful Walk, Step Forward and Push, Face Punch Reaction 1) and Knock Down, added as free presets to the rigged Red on meshy.ai, retargeted onto model:extra's skeleton by its own rest pose.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "r53 retarget2 (target rest frames plus per-bone direction fix) then scripts/pack-clips.py"
+    },
+    {
+      "file": "models/clips-suit-moves.glb",
+      "use": "clips:suit-moves",
+      "provider": "meshy",
+      "model": "meshy animation presets on the meshy.ai website (skeleton and moves only)",
+      "prompt": "The suits' moves, the owner's picks from the 5-angle reel (17 Dec): walk (Walking), stance (Combat Stance), hits (Hit Reaction 1, Hit Reaction to Waist, Face Punch Reaction 1), falls (Knock Down, Shot and Fall Backward), cheers (Cheer with Both Hands Up, Motivational Cheer, Show Both Arm Muscles, Happy Jump). Added as free presets to the rigged Red on meshy.ai.",
+      "date": "2026-12-17",
+      "ownAccount": true,
+      "post": "scripts/retarget-clips.py onto model:hero-blue's skeleton (the R50 suits share its rest; Red's is matched to it), keys at 15 per second, then scripts/pack-clips.py"
     }
   ]
 }
