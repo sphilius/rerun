@@ -15,9 +15,9 @@ describe('sharpen', () => {
 });
 
 describe('clipsFor', () => {
-  it('lends the suits, street clothes and mech forms the hero moves, and the monsters, Achrom and Greylings the monster moves', async () => {
+  it('lends the suits their own moves (R53.5), street clothes and mech forms the hero moves, and the monsters, Achrom and Greylings the monster moves', async () => {
     const { clipsFor } = await import('../src/app/stage/models');
-    expect(clipsFor('model:hero-red')).toEqual(['clips:hero', 'clips:pose', 'clips:fight', 'clips:stance']);
+    expect(clipsFor('model:hero-red')).toEqual(['clips:suit-moves', 'clips:suit-blows']);
     expect(clipsFor('model:combo-a-colossus')).toEqual(['clips:hero', 'clips:pose', 'clips:fight']);
     expect(clipsFor('model:civ-pink')).toEqual(['clips:civ', 'clips:hero', 'clips:fight']);
     expect(clipsFor('model:royce')).toEqual(['clips:civ', 'clips:hero', 'clips:fight']);
@@ -29,13 +29,13 @@ describe('clipsFor', () => {
 });
 
 describe('idlesFor', () => {
-  it('stands a suit with its own approved stance in it, and keeps the R22 idles for the rest', async () => {
+  it('stands a suit in the R53.5 combat stance, Solvent in its own, and keeps the R22 idles for the rest', async () => {
     const { idlesFor, STANCE_OF } = await import('../src/app/stage/models');
-    expect(idlesFor('model:hero-red')).toEqual(['Stance_Red']);
-    expect(idlesFor('hero-blue')).toEqual(['Stance_Blue']);
-    expect(idlesFor('model:hero-green')).toEqual(['Stance_Green']);
-    expect(idlesFor('model:hero-pink')).toEqual(['Stance_Pink']);
-    expect(idlesFor('model:hero-yellow')).toEqual(['Stance_Yellow']);
+    expect(idlesFor('model:hero-red')).toEqual(['Combat_Stance']);
+    expect(idlesFor('hero-blue')).toEqual(['Combat_Stance']);
+    expect(idlesFor('model:hero-green')).toEqual(['Combat_Stance']);
+    expect(idlesFor('model:hero-pink')).toEqual(['Combat_Stance']);
+    expect(idlesFor('model:hero-yellow')).toEqual(['Combat_Stance']);
     expect(idlesFor('model:laugh-track')).toEqual(['Stance_Solvent']);
     for (const use of Object.keys(STANCE_OF)) expect(use).toMatch(/^model:(hero-|laugh-track$)/);
     expect(idlesFor('model:civ-red')).not.toContain('Stance_Red');

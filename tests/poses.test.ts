@@ -25,7 +25,7 @@ async function loadClips(file: string): Promise<THREE.AnimationClip[]> {
 
 describe('R22 posing pass', () => {
   it('ships every clip the pools and idles name, as clips that turn the bones', async () => {
-    const all = (await Promise.all(['clips-hero.glb', 'clips-pose.glb', 'clips-fight.glb', 'clips-civ.glb'].map(loadClips))).flat();
+    const all = (await Promise.all(['clips-hero.glb', 'clips-pose.glb', 'clips-fight.glb', 'clips-civ.glb', 'clips-suit-moves.glb', 'clips-suit-blows.glb'].map(loadClips))).flat();
     const names = new Set(all.map((c) => c.name));
     const wanted = [...SUIT_IDLES, ...CIV_IDLES, ...Object.values(POOLS).flat()];
     expect(wanted.filter((n) => !names.has(n))).toEqual([]);
