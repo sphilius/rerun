@@ -1,0 +1,1 @@
+const i=2;function p(e,n){const o=n.notesKept>=2,s=e.lines.filter(t=>!t.notes||t.notes==="kept"===o).map(t=>t.text.includes("{home}")?{...t,text:t.text.split("{home}").join(String(n.comingHome))}:t);return{...e,lines:s}}export{i as N,p as f};
