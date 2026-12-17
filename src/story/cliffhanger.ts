@@ -29,7 +29,8 @@ export const CLIFFHANGER: EpisodeScript = {
       beat: 2,
       art: 'grey-park',
       lines: [
-        { who: 'caption', text: 'Grey figures with porcelain faces step out of the grey, one by one, and walk toward the bouncy castle. One of them stops dead when the birthday kid\'s little brother shouts "Dad?"' },
+        { who: 'caption', text: 'Grey figures with porcelain faces step out of the grey, one by one, and walk toward the bouncy castle. One of them stops dead.' },
+        { who: 'guest', text: 'Dad?' },
         { who: 'sunny', text: 'Everyone behind the cake table. Now, please.' },
       ],
     },
@@ -39,6 +40,7 @@ export const CLIFFHANGER: EpisodeScript = {
       art: 'static',
       lines: [
         { who: 'caption', text: 'Marco and Keisha come through the fire door with an Evermore camera crew. A red light comes on. They are live.' },
+        { who: 'vance', text: 'Good evening, talent. Faces to camera one.' },
         { who: 'sunny', text: 'You brought a camera crew to a five-year-old\'s party?' },
         { who: 'dex', text: 'Evermore is paying for the damage.' },
         { who: 'sunny', text: 'Then I want a new bouncy castle. And I am done. I did my bit.' },
@@ -121,7 +123,8 @@ export const CLIFFHANGER: EpisodeScript = {
         { who: 'sunny', text: 'Not at a birthday. Fine. Colorburst!' },
       ],
       firstDown: [
-        { who: 'caption', text: 'The Greyling on the floor wears a 2006 kids\' club T-shirt. Under its breath, it chants: "Stay in your seats! Stay in your seats!"' },
+        { who: 'caption', text: 'The Greyling on the floor wears a 2006 kids\' club T-shirt.' },
+        { who: 'greyling', text: 'Stay in your seats! Stay in your seats!' },
         { who: 'sunny', text: 'I taught them that. I told them to stay.' },
       ],
     },
@@ -132,7 +135,7 @@ export const CLIFFHANGER: EpisodeScript = {
       chapter: 'Inklash',
       intro: [
         { who: 'caption', text: 'Dolly puts the morpher back in her handbag. Marco and Keisha take Inklash on their own.' },
-        { who: 'caption', text: 'Every third round, Inklash\'s brushes swap two suits\' colours, so the mixes change. Read the cards before you mix.' },
+        { who: 'vance', text: 'Every third round it swaps two of you. Read your cards.' },
       ],
     },
     { scene: 'maths' },

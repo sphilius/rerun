@@ -105,6 +105,7 @@ export const FINALE_PART_ONE: EpisodeScript = {
       chapter: 'Loopwyrm',
       intro: [
         { who: 'dex', text: 'Colorburst!' },
+        { who: 'vance', text: 'It has seen all your best stuff. Show it something new.' },
         { who: 'caption', text: 'Loopwyrm has your best mixes from episodes 1 to 4 on its reel: a rerun pays half. Every third round it plays one back at the team, unless you show it a mix it has not seen first.' },
       ],
     },
@@ -114,7 +115,8 @@ export const FINALE_PART_ONE: EpisodeScript = {
       phase: 1,
       beat: 7,
       intro: [
-        { who: 'caption', text: 'The broadcast mast is right behind it. If it falls, it falls on the city.' },
+        { who: 'caption', text: 'The broadcast mast is right behind it.' },
+        { who: 'priya', text: 'If the mast falls, it falls on the city.' },
       ],
     },
     { scene: 'front-row' },
