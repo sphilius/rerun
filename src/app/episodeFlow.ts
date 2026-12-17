@@ -171,7 +171,7 @@ export async function playEpisode(root: HTMLElement, ep: EpisodeDef, script: Epi
     if (state.outcome === 'won') bank(code, score, slot);
     if (!watching && !side) saveQuietly((s) => setInProgress(s, null));
     // R61: a won episode of the season rolls the outro film (its credits over the end-of-episode song), unless intros are skipped.
-    const filmed = state.outcome === 'won' && !watching && !side && !autoActive() && !loadSave().settings.skipIntro && hasAsset(OUTRO_FILM)
+    const filmed = state.outcome === 'won' && !watching && !side && !autoActive() && !loadSave().settings.skipIntro
       ? await playFilm(root, OUTRO_FILM, { music: OUTRO, seconds: OUTRO_SECONDS }, session)
       : false;
     // R42: a new rank or banked points with no job: the crew room, before the end card.

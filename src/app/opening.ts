@@ -31,7 +31,7 @@ export const INTRO_CARD_FROM = 54.6;
 export async function playOpening(root: HTMLElement, script: EpisodeScript, skip: boolean, session?: Session): Promise<void> {
   if (skip) return;
   const card = `Episode ${script.number}: "${script.title}"`;
-  if (hasAsset(INTRO_FILM) && (await playFilm(root, INTRO_FILM, { music: openingTheme(), seconds: INTRO_SECONDS, captions: [{ text: card, from: INTRO_CARD_FROM, to: INTRO_SECONDS + 1 }] }, session))) return;
+  if ((await playFilm(root, INTRO_FILM, { music: openingTheme(), seconds: INTRO_SECONDS, captions: [{ text: card, from: INTRO_CARD_FROM, to: INTRO_SECONDS + 1 }] }, session))) return;
   return playTitles(root, script, session);
 }
 

@@ -1,10 +1,12 @@
 import { audio, MUSIC_TRIM } from './audio';
-import { assetUrl } from './assets/assets';
+import { DEV_TOOLS } from './devtools';
 import { ExitToHome, onAbort, type Session } from './pause';
 
 /**
- * R61: the episode intro and outro films, played as small video files (VP9, 540p, no sound of their own) over the
- * game's own music, so the song follows the mixer's music level. Skip (the button, a click anywhere, S or Enter)
+ * R61: the episode intro and outro films, played as video files (VP9, no sound of their own) over the game's own
+ * music, so the song follows the mixer's music level. R61.7 (owner's size lines, 17 Dec): they are not in the build;
+ * they stream from the GitHub Pages site (folder `films/`, published from `site/films/`, like the trailers), the same
+ * address for the Pages copy and the itch copy. With no network the video errors at once and the caller falls back. Skip (the button, a click anywhere, S or Enter)
  * ends a film; Esc opens the pause menu. If the file is missing or will not play within a few seconds, the film
  * resolves `false` at once and the caller shows what it showed before.
  */
@@ -24,12 +26,24 @@ export interface FilmOptions {
   captions?: readonly FilmCaption[];
 }
 
-/** How long a film may take to be ready before the caller's fallback plays instead. */
-export const FILM_READY_MS = 4000;
+/** How long a film may take to be ready before the caller's fallback plays instead (it streams, so a little longer). */
+export const FILM_READY_MS = 8000;
+
+/** Where the films stream from. A build with the dev tools takes `?films=<base url>` to try a local copy. */
+export const FILM_BASE = 'https://sphilius.github.io/rerun/films/';
+export const FILM_FILES: Readonly<Record<string, string>> = { 'film:intro': 'intro.webm', 'film:outro': 'outro.webm' };
+
+/** The address of a film, or null for one that does not exist. */
+export function filmUrl(use: string, search = typeof location === 'undefined' ? '' : location.search): string | null {
+  const file = FILM_FILES[use];
+  if (!file) return null;
+  const local = DEV_TOOLS ? new URLSearchParams(search).get('films') : null;
+  return (local ?? FILM_BASE) + file;
+}
 
 /** Plays a film to its end or until skipped; resolves whether it played. */
 export function playFilm(root: HTMLElement, use: string, opts: FilmOptions, session?: Session): Promise<boolean> {
-  const url = assetUrl(use);
+  const url = filmUrl(use);
   if (!url) return Promise.resolve(false);
   ensureStyles();
   const el = document.createElement('div');
