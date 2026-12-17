@@ -137,7 +137,9 @@ function railing(k: Kit, mat: Mat, side: Side, y: number, h: number, inset = 0.0
  * R60: pieces drawn as one toy-diorama model over all the tiles they span, when that model ships: the model is
  * fitted to the span's footprint, no taller than `tallest`, turned `yaw`. Without it the code-built piece stays.
  */
-export const PIECE_MODELS: Partial<Record<PieceKind, { use: string; tallest: number; yaw: number }>> = {
+export const PIECE_MODELS: Partial<Record<PieceKind, { use: string; tallest: number; yaw: number; deck?: number }>> = {
+  // Props swap (17 Dec): the Pilot's backlot flatbed, long side along the board's rows (z), deck at the tile's top.
+  flatbed: { use: 'model:set-flatbed', tallest: LEVEL, yaw: 0, deck: 0.9 },
   castle: { use: 'model:set-bouncy-castle', tallest: 1.6, yaw: 0 },
   desk: { use: 'model:set-reception-desk', tallest: 0.7, yaw: 0 },
   'garden-wall': { use: 'model:set-garden-wall', tallest: 0.75, yaw: Math.PI / 2 },
@@ -163,7 +165,7 @@ export function spanOf(set: StageSet, t: number): number[] {
 }
 
 /** R60: a span's model, on its first tile, fitted to the span; the span's other tiles get an empty group. */
-function spanModel(set: StageSet, t: number, model: { use: string; tallest: number; yaw: number }): THREE.Group {
+function spanModel(set: StageSet, t: number, model: { use: string; tallest: number; yaw: number; deck?: number }): THREE.Group {
   const g = new THREE.Group();
   g.name = 'piece-model';
   const span = spanOf(set, t);
@@ -178,7 +180,7 @@ function spanModel(set: StageSet, t: number, model: { use: string; tallest: numb
     m.rotation.y = model.yaw;
     const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
     const k = Math.min(w / size.x, d / size.z);
-    m.scale.set(k, Math.min(k, model.tallest / size.y), k);
+    m.scale.set(k, Math.min(k, model.tallest / ((model.deck ?? 1) * size.y)), k);
     m.position.set(((x0 + x1) / 2 - tileX(t)) * TILE, 0, ((y0 + y1) / 2 - tileY(t)) * TILE);
     m.traverse((o) => {
       if (o instanceof THREE.Mesh) {
@@ -191,12 +193,69 @@ function spanModel(set: StageSet, t: number, model: { use: string; tallest: numb
   return g;
 }
 
+/**
+ * `deck` (PIECE_MODELS too) is how far up the model's height its walking surface lies, which goes at the tile's top.
+ * Props swap (17 Dec): pieces drawn as one model per tile, because their span is not a rectangle (the backlot's fire
+ * escape is an L). The model's rails are on its north and east sides and its ladder on its south (as the bake
+ * script turns it); each tile turns it to put the rails on the board's edges and the ladder on an open side.
+ */
+export const TILE_MODELS: Partial<Record<PieceKind, { use: string; tallest: number; deck: number }>> = {
+  'fire-escape': { use: 'model:set-fire-escape-landing', tallest: 2 * LEVEL, deck: 0.72 },
+};
+
+const ORDER: Side[] = ['n', 'e', 's', 'w'];
+
+/** Quarter turns (counter-clockwise from above, three.js +y) that best fit a tile's rails and ladder to its sides. */
+export function tileTurns(sides: Record<Side, 'same' | 'edge' | 'open'>): number {
+  const score = (q: number): number => {
+    const at = (i: number): 'same' | 'edge' | 'open' => sides[ORDER[(i - q + 4) % 4]!];
+    const rail = (i: number): number => ({ edge: 2, open: 0, same: -3 })[at(i)];
+    const ladder = { edge: -2, open: 1, same: -1 }[at(2)];
+    return rail(0) + rail(1) + ladder;
+  };
+  return [0, 1, 2, 3].reduce((best, q) => (score(q) > score(best) ? q : best), 0);
+}
+
+/** A tile's model, fitted to the tile and `tallest`, turned by tileTurns; the brick wall the fire escape hangs on stays code-built. */
+function tileModel(set: StageSet, t: number, kind: PieceKind, model: { use: string; tallest: number; deck: number }): THREE.Group {
+  const sides = sidesOf(set, t);
+  const k = new Kit();
+  if (kind === 'fire-escape') for (const side of ORDER) if (sides[side] === 'edge') k.extra.push(fireEscapeWall(side, set.heights[t]! * LEVEL));
+  const g = k.build('piece-model');
+  const W = TILE * 0.98;
+  void modelCopy(model.use, 1).then((m) => {
+    if (!m) return;
+    m.rotation.y = (tileTurns(sides) * Math.PI) / 2;
+    const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+    const s = Math.min(W / size.x, W / size.z);
+    m.scale.set(s, model.tallest / (model.deck * size.y), s);
+    g.add(m);
+  });
+  return g;
+}
+
+/** The brick building a fire escape hangs on, along the board's edge `side`, cut away while the camera looks from its far side. */
+function fireEscapeWall(side: Side, top: number): THREE.Group {
+  const W = HW * 2;
+  const wall = new Kit();
+  const [wx, wz] = onSide(side, -0.16, 0);
+  wall.box(lam(0x8a4a3a, 'brick', 0x8a4a3a), W + 0.02, 2.6, 0.26, wx, 1.3, wz, across(side));
+  const [lx, lz] = onSide(side, -0.02, 0);
+  wall.box(glow(0xffcf7a), 0.42, 0.5, 0.02, lx, top + 0.9, lz, across(side));
+  const g = wall.build('fire-escape-wall');
+  const [dx, dy] = STEP[side];
+  g.userData.cutaway = { nx: -dx, nz: -dy, d: -(GRID_W / 2) * TILE };
+  return g;
+}
+
 /** The piece standing on tile `t` of `set`, built round the tile's centre on the floor (y 0), or null for none. */
 export function buildPiece(set: StageSet, t: number): THREE.Group | null {
   const kind = pieceOf(set, t);
   if (!kind) return null;
   const model = PIECE_MODELS[kind];
   if (model && hasAsset(model.use)) return spanModel(set, t, model);
+  const perTile = TILE_MODELS[kind];
+  if (perTile && hasAsset(perTile.use)) return tileModel(set, t, kind, perTile);
   const top = set.heights[t]! * LEVEL;
   const sides = sidesOf(set, t);
   const k = new Kit();
@@ -214,16 +273,7 @@ export function buildPiece(set: StageSet, t: number): THREE.Group | null {
         k.bar(steel, new THREE.Vector3(ax, 0.05, az), new THREE.Vector3(bx, top - 0.08, bz), 0.04);
         if (sides[side] === 'edge') {
           railing(k, steel, side, top, 0.5);
-          // The building it hangs on, cut away while the camera looks from its far side.
-          const wall = new Kit();
-          const [wx, wz] = onSide(side, -0.16, 0);
-          wall.box(lam(0x8a4a3a, 'brick', 0x8a4a3a), W + 0.02, 2.6, 0.26, wx, 1.3, wz, across(side));
-          const [lx, lz] = onSide(side, -0.02, 0);
-          wall.box(glow(0xffcf7a), 0.42, 0.5, 0.02, lx, top + 0.9, lz, across(side));
-          const g = wall.build('fire-escape-wall');
-          const [dx, dy] = STEP[side];
-          g.userData.cutaway = { nx: -dx, nz: -dy, d: -(GRID_W / 2) * TILE };
-          k.extra.push(g);
+          k.extra.push(fireEscapeWall(side, top));
         }
       }
       const down = open.find((s) => sides[s] === 'open');

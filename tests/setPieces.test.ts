@@ -61,3 +61,26 @@ describe('the giant fight streetlamps (props swap)', () => {
     expect(glow[0]!.position.y).toBeCloseTo(3.6 * 0.94);
   });
 });
+
+describe('the backlot fire escape as one model per tile (props swap)', () => {
+  it('turns each landing to put its rails on the board edge and keep them off the tiles it joins', async () => {
+    const { SETS, tileAt } = await import('../src/sim/battle');
+    const { sidesOf, tileTurns } = await import('../src/app/stage/pieces');
+    const backlot = SETS.backlot!;
+    // Rails sit on the model's n and e sides, the ladder on its s; q quarter turns move side i to side i - q.
+    expect(tileTurns(sidesOf(backlot, tileAt(5, 0)))).toBe(0);
+    expect(tileTurns(sidesOf(backlot, tileAt(5, 1)))).toBe(3);
+    expect(tileTurns(sidesOf(backlot, tileAt(4, 0)))).toBe(1);
+  });
+});
+
+describe('Meshy props that replace code-built ones (props swap)', () => {
+  it('ships every model the board camera, operator, foam sword, flatbed and fire escape ask for', async () => {
+    const { hasAsset } = await import('../src/app/assets/assets');
+    const { PROPS } = await import('../src/app/stage/propModels');
+    const { PIECE_MODELS, TILE_MODELS } = await import('../src/app/stage/pieces');
+    const uses = [...Object.values(PROPS).map((p) => p.use), PIECE_MODELS.flatbed!.use, TILE_MODELS['fire-escape']!.use];
+    expect(uses).toEqual(['model:prop-studio-camera', 'model:prop-camera-operator', 'model:prop-foam-sword', 'model:set-flatbed', 'model:set-fire-escape-landing']);
+    for (const u of uses) expect(hasAsset(u)).toBe(true);
+  });
+});
