@@ -6,7 +6,8 @@ import { hasAsset } from '../assets/assets';
 import type { Scene, SpeakerId } from '../../story/types';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { act, modelCopy, stepWalks } from './models';
-import { backdrop, floorOf, halo, lightCone, skyline, streetlamp, tower, type Surface } from './dressing';
+import { backdrop, floorOf, halo, lightCone, setPiece, skyline, streetlamp, tower, type Surface } from './dressing';
+import { PROPS } from './propModels';
 import { EPISODE_MONSTER, HERO_SPEAKERS, between, castOf, drifted, marksOf, setLook, shotsOf, type Camera, type Mark, type Shot } from '../view/shots';
 
 /**
@@ -311,7 +312,7 @@ export function puppetFor(who: SpeakerId): THREE.Group {
   return g;
 }
 
-/** The set for a look: a floor, a back wall and the props of its kind. Everything is simple shapes so a set costs nothing to load. */
+/** The set for a look: a floor, a back wall and the props of its kind. Simple shapes, with the shipped toy models (trees, street lamps, desk, castle, studio camera) swapped in where they exist. */
 export function buildSet(world: THREE.Group, look: import('../view/shots').SetLook): void {
   const ground = FLOORS[look.kind];
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), ground ? mat(0xffffff, { map: floorOf(ground, look.floor, 10), roughness: ground === 'marble' ? 0.35 : 0.85 }) : mat(look.floor));
@@ -359,6 +360,7 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
       box(6, 3, 0.2, 0x1d2a4a, -2.5, -5.4, 2.2);
       glow(5.4, 0.08, look.light, -2.5, 0.75, -5.25);
       box(1.2, 0.9, 0.8, 0x3a3326, 4.2, -2.6);
+      studioCamera(world, -3.9, -2.3);
       lightCone(world, new THREE.Vector3(-5, 5.1, -4.3), new THREE.Vector3(-4, 0, -3.6), look.light, 1);
       lightCone(world, new THREE.Vector3(5, 5.1, -4.3), new THREE.Vector3(4, 0, -3.6), look.light, 1);
       break;
@@ -379,13 +381,15 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
       }
       break;
     case 'park':
-      for (const [x, z] of [[-4.5, -3], [-2.6, -4.6], [3.4, -3.6], [5.2, -2]] as const) {
-        cyl(0.18, 1.6, 0x4a4038, x, z);
-        ball(1.05, 0x6b6e72, x, 2.2, z);
-      }
+      ([[-4.5, -3], [-2.6, -4.6], [3.4, -3.6], [5.2, -2]] as const).forEach(([x, z], i) =>
+        greyPiece(world, 'model:set-tree', x, z, 3.4 + (i % 2) * 0.5, i * 1.3, () => {
+          cyl(0.18, 1.6, 0x4a4038, x, z);
+          ball(1.05, 0x6b6e72, x, 2.2, z);
+        }),
+      );
       box(2.2, 0.12, 0.5, 0x5a4a3a, 2.6, 1.2, 0.5);
-      streetlamp(world, -6, -1.5);
-      streetlamp(world, 6.5, -2.5);
+      setPiece(world, 'model:set-street-lamp', -6, -1.5, 3.2, 0, () => streetlamp(world, -6, -1.5));
+      setPiece(world, 'model:set-street-lamp', 6.5, -2.5, 3.2, 0, () => streetlamp(world, 6.5, -2.5));
       break;
     case 'flat':
       box(2.6, 0.7, 0.9, 0x5a4a3a, -3.6, -2.6);
@@ -411,15 +415,18 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
         cyl(0.005, 1.8, 0xdddddd, -4 + i * 2, -3.5, 2.1 + (i % 2) * 0.6);
       });
       box(3, 0.1, 1, 0xf3efe2, 3.6, -2.2, 0.9);
+      setPiece(world, 'model:set-bouncy-castle', -4.6, -4.2, 2.2, 0.35, () => {});
       break;
     case 'lobby':
       for (const x of [-5, -2.5, 2.5, 5]) cyl(0.35, 7, 0x3a3e48, x, -4);
       glow(3, 0.5, 0xdfe2ea, 0, 4.6, -5.9);
       world.add(halo(0, 4.6, -5.7, 0x9cc4ff, 5));
+      setPiece(world, 'model:set-reception-desk', 0, -4.2, 1.1, 0, () => {});
       break;
     case 'carpark':
       for (const x of [-4, 0, 4]) box(0.5, 4, 0.5, 0x4a4a50, x, -4.5);
       for (let i = -3; i <= 3; i++) box(0.12, 0.01, 2.2, 0xf4f1ea, i * 1.6, -1.5, 0.01);
+      [-6, 6].forEach((x) => setPiece(world, 'model:set-street-lamp', x, -3.6, 3.2, 0, () => streetlamp(world, x, -3.6)));
       break;
     case 'storage':
       for (const [x, z, s] of [[-4, -3, 1.2], [-2.6, -4.2, 0.9], [3.8, -3.4, 1.4], [4.6, -1.6, 0.8]] as const) box(s, s, s, 0x5a4a32, x, z);
@@ -438,6 +445,7 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
       box(9, 2.6, 2.4, 0x6b7280, -1, -4.4, 1.6);
       for (let i = 0; i < 6; i++) glow(0.9, 0.8, 0xc8d4e8, -4.6 + i * 1.45, 2.1, -3.18);
       box(14, 0.12, 0.2, 0x3a3a40, 0, -2.9, 0.06);
+      setPiece(world, 'model:set-street-lamp', 6, -2.2, 3.2, 0, () => streetlamp(world, 6, -2.2));
       break;
     case 'mast': {
       for (let y = 0; y < 12; y += 1.2) {
@@ -469,6 +477,28 @@ export function buildSet(world: THREE.Group, look: import('../view/shots').SetLo
     case 'void':
       break;
   }
+}
+
+/** Props swap: a shipped model with its colour taken away, for the park Achrom has drained grey. The shapes stay, the paint goes. */
+function greyPiece(world: THREE.Object3D, use: string, x: number, z: number, height: number, yaw: number, fallback: () => void): void {
+  if (!hasAsset(use)) return fallback();
+  void modelCopy(use, height).then((g) => {
+    if (!g) return fallback();
+    g.position.set(x, 0, z);
+    g.rotation.y = yaw;
+    const grey = new THREE.MeshLambertMaterial({ color: 0x7c8086 });
+    g.traverse((o) => {
+      if (o instanceof THREE.Mesh) o.material = grey;
+    });
+    world.add(g);
+  });
+}
+
+/** Props swap: a studio camera on its tripod with its operator behind it, aimed at the middle of the set. Only the Meshy models: with no models it adds nothing. */
+export function studioCamera(world: THREE.Object3D, x: number, z: number): void {
+  const yaw = Math.atan2(-x, -z);
+  setPiece(world, PROPS.camera.use, x, z, PROPS.camera.height, yaw, () => {});
+  setPiece(world, PROPS.operator.use, x - Math.sin(yaw) * 0.62, z - Math.cos(yaw) * 0.62, PROPS.operator.height, yaw, () => {});
 }
 
 /** R20.5: what each set's floor and back wall are made of, and which sets are out of doors or have a window on the city. */
