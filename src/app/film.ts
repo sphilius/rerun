@@ -15,6 +15,7 @@ import { buildSet } from './stage/cutscene';
 import { dressCity, halo } from './stage/dressing';
 import { assetUrl } from './assets/assets';
 import { setLook } from './view/shots';
+import { FILM_LOOKS, makeFilmLook, type FilmLook } from './view/filmLook';
 import type { Cue } from './view/model';
 
 /**
@@ -143,6 +144,8 @@ interface Shot {
   models?: Record<string, string>;
   /** R28: plain set boxes a held shot adds (centre, size, colour of the sides, colour of the top), such as the road case at the cover's near left. */
   props?: readonly { at: V; size: V; side: number; top: number }[];
+  /** R61: the drawn look the shot is filmed in (`?look=` overrides it). */
+  look?: FilmLook;
 }
 
 /** R23: the cover's facings: everyone toward the camera, Marco a touch to his right with his left arm out at Solvent, Dolly and Keisha turned toward the monster. */
@@ -670,6 +673,113 @@ const SHOTS: Record<string, Shot> = {
 };
 
 /** Every shot's name, for the capture script. */
+/**
+ * R61: the episode intro (OP) and outro (ED) films' own shots, generic to every episode: no plot, only the city, the
+ * five, the Greylings and the robot. Filmed with `look: 'celpaint'` (the drawn toy look); the cut lists live in
+ * tools/op-ed.
+ */
+const ED_LINE = [-2.4, -1.2, 0, 1.2, 2.4];
+/** Street order left to right as the lens sees it from the front: Leon, Ingrid, Marco, Dolly, Keisha. */
+const ED_ORDER = [3, 1, 0, 2, 4];
+/** op-boom: when each hero's explosion goes off (ms into the shot, Red on the sung word 1 s in) and its colour, by hero index. */
+const BOOM_AT = [1150, 1510, 1870, 2230, 2590];
+const BOOM_COLOUR = [0xff3b3b, 0x3b7bff, 0xffd23b, 0x3bd16a, 0xff6fb5];
+Object.assign(SHOTS, {
+  /** OP: the instrumental after the first chorus: a glide down over the night city to meet the robot striding up the road. */
+  'op-city': {
+    set: 'city',
+    sky: 0x0b0b12,
+    fog: [24, 110],
+    look: 'celpaint',
+    lights: [{ pos: [7, 3, -3], colour: 0xffc890, intensity: 60 }],
+    actors: [{ use: 'model:combo-a-colossus', height: 9, path: walk([DOCK[0], 0, -16], [DOCK[0], 0, -9], 0, 3200) }],
+    cam: [
+      { t: 0, pos: [DOCK[0] - 5, 13, 20], look: [DOCK[0], 5, -16], fov: 46 },
+      { t: 3200, pos: [DOCK[0] - 2, 7, 6], look: [DOCK[0], 6, -9], fov: 46 },
+    ],
+  },
+  /** ED 1: the five in their suits from behind, side by side on the road, looking up the street at the city; the camera cranes up over them. */
+  'ed-back': {
+    set: 'city',
+    sky: 0x0b0b12,
+    fog: [18, 90],
+    look: 'celpaint',
+    lights: [{ pos: [0, 4, -6], colour: 0xffc890, intensity: 50 }, { pos: [0, 3, 4], colour: 0xb8c4ff, intensity: 18 }],
+    actors: ED_ORDER.map((c, i) => suit(c, [{ t: 0, pos: [ED_LINE[i]!, 0, 0] }], { look: [ED_LINE[i]! * 0.4, 0, -30] })),
+    cam: [
+      { t: 0, pos: [0.4, 1.1, 4.6], look: [0, 1.6, -6], fov: 44 },
+      { t: 6000, pos: [0.2, 3.8, 6.2], look: [0, 3.2, -14], fov: 46 },
+    ],
+  },
+  /** ED 2: the five in street clothes walk down the road toward us, out of step, the camera backing away in front of them. */
+  'ed-walk': {
+    set: 'city',
+    sky: 0x0b0b12,
+    fog: [12, 70],
+    look: 'celpaint',
+    lights: [{ pos: [3, 3, 2], colour: 0xffd9a8, intensity: 40 }, { pos: [-3, 3, -6], colour: 0xb8c4ff, intensity: 20 }],
+    actors: ED_ORDER.map((c, i) => civ(c, walk([ED_LINE[i]! * 0.8, 0, -9 + (i % 2) * 0.5], [ED_LINE[i]! * 0.8, 0, -1 + (i % 2) * 0.5], 0, 7000), { phase: i * 0.21 })),
+    cam: [
+      { t: 0, pos: [0.3, 1.5, -2.5], look: [0, 1.4, -9], fov: 38 },
+      { t: 7000, pos: [0.1, 1.6, 4.5], look: [0, 1.4, -1], fov: 38 },
+    ],
+  },
+  /** OP, last chorus (sentai reference: the roll call with a coloured explosion behind each hero): the five suited in a line on Stage 4, each striking a pose as an explosion in their colour goes off behind them on their sung name, then all five at once. One second of lead-in before Red. */
+  'op-boom': {
+    set: 'stage4-reruns',
+    sky: 0x14121c,
+    fog: [7, 26],
+    look: 'celpaint',
+    lights: [WARM, { pos: [0, 3, 3], colour: 0xb8c4ff, intensity: 14 }],
+    actors: ED_ORDER.map((c, i) => suit(c, [{ t: 0, pos: [ED_LINE[i]! * 0.95, 0, -Math.abs(i - 2) * 0.25] }], {
+      look: [ED_LINE[i]! * 0.3, 0, 6],
+      acts: [{ t: BOOM_AT[c]! - 650, move: 'cheer', seconds: 1.0, clip: 'Relax_arms_then_strike_battle_pose' }],
+    })),
+    bursts: [
+      ...ED_ORDER.map((c, i) => ({ t: BOOM_AT[c]!, at: [ED_LINE[i]! * 0.95, 1.5, -1.4 - Math.abs(i - 2) * 0.25] as V, colour: BOOM_COLOUR[c]!, size: 2.4, rise: 140, light: 90 })),
+      ...ED_ORDER.map((c, i) => ({ t: 2750, at: [ED_LINE[i]! * 1.1, 2.0, -2.2] as V, colour: BOOM_COLOUR[c]!, size: 4.4, rise: 180, light: 140 })),
+    ],
+    cam: [
+      { t: 0, pos: [0, 0.85, 5.6], look: [0, 1.35, -1], fov: 44 },
+      { t: 5200, pos: [0, 1.0, 3.9], look: [0, 1.45, -1], fov: 42 },
+    ],
+  },
+  /** ED (sentai reference: the ending dance): the five suited in a line, front on, move as one on the beat (fist pump, punch pose, cheer, then each one's battle stance), and the lens cranes slowly up. The last pose is held as a freeze frame in the cut. */
+  'ed-dance': {
+    set: 'city',
+    sky: 0x0b0b12,
+    fog: [14, 80],
+    look: 'celpaint',
+    lights: [{ pos: [0, 3.5, 4], colour: 0xffd9a8, intensity: 45 }, { pos: [-3, 4, -5], colour: 0xb8c4ff, intensity: 24 }],
+    actors: ED_ORDER.map((c, i) => suit(c, [{ t: 0, pos: [ED_LINE[i]!, 0, -Math.abs(i - 2) * 0.3] }], {
+      look: [ED_LINE[i]! * 0.3, 0, 8],
+      acts: [
+        { t: 100, move: 'cheer', seconds: 1.1, clip: 'Victory_Fist_Pump' },
+        { t: 1250, move: 'cheer', seconds: 1.0, clip: 'Punch_Pose' },
+        { t: 2350, move: 'cheer', seconds: 1.2, clip: 'Victory_Cheer' },
+        { t: 3650, move: 'cheer', seconds: 1.0, clip: 'Relax_arms_then_strike_battle_pose' },
+      ],
+    })),
+    cam: [
+      { t: 0, pos: [0, 1.2, 5.2], look: [0, 1.25, -1], fov: 42 },
+      { t: 6800, pos: [0, 1.9, 5.8], look: [0, 1.15, -1], fov: 40 },
+    ],
+  },
+  /** ED 3: Full Spectrum strides down the road toward us, the camera low and crossing in front of it. */
+  'ed-robot': {
+    set: 'city',
+    sky: 0x0b0b12,
+    fog: [20, 90],
+    look: 'celpaint',
+    lights: [{ pos: [7, 3, -3], colour: 0xffc890, intensity: 60 }, { pos: [-4, 6, 4], colour: 0xb8c4ff, intensity: 30 }],
+    actors: [{ use: 'model:combo-a-colossus', height: 9, path: walk([DOCK[0], 0, -15], [DOCK[0], 0, -7], 0, 6200) }],
+    cam: [
+      { t: 0, pos: [DOCK[0] + 2.4, 0.8, -2], look: [DOCK[0], 5.4, -15], fov: 50 },
+      { t: 6200, pos: [DOCK[0] - 3.5, 0.9, 1.5], look: [DOCK[0], 5.6, -7], fov: 50 },
+    ],
+  },
+} satisfies Record<string, Shot>);
+
 export const FILM_SHOTS: readonly string[] = Object.keys(SHOTS);
 
 /** R32: the camera travels at an even pace between its keys, so a shot is already moving on its first frame and still moving on its last (it carries on past the last key at the same pace); the edit cuts inside the move. (Eased moves started and ended at rest, which read as a held frame either side of every cut.) */
@@ -946,7 +1056,15 @@ export async function startFilm(root: HTMLElement, name: string): Promise<void> 
   let keyed = false;
   let propped = false;
   const done = new Set<object>();
+  const lookName = (q.get('look') ?? shot.look) as FilmLook | undefined;
+  let drawLook: ((scene: THREE.Scene, cam: THREE.Camera) => void) | null = null;
   setFilmHook({
+    draw: lookName && FILM_LOOKS.includes(lookName)
+      ? (renderer, scene, cam) => {
+          drawLook ??= makeFilmLook(lookName, renderer);
+          drawLook(scene, cam);
+        }
+      : undefined,
     frame(cam, scene, t) {
       const live = t0 >= 0;
       const ms = live ? t - t0 : 0;

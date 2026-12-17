@@ -1,0 +1,11 @@
+ed-back 6.2
+ed-walk 7.0
+t03-marco 3.0
+t04-ingrid 3.0
+t05-dolly 3.0
+t06-leon 3.0
+t07-keisha 3.0
+t02-greylings 3.0
+ed-robot 5.2
+t01-line 3.0
+ed-dance 7.0

@@ -27,8 +27,10 @@ await page.waitForFunction(() => window.__filmReady === true, null, { timeout: 1
 await page.waitForTimeout(1500);
 await page.clock.pauseAt(Date.now() + 5000);
 await page.evaluate(() => window.__filmGo());
-const STEP_MS = 16;
-const frames = Math.round(Number(seconds) * 60);
+// R61: STEP=32 captures every other frame (30 fps of the same shot); frames played back slower than they were stepped give slow motion
+// (STEP=16 played at 30 fps is half speed). `seconds` stays the shot's length at 60 frames of 16 ms.
+const STEP_MS = Number(process.env.STEP ?? 16);
+const frames = Math.round((Number(seconds) * 60 * 16) / STEP_MS);
 for (let f = 0; f < frames; f++) {
   await page.clock.runFor(STEP_MS);
   await page.screenshot({ path: join(out, `${String(f).padStart(5, '0')}.png`) });
