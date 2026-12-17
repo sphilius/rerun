@@ -1,5 +1,6 @@
 import type { Crew } from './jobs';
 import type { RngState } from '../rng';
+import type { Mask } from './masks';
 
 /** The five colours, in turn order. A colour's index is how inputs and share codes name a hero. */
 export const COLOURS = ['red', 'blue', 'yellow', 'green', 'pink'] as const;
@@ -95,6 +96,8 @@ export interface SquadState {
   tile: number;
   facing: number;
   bodies: BodyState[];
+  /** R64, Angry mask (the Heckler): the colour index of the hero who last hurt it; it goes after them. */
+  grudge?: number;
 }
 
 export interface MonsterDef {
@@ -161,6 +164,8 @@ export interface HeroState {
   watch?: boolean;
   /** R49.2: covering this camera's operator this round: every blow meant for them lands on this hero, at full damage. */
   cover?: number;
+  /** R64, Crying mask (the Mourner): grabbed, so this hero cannot walk or dash in this round. */
+  heldRound?: number;
   /** R42 Flurry: strikes on the monster landed this turn. */
   struck?: number;
   /** R42: once-a-fight skills already spent (Second Wind). */
@@ -191,6 +196,8 @@ export interface MonsterState {
   shots?: number[];
   /** R42 Pin Down: it does not walk at the end of this round. */
   pinned?: boolean;
+  /** R64: its HP when it last walked, so its walk can tell whether it was hit since (Solvent backs off, Inklash blinks). */
+  lastHp?: number;
 }
 
 export type MixId = 'violet' | 'sunburst' | 'amber' | 'ruby' | 'seafoam' | 'teal' | 'lilac' | 'lime' | 'coral' | 'mint';
@@ -217,9 +224,14 @@ export type BattleEvent =
   /** R8.5: a hero hit a Greyling (`body` is its roster id); `fate` is what became of it. */
   | { e: 'squad-hit'; hero: number; squad: number; body: number; dmg: number; fate: 'standing' | 'downed' | 'destroyed' }
   /** R8.5: a squad hit a hero, one blow per body standing. */
-  | { e: 'squad-attack'; squad: number; target: number; dmg: number }
+  /**
+   * R64: `mood` is the Greyling's mask (absent for ash soldiers); the Crying
+   * mask's grab holds the hero in place next round (`held`), the Disgusted
+   * mask's shove moves them a tile (`shove`, the tile) and its boos cost ratings (`boo`).
+   */
+  | { e: 'squad-attack'; squad: number; target: number; dmg: number; mood?: Mask; held?: true; shove?: number; boo?: number }
   /** R8.5: a squad walked and drained the tile it left to grey. */
-  | { e: 'squad-move'; squad: number; from: number; to: number }
+  | { e: 'squad-move'; squad: number; from: number; to: number; mood?: Mask }
   /** R8.4: an ally next to the striker joined in. */
   | { e: 'team'; hero: number; dmg: number }
   /** R8.3: a hero braced. */
@@ -311,6 +323,8 @@ export interface BattleState {
   meter: number;
   /** Ratings earned this fight; the score of a win. */
   ratings: number;
+  /** R64: the colour index of the hero who last played to the cameras or posed; the Disgusted mask (the Critic) goes after them. */
+  lastPlay?: number;
   /** Ratings earned this round, which Solvent watches. */
   roundRatings: number;
   /** The team fell below the comeback line at some point, so a win now is a comeback. */

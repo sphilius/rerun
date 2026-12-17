@@ -3,7 +3,7 @@
  * (npm run bots). Integers only: the simulation never uses floating point.
  * Changing any value that alters an existing replay means bumping BATTLE_VERSION.
  */
-export const BATTLE_VERSION = 9;
+export const BATTLE_VERSION = 10;
 
 export const TUNING = {
   heroHp: 30,
@@ -386,3 +386,17 @@ export const COVER_CREW = { ratings: 3 } as const;
 
 /** R40.5: Greyling squads throw debris at a hero in a clear row or column up to `range` tiles off: `perBody` a body standing. */
 export const SQUAD_THROW = { range: 3, perBody: 2 } as const;
+
+/** R64 (owner's picks, 17 Dec): the Greylings' masks on the board. The Critic's boos cost this many ratings a blow. */
+export const MOODS = { boo: 2 } as const;
+
+/**
+ * R64: how each monster moves (rules.ts, monsterWay). Solvent backs off to this
+ * far from the heroes when hit; Inklash keeps this far from the hero it wants;
+ * Loopwyrm weighs a tile in a camera's row or column as this many steps further;
+ * Gargolem walks this many tiles. Achrom walks only achromSteps a round while
+ * achromGuard or more of his Greylings stand. Tuned on the bots (200 seeds,
+ * 17 Dec): holding him still, or keeping him 2 to 3 tiles off, took the style
+ * bot to 50 to 75 % wins against its 85 % budget; this keeps it at 88.5 %.
+ */
+export const MONSTER_WAYS = { backOff: 3, inkRange: 2, cameraShy: 3, achromGuard: 3, achromSteps: 1, golemSteps: 1 } as const;

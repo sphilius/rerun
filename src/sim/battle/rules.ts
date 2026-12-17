@@ -5,7 +5,8 @@ import { SETS, angleOf, distance, facingToward, greylingStarts, neighbours, onBo
 import { mixFor, type MixDef } from './mixes';
 import { JOB_TUNING, hasSkill, jobOf } from './jobs';
 import { addRatings, battleScore, laughTrackGimmick, rateAction, watchComeback, winBonuses } from './ratings';
-import { ACHROM, ASH, AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING, WEAPON, WEAPONS, WEAPON_OF, type WeaponId } from './tuning';
+import { ACHROM, ASH, AUDIENCE_FLAIR_BONUS, AUDIENCE_HIT, BATTLE_VERSION, CAMERA, COVER_CREW, GRID, PUSH, BLASTER, OVERWATCH, COVER, SQUAD_THROW, GRID_RATINGS, MIX, PANELS, RATINGS, SHARDS, SQUAD, THROW, TUNING, WEAPON, WEAPONS, WEAPON_OF, MOODS, MONSTER_WAYS, type WeaponId } from './tuning';
+import { maskOf, type Mask } from './masks';
 import {
   COLOURS,
   type BattleEvent,
@@ -77,6 +78,7 @@ export function initBattle(fight: FightDef, seed: number, suited: readonly Colou
   if (set) {
     state.monster.tile = set.monsterStart;
     state.monster.facing = 2;
+    state.monster.lastHp = state.monster.hp;
     state.cameras = set.cameras.slice(0, crewCount(fight));
     state.cameraHp = state.cameras.map(() => fight.cameraHp ?? CAMERA.hp);
     state.cameraMax = fight.cameraHp ?? CAMERA.hp;
@@ -131,9 +133,10 @@ export const GREYLING_WHO = 5;
 /**
  * R49.3: whether the fight is won when the monster is down. In a Greyling
  * fight (no monster, only their ringleader) the floor has to be clear too:
- * every Greyling down, or gone.
+ * every Greyling down, or gone. R64: a Runaway (Scared mask) still hiding does
+ * not hold the floor; it ends the fight standing, avoided.
  */
-export const beaten = (s: BattleState): boolean => s.monster.hp <= 0 && (s.monster.id !== 'extras' || !(s.squads ?? []).some(squadUp));
+export const beaten = (s: BattleState): boolean => s.monster.hp <= 0 && (s.monster.id !== 'extras' || !(s.squads ?? []).some((q) => squadUp(q) && moodOf(q) !== 'scared'));
 
 /** R49.3: whether the monster is still on its feet (a downed ringleader waits for the floor to clear). */
 export const monsterUp = (s: BattleState): boolean => s.monster.hp > 0;
@@ -203,6 +206,8 @@ export const dashRange = (fight: FightDef | undefined, hero: HeroState): number 
 export function walksFor(fight: FightDef, s: BattleState, hero: HeroState): { walk: number[]; dash: number[] } {
   const set = setOf(fight);
   if (!set || hero.tile === undefined || hero.acted || hero.down) return { walk: [], dash: [] };
+  // R64: a hero the Crying mask grabbed cannot walk or dash this round.
+  if (hero.heldRound === s.round) return { walk: [], dash: [] };
   const wax = new Set(s.wax ?? []);
   const allies = new Set(s.heroes.filter((h) => h !== hero && h.tile !== undefined).map((h) => h.tile!));
   const walk = reachable(set.heights, hero.tile, moveRange(hero), occupied(s), allies, wax);
@@ -384,6 +389,7 @@ function strikeSquad(fight: FightDef, s: BattleState, hero: HeroState, k: number
   const dmg = Math.min(body.hp, flankDamage(raw, angle));
   body.hp -= dmg;
   body.touched = true;
+  q.grudge = me;
   if (body.hp <= 0) body.fate = 'downed';
   q.facing = facingToward(q.tile, hero.tile!);
   s.events.push({ e: 'squad-hit', hero: me, squad: k, body: body.id, dmg, fate: body.fate });
@@ -391,55 +397,109 @@ function strikeSquad(fight: FightDef, s: BattleState, hero: HeroState, k: number
   if (body.fate === 'downed') addRatings(s, GRID_RATINGS.down, 'action');
 }
 
+/** R64: the mask a Greyling's unit wears (its front body's), or undefined for one of Achrom's ash soldiers. */
+export function moodOf(q: SquadState): Mask | undefined {
+  const body = q.bodies[0];
+  if (!body || body.ash) return undefined;
+  return maskOf(body.id);
+}
+
 /**
  * R8.5: the squads' turn, after the monster's: a squad next to a hero hits them
  * once for each body standing (halved in a suit or braced); otherwise it walks
  * toward the nearest hero and drains the tile it left to grey.
+ *
+ * R64 (owner's picks, 17 Dec): each Greyling acts out the feeling its mask froze in.
+ * - Smiling, the Superfan: wants to be on TV. It walks for the nearest live
+ *   camera and crowds an operator next to it before any hero, a half blow
+ *   (it wants the shot, not the camera broken; a full blow cut the feed on the
+ *   safe bot in 6 of 10 Inklash fights).
+ * - Crying, the Mourner: its grab holds the hero in place next round; it walks
+ *   to stand over a downed Greyling and stays there, the protector.
+ * - Angry, the Heckler: holds a grudge against whoever last hurt it, goes after
+ *   them, throws debris through cover and strikes first, before the monster.
+ * - Scared, the Runaway: keeps away from the heroes, hiding beside crates and
+ *   other Greylings, and only lashes out when cornered. Easiest to avoid.
+ * - Disgusted, the Critic: goes after whoever last played to the cameras; its
+ *   backhand shoves the hero a tile and its boos cost ratings.
+ * Ash soldiers (no mask) keep the plain behaviour. `which` picks the Hecklers
+ * ('first'), everyone else ('rest'), or all.
  */
-function squadsAct(fight: FightDef, s: BattleState): void {
+function squadsAct(fight: FightDef, s: BattleState, which: 'first' | 'rest' | 'all' = 'all'): void {
   const heights = setOf(fight)!.heights;
   s.squads?.forEach((q, k) => {
     if (!squadUp(q)) return;
+    const mood = moodOf(q);
+    if (which === 'first' && mood !== 'angry') return;
+    if (which === 'rest' && mood === 'angry') return;
     const standing = s.heroes.filter((h) => !h.down);
     if (standing.length === 0) return;
-    const next = standing.find((h) => distance(h.tile!, q.tile) === 1);
+    const bodies = q.bodies.filter((b) => b.fate === 'standing').length;
+    const tag = mood ? { mood } : {};
+    if (mood === 'scared') {
+      runaway(fight, s, q, k, standing);
+      return;
+    }
+    // R64: the Superfan goes for the crew before any hero.
+    if (mood === 'smiling') {
+      const fan = crewBeside(s, q.tile);
+      if (fan >= 0) {
+        beatCrew(fight, s, q, k, fan, true);
+        return;
+      }
+    }
+    const beside = standing.filter((h) => distance(h.tile!, q.tile) === 1);
+    const marked = markedHero(s, q, mood);
+    const next = beside.find((h) => h === marked) ?? beside[0];
     if (next) {
       let dmg = 0;
-      for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
+      for (let n = 0; n < bodies; n++) dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
       if (next.morphed) dmg = halve(dmg);
       dmg = braced(fight, s, next, dmg);
       q.facing = facingToward(q.tile, next.tile!);
-      s.events.push({ e: 'squad-attack', squad: k, target: colourIndex(next), dmg });
+      const extra: { held?: true; shove?: number; boo?: number } = {};
+      if (mood === 'disgusted') extra.boo = loseRatings(s, MOODS.boo);
+      s.events.push({ e: 'squad-attack', squad: k, target: colourIndex(next), dmg, ...tag, ...extra });
       hurt(fight, s, next, dmg);
+      if (!next.down && mood === 'crying') {
+        next.heldRound = s.round + 1;
+        s.events.push({ e: 'squad-attack', squad: k, target: colourIndex(next), dmg: 0, ...tag, held: true });
+      }
+      if (!next.down && mood === 'disgusted') {
+        const to = shoveTile(fight, s, q.tile, next.tile!);
+        if (to >= 0) {
+          next.tile = to;
+          s.events.push({ e: 'squad-attack', squad: k, target: colourIndex(next), dmg: 0, ...tag, shove: to });
+        }
+      }
       return;
     }
     // R46.1: with no hero beside it, a squad beats on a camera operator next to it.
     const crew = crewBeside(s, q.tile);
     if (crew >= 0) {
-      let dmg = 0;
-      for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
-      q.facing = facingToward(q.tile, s.cameras![crew]!);
-      if (!coverFor(fight, s, crew, dmg, -1)) hurtCrew(s, crew, dmg, -1, k);
+      beatCrew(fight, s, q, k, crew);
       return;
     }
     // R40.5: a hero in a clear row or column a few tiles off gets debris thrown at them instead.
+    // R64: cover from the thrower halves it, except for the Heckler, who throws through it.
     for (const dir of [0, 1, 2, 3] as const) {
       const b = boltPath(fight, s, q.tile, dir, SQUAD_THROW.range);
       if (b.what !== 'hero' || b.dist < 2) continue;
       const target = s.heroes.find((h) => colourIndex(h) === b.k)!;
-      let dmg = q.bodies.filter((x) => x.fate === 'standing').length * SQUAD_THROW.perBody;
+      let dmg = bodies * SQUAD_THROW.perBody;
       if (target.morphed) dmg = halve(dmg);
       dmg = braced(fight, s, target, dmg);
       q.facing = dir;
       s.events.push({ e: 'squad-throw', squad: k, target: b.k, dmg });
+      if (mood !== 'angry' && inCover(fight, s, target, target.tile!, q.tile)) {
+        dmg = halve(dmg);
+        s.events.push({ e: 'in-cover', hero: b.k, aim: -1 });
+      }
       hurt(fight, s, target, dmg);
       return;
     }
-    // R46.1: the nearest hero, or a camera operator who is nearer still (a hero wins a tie).
-    let goal = standing.reduce((a, h) => (distance(h.tile!, q.tile) < distance(a.tile!, q.tile) ? h : a)).tile!;
-    (s.cameras ?? []).forEach((c, n) => {
-      if ((s.cameraHp?.[n] ?? 0) > 0 && distance(c, q.tile) < distance(goal, q.tile)) goal = c;
-    });
+    const goal = squadGoal(s, q, mood, standing);
+    if (goal < 0) return;
     const blocked = occupied(s);
     const from = q.tile;
     let at = from;
@@ -452,8 +512,88 @@ function squadsAct(fight: FightDef, s: BattleState): void {
     q.tile = at;
     q.facing = facingToward(at, goal);
     if (!s.grey!.includes(from)) s.grey!.push(from);
-    s.events.push({ e: 'squad-move', squad: k, from, to: at });
+    s.events.push({ e: 'squad-move', squad: k, from, to: at, ...tag });
   });
+}
+
+/** R64: the hero a mask is after, if they still stand: the Heckler's grudge, the Critic's last showboat. */
+function markedHero(s: BattleState, q: SquadState, mood: Mask | undefined): HeroState | undefined {
+  const k = mood === 'angry' ? q.grudge : mood === 'disgusted' ? s.lastPlay : undefined;
+  if (k === undefined) return undefined;
+  return s.heroes.find((h) => !h.down && colourIndex(h) === k);
+}
+
+/** R64: where a squad with no one to hit walks: toward its mask's mark, or -1 to hold its ground (the Mourner over a downed Greyling). */
+function squadGoal(s: BattleState, q: SquadState, mood: Mask | undefined, standing: readonly HeroState[]): number {
+  const nearest = standing.reduce((a, h) => (distance(h.tile!, q.tile) < distance(a.tile!, q.tile) ? h : a)).tile!;
+  const liveCams = (s.cameras ?? []).filter((_, n) => (s.cameraHp?.[n] ?? 0) > 0);
+  const closest = (tiles: readonly number[]): number => tiles.reduce((a, t) => (distance(t, q.tile) < distance(a, q.tile) ? t : a));
+  if (mood === 'smiling' && liveCams.length > 0) return closest(liveCams);
+  if (mood === 'crying') {
+    const fallen = (s.squads ?? []).filter((o) => o !== q && !squadUp(o) && o.bodies.some((b) => b.fate === 'downed')).map((o) => o.tile);
+    if (fallen.length > 0) {
+      const over = closest(fallen);
+      return distance(over, q.tile) <= 1 ? -1 : over;
+    }
+  }
+  const marked = markedHero(s, q, mood);
+  if (marked) return marked.tile!;
+  // R46.1: the nearest hero, or a camera operator who is nearer still (a hero wins a tie).
+  let goal = nearest;
+  for (const c of liveCams) if (distance(c, q.tile) < distance(goal, q.tile)) goal = c;
+  return goal;
+}
+
+/** R46.1: squad `k` beats on camera operator `n` next to it, a blow per standing body; `soft` halves it (R64, the Superfan). */
+function beatCrew(fight: FightDef, s: BattleState, q: SquadState, k: number, n: number, soft = false): void {
+  let dmg = 0;
+  for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
+  if (soft) dmg = halve(dmg);
+  q.facing = facingToward(q.tile, s.cameras![n]!);
+  if (!coverFor(fight, s, n, dmg, -1)) hurtCrew(s, n, dmg, -1, k);
+}
+
+/** R64: the tile one step past `at`, straight away from `from`, if a shoved hero can land there (on the board, free, at most one level up), else -1. */
+function shoveTile(fight: FightDef, s: BattleState, from: number, at: number): number {
+  const d = facingToward(from, at);
+  const to = stepFrom(at, d);
+  if (to < 0) return -1;
+  const h = setOf(fight)!.heights;
+  if (occupied(s).has(to) || h[to]! - h[at]! > 1) return -1;
+  return to;
+}
+
+/**
+ * R64, the Runaway (Scared mask): it walks to the reachable tile furthest from
+ * every hero, the nearer to a crate or another Greyling the better, and only
+ * flails at a hero next to it when it cannot get any further away.
+ */
+function runaway(fight: FightDef, s: BattleState, q: SquadState, k: number, standing: readonly HeroState[]): void {
+  const heights = setOf(fight)!.heights;
+  const away = (t: number): number => Math.min(...standing.map((h) => distance(h.tile!, t)));
+  const hidden = (t: number): number =>
+    neighbours(t).some((n) => heights[n]! > heights[t]! || (s.squads ?? []).some((o) => o !== q && squadUp(o) && o.tile === n)) ? 1 : 0;
+  const score = (t: number): number => away(t) * 2 + hidden(t);
+  const from = q.tile;
+  let best = from;
+  for (const t of reachable(heights, from, SQUAD.move, occupied(s))) if (score(t) > score(best)) best = t;
+  if (away(best) <= 1) {
+    const next = standing.find((h) => distance(h.tile!, from) === 1);
+    if (!next) return;
+    let dmg = 0;
+    for (const b of q.bodies) if (b.fate === 'standing') dmg += roll(s, SQUAD.hit[0], SQUAD.hit[1]);
+    if (next.morphed) dmg = halve(dmg);
+    dmg = braced(fight, s, next, dmg);
+    q.facing = facingToward(from, next.tile!);
+    s.events.push({ e: 'squad-attack', squad: k, target: colourIndex(next), dmg, mood: 'scared' });
+    hurt(fight, s, next, dmg);
+    return;
+  }
+  if (best === from) return;
+  q.tile = best;
+  q.facing = facingToward(from, best);
+  if (!s.grey!.includes(from)) s.grey!.push(from);
+  s.events.push({ e: 'squad-move', squad: k, from, to: best, mood: 'scared' });
 }
 
 /** R18.3: a hero who ends a move on a trapped person brings them out. */
@@ -653,6 +793,7 @@ function throwUnit(s: BattleState, hero: HeroState, who: number, to: number): vo
   const q = s.squads![who - GREYLING_WHO]!;
   s.events.push({ e: 'throw', hero: me, who, from: q.tile, to, dmg: THROW.squadDmg });
   q.tile = to;
+  q.grudge = me;
   for (const b of q.bodies) {
     if (b.fate !== 'standing') continue;
     b.hp = Math.max(0, b.hp - THROW.squadDmg);
@@ -742,6 +883,7 @@ function stepBattle(fight: FightDef, prev: BattleState, input: BattleInput): Bat
       const gain = hero.morphed ? TUNING.playMeterMorphed : TUNING.playMeterUnmorphed;
       s.meter = Math.min(TUNING.meterMax, s.meter + gain);
       s.events.push({ e: 'play', hero: me, meter: gain, pose: hero.morphed });
+      s.lastPlay = me;
       if (hero.morphed && s.recapPoses !== undefined) s.recapPoses += 1;
       rateAction(s, hero, (hero.morphed ? RATINGS.pose : RATINGS.play) + (hasSkill(fight, hero, 'hype') ? JOB_TUNING.hype : 0));
       break;
@@ -943,6 +1085,13 @@ export const isRerun = (s: BattleState, id: MixId): boolean => (s.lastMix === id
 /** The monster's turn, then the next round begins (or the fight ends). */
 function endRound(fight: FightDef, s: BattleState): void {
   laughTrackGimmick(s);
+  // R64: the Angry mask (the Heckler) always strikes first, before the monster's turn.
+  if (s.squads && s.heroes.some((h) => !h.down)) squadsAct(fight, s, 'first');
+  if (s.heroes.every((h) => h.down)) {
+    s.outcome = 'lost';
+    s.events.push({ e: 'lost', why: 'wiped' });
+    return;
+  }
   if (s.monster.burn > 0) {
     s.monster.burn -= 1;
     const dmg = Math.min(s.monster.hp, s.monster.burnDmg);
@@ -973,7 +1122,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     s.events.push({ e: 'lost', why: 'feed-cut' });
     return;
   }
-  if (s.squads && s.heroes.some((h) => !h.down)) squadsAct(fight, s);
+  if (s.squads && s.heroes.some((h) => !h.down)) squadsAct(fight, s, 'rest');
   if (s.cameraHp?.length && s.cameraHp.every((hp) => hp <= 0)) {
     s.outcome = 'lost';
     s.events.push({ e: 'lost', why: 'feed-cut' });
@@ -1009,6 +1158,7 @@ function endRound(fight: FightDef, s: BattleState): void {
     if (h.struck !== undefined) delete h.struck;
     if (h.guard) h.guard = false;
     if (h.cover !== undefined) delete h.cover;
+    if (h.heldRound !== undefined && h.heldRound < s.round) delete h.heldRound;
   }
   s.events.push({ e: 'round', round: s.round, meter: s.meter });
   for (const colour of fight.heroes) {
@@ -1191,10 +1341,10 @@ export function crewBeside(s: BattleState, tile: number, reach = 1): number {
  * a standing shard on the tile next to them toward the monster, along either
  * axis the monster lies on. Never the monster's own tile.
  */
-export function inCover(fight: FightDef, s: BattleState, hero: HeroState, tile = hero.tile!): boolean {
+export function inCover(fight: FightDef, s: BattleState, hero: HeroState, tile = hero.tile!, from = s.monster.tile!): boolean {
   if (!onGrid(s)) return false;
   const h = setOf(fight)!.heights;
-  const m = s.monster.tile!;
+  const m = from;
   const dx = Math.sign(tileX(m) - tileX(tile));
   const dy = Math.sign(tileY(m) - tileY(tile));
   const sides: number[] = [];
@@ -1226,25 +1376,91 @@ function nearestHero(s: BattleState): HeroState | undefined {
   return best;
 }
 
-/** The monster walks up to its steps toward the nearest hero and turns to face them. */
-function stalk(fight: FightDef, s: BattleState): void {
-  const target = nearestHero(s);
-  if (s.monster.pinned) {
-    // R42 Pin Down: it holds its ground this round, but still turns to its prey.
-    delete s.monster.pinned;
-    if (target) s.monster.facing = facingToward(s.monster.tile!, target.tile!);
-    return;
+/** R64: the standing hero nearest the monster who has an ally right beside them (Inklash's pick, to swap the pair), or undefined. */
+function pairedHero(s: BattleState): HeroState | undefined {
+  let best: HeroState | undefined;
+  for (const h of s.heroes) {
+    if (h.down || !s.heroes.some((o) => o !== h && !o.down && distance(o.tile!, h.tile!) === 1)) continue;
+    if (!best || distance(h.tile!, s.monster.tile!) < distance(best.tile!, s.monster.tile!)) best = h;
   }
-  if (!target) return;
-  const heights = setOf(fight)!.heights;
+  return best;
+}
+
+/** The tiles the monster cannot walk through: standing heroes and squads, shards, the trapped, cameras. */
+function monsterBlocked(s: BattleState): Set<number> {
   const blocked = new Set(s.heroes.filter((h) => !h.down).map((h) => h.tile!));
   for (const q of s.squads ?? []) if (squadUp(q)) blocked.add(q.tile);
   for (const sh of s.shards ?? []) if (sh.hp > 0) blocked.add(sh.tile);
   for (const t of s.trapped ?? []) if (t.fate === 'waiting') blocked.add(t.tile);
   for (const c of s.cameras ?? []) blocked.add(c);
+  return blocked;
+}
+
+/**
+ * R64: the monster's own way of moving (owner's picks, 17 Dec), as the tile it
+ * walks to, or undefined to walk straight at its prey as before.
+ * - Solvent plays for the laugh track: hit since its last walk, it backs off,
+ *   toward its Greylings (with none on the board it fights as before).
+ * - Gargolem walks one tile a round and never backs off (see `steps`).
+ * - Inklash keeps its distance, two tiles off the hero it wants (one with an
+ *   ally beside them, to swap the pair), and blinks a tile away when hit.
+ * - Loopwyrm circles in to flank and keeps out of the cameras' rows and columns.
+ * - Achrom hangs back while his Greylings hold the line (MONSTER_WAYS.achromGuard
+ *   or more standing): one tile a round. With fewer, he steps in at full stride.
+ */
+function monsterWay(fight: FightDef, s: BattleState, target: HeroState, steps: number): number | undefined {
+  const m = s.monster;
+  const here = m.tile!;
+  const hit = m.lastHp !== undefined && m.hp < m.lastHp;
+  const heroes = s.heroes.filter((h) => !h.down);
+  const away = (t: number): number => Math.min(...heroes.map((h) => distance(h.tile!, t)));
+  const pick = (reach: number, score: (t: number) => number): number => {
+    let best = here;
+    for (const t of reachable(setOf(fight)!.heights, here, reach, monsterBlocked(s))) if (score(t) < score(best)) best = t;
+    return best;
+  };
+  switch (m.id) {
+    case 'laugh-track': {
+      const greys = (s.squads ?? []).filter(squadUp).map((q) => q.tile);
+      if (!hit || greys.length === 0) return undefined;
+      const near = (t: number): number => (greys.length ? Math.min(...greys.map((g) => distance(g, t))) : 0);
+      return pick(steps, (t) => -Math.min(away(t), MONSTER_WAYS.backOff) * 10 + near(t));
+    }
+    case 'static':
+      if (hit) return pick(1, (t) => -away(t));
+      return pick(steps, (t) => Math.abs(distance(t, target.tile!) - MONSTER_WAYS.inkRange) * 10 + distance(t, here));
+    case 'rerun': {
+      const cams = (s.cameras ?? []).filter((_, n) => (s.cameraHp?.[n] ?? 0) > 0);
+      const seen = (t: number): number => (cams.some((c) => tileX(c) === tileX(t) || tileY(c) === tileY(t)) ? 1 : 0);
+      return pick(steps, (t) => distance(t, target.tile!) * 4 + seen(t) * MONSTER_WAYS.cameraShy);
+    }
+    case 'achrom':
+      if ((s.squads ?? []).filter(squadUp).length < MONSTER_WAYS.achromGuard) return undefined;
+      return pick(MONSTER_WAYS.achromSteps, (t) => distance(t, target.tile!));
+    default:
+      return undefined;
+  }
+}
+
+/** The monster walks up to its steps toward the nearest hero and turns to face them. R64: each monster in its own way (monsterWay). */
+function stalk(fight: FightDef, s: BattleState): void {
+  const target = (s.monster.id === 'static' ? pairedHero(s) : undefined) ?? nearestHero(s);
+  if (s.monster.pinned) {
+    // R42 Pin Down: it holds its ground this round, but still turns to its prey.
+    delete s.monster.pinned;
+    if (target) s.monster.facing = facingToward(s.monster.tile!, target.tile!);
+    s.monster.lastHp = s.monster.hp;
+    return;
+  }
+  if (!target) return;
+  const heights = setOf(fight)!.heights;
+  const blocked = monsterBlocked(s);
+  const steps = s.monster.id === 'recap' ? MONSTER_WAYS.golemSteps : GRID.monsterMove;
+  const dest = monsterWay(fight, s, target, steps);
   let at = s.monster.tile!;
-  for (let k = 0; k < GRID.monsterMove; k++) {
-    const next = stepToward(heights, at, target.tile!, blocked);
+  const path = dest === undefined ? [] : pathTo(heights, at, dest, steps, blocked);
+  for (let k = 0; k < steps; k++) {
+    const next = dest === undefined ? stepToward(heights, at, target.tile!, blocked) : (path[k] ?? -1);
     if (next < 0) break;
     s.monster.facing = facingToward(at, next);
     at = next;
@@ -1254,6 +1470,7 @@ function stalk(fight: FightDef, s: BattleState): void {
   }
   s.monster.tile = at;
   s.monster.facing = facingToward(at, target.tile!);
+  s.monster.lastHp = s.monster.hp;
 }
 
 /**
@@ -1461,6 +1678,7 @@ function hitSquad(s: BattleState, hero: HeroState, k: number, dmg: number, at: n
   const took = Math.min(body.hp, dmg);
   body.hp -= took;
   body.touched = true;
+  q.grudge = me;
   if (body.hp <= 0) body.fate = 'downed';
   s.events.push({ e: 'shoot', hero: me, from: hero.tile!, at, dir, what: 'squad', dmg: took });
   s.events.push({ e: 'squad-hit', hero: me, squad: k, body: body.id, dmg: took, fate: body.fate });
@@ -1549,6 +1767,11 @@ function takeAim(fight: FightDef, s: BattleState, was = s.monster.tile!): void {
   const shots: number[] = [];
   for (let k = 0; k < fight.monster.attacks && standing.length > 0; k++) {
     const camera = k >= firstCam ? cams[k - firstCam]! : -1;
+    // R64: Gargolem slams every tile around it when two or more heroes crowd it.
+    if (k === 0 && fight.monster.gimmick === 'recap' && standing.filter((h) => distance(h.tile!, from) === 1).length >= 2) {
+      aims.push(neighbours(from).sort((a, b) => a - b));
+      continue;
+    }
     const t = camera >= 0 ? camera : standing[roll(s, 0, standing.length - 1)]!.tile!;
     const d = facingToward(from, t);
     if (k >= fight.monster.attacks - (fight.monster.shots ?? 0)) {

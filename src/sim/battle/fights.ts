@@ -135,18 +135,18 @@ export const FIGHTS: Record<string, FightDef> = {
   trio: { ...fight('trio', ['red', 'blue', 'yellow'], laughTrack(116, 2), MAX_ROUNDS, undefined, { set: 'stage4' }), cameraHp: 22 },
   /** Episode 2 (R50): Marco and Keisha alone. */
   recap: { ...fight('recap', ['red', 'pink'], theRecap(64, 1), MAX_ROUNDS, undefined, { set: 'garden', squads: greylings(10, 4), cameras: 2 }), cameraHp: 13 },
-  /** Episode 3 (R50): Marco and Keisha; Dolly steps in at round 2. */
-  static: { ...fight('static', ['red', 'yellow', 'pink'], staticMonster(128, 2), MAX_ROUNDS, { yellow: 2 }, { set: 'lobby', squads: greylings(21, 5), shards: [tileAt(1, 3)], cameras: 3 }), cameraHp: 12 },
+  /** Episode 3 (R50): Marco and Keisha; Dolly steps in at round 2. R64: Inklash 128 to 120 HP, so safe play still wins half with the Superfans after the cameras. */
+  static: { ...fight('static', ['red', 'yellow', 'pink'], staticMonster(120, 2), MAX_ROUNDS, { yellow: 2 }, { set: 'lobby', squads: greylings(21, 5), shards: [tileAt(1, 3)], cameras: 3 }), cameraHp: 12 },
   full: { ...fight('full', ['red', 'blue', 'yellow', 'green', 'pink'], laughTrack(200, 3), MAX_ROUNDS, undefined, { set: 'stage4' }), cameraHp: 22 },
-  /** Episode 4 (R50): Marco, Dolly and Keisha; Ingrid and Leon join on rounds 3 and 4, on their own terms. */
-  rustquill: { ...fight('rustquill', ['red', 'blue', 'yellow', 'green', 'pink'], rustquill(100, 2), MAX_ROUNDS, { blue: 3, green: 4 }, { set: 'lobby', squads: greylings(120, 4), cameras: 3 }), cameraHp: 12 },
+  /** Episode 4 (R50): Marco, Dolly and Keisha; Ingrid and Leon join on rounds 3 and 4, on their own terms. R64: 100 to 105 HP, so a style win still lasts 6 rounds beside the masks. */
+  rustquill: { ...fight('rustquill', ['red', 'blue', 'yellow', 'green', 'pink'], rustquill(105, 2), MAX_ROUNDS, { blue: 3, green: 4 }, { set: 'lobby', squads: greylings(120, 4), cameras: 3 }), cameraHp: 12 },
   /** Episode 6 (R50): Inklash again, all five; its swap shows Keisha's violet core. */
   'static-2': { ...fight('static-2', ['red', 'blue', 'yellow', 'green', 'pink'], staticMonster(250, 3), MAX_ROUNDS, undefined, { set: 'lobby', squads: greylings(130, 4), shards: [tileAt(1, 3)], cameras: 3 }), cameraHp: 12 },
-  /** Episode 7 (R50): four in Evermore's vault; Keisha steps in at round 3. */
-  spoolwick: { ...fight('spoolwick', ['red', 'blue', 'yellow', 'green', 'pink'], spoolwick(192, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: greylings(140, 4), shards: [tileAt(4, 2)], cameras: 3 }), cameraHp: 12 },
-  /** Episode 5 (R6, R50): all five. The reel is the 2006 show's best-known mixes until the episode is built from your replays. */
+  /** Episode 7 (R50): four in Evermore's vault; Keisha steps in at round 3. R64: the vault crews are 14 HP (were 12) against its Superfan, and Spoolwick 180 HP (was 192) to keep Master Tape under 8 minutes. */
+  spoolwick: { ...fight('spoolwick', ['red', 'blue', 'yellow', 'green', 'pink'], spoolwick(180, 3), MAX_ROUNDS, { pink: 3 }, { set: 'stage4', squads: greylings(140, 4), shards: [tileAt(4, 2)], cameras: 3 }), cameraHp: 14 },
+  /** Episode 5 (R6, R50): all five. The reel is the 2006 show's best-known mixes until the episode is built from your replays. R64: 196 to 230 HP, as Loopwyrm's flanking and the masks let safe play win 81 %. */
   rerun: {
-    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(196, 3), MAX_ROUNDS, undefined, { set: 'stage4', squads: greylings(26, 6), shards: [tileAt(4, 3)], cameras: 3 }),
+    ...fight('rerun', ['red', 'blue', 'yellow', 'green', 'pink'], theRerun(230, 3), MAX_ROUNDS, undefined, { set: 'stage4', squads: greylings(26, 6), shards: [tileAt(4, 3)], cameras: 3 }),
     cameraHp: 12,
     reel: ['violet', 'sunburst', 'seafoam'],
   },

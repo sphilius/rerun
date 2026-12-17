@@ -2168,6 +2168,23 @@ export class Stage {
           void this.pulse(this.skin(rig), 0xff2222, 280);
         });
         this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.1, 0)), `-${cue.dmg}`, '#ff6b6b');
+        if (cue.boo) this.float(q.group.position.clone().add(new THREE.Vector3(0, 1.6, 0)), `BOO -${cue.boo}`, '#c7e36b');
+        return;
+      }
+      case 'squad-grab': {
+        // R64: the crying Greyling clings on; the hero is held next round.
+        const rig = hero(cue.target);
+        if (!rig) return;
+        void this.shake(rig.group, 220);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.4, 0)), 'HELD!', '#9fb8ff');
+        return;
+      }
+      case 'squad-shove': {
+        // R64: the disgusted Greyling's backhand pushes the hero a tile.
+        const rig = hero(cue.target);
+        if (!rig || !this.board) return;
+        await this.walk(rig.group, this.at(cue.to), 260);
+        this.float(rig.group.position.clone().add(new THREE.Vector3(0, 2.4, 0)), 'SHOVED!', '#c7e36b');
         return;
       }
       case 'squad-move': {
